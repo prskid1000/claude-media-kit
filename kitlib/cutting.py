@@ -1,9 +1,12 @@
 """cutting: everything edit.json can say. film.py cut builds it; this file knows how. Times are seconds, sounds and titles in film time.
 Usage: python -X utf8 cutting.py check <project> [<name>]     faults in edit.json (or <name>.json) and the times where each clip starts, before anything is built
+       python -X utf8 cutting.py follow <take> --what "woman in green" [--shape 9:16] [--every 1]     where the person stands, second by second, as a "center" for a narrower cut. Uses the GPU for some seconds a picture
 edit.json: {"size":"1344x768","clips":[...],"sounds":[...],"titles":[...],"captions":"file","look":{...}}
 clip: {"shot","file","from","to"}  a take; or {"file":"stills/x.png","seconds":3,"move":"push"}  a picture; or {"card":"#000000","seconds":2}  a plain card for a title
-   center 0 left to 1 right, middle 0 top to 1 bottom: what stays when the shape differs; or "fit": "blur" | "black": the whole picture, the rest filled
+   center 0 left to 1 right, or [[second in the take, center], ...] that moves along; middle 0 top to 1 bottom: what stays when the shape differs; or "fit": "blur" | "black": the whole picture, the rest filled
    move: push, pull, left, right, up, down, still; or {"from":[x,y,zoom],"to":[x,y,zoom],"ease":true}, x and y the middle of what is seen, 0 to 1, zoom from 1. For takes too
+   layers: [{"file":"back.png","move":"left"},{"file":"figure.png","move":"still"}] in place of file: cut-outs over a background, each with its own move and "seconds" for all (depth in a drawn scene; near things move more)
+   every 2 or 3: a new picture only every second or third frame, as drawn animation does
    speed 0.25 to 4 (0.5 = slow motion, twice as long in the film)
    db: loudness of the take's own sound; early, late: its sound starts before its picture or goes on after it (J and L cut)
    into: how the next clip comes: dissolve, dip (through black), white, wipe, slide, zoom; into_s 0.5. The film gets no shorter: half of it is taken from beyond each cut, so the takes need that much more
@@ -29,14 +32,31 @@ MOVES = {"push": ((.5, .5, 1), (.5, .5, 1.12)), "pull": ((.5, .5, 1.12), (.5, .5
 LOOKS = {"warm": {"warmth": 0.35, "color": 1.05, "contrast": 1.04}, "cool": {"warmth": -0.35, "color": 0.95, "contrast": 1.04}, "night": {"warmth": -0.45, "light": -0.25, "color": 0.8, "contrast": 1.08, "vignette": 0.4},
          "faded": {"contrast": 0.88, "color": 0.8, "light": 0.08, "grain": 0.3}, "soft": {"glow": 0.5, "contrast": 0.95, "warmth": 0.12}, "noir": {"color": 0, "contrast": 1.25, "grain": 0.4, "vignette": 0.5}}
 RANGE = {"light": (-1, 1), "contrast": (0.3, 2), "color": (0, 2.5), "warmth": (-1, 1), "grain": (0, 1), "vignette": (0, 1), "glow": (0, 1)}
-CLIP = {"shot", "file", "from", "to", "card", "seconds", "center", "middle", "fit", "move", "speed", "db", "early", "late", "into", "into_s", "look", "match", "note"}
+CLIP = {"layers", "every", "shot", "file", "from", "to", "card", "seconds", "center", "middle", "fit", "move", "speed", "db", "early", "late", "into", "into_s", "look", "match", "note"}
 SOUND = {"file", "at", "db", "beat", "text", "from", "seconds", "in", "out", "loop_to", "duck", "note"}
 TITLE = {"kind", "text", "small", "at", "to", "how", "color", "scale", "font", "lines", "note"}
-TOP = {"size", "clips", "sounds", "titles", "captions", "caption_up", "caption_color", "caption_scale", "caption_font", "open", "close", "match_to", "look", "note"}
+TOP = {"size", "clips", "sounds", "titles", "captions", "caption_up", "caption_color", "caption_scale", "caption_font", "open", "close", "match_to", "look", "joined", "note"}
+
+
+def boxes(m):
+    return isinstance(m, dict) and all(isinstance(m.get(k), list) and len(m[k]) == 3 and m[k][2] >= 1 and 0 <= m[k][0] <= 1 and 0 <= m[k][1] <= 1 for k in ("from", "to"))
+
+
+def layer(h, l):
+    """What is wrong with one layer, or None."""
+    if not isinstance(l, dict):
+        return "written {\"file\": ..., \"move\": ...}"
+    m = l.get("move", "still")
+    if not l.get("file") or not (h / l["file"]).is_file():
+        return f"no file {l.get('file')}"
+    if Path(l["file"]).suffix.lower() not in STILL:
+        return f"{l['file']} is no picture: a layer is a still"
+    if not (boxes(m) if isinstance(m, dict) else m in MOVES):
+        return "move: " + ", ".join(MOVES) + ", or from and to as [x, y, zoom], zoom from 1"
 
 
 def is_still(c):
-    return bool(c.get("file")) and Path(c["file"]).suffix.lower() in STILL
+    return bool(c.get("layers")) or bool(c.get("file")) and Path(c["file"]).suffix.lower() in STILL
 
 
 def length(c):
@@ -106,14 +126,24 @@ def faults(h, e):
             out.append(f"{n}: fit blur or black")
         if isinstance(m := c.get("move"), str) and m not in MOVES:
             out.append(f"{n}: move {m}: {', '.join(MOVES)}")
-        elif isinstance(m, dict) and not all(len(m.get(k) or []) == 3 and m[k][2] >= 1 and 0 <= m[k][0] <= 1 and 0 <= m[k][1] <= 1 for k in ("from", "to")):
+        elif isinstance(m, dict) and not boxes(m):
             out.append(f"{n}: move from and to are [x, y, zoom], zoom from 1")
         if c.get("card"):
             if not re.fullmatch(r"#[0-9a-fA-F]{6}", c["card"]):
                 out.append(f"{n}: card is a colour like #000000")
+        elif c.get("layers"):
+            if bad := [f"{n}: layer {k + 1}: {x}" for k, l in enumerate(c["layers"]) if (x := layer(h, l))]:
+                out += bad
+                continue
+            if c.get("file") or c.get("move"):
+                out.append(f"{n}: layers have their own file and move")
         elif not (h / c.get("file", "-")).is_file():
             out.append(f"{n}: no file {c.get('file')}")
             continue
+        if c.get("every", 1) not in (1, 2, 3, 4):
+            out.append(f"{n}: every 1 to 4")
+        if isinstance(z := c.get("center"), list) and not (z and all(isinstance(p, list) and len(p) == 2 and 0 <= p[1] <= 1 for p in z) and all(p[0] < q[0] for p, q in zip(z, z[1:]))):
+            out.append(f"{n}: center is a number 0 to 1, or [[second, 0 to 1], ...] in order")
         try:
             look_of(c.get("look"))
         except No as x:
@@ -130,7 +160,7 @@ def faults(h, e):
         n, before, after = f"clip {i + 1} {c.get('shot') or c.get('file') or 'card'}", over(cl[i - 1]) if i else 0.0, over(c)
         if before + after > length(c) + 1e-6:
             out.append(f"{n}: {length(c):g} s is too short for its changes: smaller into_s")
-        if c.get("card"):
+        if c.get("card") or c.get("layers"):
             continue
         q = media.probe(h / c["file"])
         v = q["video"]
@@ -232,13 +262,24 @@ def matched(mine, want):
     return f"lutyuv=y='clip((val-{mine[0]:.2f})*{k:.3f}+{mine[0] + y:.2f},16,235)':u='val{u:+.2f}':v='val{v:+.2f}'", (round(y), round(k, 2), round(u), round(v))
 
 
-def shaped(c, n, w, h):
+def along(z, start, speed):
+    """A center that moves: straight lines between its points, in the clip's own time."""
+    if not isinstance(z, list):
+        return f"{z}"
+    p = [((t - start) / speed, x) for t, x in z]
+    e = f"{p[-1][1]}"
+    for (a, x), (b, y) in reversed(list(zip(p, p[1:]))):
+        e = f"if(lt(t,{b:.3f}),{x}+({y - x:.4f})*clip((t-{a:.3f})/{b - a:.3f},0,1),{e})"
+    return e
+
+
+def shaped(c, n, w, h, start=0.0):
     """The clip in the film's shape."""
     big = f"scale={w}:{h}:force_original_aspect_ratio="
     if c.get("fit"):
         back = "gblur=sigma=30,eq=brightness=-0.12" if c["fit"] == "blur" else "drawbox=c=black:t=fill"
         return f"split[{n}A][{n}B];[{n}A]{big}increase,crop={w}:{h},{back}[{n}C];[{n}B]{big}decrease:flags=lanczos[{n}D];[{n}C][{n}D]overlay=(W-w)/2:(H-h)/2"
-    return f"{big}increase:flags=lanczos,crop={w}:{h}:(iw-ow)*{c.get('center', 0.5)}:(ih-oh)*{c.get('middle', 0.5)}"
+    return f"{big}increase:flags=lanczos,crop={w}:{h}:'(iw-ow)*({along(c.get('center', 0.5), start, c.get('speed', 1))})':(ih-oh)*{c.get('middle', 0.5)}"
 
 
 def speech(e, said):
@@ -260,7 +301,7 @@ def build(h, e, said, texts=None):
     want = None
     if e.get("match_to"):
         m = next(c for c in cl if c.get("shot") == e["match_to"])
-        want = tone(h / m["file"], m.get("from", 0), m.get("to", 1), is_still(m))
+        want = tone(h / m["file"], m.get("from", 0), m.get("to", 1), is_still(m))   # a clip of layers keeps its own colours
     for i, c in enumerate(cl):
         pre, post, n = over(cl[i - 1]) if i else 0.0, over(c), length(c)
         frames, s = round((pre + n + post) * R), c.get("speed", 1)
@@ -268,6 +309,17 @@ def build(h, e, said, texts=None):
         f = []
         if c.get("card"):
             g.append(f"color={c['card']}:s={w}x{hh}:r={R}:d={frames / R + 0.1:.3f},{end},format=yuv420p[v{i}]")
+            continue
+        if c.get("layers"):   # each picture moves by itself, then they are laid over each other
+            W, H = round(w * 0.75) * 2, round(hh * 0.75) * 2
+            for k, l in enumerate(c["layers"]):
+                inp += ["-loop", 1, "-framerate", R, "-t", f"{frames / R + 0.2:.3f}", "-i", h / l["file"]]
+                m = l.get("move", "still")
+                g.append(f"[{wide}:v]format=yuva444p,{shaped({**c, **l}, f'q{i}_{k}', W, H)},{end}" + ("" if m == "still" else "," + moving(m, frames)) + f",scale={w}:{hh}:flags=lanczos[y{i}_{k}]")
+                wide += 1
+            g += [f"[{f'z{i}_{k - 1}' if k > 1 else f'y{i}_0'}][y{i}_{k}]overlay=format=auto[z{i}_{k}]" for k in range(1, len(c["layers"]))]
+            k = len(c["layers"]) - 1
+            g.append(f"[{f'z{i}_{k}' if k else f'y{i}_0'}]" + (f"fps={R}/{c['every']}:round=down,fps={R}," if c.get("every", 1) > 1 else "") + (finish(look_of(c["look"]), w, hh, f"l{i}") + "," if c.get("look") else "") + f"format=yuv420p,setsar=1,trim=end_frame={frames},settb=1/{R}[v{i}]")
             continue
         src = h / c["file"]
         if is_still(c):
@@ -283,7 +335,9 @@ def build(h, e, said, texts=None):
             f.append(f"trim={a:.4f}:{c['to'] + post * s + 0.2:.4f},setpts=(PTS-STARTPTS)/{s}")
             if s < 1:
                 f.append(f"minterpolate=fps={R}:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=fdiff")
-            f.append(shaped(c, f"p{i}", W, H))
+            f.append(shaped(c, f"p{i}", W, H, a))
+        if c.get("every", 1) > 1:
+            f.append(f"fps={R}/{c['every']}:round=down,fps={R}")
         f += [end, "format=yuv420p"]
         if m != "still":
             f.append(moving(m, frames))
@@ -370,6 +424,47 @@ def timed(said):
     return [(a, b, t, [[round(max(o + x / s, a), 3), round(min(o + y / s, b), 3), w] for x, y, w in words.times(r, full) if o + y / s > a + 0.02 and o + x / s < b - 0.02] if r else None) for a, b, t, r, o, s, full in said]
 
 
+def follow(f, what, shape="9:16", every=1.0):
+    """[[second, center]]: where the middle of a person or thing is. Small moves are left out: a frame that trembles is worse than one that stands."""
+    import argparse
+    import tempfile
+    import numpy as np
+    from PIL import Image
+    v, sec = media.probe(f)["video"], media.probe(f)["seconds"]
+    a, b = (float(x) for x in shape.split(":"))
+    if not v or not a or not b or not 0.2 <= every <= 60:
+        raise No("a clip with a picture, --shape like 9:16, --every 0.2 to 60 seconds")
+    ow = v["height"] * a / b
+    if ow >= v["width"]:
+        raise No(f"{shape} is not narrower than the take")
+    got = []
+    with tempfile.TemporaryDirectory() as t:
+        times = [k * every for k in range(int((sec - 0.05) / every) + 1)]
+        if sec - 0.1 - times[-1] > every / 2:   # where they end up
+            times.append(round(sec - 0.1, 2))
+        for k, s in enumerate(times):
+            p = Path(t) / f"{k}.png"
+            media.ff("-ss", s, "-i", f, "-frames:v", 1, "-update", 1, p)
+            try:
+                media.image(media.parser().parse_intermixed_args(["image", "mask", str(p), "--what", what, "--count", "1", "--out", str(p.with_suffix("")) + "-m"]))
+                m = np.asarray(Image.open(str(p.with_suffix("")) + "-m.png").convert("L")) > 127
+            except media.EngineError as x:
+                if "nothing found" not in str(x):
+                    raise
+                continue
+            x = float(np.median(np.nonzero(m)[1]))
+            got.append([round(s, 2), min(max((x - ow / 2) / (v["width"] - ow), 0), 1)])
+    if not got:
+        raise No(f"'{what}' is in none of the pictures")
+    keep = [got[0]]
+    for (before, _), (t, x) in zip(got, got[1:]):   # it goes along only when the person really walks
+        if abs(x - keep[-1][1]) > 0.12:
+            if before > keep[-1][0]:
+                keep.append([before, keep[-1][1]])
+            keep.append([t, x])
+    return [[t, round(x, 3)] for t, x in keep] if len(keep) > 1 else round(float(np.median([x for _, x in got])), 3)
+
+
 def quiet_cuts(e):
     """(hard cuts, soft or dark parts that were planned): what the machine check may expect."""
     at, total = starts(e)
@@ -398,6 +493,10 @@ def main(a):
             return 1
         at, total = starts(e)
         print(*(f"{t:7.2f} s  {c.get('shot') or c.get('file') or 'card'}  {length(c):g} s" + (f"  {c['into']}" if c.get("into") else "") for t, c in zip(at, e["clips"])), f"{total:7.2f} s  end", sep="\n")
+        return 0
+    val = lambda k, d: a[a.index(k) + 1] if k in a[:-1] else d
+    if len(a) >= 2 and a[0] == "follow" and Path(a[1]).is_file() and "--what" in a[:-1] and re.fullmatch(r"\d+:\d+", val("--shape", "9:16")) and re.fullmatch(r"\d+(\.\d+)?", val("--every", "1")):
+        print('"center":', follow(a[1], val("--what", ""), val("--shape", "9:16"), float(val("--every", "1"))))
         return 0
     print(__doc__)
     return 2

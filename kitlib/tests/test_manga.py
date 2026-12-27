@@ -35,6 +35,16 @@ class T(unittest.TestCase):
         self.assertEqual(r.returncode, code, r.stdout + r.stderr)
         return r.stdout
 
+    def test_shapes_that_cannot_be(self):
+        row = lambda **k: self.js("pages/001.json", {"rows": [{"panels": [{"id": "a", "w": 1, "picture": "rain"}, {"id": "b", "w": k.pop("b", 1), "picture": "rain"}], **k}, {"panels": [{"id": "c", "picture": "a cup"}]}]})
+        row(slant=0.6, b=6); self.assertIn("leaning borders", self.run_("lint", "m", code=1)); row(h=0); self.assertIn("above 0", self.run_("lint", "m", code=1)); self.run_("page", "m", "001", code=1)
+        row(); self.js("book.json", {"scale": "2"}); r = subprocess.run([sys.executable, "-X", "utf8", str(self.k / "manga.py"), "lint", "m"], capture_output=True, text=True, encoding="utf-8", env=self.env); self.assertNotIn("Traceback", r.stderr); self.assertEqual(r.returncode, 1)
+
+    def test_the_figure_in_front_gets_dots_too_and_a_new_book_file_makes_pages_old(self):
+        im = Image.new("RGBA", (1200, 800), (0, 0, 0, 0)); im.paste((230, 120, 20, 255), (400, 200, 800, 800)); im.save(self.p / "panels" / "f.png"); self.js("book.json", {"title": "x", "tone": {"dot": 7}})
+        self.page([], art="panels/001-a-v1.png", front="panels/f.png"); self.run_("page", "m", "001", code=1); a = Image.open(self.p / "out" / "001.png").convert("RGB"); w = max(max(q) - min(q) for q in a.crop((200, 200, 1400, 1000)).getdata()); self.assertLess(w, 6)
+        os.utime(self.p / "book.json", (4e9, 4e9)); self.assertIn("book.json", self.run_("book", "m", code=1))
+
     def test_free_place_is_found(self):
         self.page([{"who": "character/x", "text": "मुट्ठी में क्या छुपा रही है?"}, {"who": "character/y", "text": "नई दुकान की चाबी।"}, {"kind": "sfx", "text": "टप", "at": [.5, .8]}, {"kind": "narration", "text": "रात", "at": [.95, .06]}, {"who": "character/x", "text": "हाँ!", "kind": "shout"}])
         t = self.run_("page", "m", "001", code=1)   # b and c have no art
@@ -76,6 +86,56 @@ class T(unittest.TestCase):
         for w in ("the character from <Picture 1> drinks", "a tall man. Wears a woollen shawl"):
             self.assertIn(w, t)
         self.assertNotIn("चाय", t)
+
+    def art(self, name, color=(200, 40, 40), size=(1200, 800)):
+        Image.new("RGB" if len(color) == 3 else "RGBA", size, color).save(self.p / "panels" / name)
+
+    def shot(self, n="001"):
+        return Image.open(self.p / "out" / f"{n}.png").convert("RGB")
+
+    def test_leaning_free_and_inset_panels(self):
+        P = lambda i, **k: {"id": i, "picture": "x", **k}
+        for i in "abcd":
+            self.art(f"001-{i}-v1.png", (120, 120, 120))
+        self.js("book.json", {"title": "t", "direction": "ltr"})
+        d = {"rows": [{"h": 1, "bleed": True, "tilt": 0.05, "panels": [P("a")]}, {"h": 1, "slant": 0.3, "panels": [P("b"), P("c")]}], "insets": [P("d", box=[.1, .1, .2, .1])]}; self.js("pages/001.json", d)
+        self.run_("page", "m", "001"); im = self.shot(); grey = lambda x, y: 60 < im.getpixel((x, y))[0] < 200; white = lambda x, y: im.getpixel((x, y))[0] > 240
+        self.assertTrue(grey(20, 20)); self.assertTrue(white(30, 1500)); y0, y1 = 1300, 2100; edge = lambda y: next(x for x in range(400, 1200) if white(x, y)); self.assertGreater(edge(y0) - edge(y1), 150)
+        d["rows"][1]["slant"] = 3; d["insets"][0]["box"] = [.9, 0, .2, .1]; self.js("pages/001.json", d); t = self.run_("lint", "m", code=1); self.assertIn("slant 3", t); self.assertIn("box is", t)
+        self.page([], border=False, art=None); self.assertNotIn("FAULT", self.run_("page", "m", "001"))
+
+    def test_joined_readings_and_figures_over_the_frame(self):
+        self.js("book.json", {"title": "t", "direction": "ltr"})
+        self.page([{"who": "character/x", "text": "one two three"}, {"who": "character/x", "text": "four five", "join": True}, {"kind": "sfx", "text": "BAM", "behind": True, "at": [.5, .8]}, {"who": "character/y", "text": "{漢字/かんじ}", "off": True}])
+        self.assertIn("'behind' needs", self.run_("lint", "m", code=1)); f = Image.new("RGBA", (1200, 800)); f.paste((0, 200, 0, 255), (560, 0, 640, 800)); f.save(self.p / "panels" / "cut.png")
+        d = json.loads((self.p / "pages/001.json").read_text("utf-8")); d["rows"][0]["panels"][0]["front"] = "panels/cut.png"; self.js("pages/001.json", d); self.run_("lint", "m")
+        t = self.run_("page", "m", "001", code=1); self.assertEqual(t.count("FAULT"), 2, t)   # b and c only
+        place = json.loads((self.p / "out/001.place.json").read_text()); self.assertEqual(len(place["words"]), 4)
+        d["rows"][0]["panels"][0]["words"][1]["who"] = "character/y"; d["rows"][0]["panels"][0]["words"][0]["colour"] = 1; self.js("pages/001.json", d); t = self.run_("lint", "m", code=1); self.assertIn("same speaker", t); self.assertIn("unknown word colour", t)
+
+    def test_dots_are_as_dark_as_the_grey_was(self):
+        import numpy as np
+        sys.path.insert(0, str(KIT)); import manga
+        g = np.repeat(np.linspace(0, 255, 600).astype("uint8")[None], 400, 0); Image.fromarray(g).save(self.p / "g.png")
+        a = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "s.png", 600, 400, [.5, .5], {"dot": 8, "steps": 12}, 1)), float); self.assertEqual(a.shape, (400, 600))
+        for x in range(100, 520, 60):
+            self.assertAlmostEqual(a[:, x - 24:x + 24].mean() / 255, x / 600, delta=0.08)
+        self.assertEqual(a[:, :40].max(), 0); self.assertEqual(a[:, 575:].min(), 255)
+
+    def test_scroll_slices_and_reel(self):
+        self.js("book.json", {"title": "t", "direction": "ltr", "format": "scroll"})
+        rows = [{"tall": 1.4, "gap": .3, "panels": [{"id": f"p{i}", "picture": "x", "heads": {"character/x": [.4, .6, .6, .9]}, "words": [{"who": "character/x", "text": f"word {i}"}]}]} for i in range(4)]; self.js("pages/001.json", {"rows": rows})
+        for i in range(4):
+            self.art(f"001-p{i}-v1.png", (120, 120, 120))
+        self.run_("lint", "m"); self.run_("page", "m"); self.assertEqual(self.shot().size, (1600, 10880 + 120)); self.assertIn("nobody picked", self.run_("slices", "m", code=1))
+        for i in range(4):
+            self.run_("pick", "m", "001", f"p{i}", "1", "yes; yes; yes; yes", "--by", "critic")
+        self.run_("page", "m"); self.run_("slices", "m"); s = sorted((self.p / "out/scroll").glob("*.jpg")); ims = [Image.open(x) for x in s]; self.assertEqual(sum(i.height for i in ims), 5500); self.assertTrue(all(i.width == 800 and i.height <= 1280 for i in ims))
+        place = json.loads((self.p / "out/001.place.json").read_text()); y = 0
+        for i in ims[:-1]:
+            y += i.height; self.assertFalse(any(w[1] / 2 < y < w[3] / 2 for w in place["words"]), y)
+        self.run_("reel", "m"); r = json.loads((self.p / "reel.json").read_text()); self.assertEqual(len(r["clips"]), 4); self.assertTrue(all((self.p / c["file"]).is_file() for c in r["clips"])); self.assertIn("exists", self.run_("reel", "m", code=1))
+        self.js("pages/001.json", {"rows": rows * 3}); self.assertIn("split it", self.run_("lint", "m", code=1))
 
     def test_right_to_left_and_book(self):
         self.page([])

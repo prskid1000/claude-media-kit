@@ -4,13 +4,20 @@ Usage: python -X utf8 manga.py lint <project>                    faults in the p
        python -X utf8 manga.py pick <project> <page> <panel> <n> "<yes; no what; ...>" --by <who looked>    one answer per question (panel "questions", else the four usual ones); all yes = this drawing goes into the page
        python -X utf8 manga.py page <project> [<page>]           pages/<page>.json -> out/<page>.png and .html, with the lettering faults. Panels without art are drawn as boxes: that is the name (storyboard)
        python -X utf8 manga.py book <project>                    all pages -> out/<project>.pdf and .cbz
-book.json: {"title","direction":"ltr"|"rtl","language":"hi","width":1600,"height":2263,"colour":false,"style":"...","font":"Nirmala UI","drawn":{"character/x":["refs/x.png"]},"describe":{"character/x":"the look without colour words"}}
+       python -X utf8 manga.py slices <project>                  a scroll in pictures 800 wide for upload by the owner, cut between panels, never through a bubble: out/scroll/
+       python -X utf8 manga.py reel <project>                    every panel with its words as a moving vertical reel: writes reel.json, then film.py cut <project> reel
+book.json: {"title","direction":"ltr"|"rtl","format":"page"|"scroll","language":"hi","width":1600,"height":2263,"colour":false,"style":"...","font":"Nirmala UI","fonts":{"shout":"Impact"},
+   "scale": 2 for print (twice the pixels, same page), "inches": 7.17 (page width in the pdf), "paper":"#ffffff", "tone": {"dot":7,"angle":45,"steps":5} greys become printed dots,"drawn":{"character/x":["refs/x.png"]},"describe":{"character/x":"the look without colour words"}}
    drawn: ink versions of the assets, made once with image edit. Without them photo references leave photo backgrounds in the panels. describe: colour words in an asset's text make a black and white panel coloured.
    A place in "assets" pulls every panel into its wide view: give it to wide shots only, and put the background of a close-up into "picture".
 pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/x"],"clothes":{},"picture":"what is seen, {x} for a person","shot":"close-up","art":null,"focus":[0.5,0.5],
    "heads":{"character/x":[0.4,0.1,0.6,0.35]},
    "words":[{"who":"character/x","text":"...","kind":"speech"|"shout"|"whisper"|"thought"|"narration"|"sfx","at":[0.3,0.2],"size":34,"turn":0}]}]}]}
    assets are pinned in the project; clothes: {"x": "..."} by short name; describe: {"character/x": "other text"}, pictures: {"character/x": ["face"]} as in film.py. Say what is there: lint refuses no, not, without.
+   row: "slant": 0.2 the walls between its panels lean; "tilt": 0.05 its lower edge leans; "bleed": true to the edge of the paper. scroll: "tall": 1.2 height as a share of the width, "gap": 0.25 white after it (long = time passes); no "h".
+   page: "insets":[{panel, "box":[x,y,w,h] in shares of the page}] lies on top. panel: "border": false; "front": the art's cut-out (media.py image cutout), its figure stands out over the frame.
+   panel "effects":[{"kind":"focus","at":[0.5,0.4],"clear":0.42,"amount":0.5},{"kind":"speed","angle":20,"clear":0.5},{"kind":"dark"|"light","from":"top"},{"kind":"sweat"|"anger"|"spark"|"heart"|"shock"|"gloom"|"sigh","at":[0.6,0.2],"size":0.12}], "white": true for white lines
+   words also: "join": true = one shape with the bubble before it (same speaker); "off": true = speaks outside the picture, no tail; "behind": true = a sound word behind the figure of "front"; "white", "dark"; kind "title" for a cover; {漢字/かんじ} sets the small reading above.
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage."""
 import json, re, shutil, subprocess, sys, tempfile, zipfile
@@ -21,58 +28,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film, render   # noqa: E402
 from lib import No, load, save, version   # noqa: E402
 
-KINDS = ("speech", "shout", "whisper", "thought", "narration", "sfx")
+KINDS = ("speech", "shout", "whisper", "thought", "narration", "sfx", "title")
+EFFECTS = ("focus", "speed", "dark", "light", "sweat", "anger", "spark", "heart", "shock", "gloom", "sigh")
+PANEL = {"id", "w", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "words", "questions", "seen", "seen_by", "effects", "border", "front", "box", "faces", "note"}
+WORDS = {"who", "text", "kind", "at", "size", "turn", "join", "off", "behind", "white", "dark"}
+TALLEST = 16000   # pixels: more the browser cannot draw in one picture
 MARGIN, ROW_GAP, GAP, SMALLEST = 60, 34, 18, 26   # at 1600 wide; below 26 it is unreadable on a phone
 BROWSERS = ("C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
-HTML = """<!doctype html><meta charset="utf-8"><style>
-@page{size:%(w)dpx %(h)dpx;margin:0}html,body{margin:0;background:#fff}#pg{position:relative;width:%(w)dpx;height:%(h)dpx;overflow:hidden;background:#fff}
-.p{position:absolute;overflow:hidden;box-sizing:border-box;border:5px solid #111;background:#eee}.p img{position:absolute;max-width:none;%(grey)s}
-.p .no{position:absolute;left:12px;right:12px;bottom:12px;font:24px 'Segoe UI';color:#555}
-svg{position:absolute;left:0;top:0}.t{position:absolute;text-align:center;line-height:1.28;color:#111;font-weight:600;font-family:'%(font)s','Nirmala UI','Comic Sans MS',sans-serif;text-wrap:balance}
-.sfx{font-weight:900;line-height:1;white-space:nowrap;-webkit-text-stroke:10px #fff;paint-order:stroke fill}</style>
-<div id="pg"></div><script type="application/json" id="d">%(data)s</script><script>
-onload=async()=>{const D=JSON.parse(document.getElementById('d').textContent),pg=document.getElementById('pg'),W=%(w)d,H=%(h)d,bad=[],all=[],NS='http://www.w3.org/2000/svg';
-const svg=document.createElementNS(NS,'svg');svg.setAttribute('width',W);svg.setAttribute('height',H);
-const hit=(a,b,m=0)=>a[0]<b[2]+m&&a[2]>b[0]-m&&a[1]<b[3]+m&&a[3]>b[1]-m,mid=b=>[(b[0]+b[2])/2,(b[1]+b[3])/2],far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-await document.fonts.ready;const jobs=[];
-for(const p of D.panels){const e=document.createElement('div');e.className='p';const [x,y,w,h]=p.box;e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;pg.append(e);p.hd={};
- let s=null;if(p.src){const i=new Image();try{await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=p.src});const k=Math.max(w/i.naturalWidth,h/i.naturalHeight),iw=i.naturalWidth*k,ih=i.naturalHeight*k,ox=(w-iw)*p.focus[0],oy=(h-ih)*p.focus[1];
-   i.style.cssText=`left:${ox-5}px;top:${oy-5}px;width:${iw}px;height:${ih}px`;e.append(i);s=[ox,oy,iw,ih]}catch(_){bad.push(`${p.id}: the art cannot be read`)}}
- else{const n=document.createElement('div');n.className='no';n.textContent=`${p.id} ${p.shot||''}: ${p.picture}`;e.append(n)}
- if(s)for(const [k,b] of Object.entries(p.heads||{}))p.hd[k]=[x+s[0]+b[0]*s[2],y+s[1]+b[1]*s[3],x+s[0]+b[2]*s[2],y+s[1]+b[3]*s[3]];}
-pg.append(svg);
-for(const p of D.panels){const [x,y,w,h]=p.box,heads=Object.values(p.hd),n=p.words.length,fixed=[];let last=null;
- const made=p.words.map(q=>{const t=document.createElement('div'),box=q.kind=='narration',fx=q.kind=='sfx',name=`${p.id} "${q.text.slice(0,18)}"`;t.className='t'+(fx?' sfx':'');t.textContent=q.text;t.style.fontSize=q.size+'px';pg.append(t);
-  let tw=0,th=0,best=null;if(!fx)for(let m=q.size*3;m<=w*.8;m+=q.size/2){t.style.width='max-content';t.style.maxWidth=m+'px';const r=t.getBoundingClientRect(),want=box?3:1.7,c=Math.abs(Math.log(r.width/r.height/want))+(t.scrollWidth>r.width+1?9:0);if(!best||c<best[0])best=[c,m]}
-  if(best)t.style.maxWidth=best[1]+'px';({width:tw,height:th}=t.getBoundingClientRect());
-  const big=q.kind=='shout'?1.2:1,a=fx?tw/2:box?tw/2+16:(tw*.66+8)*big,b=fx?th/2:box?th/2+10:(th*.72+8)*big,at=(cx,cy)=>[cx-a,cy-b,cx+a,cy+b],c=q.at&&[x+q.at[0]*w,y+q.at[1]*h];if(c)fixed.push(at(...c));return {t,box,fx,name,tw,th,a,b,at,c}});
- p.words.forEach((q,j)=>{let {t,box,fx,name,tw,th,a,b,at,c}=made[j];
-  if(!c){let top=1e9;for(let u=0;u<=14;u++)for(let v=0;v<=14;v++){const cx=x+a+14+(w-2*a-28)*u/14,cy=y+b+14+(h-2*b-28)*v/14,r=at(cx,cy);if(2*a+28>w||2*b+28>h||heads.some(g=>hit(r,g,8))||all.some(g=>hit(r,g.r,6))||fixed.some(g=>hit(r,g,6)))continue;
-    if(last&&cy<last[1]-10)continue;const side=n>1?j/(n-1):0,wx=D.rtl?1-side:side,g=p.hd[q.who];let z=Math.abs((cx-x)/w-wx)*.6+(cy-y)/h*.7+(g?far([cx,cy],mid(g))/w*.6:0);if(box)z=(cx-x)/w+(cy-y)/h*2;else if(g&&heads.some(o=>o!==g&&far([cx,cy],mid(o))<far([cx,cy],mid(g))*.8))z+=5;if(z<top){top=z;c=[cx,cy]}}
-   if(!c){bad.push(`${name}: no free place, shorten it or crop the panel wider`);c=[x+w/2,y+b+14]}}
-  const r=at(...c),g=p.hd[q.who];t.style.left=c[0]-tw/2+'px';t.style.top=c[1]-th/2+'px';if(q.turn)t.style.rotate=q.turn+'deg';
-  if(r[0]<20||r[1]<20||r[2]>W-20||r[3]>H-20)bad.push(`${name}: leaves the page`);
-  if(!fx)for(const [k,z] of Object.entries(p.hd))if(hit(r,z))bad.push(`${name}: covers the head of ${k}`);
-  for(const z of all)if(hit(r,z.r))bad.push(`${name}: lies over ${z.name}`);
-  if(!fx&&last&&c[1]<last[1]-b)bad.push(`${name}: stands above the words that come before it`);
-  if(!fx&&!box&&g&&heads.some(z=>z!==g&&far(c,mid(z))<far(c,mid(g))*.8))bad.push(`${name}: is nearer to another person than to ${q.who}`);
-  if(!fx&&!box&&p.src&&q.who&&!g)bad.push(`${name}: no head measured for ${q.who}, so no tail`);
-  all.push({r,name});if(!fx)last=c;if(fx)return;
-  let body='',tail='';if(box)body=`M${r[0]} ${r[1]}H${r[2]}V${r[3]}H${r[0]}Z`;
-  else{const N=q.kind=='shout'?28:72,pt=[];for(let i=0;i<N;i++){const o=2*Math.PI*i/N,k=q.kind=='shout'?(i%%2?.83:1):q.kind=='thought'?1+.05*Math.abs(Math.sin(o*6)):1;pt.push(`${c[0]+a*k*Math.cos(o)} ${c[1]+b*k*Math.sin(o)}`)}body='M'+pt.join('L')+'Z';
-   if(g){const m=[(g[0]+g[2])/2,g[1]+(g[3]-g[1])*.75],o=Math.atan2((m[1]-c[1])/b,(m[0]-c[0])/a),e0=[c[0]+a*Math.cos(o),c[1]+b*Math.sin(o)],len=far(e0,m),tipAt=z=>[e0[0]+(m[0]-e0[0])*z,e0[1]+(m[1]-e0[1])*z];let z=Math.min(.55*len,Math.max(130,.4*len))/len;while(z>.05&&hit([...tipAt(z),...tipAt(z)],g,6))z-=.02;const tip=tipAt(z);
-    if(q.kind=='thought')tail=[.35,.75].map((k,i)=>{const s=11-i*4,X=e0[0]+(tip[0]-e0[0])*k,Y=e0[1]+(tip[1]-e0[1])*k;return `M${X-s} ${Y}a${s} ${s} 0 1 0 ${2*s} 0a${s} ${s} 0 1 0 ${-2*s} 0Z`}).join('');
-    else{const f=k=>`${c[0]+a*.97*Math.cos(o+k)} ${c[1]+b*.97*Math.sin(o+k)}`;tail=`M${f(-.17)}L${tip[0]} ${tip[1]}L${f(.17)}Z`}}}
-  for(const s of [1,0])for(const d of [tail,body])if(d){const k=document.createElementNS(NS,'path');k.setAttribute('d',d);k.setAttribute('fill','#fff');if(s){k.setAttribute('stroke','#111');k.setAttribute('stroke-width',8);k.setAttribute('stroke-linejoin','round');if(q.kind=='whisper')k.setAttribute('stroke-dasharray','14 9')}svg.append(k)}
- })}
-const o=document.createElement('script');o.type='text/plain';o.id='report';o.textContent=JSON.stringify(bad);document.body.append(o)}</script>"""
-
-
 def book(p):
     f = film.home(p) / "book.json"
     if not f.exists():
         raise No("no book.json")
-    return {"direction": "ltr", "width": 1600, "height": 2263, "colour": False, "style": "", "font": "Nirmala UI", "title": p, **load(f)}
+    b = {"direction": "ltr", "width": 1600, "height": 2263, "colour": False, "style": "", "font": "Nirmala UI", "title": p, "format": "page", "scale": 1, "paper": "#ffffff", **load(f)}
+    if bad := [k for k in ("width", "height", "scale", "inches") if k in b and (not isinstance(b[k], (int, float)) or isinstance(b[k], bool) or b[k] <= 0)]:
+        raise No(f"book.json: {bad[0]} is a number above 0")
+    return b
 
 
 def pages(p):
@@ -86,19 +56,60 @@ def page(p, n):
     return load(f)
 
 
+def tall(b, d):
+    """The height of a page: fixed, or for a scroll what its rows need."""
+    if b["format"] != "scroll":
+        return b["height"]
+    return round(sum(b["width"] * (r.get("tall", 1.0) + r.get("gap", 0.25)) for r in d["rows"])) + 2 * MARGIN
+
+
+def cross(v, h):
+    """Where a leaning wall x = a + k (y - m) meets a leaning floor y = c + t (x - n)."""
+    (a, k, m), (c, t, n) = v, h
+    y = (c + t * (a - k * m - n)) / (1 - t * k)
+    return [round(a + k * (y - m), 1), round(y, 1)]
+
+
+def shapes(b, d):
+    """[(panel, box, four corners)] in reading order, insets last. The box holds all of a leaning panel."""
+    out, rows, W, H, scroll = [], d["rows"], b["width"], tall(b, d), b["format"] == "scroll"
+    free, y = H - 2 * MARGIN - ROW_GAP * (len(rows) - 1), MARGIN
+    lean = 0.0
+    if not rows or any(not r.get("panels") or not all(isinstance(z.get(k, 1), (int, float)) and z.get(k, 1) > 0 for k, zs in (("h", [r]), ("w", r["panels"])) for z in zs) for r in rows):
+        raise No("every row needs panels, and h and w above 0")
+    for i, r in enumerate(rows):
+        h, ps = W * r.get("tall", 1.0) if scroll else free * r.get("h", 1) / sum(q.get("h", 1) for q in rows), r["panels"]
+        bleed, t = bool(r.get("bleed")), r.get("tilt", 0.0) if i < len(rows) - 1 or scroll else 0.0
+        side = 0 if bleed else MARGIN
+        top = 0 if bleed and i == 0 and not scroll else y
+        low = H if bleed and i == len(rows) - 1 and not scroll else y + h
+        wide, x = W - 2 * side - GAP * (len(ps) - 1), side
+        up, down = (top, 0.0 if scroll else lean, W / 2), (low, t, W / 2)
+        for k, q in enumerate(ps):
+            w = wide * q.get("w", 1) / sum(z.get("w", 1) for z in ps)
+            a = W - x - w if b["direction"] == "rtl" else x
+            wall = lambda x0, edge: (x0, 0.0 if edge else -r.get("slant", 0.0), (top + low) / 2)
+            first, last = (k == len(ps) - 1, k == 0) if b["direction"] == "rtl" else (k == 0, k == len(ps) - 1)
+            le, ri = wall(a, first), wall(a + w, last)
+            poly = [cross(le, up), cross(ri, up), cross(ri, down), cross(le, down)]
+            xs, ys = [c[0] for c in poly], [c[1] for c in poly]
+            out.append((q, [round(min(xs)), round(min(ys)), round(max(xs) - min(xs)), round(max(ys) - min(ys))], poly))
+            x += w + GAP
+        y += h + (W * r.get("gap", 0.25) if scroll else ROW_GAP)
+        lean = t
+    for q in d.get("insets", []):
+        x, y, w, h = (round(v * k) for v, k in zip(q["box"], (W, H, W, H)))
+        out.append((q, [x, y, w, h], [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]))
+    return out
+
+
 def boxes(b, d):
     """[(panel, [x, y, w, h])] in reading order."""
-    out, rows = [], d["rows"]
-    free, y = b["height"] - 2 * MARGIN - ROW_GAP * (len(rows) - 1), MARGIN
-    for r in rows:
-        h, ps = free * r.get("h", 1) / sum(q.get("h", 1) for q in rows), r["panels"]
-        wide, x = b["width"] - 2 * MARGIN - GAP * (len(ps) - 1), MARGIN
-        for q in ps:
-            w = wide * q.get("w", 1) / sum(z.get("w", 1) for z in ps)
-            out.append((q, [round(b["width"] - x - w if b["direction"] == "rtl" else x), round(y), round(w), round(h)]))
-            x += w + GAP
-        y += h + ROW_GAP
-    return out
+    return [(q, x) for q, x, _ in shapes(b, d)]
+
+
+def panels(d):
+    return [q for r in d["rows"] for q in r["panels"]] + d.get("insets", [])
 
 
 def arts(p, n, q):
@@ -124,22 +135,51 @@ def refs(p, n, q):
 
 def lint(p):
     out, b, fs = [], book(p), pages(p)
-    if b["direction"] not in ("ltr", "rtl"):
-        out.append("book.json: direction is ltr or rtl")
+    if b["direction"] not in ("ltr", "rtl") or b["format"] not in ("page", "scroll"):
+        return ["book.json: direction is ltr or rtl, format page or scroll"]
+    if not 1 <= b["scale"] <= 4 or not re.fullmatch(r"#[0-9a-fA-F]{6}", b["paper"]):
+        return ["book.json: scale 1 to 4, paper like #ffffff"]
+    if (t := b.get("tone")) and (b["colour"] or not isinstance(t, dict) or not 3 <= t.get("dot", 7) <= 30 or not 2 <= t.get("steps", 5) <= 12):
+        out.append("book.json: tone is for black and white, dot 3 to 30, steps 2 to 12")
     if not fs:
         return out + ["no pages/*.json"]
     for f in fs:
         n, d = f.stem, load(f)
-        bx = boxes(b, d) if d.get("rows") and all(r.get("panels") for r in d["rows"]) else []
+        if bad := [f"{n}: row {k + 1} {v} {r[v]}: {a} to {z}" for k, r in enumerate(d.get("rows") or []) for v, a, z in (("slant", -0.6, 0.6), ("tilt", -0.15, 0.15), ("tall", 0.2, 6), ("gap", 0, 6)) if v in r and not a <= r[v] <= z] + \
+                [f"{n} {q.get('id')}: box is [x, y, w, h] in shares of the page" for q in d.get("insets", []) if len(q.get("box") or []) != 4 or min(q["box"]) < 0 or q["box"][0] + q["box"][2] > 1 or q["box"][1] + q["box"][3] > 1]:
+            out += bad
+            continue
+        try:
+            sh = shapes(b, d)
+        except No as x:
+            out.append(f"{n}: {x}")
+            continue
+        bx = [(q, x) for q, x, _ in sh]
+        for q, _, c in sh:   # leaning walls must not meet inside the page
+            if min(c[1][0] - c[0][0], c[2][0] - c[3][0], c[3][1] - c[0][1], c[2][1] - c[1][1]) < 40 or min(z[0] for z in c) < -1 or max(z[0] for z in c) > b["width"] + 1:
+                out.append(f"{n} {q.get('id')}: the leaning borders cut this panel to nothing or push it off the page: less slant or tilt, or a wider panel")
+        if bx and tall(b, d) * b["scale"] > TALLEST:
+            out.append(f"{n}: {tall(b, d) * b['scale']} pixels high, more than {TALLEST}: split it into two files, they follow each other without a gap")
         ids, words = [q.get("id") for q, _ in bx], [w for q, _ in bx for w in q.get("words", [])]
-        if not 1 <= len(bx) <= 7:
-            out.append(f"{n}: {len(bx)} panels, wanted 1 to 7")
+        most = 7 if b["format"] == "page" else 24
+        if not 1 <= len(bx) <= most:
+            out.append(f"{n}: {len(bx)} panels, wanted 1 to {most}")
         if len(set(ids)) < len(ids) or None in ids:
             out.append(f"{n}: every panel needs its own id")
-        if len(words) > 8:
+        if len(words) > 8 and b["format"] == "page":
             out.append(f"{n}: {len(words)} texts, more than 8 is hard to read")
         for q, (_, _, w, h) in bx:
             i = f"{n} {q.get('id')}"
+            out += [f"{i}: unknown word {k}" for k in sorted(set(q) - PANEL)] + [f"{i}: unknown word {k} in words" for t in q.get("words", []) for k in sorted(set(t) - WORDS)]
+            out += [f"{i}: effect {e.get('kind')}: {', '.join(EFFECTS)}" for e in q.get("effects", []) if e.get("kind") not in EFFECTS]
+            out += [f"{i}: effect {e['kind']}: from is top, bottom, left or right" for e in q.get("effects", []) if e.get("from", "top") not in ("top", "bottom", "left", "right")]
+            if q.get("front") and not (film.home(p) / q["front"]).is_file():
+                out.append(f"{i}: no cut-out {q['front']}: media.py image cutout <the art>")
+            for a, t in zip([{}, *q.get("words", [])], q.get("words", [])):
+                if t.get("join") and (not a.get("who") or a.get("who") != t.get("who") or {a.get("kind", "speech"), t.get("kind", "speech")} & {"sfx", "title", "narration"}):
+                    out.append(f"{i}: 'join' needs a bubble of the same speaker before it")
+                if t.get("behind") and not q.get("front"):
+                    out.append(f"{i}: 'behind' needs \"front\", the cut-out figure")
             if not q.get("picture"):
                 out.append(f"{i}: no picture text")
             elif m := film.WORD.search(q["picture"]):
@@ -149,7 +189,7 @@ def lint(p):
             if sum(a.startswith("character/") for a in q.get("assets", [])) > 3:
                 out.append(f"{i}: more than 3 people, the model mixes them up")
             for t in q.get("words", []):
-                if t.get("kind") != "sfx" and not film.script_has(p, t.get("text", "")):
+                if t.get("kind") not in ("sfx", "title") and not film.script_has(p, plain(t.get("text", ""))):
                     out.append(f"{i}: '{t.get('text', '')}' is not in script.md word for word: change the one that is wrong")
                 if t.get("kind", "speech") not in KINDS:
                     out.append(f"{i}: kind {t['kind']} is not one of {', '.join(KINDS)}")
@@ -157,7 +197,7 @@ def lint(p):
                     out.append(f"{i}: a bubble needs 1 to 25 words")
                 if t.get("size", 34) < SMALLEST:
                     out.append(f"{i}: size {t['size']} is unreadable on a phone, {SMALLEST} is the smallest")
-                if t.get("kind", "speech") not in ("sfx", "narration") and not t.get("who"):
+                if t.get("kind", "speech") not in ("sfx", "narration", "title") and not t.get("who"):
                     out.append(f"{i}: who says '{t.get('text', '')[:20]}'?")
         try:
             for q, _ in bx:
@@ -175,6 +215,11 @@ def lint(p):
         except No as e:
             out.append(str(e))
     return out
+
+
+def plain(t):
+    """Without the small readings above the letters."""
+    return re.sub(r"\{([^{}/]+)/[^{}]+\}", r"\1", t)
 
 
 COLOUR = re.compile(r"\b(red|green|blue|yellow|orange|purple|pink|brown|golden|teal|turquoise|maroon|navy|plum|saffron|beige)\b", re.I)
@@ -203,7 +248,7 @@ ASKED = ["Are these the right people or things, with the face, hair and clothes 
 
 def pick(p, n, i, v, seen, by=""):
     d = page(p, n)
-    q = next((q for r in d["rows"] for q in r["panels"] if q["id"] == i), None)
+    q = next((q for q in panels(d) if q["id"] == i), None)
     f = film.home(p) / "panels" / f"{n}-{i}-v{int(v)}.png"
     if not q or not f.is_file():
         raise No(f"no drawing {f.name}")
@@ -245,55 +290,181 @@ def draw(p, n, only=None, seed=None, extra=False, rest=False, why=""):
     return out
 
 
-def chrome(*a):
+def chrome(*a, scale=1):
     exe = next((b for b in BROWSERS if Path(b).exists()), None) or shutil.which("chrome") or shutil.which("msedge")
     if not exe:
         raise No("no Chrome or Edge found: it sets the words")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
-        r = subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", "--force-device-scale-factor=1", "--allow-file-access-from-files", "--virtual-time-budget=8000", f"--user-data-dir={t}", *a], capture_output=True, timeout=90)
+        r = subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", f"--force-device-scale-factor={scale}", "--allow-file-access-from-files", "--virtual-time-budget=8000", f"--user-data-dir={t}", *a], capture_output=True, timeout=90)
     return r.stdout.decode("utf-8", "replace")
+
+
+def screened(src, out, w, h, focus, t, scale):
+    """Greys become printed dots at the page's own pixels: a tone that is scaled afterwards makes patterns nobody drew. Lines and blacks stay solid."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    im = Image.open(src)
+    clear = im.convert("RGBA").getchannel("A") if "A" in im.getbands() or "transparency" in im.info else None   # a cut-out keeps its edge
+    if clear:   # what lies hidden under the clear part must not darken the edge
+        im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im.convert("RGBA"))
+    im = im.convert("L")
+    k = max(w / im.width, h / im.height)
+    size = (w * scale, max(h * scale, round(im.height * k * scale))) if w / im.width >= h / im.height else (max(w * scale, round(im.width * k * scale)), h * scale)
+    g = np.asarray(im.resize([int(x) for x in size], Image.LANCZOS), np.uint8)
+    dot, steps, o = t.get("dot", 7) * scale, t.get("steps", 5), np.radians(t.get("angle", 45))
+    base = cv2.medianBlur(g, int(max(3, dot)) // 2 * 2 + 1).astype(np.float32) / 255
+    fine = g.astype(np.float32) / 255
+    Y, X = np.mgrid[0:g.shape[0] * 2, 0:g.shape[1] * 2].astype(np.float32) / 2   # twice as fine, then halved: round dots with soft edges
+    s = (np.cos(2 * np.pi * (X * np.cos(o) + Y * np.sin(o)) / dot) + np.cos(2 * np.pi * (Y * np.cos(o) - X * np.sin(o)) / dot)) / 4 + 0.5
+    level = np.sort(s[:400, :400].ravel())
+    dark = np.round((1 - base) * steps) / steps
+    cut = np.interp(1 - dark, np.linspace(0, 1, len(level)), level)   # so many dots that the area is as dark as the grey was
+    ink = s > cv2.resize(cut.astype(np.float32), (g.shape[1] * 2, g.shape[0] * 2), interpolation=cv2.INTER_NEAREST)
+    white = cv2.resize(ink.astype(np.float32), (g.shape[1], g.shape[0]), interpolation=cv2.INTER_AREA)
+    white = 1 - white
+    white[base > 0.93] = 1
+    line = np.clip((base - fine - 0.08) / 0.18, 0, 1)   # darker than what is around it: a drawn line
+    white = np.minimum(white, 1 - line)
+    white[base < 0.12] = 0
+    light = np.clip((fine - base - 0.12) / 0.18, 0, 1)   # rain and shine on black
+    done = Image.fromarray((np.maximum(white, light) * 255).astype(np.uint8))
+    if clear:
+        done.putalpha(clear.resize(done.size, Image.LANCZOS))
+    done.save(out)
+    return out
 
 
 def build(p, n):
     b, d, h = book(p), page(p, n), film.home(p)
     (h / "out").mkdir(exist_ok=True)
-    data, faults = [], []
-    for q, bx in boxes(b, d):
+    data, faults, W, H = [], [], b["width"], tall(b, d)
+    if H * b["scale"] > TALLEST:
+        raise No(f"{n}: {H * b['scale']} pixels high, more than {TALLEST}: split it into two files")
+    for q, bx, poly in shapes(b, d):
+        if any(not isinstance(w.get("text"), str) or not w["text"].strip() for w in q.get("words", [])):
+            raise No(f"{n} {q.get('id')}: a bubble without text")
         f = art(p, n, q)
         if not f:
             faults.append(f"{q['id']}: no art yet, drawn as a box")
-        data.append({"id": q["id"], "box": bx, "src": f.as_uri() if f else None, "focus": q.get("focus", [0.5, 0.5]), "heads": q.get("heads"), "shot": q.get("shot"), "picture": q["picture"],
-                     "words": [{"kind": "speech", "size": 90 if w.get("kind") == "sfx" else 34, **w} for w in q.get("words", [])]})
+        elif b.get("tone") and not b["colour"]:
+            (h / "out" / "tone").mkdir(exist_ok=True)
+            f = screened(f, h / "out" / "tone" / f"{n}-{q['id']}.png", bx[2], bx[3], q.get("focus", [0.5, 0.5]), b["tone"], b["scale"])
+        front = h / q["front"] if q.get("front") else None
+        if front and front.is_file() and b.get("tone") and not b["colour"]:
+            (h / "out" / "tone").mkdir(exist_ok=True)
+            front = screened(front, h / "out" / "tone" / f"{n}-{q['id']}-front.png", bx[2], bx[3], q.get("focus", [0.5, 0.5]), b["tone"], b["scale"])
+        data.append({"id": q["id"], "box": bx, "poly": poly, "src": f.as_uri() if f else None, "front": front.as_uri() if front and front.is_file() else None, "inset": "box" in q, "border": q.get("border", True), "effects": q.get("effects", []),
+                     "focus": q.get("focus", [0.5, 0.5]), "heads": q.get("heads"), "shot": q.get("shot"), "picture": q.get("picture", ""),
+                     "words": [{"kind": "speech", "size": {"sfx": 90, "title": 150}.get(w.get("kind"), 34), **w} for w in q.get("words", [])]})
+    face = lambda x: re.sub(r"[^\w \-]", "", x)
     page_html, png = h / "out" / f"{n}.html", h / "out" / f"{n}.png"
-    page_html.write_text(HTML % {"w": b["width"], "h": b["height"], "font": re.sub(r"[^\w \-]", "", b["font"]), "grey": "" if b["colour"] else "filter:grayscale(1) contrast(1.08)",
-                                 "data": json.dumps({"rtl": b["direction"] == "rtl", "panels": data}, ensure_ascii=False).replace("<", "\\u003c")}, "utf-8")
+    t = Path(__file__).with_name("page.html").read_text("utf-8")
+    for k, v in {"W": W, "H": H, "PAPER": b["paper"], "FONT": f"'{face(b['font'])}'", "GREY": "" if b["colour"] or b.get("tone") else "filter:grayscale(1) contrast(1.08)",
+                 "DATA": json.dumps({"rtl": b["direction"] == "rtl", "fonts": {k: face(v) for k, v in (b.get("fonts") or {}).items()}, "panels": data}, ensure_ascii=False).replace("<", "\\u003c")}.items():   # the words come last: an @ in them stays theirs
+        t = t.replace(f"@{k}@", str(v))
+    page_html.write_text(t, "utf-8")
     m = re.search(r'id="report">(.*?)</script>', chrome("--dump-dom", page_html.as_uri()), re.S)
     if not m:
         raise No(f"{n}: the page did not finish in the browser")
     png.unlink(missing_ok=True)
-    chrome(f"--screenshot={png}", f"--window-size={b['width']},{b['height']}", page_html.as_uri())
+    chrome(f"--screenshot={png}", f"--window-size={W},{H}", page_html.as_uri(), scale=b["scale"])
     if not png.exists():
         raise No(f"{n}: no picture came out")
-    faults += json.loads(unescape(m[1]))
+    said = json.loads(unescape(m[1]))
+    faults += said["faults"]
     save(h / "out" / f"{n}.faults.json", faults)
+    save(h / "out" / f"{n}.place.json", {"width": W, "height": H, "words": said["words"], "panels": [[q["id"], bx] for q, bx, _ in shapes(b, d)]})
     return png, faults
+
+
+def ready(p):
+    """The finished pages, or why they are not."""
+    b, h, fs = book(p), film.home(p), pages(p)
+    pics = [h / "out" / f"{f.stem}.png" for f in fs]
+    if gone := [f.stem for f, x in zip(fs, pics) if not x.exists() or x.stat().st_mtime < max(f.stat().st_mtime, (h / "book.json").stat().st_mtime)]:
+        raise No(f"pages not built, or older than their file or book.json (manga.py page): {', '.join(gone)}")
+    if not pics:
+        raise No("no pages")
+    if open_ := [f"{f.stem} {q['id']}" for f in pages(p) for q in panels(load(f)) if not q.get("art")]:
+        raise No(f"panels nobody picked: {', '.join(open_)}. manga.py pick")
+    if bad := [f"{f.stem}: {x}" for f in fs if (y := h / "out" / f"{f.stem}.faults.json").exists() for x in load(y)]:
+        raise No("faults on the pages: " + "; ".join(bad[:6]))
+    return b, h, fs, pics
+
+
+def slices(p, wide=800, most=1280):
+    """WEBTOON's limits: 800 wide, 1280 high, 2 MB a picture, 100 pictures and 20 MB an episode."""
+    import numpy as np
+    from PIL import Image
+    b, h, fs, pics = ready(p)
+    if b["format"] != "scroll":
+        raise No("book.json has \"format\": \"page\": slices are for a scroll")
+    d = h / "out" / "scroll"
+    d.mkdir(exist_ok=True)
+    for f in d.glob("*.jpg"):
+        f.unlink()
+    out, notes = [], []
+    for f, x in zip(fs, pics):
+        im = Image.open(x).convert("RGB")
+        k = wide / im.width
+        im = im.resize((wide, round(im.height * k)), Image.LANCZOS)
+        a, place = np.asarray(im, np.int16), load(h / "out" / f"{f.stem}.place.json")
+        z = wide / place["width"]
+        blank = (a.max(1) - a.min(1)).max(1) < 12   # rows of one colour: the white between two panels
+        word = np.zeros(im.height, bool)
+        for r in place["words"]:
+            word[max(0, int(r[1] * z) - 4):int(r[3] * z) + 5] = True
+        y, n = 0, 0
+        while y < im.height:
+            e = min(y + most, im.height)
+            if e < im.height:
+                back = range(e, y + most // 3, -1)
+                c = next((i for i in back if blank[i - 1] and blank[i]), None)
+                if c is None:
+                    c = next((i for i in back if not word[i]), None)
+                    if c is None:
+                        raise No(f"{f.stem}: words from {y / z:.0f} to {e / z:.0f}, no place to cut")
+                    notes.append(f"{f.stem}: cut through a picture at {c / z:.0f}, it joins again on the phone")
+                e = c
+            n += 1
+            o = d / f"{f.stem}-{n:02d}.jpg"
+            for q in (92, 85, 75):
+                im.crop((0, y, wide, e)).save(o, quality=q)
+                if o.stat().st_size < 2e6:
+                    break
+            out.append(o)
+            y = e
+    if len(out) > 100 or sum(o.stat().st_size for o in out) > 20e6:
+        notes.append(f"{len(out)} pictures, {sum(o.stat().st_size for o in out) / 1e6:.0f} MB: more than one episode may have (100, 20 MB): split it")
+    return out, notes
+
+
+def reel(p):
+    """The finished pages as a moving vertical reel: panel by panel, as long as its words need."""
+    from PIL import Image
+    b, h, fs, pics = ready(p)
+    if (h / "reel.json").exists():
+        raise No("reel.json exists: change it by hand, or give it another name first")
+    (h / "out" / "reel").mkdir(exist_ok=True)
+    clips = []
+    for f, x in zip(fs, pics):
+        im, place, d = Image.open(x).convert("RGB"), load(h / "out" / f"{f.stem}.place.json"), load(f)
+        k, said = im.width / place["width"], {q["id"]: " ".join(plain(w["text"]) for w in q.get("words", []) if w.get("kind") != "sfx") for q in panels(d)}
+        for i, (px, py, w, hh) in place["panels"]:
+            o = h / "out" / "reel" / f"{f.stem}-{i}.png"
+            im.crop([max(0, round(v * k)) for v in (px, py, px + w, py + hh)]).save(o)
+            clips.append({"shot": f"{f.stem}-{i}", "file": f"out/reel/{o.name}", "seconds": round(min(9.0, 1.6 + 0.38 * len(said[i].split())), 2), "fit": "blur", "move": {"from": [0.5, 0.5, 1], "to": [0.5, 0.5, 1.05]}})
+    save(h / "reel.json", {"size": "768x1344", "clips": clips, "sounds": [], "captions": "none", "open": 0.3, "close": 0.5})
+    return h / "reel.json", sum(c["seconds"] for c in clips)
 
 
 def bind(p):
     from PIL import Image
-    b, h, fs = book(p), film.home(p), pages(p)
-    pics = [h / "out" / f"{f.stem}.png" for f in fs]
-    if gone := [f.stem for f, x in zip(fs, pics) if not x.exists() or x.stat().st_mtime < f.stat().st_mtime]:
-        raise No(f"pages not built or older than their file: {', '.join(gone)}")
-    if not pics:
-        raise No("no pages")
-    if open_ := [f"{f.stem} {q['id']}" for f in pages(p) for r in load(f)["rows"] for q in r["panels"] if not q.get("art")]:
-        raise No(f"panels nobody picked: {', '.join(open_)}. manga.py pick")
-    if bad := [f"{f.stem}: {x}" for f in fs if (y := h / "out" / f"{f.stem}.faults.json").exists() for x in load(y)]:
-        raise No("faults on the pages: " + "; ".join(bad[:6]))
+    b, h, fs, pics = ready(p)
     ims = [Image.open(x).convert("RGB") for x in pics]
     pdf, cbz = h / "out" / f"{p}.pdf", h / "out" / f"{p}.cbz"
-    ims[0].save(pdf, save_all=True, append_images=ims[1:], resolution=b["width"] / 7.17)   # B5 is 7.17 inches wide
+    ims[0].save(pdf, save_all=True, append_images=ims[1:], resolution=b["width"] * b["scale"] / b.get("inches", 7.17))   # B5 is 7.17 inches wide
     from xml.sax.saxutils import escape
     with zipfile.ZipFile(cbz, "w") as z:
         for i, x in enumerate(pics, 1):
@@ -325,6 +496,12 @@ def main(a):
             print(f, *(f" FAULT {x}" for x in bad), sep="\n")
             code = code or int(bool(bad))
         return code
+    elif len(r) == 2 and r[0] == "slices":
+        out, notes = slices(r[1])
+        print(f"{len(out)} pictures: {out[0]} ...", *notes, sep="\n")
+    elif len(r) == 2 and r[0] == "reel":
+        f, sec = reel(r[1])
+        print(f"{f}: {sec:.0f} s. Add music to \"sounds\", then film.py cut {r[1]} reel")
     elif len(r) == 2 and r[0] == "book":
         print(*bind(r[1]), sep="\n")
     else:

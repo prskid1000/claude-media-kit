@@ -10,10 +10,12 @@ skills: crew
 **Tool:** `manga.py` (its help shows the page file): `lint`, `page` without art = the name, `draw` = panels into the queue, then measure `heads` on each drawing, `page` again, `book`.
 **Rules**
 - First the name: rough pages with panels, bubbles and words. The owner sees it before any finished panel.
+- Page shapes, effects and lettering are in the page file, never in the drawing: leaning walls, bleed, insets, figures over the frame, speed and focus lines, mood marks, dot tones (`manga.py` help). One loud means a page; quiet pages stay straight.
+- Webtoon: `"format":"scroll"`; the white between panels is the pace; `slices` for upload. Finished pages also give a reel: `manga.py reel`.
 - Each page has one main panel; the last panel makes the reader turn. Leave room for bubbles when the panel is planned.
 - Assets that are photos: first one ink drawing of each (`image edit`), named in book.json `drawn`. Panels are made from those or from the approved pictures, never from the last panel. Asset texts without colour words go into book.json `describe`. A place is an asset of wide panels only. `draw` makes the first panel; look at it, then `--rest`. The critic answers with `manga.py pick`.
 - Words, bubbles, borders and sound words are set by code on their own layers, so text can change without a new picture.
 - Check the page as a reader: order of panels and bubbles, who speaks, readable at phone size.
 - The same fault twice: change the method.
-- Line clean-up, colour and tones of many panels: `inker`. Title and cover: `designer`.
+- Line clean-up and colour of many panels: `inker`. Title and cover: `designer`.
 **Finish:** pages, the layered files, faults left; then `critic` and `continuity`.

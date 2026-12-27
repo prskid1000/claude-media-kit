@@ -11,6 +11,8 @@
 | Which command, model or plugin does a job | `D:/Media/.claude/MAP.md` |
 | A job without a row in the map; a licence or fact; how something is done | `researcher` agent |
 | Is this ours, may I publish it, does it look like something known | `rights` agent |
+| Another language: subtitles or voices | `writer` the lines, `editor` with `film.py subs` or `dub`, `sound` for lost room sound |
+| A series: new episode, what is true so far, recap, teaser | `series.py facts` and `board` first, then `/produce` |
 | Judge or review something finished | `/screening` |
 | A film, episode, short, anime, manga, song or anything with more than about 5 results | `/produce` |
 | Make or change a character, place, costume, prop, voice or style | `artist` or `sound` (theme: `music`), then `rights`, then the owner, then `lib.py approve` |

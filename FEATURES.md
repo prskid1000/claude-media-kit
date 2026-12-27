@@ -66,6 +66,16 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Captions word by word, sung lines, titles, credits, inside the safe part of a phone picture | `words.py` | new |
 | Colours of all shots alike, looks, grain, glow; music down under speech | `cutting.py` | new |
 | Cuts on the beat, music to an exact length | `beats.py` | new |
+| **Manga, new against manga programs** | | |
+| Leaning, borderless, inset panels, bleed, figures over the frame, joined bubbles, small readings, cover titles | `manga.py` page file | new |
+| Printed dots, speed and focus lines, gloom, mood marks | `manga.py` | new |
+| Webtoon scroll with slices, print size, reel from pages | `manga.py slices`, `reel` | new |
+| **Series, anime, languages** | | |
+| Facts per episode, story threads, season board, breaks between episodes, recap, teaser, joining with intro and end card | `series.py` | new |
+| Drawn faces that talk and blink, loops, depth from layers, animation on twos and threes | `anime.py`, `cutting.py` | new |
+| Nobody jumps over the line between two shots | `sides` in shots, `film.py lint` | new |
+| Subtitles and dubbing in other languages with the same voices | `film.py subs`, `dub` | new |
+| Covers with a phone view, a vertical frame that follows a person | `words.py cover`, `cutting.py follow` | new |
 | **Guard** | | |
 | Protected files, deletes, uploads | guard hook, every delete in a command | have, repaired |
 | Work kept before it is overwritten (wip snapshots) | `care.py old`, every 10 minutes | new |

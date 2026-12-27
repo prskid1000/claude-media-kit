@@ -123,6 +123,17 @@ class T(unittest.TestCase):
         self.assertLess(abs(o[70:130, 70:130].mean((0, 1)) - [95, 25, 40]).max(), 5)
         self.assertEqual(abs(o - np.asarray(Image.open(self.d / "a.png")).astype(int))[:30].max(), 0)
 
+    def test_mask_words(self):
+        self.assertEqual([media.sam3_words(*a) for a in (("person", 1), ("person", 20), ("cup, ,plate", 1))], ["person", "person:20", "cup:1, plate:1"])
+
+    def test_a_mask_by_place(self):
+        from PIL import Image
+        Image.new("RGB", (200, 100)).save(self.d / "p.png"); go = lambda *a: media.main(["image", "mask", str(self.d / "p.png"), *a, "--out", str(self.d / "q")])
+        with contextlib.redirect_stdout(io.StringIO()): go("--size", "40x20", "--at", "100,50", "--grow", "5")
+        self.assertEqual(Image.open(self.d / "q.png").convert("L").getbbox(), (95, 45, 145, 75))
+        for bad in (("--size", "40x20"), ("--at", "1,1"), ("--size", "40x20", "--at", "1,1", "--what", "cup")):
+            with self.assertRaises(SystemExit): go(*bad)
+
     def test_hindi(self):
         self.assertEqual(look.words("कल से ये दुकान बंद।"), ["कल", "से", "ये", "दुकान", "बंद"])
         self.assertEqual(look.compare("चाय तेज़ हूँ", "चाय तेज हूं")[0], 0.0)

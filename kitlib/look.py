@@ -1,5 +1,6 @@
 """look: judge a result without watching or hearing it. Prints only what is wrong; numbers go to <file>.look.json, pictures beside the file.
-Usage: python -X utf8 look.py check F [--script "words that must be said"] [--size WxH] [--seconds N] [--silent] [--holds] [--cuts 2.5,4.0] [--dark 0-0.5] [--words 0.7-0.95] [--kind music|speech|film|raw]
+Usage: python -X utf8 look.py check F [--script "words that must be said"] [--size WxH] [--seconds N] [--silent] [--holds] [--cuts 2.5,4.0] [--dark 0-0.5] [--words 0.7-0.95] [--joined] [--kind music|speech|film|raw]
+           --joined: made of finished parts that were checked before: black, still and cut places are not judged again
        python -X utf8 look.py sheet F [--from s --to s] [--every fps]    16 frames with times (or one sound picture)
        python -X utf8 look.py board A.png B.png ... [--out F.png]        up to 16 pictures side by side with names, no GPU needed
        python -X utf8 look.py close F --at s                             8 frames a second around a doubtful moment
@@ -112,10 +113,10 @@ def picture_checks(f, p, o, say, num):
     log = ff("-i", f, "-an", "-vf", "blackdetect=d=0.1:pix_th=0.08,freezedetect=n=-60dB:d=0.25,scdet=t=10", "-f", "null", "-")
     dark = [tuple(float(x) for x in s.split("-")) for s in (o.dark or "").split(",") if s]   # planned: a fade, a soft change, a black card
     for a, b in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", log):
-        if any(x - 0.1 <= float(a) and float(b) <= y + 0.1 for x, y in dark):
+        if o.joined or any(x - 0.1 <= float(a) and float(b) <= y + 0.1 for x, y in dark):
             continue
         say("HARD", f"black picture {float(a):.2f}-{float(b):.2f}s")
-    for a, d in zip(re.findall(r"freeze_start: ([\d.]+)", log), re.findall(r"freeze_duration: ([\d.]+)", log) + ["to the end"] * 9):
+    for a, d in zip(re.findall(r"freeze_start: ([\d.]+)", log), re.findall(r"freeze_duration: ([\d.]+)", log) + ["to the end"] * 9) if not o.joined else []:
         say("FLAG" if o.holds else "HARD", f"frozen picture from {float(a):.2f}s for {d if d[0] == 't' else f'{float(d):.2f}s'}")
     plan = [float(x) for x in o.cuts.split(",")] if o.cuts else []
     cuts = [float(t) for s, t in re.findall(r"lavfi\.scd\.score: ([\d.]+), lavfi\.scd\.time: ([\d.]+)", log)]
@@ -129,7 +130,7 @@ def picture_checks(f, p, o, say, num):
         if i in flash or i - 1 in flash:
             cuts.remove(t)
     num["cuts"] = cuts
-    for t in cuts:
+    for t in cuts if not o.joined else []:
         if not any(abs(t - x) < 0.15 for x in plan) and not any(x - 0.1 <= t <= y + 0.1 for x, y in dark):
             say("FLAG", f"cut at {t:.2f}s that was not planned")
     for x in plan:
@@ -214,6 +215,8 @@ def check(o):
             say("HARD", f"length {p['seconds']:.2f}s, wanted {o.seconds:.2f}s")
         if p["video"]:
             picture_checks(f, p, o, say, num)
+        if o.joined:
+            skipped.append("black, still and cut places inside the parts: judged when each part was cut")
         if num.get("pops", 0) > 4:
             skipped.append("things that flash in (too much fast movement): step through it")
         d = [float(p[k].get("duration", 0) or 0) for k in ("video", "audio") if p[k]]
@@ -357,6 +360,7 @@ def main(a):
         p.add_argument(n, dest=d, type=float)
     p.add_argument("--silent", action="store_true")
     p.add_argument("--holds", action="store_true")
+    p.add_argument("--joined", action="store_true")
     if not a:
         print(__doc__)
         return 2

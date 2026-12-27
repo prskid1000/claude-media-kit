@@ -1,0 +1,130 @@
+<!doctype html><meta charset="utf-8"><style>
+@page{size:@W@px @H@px;margin:0}html,body{margin:0;background:@PAPER@}
+#pg{position:relative;width:@W@px;height:@H@px;overflow:hidden;background:@PAPER@}
+.p{position:absolute;overflow:hidden;background:#eee}.p.free{background:none}.p img{position:absolute;max-width:none;@GREY@}
+.front{position:absolute;max-width:none;@GREY@}
+.p .no{position:absolute;left:12px;right:12px;bottom:12px;font:24px 'Segoe UI';color:#555}
+svg{position:absolute;left:0;top:0}
+.t{position:absolute;text-align:center;line-height:1.28;color:#111;font-weight:600;font-family:@FONT@,'Nirmala UI','Comic Sans MS',sans-serif;text-wrap:balance}
+.sfx,.title{font-weight:900;line-height:1.05;white-space:nowrap;-webkit-text-stroke:10px #fff;paint-order:stroke fill}
+.light{color:#fff;-webkit-text-stroke-color:#111}.narration.dark{color:#fff}rt{font-size:.5em}
+</style>
+<div id="pg"></div><script type="application/json" id="d">@DATA@</script><script>
+onload = async () => {
+const D = JSON.parse(document.getElementById('d').textContent), pg = document.getElementById('pg'), W = @W@, H = @H@, bad = [], all = [], NS = 'http://www.w3.org/2000/svg';
+const hit = (a, b, m = 0) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m, mid = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const layer = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', W); s.setAttribute('height', H); return s };
+const draw = (svg, d, o) => { const k = document.createElementNS(NS, 'path'); k.setAttribute('d', d); for (const [a, v] of Object.entries(o)) k.setAttribute(a, v); svg.append(k); return k };
+const inside = (q, X, Y) => { let on = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [a, b] = q[i], [c, d] = q[j]; if ((b > Y) != (d > Y) && X < (c - a) * (Y - b) / (d - b) + a) on = !on } return on };
+const rnd = s => () => { s = Math.imul(s ^ s >>> 15, 1 | s); s = s + Math.imul(s ^ s >>> 7, 61 | s) ^ s; return ((s ^ s >>> 14) >>> 0) / 4294967296 };   // the same page looks the same every time
+await document.fonts.ready;
+
+// ---- drawings, lines over them, borders
+const fx = layer(), lines = layer(), fronts = [];
+for (const [n, p] of D.panels.entries()) {
+  const e = document.createElement('div'), [x, y, w, h] = p.box; e.className = 'p' + (p.border === false ? ' free' : '');
+  e.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;clip-path:polygon(${p.poly.map(([a, b]) => `${a - x}px ${b - y}px`).join(',')});z-index:${2 * n + 1}`;
+  pg.append(e); p.hd = {}; let s = null;
+  if (p.src) {
+    const i = new Image();
+    try {
+      await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = p.src });
+      const k = Math.max(w / i.naturalWidth, h / i.naturalHeight), iw = i.naturalWidth * k, ih = i.naturalHeight * k, ox = (w - iw) * p.focus[0], oy = (h - ih) * p.focus[1];
+      i.style.cssText = `left:${ox}px;top:${oy}px;width:${iw}px;height:${ih}px`; e.append(i); s = [ox, oy, iw, ih];
+      if (p.front) { const f = new Image(); await new Promise((ok, no) => { f.onload = ok; f.onerror = no; f.src = p.front });
+        if (Math.abs(f.naturalWidth / f.naturalHeight / (i.naturalWidth / i.naturalHeight) - 1) > .01) bad.push(`${p.id}: the cut-out has another shape than the art`);
+        f.className = 'front'; f.style.cssText = `left:${x + ox}px;top:${y + oy}px;width:${iw}px;height:${ih}px;z-index:${2 * D.panels.length + 5}`; fronts.push(f) }
+    } catch (_) { bad.push(`${p.id}: the art or its cut-out cannot be read`) }
+  } else { const n = document.createElement('div'); n.className = 'no'; n.textContent = `${p.id} ${p.shot || ''}: ${p.picture}`; e.append(n) }
+  if (s) for (const [k, b] of Object.entries(p.heads || {})) p.hd[k] = [x + s[0] + b[0] * s[2], y + s[1] + b[1] * s[3], x + s[0] + b[2] * s[2], y + s[1] + b[3] * s[3]];
+  const own = layer(), clip = document.createElementNS(NS, 'clipPath'), path = 'M' + p.poly.map(q => q.join(' ')).join('L') + 'Z', R = Math.hypot(w, h);
+  clip.id = 'c' + n; draw(clip, path, {}); own.append(clip); own.style.zIndex = 2 * n + 2;
+  const g = document.createElementNS(NS, 'g'); g.setAttribute('clip-path', `url(#c${n})`); own.append(g); const G = { append: k => g.append(k) };
+  for (const [m, q] of (p.effects || []).entries()) {
+    const r = rnd(n * 97 + m * 13 + 7), much = q.amount ?? .5, ink = q.white ? '#fff' : '#111', at = q.at || [.5, .45], c = [x + at[0] * w, y + at[1] * h];
+    if (q.kind == 'focus') {   // lines that point at one thing; the middle stays free
+      const free = (q.clear ?? .42) * Math.min(w, h), N = Math.round(60 + 160 * much);
+      for (let i = 0; i < N; i++) { const o = 2 * Math.PI * (i + r()) / N, in_ = free * (1 + .5 * r()), t = (.002 + .007 * r()) * (1 + much); draw(G, `M${c[0] + in_ * Math.cos(o)} ${c[1] + in_ * .8 * Math.sin(o)}L${c[0] + R * Math.cos(o - t)} ${c[1] + R * Math.sin(o - t)}L${c[0] + R * Math.cos(o + t)} ${c[1] + R * Math.sin(o + t)}Z`, { fill: ink }) }
+    } else if (q.kind == 'speed') {   // lines along a movement
+      const o = (q.angle || 0) * Math.PI / 180, u = [Math.cos(o), Math.sin(o)], v = [-u[1], u[0]], N = Math.round(20 + 90 * much), M = [x + w / 2, y + h / 2];
+      for (let i = 0; i < N; i++) { const a = (r() - .5) * R, b = (r() - .5) * R * .9, l = R * (.15 + .45 * r()), t = 1 + 3.5 * r() * (1 + much), P = (k, z) => `${M[0] + u[0] * k + v[0] * (a + z)} ${M[1] + u[1] * k + v[1] * (a + z)}`;
+        if (q.clear && Math.abs(a) < q.clear * Math.min(w, h) / 2) continue; draw(G, `M${P(b - l, 0)}L${P(b, -t)}L${P(b + l, 0)}L${P(b, t)}Z`, { fill: ink }) }
+    } else if (q.kind == 'dark' || q.kind == 'light') {   // black or white that comes in from a side: gloom, morning
+      const id = `g${n}_${m}`, gr = document.createElementNS(NS, 'linearGradient'), side = { top: [0, 0, 0, 1], bottom: [0, 1, 0, 0], left: [0, 0, 1, 0], right: [1, 0, 0, 0] }[q.from] || [0, 0, 0, 1]; gr.id = id;
+      ['x1', 'y1', 'x2', 'y2'].forEach((k, i) => gr.setAttribute(k, side[i])); const ink = q.kind == 'dark' ? '#111' : '#fff';
+      for (const [k, z] of [[0, 1], [Math.min(.95, .2 + .6 * much), 0]]) { const t = document.createElementNS(NS, 'stop'); t.setAttribute('offset', k); t.setAttribute('stop-color', ink); t.setAttribute('stop-opacity', z); gr.append(t) }
+      own.append(gr); draw(G, path, { fill: `url(#${id})` });
+    } else {   // small marks of a mood, placed like words
+      const z = (q.size ?? .12) * Math.min(w, h), [a, b] = c, o = { fill: 'none', stroke: '#111', 'stroke-width': Math.max(4, z / 11), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, P = (X, Y) => `${a + X * z} ${b + Y * z}`;
+      const M = { sweat: [`M${P(0, -.6)}C${P(.5, .1)} ${P(.4, .6)} ${P(0, .6)}C${P(-.4, .6)} ${P(-.5, .1)} ${P(0, -.6)}Z`, '#fff'], anger: [`M${P(-.15, -.6)}Q${P(-.12, -.12)} ${P(-.6, -.15)}M${P(.15, -.6)}Q${P(.12, -.12)} ${P(.6, -.15)}M${P(-.15, .6)}Q${P(-.12, .12)} ${P(-.6, .15)}M${P(.15, .6)}Q${P(.12, .12)} ${P(.6, .15)}`, 'none'],
+        spark: [`M${P(0, -.7)}Q${P(.08, -.08)} ${P(.7, 0)}Q${P(.08, .08)} ${P(0, .7)}Q${P(-.08, .08)} ${P(-.7, 0)}Q${P(-.08, -.08)} ${P(0, -.7)}Z`, '#fff'], heart: [`M${P(0, .55)}C${P(-.9, -.1)} ${P(-.45, -.75)} ${P(0, -.25)}C${P(.45, -.75)} ${P(.9, -.1)} ${P(0, .55)}Z`, '#fff'],
+        shock: [`M${P(-.5, -.35)}L${P(-.15, .1)}M${P(0, -.6)}L${P(0, 0)}M${P(.5, -.35)}L${P(.15, .1)}`, 'none'], gloom: [[-.6, -.3, 0, .3, .6].map((X, i) => `M${P(X, -.6)}L${P(X, .2 + .3 * (i % 2))}`).join(''), 'none'], sigh: [`M${P(-.6, 0)}C${P(-.5, -.45)} ${P(-.1, -.45)} ${P(0, -.15)}C${P(.3, -.5)} ${P(.7, -.1)} ${P(.45, .15)}C${P(.4, .5)} ${P(-.5, .5)} ${P(-.6, 0)}Z`, '#fff'] }[q.kind];
+      if (M) { draw(G, M[0], { ...o, stroke: '#fff', 'stroke-width': 2.6 * o['stroke-width'] }); draw(G, M[0], { ...o, fill: M[1] }) }   // the white edge keeps it readable on black
+    }
+  }
+  if (p.border !== false) { draw(own, path, { fill: 'none', stroke: '#fff', 'stroke-width': p.inset ? 16 : 0 }); draw(own, path, { fill: 'none', stroke: '#111', 'stroke-width': 5, 'stroke-linejoin': 'miter' }) }
+  pg.append(own);
+}
+const top = 2 * D.panels.length + 10; fronts.forEach(f => pg.append(f));
+const svg = layer(); svg.style.zIndex = top; pg.append(svg);
+
+// ---- words
+const fill = (t, text) => { for (const part of text.split(/(\{[^{}\/]+\/[^{}]+\})/)) { const m = part.match(/^\{([^{}\/]+)\/([^{}]+)\}$/); if (!m) { t.append(part); continue } const r = document.createElement('ruby'), s = document.createElement('rt'); s.textContent = m[2]; r.append(m[1], s); t.append(r) } };
+for (const [n, p] of D.panels.entries()) {
+  const [x, y, w, h] = p.box, heads = Object.values(p.hd), count = p.words.length, fixed = []; let last = null, prev = null;
+  const over = D.panels.filter((o, i) => i > n && o.inset).map(o => [o.box[0], o.box[1], o.box[0] + o.box[2], o.box[1] + o.box[3]]), room = r => [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]]].every(c => inside(p.poly, ...c)) && !over.some(o => hit(r, o, 6));
+  const made = p.words.map(q => {
+    const t = document.createElement('div'), box = q.kind == 'narration', fx = q.kind == 'sfx' || q.kind == 'title', name = `${p.id} "${q.text.slice(0, 18)}"`;
+    t.className = `t ${q.kind}${q.white ? ' light' : ''}${q.dark ? ' dark' : ''}`; fill(t, q.text); t.style.fontSize = q.size + 'px'; t.style.zIndex = q.behind ? 2 * D.panels.length + 4 : top + 1; if (D.fonts[q.kind]) t.style.fontFamily = `'${D.fonts[q.kind]}','Nirmala UI',sans-serif`; pg.append(t);
+    let tw = 0, th = 0, best = null;
+    if (!fx) for (let m = q.size * 3; m <= w * .8; m += q.size / 2) { t.style.width = 'max-content'; t.style.maxWidth = m + 'px'; const r = t.getBoundingClientRect(), want = box ? 3 : 1.7, c = Math.abs(Math.log(r.width / r.height / want)) + (t.scrollWidth > r.width + 1 ? 9 : 0); if (!best || c < best[0]) best = [c, m] }
+    if (best) t.style.maxWidth = best[1] + 'px'; ({ width: tw, height: th } = t.getBoundingClientRect());
+    const big = q.kind == 'shout' ? 1.2 : 1, a = fx ? tw / 2 : box ? tw / 2 + 16 : (tw * .66 + 8) * big, b = fx ? th / 2 : box ? th / 2 + 10 : (th * .72 + 8) * big, at = (cx, cy) => [cx - a, cy - b, cx + a, cy + b], c = q.at && [x + q.at[0] * w, y + q.at[1] * h];
+    if (c) fixed.push(at(...c)); return { t, box, fx, name, tw, th, a, b, at, c } });
+  p.words.forEach((q, j) => {
+    let { t, box, fx, name, tw, th, a, b, at, c } = made[j]; const joined = q.join && prev;
+    if (!c) {
+      let best = 1e9;
+      for (let u = 0; u <= 14; u++) for (let v = 0; v <= 14; v++) {
+        const cx = x + a + 14 + (w - 2 * a - 28) * u / 14, cy = y + b + 14 + (h - 2 * b - 28) * v / 14, r = at(cx, cy);
+        if (2 * a + 28 > w || 2 * b + 28 > h || r[0] < 20 || r[1] < 20 || r[2] > W - 20 || r[3] > H - 20 || !room(r) || heads.some(g => hit(r, g, 8)) || all.some(g => !(joined && g === prev.rec) && hit(r, g.r, 6)) || fixed.some(g => hit(r, g, 6))) continue;
+        if (joined && hit(r, prev.rec.r, -Math.min(b, prev.b) * .5)) continue;
+        if (last && cy < last[1] - 10) continue;
+        const side = count > 1 ? j / (count - 1) : 0, wx = D.rtl ? 1 - side : side, g = p.hd[q.who];
+        let z = Math.abs((cx - x) / w - wx) * .6 + (cy - y) / h * .7 + (g ? far([cx, cy], mid(g)) / w * .6 : 0);
+        if (box) z = (cx - x) / w + (cy - y) / h * 2; else if (g && heads.some(o => o !== g && far([cx, cy], mid(o)) < far([cx, cy], mid(g)) * .8)) z += 5;
+        if (joined) z += 3 * far([cx, cy], prev.c) / w;
+        if (z < best) { best = z; c = [cx, cy] }
+      }
+      if (!c) { bad.push(`${name}: no free place, shorten it or crop the panel wider`); c = [x + w / 2, y + b + 14] }
+    }
+    const r = at(...c), g = p.hd[q.who]; t.style.left = c[0] - tw / 2 + 'px'; t.style.top = c[1] - th / 2 + 'px'; if (q.turn) t.style.rotate = q.turn + 'deg';
+    if (r[0] < 20 || r[1] < 20 || r[2] > W - 20 || r[3] > H - 20) bad.push(`${name}: leaves the page`);
+    if (!fx) for (const [k, z] of Object.entries(p.hd)) if (hit(r, z)) bad.push(`${name}: covers the head of ${k}`);
+    for (const z of all) if (hit(r, z.r) && !(joined && z === prev.rec)) bad.push(`${name}: lies over ${z.name}`);
+    if (over.some(o => hit(r, o))) bad.push(`${name}: lies under a panel laid on top`);
+    if (!fx && last && c[1] < last[1] - b) bad.push(`${name}: stands above the words that come before it`);
+    if (!fx && !box && g && heads.some(z => z !== g && far(c, mid(z)) < far(c, mid(g)) * .8)) bad.push(`${name}: is nearer to another person than to ${q.who}`);
+    if (!fx && !box && p.src && q.who && !g && !q.off && !joined) bad.push(`${name}: no head measured for ${q.who}, so no tail`);
+    if (joined && far(c, prev.c) > 1.6 * (Math.max(a, prev.a) + Math.max(b, prev.b))) bad.push(`${name}: too far from the bubble it is joined to`);
+    const rec = { r, name }; all.push(rec); if (!fx) last = c; if (fx) return;
+    let body = '', tail = '';
+    if (box) body = `M${r[0]} ${r[1]}H${r[2]}V${r[3]}H${r[0]}Z`;
+    else {
+      const N = q.kind == 'shout' ? 28 : 72, pt = [];
+      for (let i = 0; i < N; i++) { const o = 2 * Math.PI * i / N, k = q.kind == 'shout' ? (i % 2 ? .83 : 1) : q.kind == 'thought' ? 1 + .05 * Math.abs(Math.sin(o * 6)) : 1; pt.push(`${c[0] + a * k * Math.cos(o)} ${c[1] + b * k * Math.sin(o)}`) } body = 'M' + pt.join('L') + 'Z';
+      if (joined) { const o = Math.atan2(c[1] - prev.c[1], c[0] - prev.c[0]), n = [-Math.sin(o) * 26, Math.cos(o) * 26]; tail = `M${prev.c[0] + n[0]} ${prev.c[1] + n[1]}L${c[0] + n[0]} ${c[1] + n[1]}L${c[0] - n[0]} ${c[1] - n[1]}L${prev.c[0] - n[0]} ${prev.c[1] - n[1]}Z` }   // a neck between two bubbles of one speaker
+      else if (g && !q.off) {
+        const m = [(g[0] + g[2]) / 2, g[1] + (g[3] - g[1]) * .75], o = Math.atan2((m[1] - c[1]) / b, (m[0] - c[0]) / a), e0 = [c[0] + a * Math.cos(o), c[1] + b * Math.sin(o)], len = far(e0, m), tipAt = z => [e0[0] + (m[0] - e0[0]) * z, e0[1] + (m[1] - e0[1]) * z];
+        let z = Math.min(.55 * len, Math.max(130, .4 * len)) / len; while (z > .05 && hit([...tipAt(z), ...tipAt(z)], g, 6)) z -= .02; const tip = tipAt(z);
+        if (q.kind == 'thought') tail = [.35, .75].map((k, i) => { const s = 11 - i * 4, X = e0[0] + (tip[0] - e0[0]) * k, Y = e0[1] + (tip[1] - e0[1]) * k; return `M${X - s} ${Y}a${s} ${s} 0 1 0 ${2 * s} 0a${s} ${s} 0 1 0 ${-2 * s} 0Z` }).join('');
+        else { const f = k => `${c[0] + a * .97 * Math.cos(o + k)} ${c[1] + b * .97 * Math.sin(o + k)}`; tail = `M${f(-.17)}L${tip[0]} ${tip[1]}L${f(.17)}Z` }
+      }
+    }
+    const ink = { stroke: '#111', 'stroke-width': 8, 'stroke-linejoin': 'round' }, paper = q.dark ? '#111' : '#fff'; if (q.kind == 'whisper') ink['stroke-dasharray'] = '14 9';
+    const under = joined ? prev.first : svg.childNodes.length, outline = [tail, body].filter(Boolean).map(d => draw(svg, d, { fill: paper, ...ink }));
+    if (joined) outline.forEach(k => svg.insertBefore(k, svg.childNodes[under]));   // both outlines first, then both fills: one shape
+    [tail, body].filter(Boolean).forEach(d => draw(svg, d, { fill: paper })); prev = { c, a, b, rec, first: under };
+  });
+}
+const o = document.createElement('script'); o.type = 'text/plain'; o.id = 'report'; o.textContent = JSON.stringify({ faults: bad, words: all.map(z => z.r) }); document.body.append(o) }</script>

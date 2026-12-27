@@ -9,9 +9,13 @@ Usage: python -X utf8 film.py lint <project>                  faults in the shot
        python -X utf8 film.py start <project>                 writes edit.json from the shots and their picked takes (never overwrites one)
        python -X utf8 film.py cut <project> [<name>]          edit.json (or <name>.json, such as a reel) -> out/<project>-vN.mp4, checked; captions beside it
        python -X utf8 film.py animatic <project>              the film before its clips exist: pictures or grey cards for each shot's real length, with the spoken lines. No GPU. Judge the story and the lengths here
+       python -X utf8 film.py subs <project> <language> [<name>]     captions in another language at the same times: <film>.<language>.srt. First write lines/<language>.json: {"L1":"...", ...}, one text for each line id
+       python -X utf8 film.py dub <project> <language> [<name>]      the same lines spoken in that language by the same voices: puts missing recordings into the queue; when all are there it writes <name>-<language>.json for film.py cut
 shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},"action","camera","sound","look",
    "line":{"id":"L1","who":"character/x","text","language","how","file":"sound/L1.flac","at":1.0},"still":"stills/s01.png","from":0.4,"questions":[],"before":{},"after":{},"take":null,
    "words":{"place/y":"..."},"pictures":{"character/x":["front"]},"faces":false}
+   sides: {"x":"left","y":"right"} where each person stands in the picture: lint finds a jump over the line inside one place; "cross" says why it is right
+   thread, spoiler: for a series (series.py)
    words: other text for an asset in this shot; pictures: which of its files the model gets; faces false: a close-up of a hand or thing
    assets: pinned in the project; "still" is the first frame; "end": a picture of the last frame, for a shot whose point is how it ends (a hand that closes, a door that shuts), or false when the end does not matter; "at" and "from" are seconds in the take.
 For go: "first": what the first frame shows, in full; with "first_from": a finished picture, only what changes in it (steadier). "then": what is different in the last frame. "line": {..., "voice": "sound/x-sample.flac", "voice_text": "its words"}.
@@ -239,6 +243,11 @@ def script_has(p, text):
     return not f.is_file() or f" {plain(text)} " in f" {plain(f.read_text('utf-8'))} "
 
 
+def same_place(a, b):
+    at = lambda s: {x for x in s.get("assets", []) if x.startswith("place/")} or {s.get("scene")}
+    return bool(at(a) & at(b) - {None})
+
+
 def lint(p):
     out, ss = [], shots(p)
     if not ss:
@@ -286,7 +295,12 @@ def lint(p):
         for k, w in (("still", "first"), ("end", "then")):
             if s.get(k) and not (home(p) / s[k]).is_file() and not soon(home(p) / s[k]):
                 out.append(f"{i}: no {k} {s[k]}" + ("" if s.get(w) else f": give \"{w}\" (what it shows) and go makes it"))
+    stood = {}   # who was last seen on which side, as long as the film stays in one place; a detail between two shots does not make the viewer forget
     for a, b in zip(ss, ss[1:]):
+        stood = {**stood, **{who: (side, a.get("id")) for who, side in (a.get("sides") or {}).items()}} if same_place(a, b) else {}
+        for who, side in (b.get("sides") or {}).items():
+            if who in stood and stood[who][0] != side and not b.get("cross"):
+                out.append(f"{stood[who][1]} -> {b.get('id')}: {who} jumps from {stood[who][0]} to {side} of the picture: turn the camera's place, or \"cross\": \"<why it is right>\"")
         for k, v in (a.get("after") or {}).items():
             if k in (b.get("before") or {}) and b["before"][k] != v and k not in str(b["before"].get("handover", "")).lower():
                 out.append(f"{a.get('id')} -> {b.get('id')}: {k} is '{v}', then '{b['before'][k]}'")
@@ -498,9 +512,118 @@ def cut(p, name="edit"):
     zone = 1 - (e.get("caption_up") or (0.35 if (lambda a, b: int(b) > int(a))(*e["size"].split("x")) else 0.1))
     held = any(c.get("card") or cutting.is_still(c) for c in e["clips"])
     r = subprocess.run([sys.executable, "-X", "utf8", str(Path(__file__).with_name("look.py")), "check", str(out), "--kind", "film", "--seconds", f"{total:g}", "--cuts", ",".join(f"{c:g}" for c in hard) or "0",
-                        *(["--dark", ",".join(f"{a:g}-{b:g}" for a, b in dark)] if dark else []), *(["--holds"] if held else []), *(["--silent"] if name == "animatic" and still and not said else []), *(["--words", f"{max(0.0, zone - 0.2):.2f}-{min(1.0, zone + 0.04):.2f}"] if mode in words.STYLES and said else []), *(["--script", " ".join(x[2] for x in said)] if said and name != "animatic" else [])], capture_output=True, text=True, encoding="utf-8")
+                        *(["--dark", ",".join(f"{a:g}-{b:g}" for a, b in dark)] if dark else []), *(["--holds"] if held else []), *(["--joined"] if e.get("joined") else []), *(["--silent"] if name == "animatic" and still and not said else []), *(["--words", f"{max(0.0, zone - 0.2):.2f}-{min(1.0, zone + 0.04):.2f}"] if mode in words.STYLES and said else []), *(["--script", " ".join(x[2] for x in said)] if said and name != "animatic" else [])], capture_output=True, text=True, encoding="utf-8")
+    x = out.with_name(out.name + ".look.json")
+    save(out.with_name(out.name + ".cut.json"), {"found": load(x).get("found", []) if x.is_file() else [["HARD", "the check did not finish"]], "bytes": out.stat().st_size})   # what this check knew: a later plain check does not know which black was planned
     at = cutting.starts(e)[0][1:] + [total]
     return out, "".join(x + "\n" for x in notes) + r.stdout + r.stderr + looks(h, e, [x[:3] for x in said], at)
+
+
+def tongue(p, lang, name):
+    """(edit file, {line id: (its shot's line, new words)}) for another language."""
+    h, f = home(p), home(p) / "lines" / f"{lang}.json"
+    if not re.fullmatch(r"[a-z]{2,3}", lang):
+        raise No("the language as two or three letters: en, hi, bn, ja")
+    if not (h / f"{name}.json").is_file():
+        raise No(f"no {name}.json: film.py start")
+    if bad := [s.get("id") for s in shots(p) if (l := s.get("line")) and not (l.get("id") and l.get("file"))]:
+        raise No(f"{bad[0]}: its line has no \"id\" or no \"file\"")
+    ls = {l["id"]: l for s in shots(p) if (l := s.get("line"))}
+    if not ls:
+        raise No("nobody speaks in this film")
+    if not f.is_file():
+        raise No(f"write lines/{lang}.json first: " + json.dumps({i: l["text"] for i, l in ls.items()}, ensure_ascii=False))
+    new = load(f)
+    if not isinstance(new, dict):
+        raise No(f"lines/{lang}.json is written {{\"L1\": \"words\", ...}}")
+    if gone := [i for i in ls if not isinstance(new.get(i), str) or not new[i].strip()]:
+        raise No(f"lines/{lang}.json has no text for {', '.join(gone)}")
+    if odd := [i for i in new if i not in ls]:
+        raise No(f"lines/{lang}.json: no line {', '.join(odd)} in the shots")
+    return load(h / f"{name}.json"), {i: (l, new[i].strip()) for i, l in ls.items()}
+
+
+def whose(ls, h, x):
+    """The line id of one spoken part: by its recording, else by its words."""
+    return next((i for i, (l, _) in ls.items() if x[3] and Path(x[3]).resolve() == (h / l["file"]).resolve()), None) or next((i for i, (l, _) in ls.items() if x[6] == l["text"]), None)
+
+
+def sentences(ls, h, e):
+    """[(spoken part, line id)], a sentence that runs on over a cut as one part."""
+    out, heard = [], {}
+    for x in cutting.spoken(h, e):
+        a, b = ((t - x[4]) * x[5] for t in x[:2])   # which seconds of the recording this part plays
+        i = whose(ls, h, x)
+        if not i:
+            raise No(f"'{x[2]}' belongs to no line of a shot")
+        old = next((k for k in range(len(out) - 1, -1, -1) if out[k][1] == i), None)
+        if old is not None and x[2] != x[6] and out[old][0][2] != x[6] and x[0] - out[old][0][1] < 3 and a > heard[i] - 0.2:   # the next part of the same line, not the same part again
+            y = out[old][0]
+            out[old] = ((y[0], max(x[1], y[1]), f"{y[2]} {x[2]}", *y[3:]), i)
+        else:
+            out.append((x, i))
+        heard[i] = b
+    return out
+
+
+def subs(p, lang, name="edit"):
+    e, ls = tongue(p, lang, name)
+    h, out = home(p), []
+    for x, i in sentences(ls, h, e):
+        t = ls[i][1]
+        need = len(t) / 17   # signs a second an eye can follow
+        out.append((x[0], max(x[1], x[0] + 1.0), t, need))
+    notes = []
+    for k, (a, b, t, need) in enumerate(out):
+        room = (out[k + 1][0] if k + 1 < len(out) else cutting.starts(e)[1]) - a - 0.05
+        b = min(a + max(b - a, need), a + room)
+        if b - a < need * 0.85:
+            notes.append(f"'{t}' needs {need:.1f} s to read and has {b - a:.1f}: shorter words")
+        out[k] = (a, b, t)
+    tag = p if name == "edit" else f"{p}-{name}"
+    (h / "out").mkdir(exist_ok=True)
+    f = h / "out" / f"{tag}.{lang}.srt"
+    f.write_text("\n".join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{t}\n" for i, (a, b, t) in enumerate(out, 1)), "utf-8")
+    return f, notes
+
+
+def dub(p, lang, name="edit", extra=False, why=""):
+    e, ls = tongue(p, lang, name)
+    h, jobs = home(p), []
+    parts = sentences(ls, h, e)
+    to = {i: h / "sound" / f"{i}.{lang}.flac" for _, i in parts}
+    todo = [i for i, f in to.items() if not f.is_file() and not soon(f)]
+    if bare_ := [i for i in todo if not ls[i][0].get("voice")]:
+        raise No(f"{', '.join(bare_)}: the line has no \"voice\" sample to speak with")
+    for i in todo:
+        l, t = ls[i]
+        jobs.append(render.add(["media.py", "voice", "clone", "--ref", str(h / l["voice"]), *(["--ref-text", l["voice_text"]] if l.get("voice_text") else []), "--text", t, "--out", str(to[i].with_suffix("")), "--wait", "1800"], p, f"{i}.{lang}", extra=extra, why=why, step="line"))
+    if any(not f.is_file() for f in to.values()):
+        return None, [f"{len(jobs)} recordings in the queue: render.py start, then film.py dub {p} {lang}" + ("" if name == "edit" else f" {name}") + " again"]
+    notes, sounds = [], [s for s in e.get("sounds") or [] if not s.get("text")]
+    ends = [x[0] for x, _ in parts][1:] + [cutting.starts(e)[1]]
+    for (x, i), nxt in zip(parts, ends):
+        sec, room = media.probe(to[i])["seconds"], nxt - x[0] - 0.1
+        f = to[i]
+        if sec > room:
+            k = sec / max(room, 0.1)
+            if k > 1.15:
+                raise No(f"{i}: the {lang} line takes {sec:.1f} s and has {room:.1f}: shorter words in lines/{lang}.json, remove {f.name} from sound/ and call this again")
+            f = to[i].with_name(f"{i}.{lang}-fit.flac")
+            media.ff("-i", to[i], "-af", media.tempo(k), f)
+            notes.append(f"{i}: spoken {k - 1:.0%} faster to fit")
+        old = next((s for s in e.get("sounds") or [] if s.get("text") == x[6]), {})
+        sounds.append({"file": f.relative_to(h).as_posix(), "at": round(x[0], 3), "db": old.get("db", 0), "text": ls[i][1]})
+    new = json.loads(json.dumps(e))
+    for c in new["clips"]:
+        s = h / "shots" / f"{c.get('shot')}.json"
+        if c.get("db", 0) > -40 and c.get("file") and s.is_file() and load(s).get("line"):
+            c["db"] = -99
+            notes.append(f"{c['shot']}: its own sound is off, the old voice is in it: lay room and hand sounds under it (sfx)")
+    new["sounds"] = sounds
+    save(h / f"{name}-{lang}.json", new)   # made new every time from <name>.json
+    notes.append(f"the lips still speak the first language: film.py cut {p} {name}-{lang}, and look at the close shots")
+    return h / f"{name}-{lang}.json", notes
 
 
 def animatic(p):
@@ -567,6 +690,9 @@ def main(a):
         f, t = cut(*r[1:]) if r[0] == "cut" else animatic(r[1])
         print(f, t, sep="\n")
         return 1 if "HARD" in t else 0
+    elif len(r) in (3, 4) and r[0] in ("subs", "dub"):
+        f, notes = subs(*r[1:]) if r[0] == "subs" else dub(*r[1:], extra=o["--extra"], why=why)
+        print(*([f] if f else []), *notes, sep="\n")
     else:
         print(__doc__)
         return 2

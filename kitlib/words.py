@@ -1,9 +1,10 @@
 """words: every letter that stands on a moving picture: captions, captions word by word, sung lines, titles, names, credits. Set by the kit, never drawn by a model, so they are always spelled right.
 Usage: python -X utf8 words.py times <recording> "<its words>" [--language hi]     when each word is spoken: <recording>.words.json, used again by itself
        python -X utf8 words.py try <WxH> <style> "<words>" [--out F.png]           one picture that shows a style, no GPU
+       python -X utf8 words.py cover <picture> "<title>" [--small "<line below>"] [--size 1280x720] [--place middle|top|low] [--color #ffffff] [--font F] [--out F.png]     cover or thumbnail; beside it a small view, as a phone shows it
 Styles for captions: plain (whole sentence), pop (a few words, the spoken one coloured), one (one big word at a time), sing (the line fills with colour as it is sung)
 film.py cut uses this for "captions" and "titles" in edit.json: python -X utf8 cutting.py. Exit codes: 0 ok, 1 refused, 2 usage."""
-import difflib, json, re, sys
+import difflib, json, os, re, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -124,6 +125,22 @@ def fit(text, size, width, latin="arialbd.ttf"):
     return min(size, int(width / k * 0.95)) if k else size
 
 
+def high(text, size, width):
+    """How high a text is once it is wrapped at this width."""
+    from PIL import ImageFont
+    import media
+    f, out = ImageFont.truetype("C:/Windows/Fonts/" + ("Nirmala.ttc" if media.language(text) else "ariblk.ttf"), 100), 0
+    for part in text.split(r"\N"):
+        x = 0.0
+        out += 1
+        for t in part.split():
+            n = f.getlength(t + " ") * size / 100
+            if x and x + n > width * 0.95:
+                x, out = 0.0, out + 1
+            x += n
+    return out * size * 1.35
+
+
 def sheet(w, h, said, titles=(), captions="plain", up=None, hue="#ffd400", face=None, scale=1.0):
     """The whole caption file. said: [(from, to, text, [[from, to, word]] or None)] in film time."""
     if captions not in (*STYLES, None):
@@ -193,6 +210,46 @@ def sheet(w, h, said, titles=(), captions="plain", up=None, hue="#ffd400", face=
             + "\n".join(st) + "\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" + "\n".join(ev) + "\n")
 
 
+def cover(pic, title, out, size, small=None, place="low", hue="#ffffff", face=None):
+    """A picture with a large title and a soft shade under it. Returns the cover and a view 200 pixels wide."""
+    import cutting
+    import media
+    w, h = size
+    l, r, t, b = safe(w, h)
+    if not clean(title):
+        raise No("a cover needs a title")
+    if face and not re.fullmatch(r"[\w .\-]+", face):
+        raise No(f"no font has the name {face}")
+    title, most, room = clean(title), round((0.17 if h > w else 0.2) * min(w, h)), w * (1 - l - r)
+    solid = lambda t: re.search(r"[\u3040-\u30ff\u3400-\u9fff]", t) and " " not in t and r"\N" not in t   # no spaces: nothing else breaks the lines
+    if solid(title):
+        n = max(range(1, 7), key=lambda n: min(most, room * 0.95 / -(-len(title) // n), h * 0.36 / n / 1.35) - n * 0.01)
+        per = -(-len(title) // n)
+        q, title = round(min(most, room * 0.95 / per, h * 0.36 / n / 1.35)), r"\N".join(title[i:i + per] for i in range(0, len(title), per))
+    else:
+        q = fit(title, most, room)
+    while q > 20 and high(title, q, w * (1 - l - r)) + (high(clean(small), q * 0.42, w * (1 - l - r)) if small else 0) > h * 0.42:   # all of it stays in its half
+        q = round(q * 0.93)
+    small = clean(small or "")
+    if solid(small):
+        k = max(1, int(room * 0.95 / (q * 0.42)))
+        small = r"\N".join(small[i:i + k] for i in range(0, len(small), k))
+    al, v = {"middle": (5, 0), "top": (8, round(max(t, 0.05) * h)), "low": (2, round((b if h > w else 0.09) * h))}[place]
+    f = font(title, face or "Arial Black")
+    more = rf"\N{{\fs{round(q * 0.42)}\b0}}{small}" if small else ""
+    s = Path(tempfile.gettempdir()) / f"cover-{os.getpid()}.ass"   # a name FFmpeg can read, whatever --out is called
+    s.write_text(sheet(w, h, []).replace("\n\n[Events]", f"\nStyle: big,{f},{q},{color(hue)},{color(hue)},&H00000000,&H90000000,1,0,0,0,100,100,0,0,1,{q * 0.06:.1f},{q * 0.04:.1f},{al},{round(l * w)},{round(r * w)},{v},1\n\n[Events]") + f"Dialogue: 0,0:00:00.00,0:00:09.00,big,,0,0,0,,{title}{more}\n", "utf-8")
+    a, z = {"middle": (0.25, 0.75), "top": (0, 0.5), "low": (0.45, 1)}[place]
+    shade = f"geq=lum='lum(X,Y)*(1-0.45*clip(min((Y/H-{a})/0.15,({z}-Y/H)/0.15+{1 if z == 1 else 0}+{0}),0,1))':cb='cb(X,Y)':cr='cr(X,Y)'" if place != "top" else "geq=lum='lum(X,Y)*(1-0.45*clip((0.5-Y/H)/0.2,0,1))':cb='cb(X,Y)':cr='cr(X,Y)'"
+    o, tiny = Path(f"{out}.png"), Path(f"{out}-small.png")
+    try:
+        media.ff("-i", pic, "-vf", f"{cutting.shaped({}, 'c', w, h)},format=yuv444p,{shade},{burn(s)}", "-frames:v", 1, "-update", 1, o)
+    finally:
+        s.unlink(missing_ok=True)
+    media.ff("-i", o, "-vf", "scale=200:-2:flags=area", "-frames:v", 1, "-update", 1, tiny)
+    return o, tiny
+
+
 def burn(f):
     """The filter for this caption file. Complex shaping: the plain one breaks joined Hindi letters."""
     n = str(Path(f).resolve()).replace("\\", "/").replace(":", "\\:").replace("'", r"\'")
@@ -214,6 +271,13 @@ def main(a):
         media.ff("-f", "lavfi", "-i", f"color=#5a6b7c:s={w}x{h}:d=2:r=24", "-vf", f"drawbox=x=iw*{l}:y=ih*{t}:w=iw*{1 - l - r}:h=ih*{1 - t - b}:c=white@0.3:t=2,{burn(s)}", "-ss", 0.8, "-frames:v", 1, "-update", 1, out)
         s.unlink()
         print(out)
+    elif len(a) >= 3 and a[0] == "cover" and Path(a[1]).is_file() and re.fullmatch(r"\d+x\d+", val("--size") or "1280x720") and (val("--place") or "low") in ("middle", "top", "low"):
+        out = val("--out") or str(media.WORK / "boards" / f"cover-{Path(a[1]).stem}")
+        out = out[:-4] if out.lower().endswith(".png") else out
+        if Path(out + ".png").resolve() == Path(a[1]).resolve():
+            raise No("--out would overwrite the picture")
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        print(*cover(a[1], a[2], out, [int(x) for x in (val("--size") or "1280x720").split("x")], val("--small"), val("--place") or "low", val("--color") or "#ffffff", val("--font")), "look: can the title be read in the small one, and does it leave every face free?", sep="\n")
     else:
         print(__doc__)
         return 2

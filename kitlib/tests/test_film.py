@@ -52,6 +52,22 @@ class T(unittest.TestCase):
         for x in ("s01 -> s02: cup is 'full', then 'empty'", "'without' in action", "not pinned", "1 questions", "ends at 3.2 s, after the cut", "speaker"):
             self.assertIn(x, t)
 
+    def test_nobody_jumps_over_the_line(self):
+        self.shot("s01", sides={"mira": "left", "bob": "right"}); self.shot("s02", sides={"mira": "right"}); self.assertIn("mira jumps from left to right", self.go("lint", "f", code=1))
+        self.shot("s02", sides={"mira": "right"}, cross="she walks round the table"); self.go("lint", "f"); self.shot("s02", sides={"mira": "right"}, assets=["character/mira"], camera="A static medium shot of {mira}"); self.go("lint", "f")
+
+    def test_the_line_is_remembered_over_an_insert(self):
+        self.shot("s01", sides={"mira": "left"}); self.shot("s02"); self.shot("s03", sides={"mira": "right"}); self.assertIn("s01 -> s03: mira jumps", self.go("lint", "f", code=1))
+
+    def test_parts_of_one_line(self):
+        sys.path.insert(0, str(KIT)); import film
+        ls, r = {"L1": ({"file": "a", "text": "one two three four"}, "x")}, self.p / "a"; part = lambda a, b, t, o=0: (a, b, t, r, o, 1, "one two three four"); old = film.cutting.spoken
+        try:
+            film.cutting.spoken = lambda h, e: [part(0, 1, "one two"), part(1.5, 2.5, "three four"), part(9, 10, "one two", 9)]
+            self.assertEqual([(x[0], x[1], x[2]) for x, _ in film.sentences(ls, self.p, {})], [(0, 2.5, "one two three four"), (9, 10, "one two")])
+            film.cutting.spoken = lambda h, e: [part(0, 1, "go go"), part(1, 2, "go go"), part(2, 3, "go go", 2)]; self.assertEqual([(x[0], x[1]) for x, _ in film.sentences(ls, self.p, {})], [(0, 2), (2, 3)])   # words that repeat; then the first half shown again
+        finally: film.cutting.spoken = old
+
     def test_lines_are_the_scripts(self):
         f = self.p / "script.md"; f.write_text("| L1 | चाय! | tea |", "utf-8"); self.assertNotIn("script.md", self.go("lint", "f"))
         f.write_text("| L1 | चाये | tea |", "utf-8"); self.assertIn("s01: the line 'चाय' is not in script.md", self.go("lint", "f", code=1))
@@ -159,6 +175,19 @@ class T(unittest.TestCase):
         t = self.go("animatic", "f"); self.assertIn("LOOK", t); self.assertNotIn("HARD", t); e = json.loads((self.p / "animatic.json").read_text("utf-8")); self.assertEqual([("card" in c, c["seconds"]) for c in e["clips"]], [(False, 2), (True, 2)])
         self.assertEqual([x.name for x in (self.p / "out").glob("*") if x.suffix in (".graph", ".ass", ".mkv")], [])
         (self.p / "edit.json").write_text(json.dumps(e)); self.assertIn("HARD the sound is silent", self.go("cut", "f", code=1))   # only a plan may be silent
+
+    def test_another_language(self):
+        for i in ("s01", "s02"):
+            ff("-f", "lavfi", "-i", "color=red:s=320x180:r=24", "-f", "lavfi", "-i", "sine=r=48000", "-t", "3", "-pix_fmt", "yuv420p", self.p / "takes" / f"{i}-v1.mp4")
+        L = lambda i, t: {"id": i, "who": "character/mira", "text": t, "file": "sound/L1.flac" if i == "L1" else "sound/L2.flac", "at": 0.8, "voice": "sound/L1.flac"}; shutil.copy(self.p / "sound" / "L1.flac", self.p / "sound" / "L2.flac")
+        self.shot("s01", take="takes/s01-v1.mp4", line=L("L1", "चाय")); self.shot("s02", take="takes/s02-v1.mp4", line=L("L2", "पानी")); self.go("start", "f"); e = json.loads((self.p / "edit.json").read_text("utf-8")); e["sounds"].pop(); e["clips"][1]["db"] = 0; (self.p / "edit.json").write_text(json.dumps(e))
+        self.assertIn('{"L1": "चाय", "L2": "पानी"}', self.go("subs", "f", "en", code=1)); (self.p / "lines").mkdir(); W = lambda **k: (self.p / "lines" / "en.json").write_text(json.dumps(k))
+        W(L1="Tea"); self.assertIn("no text for L2", self.go("subs", "f", "en", code=1)); W(L1="Tea", L2="Water " * 30); self.assertIn("shorter words", self.go("subs", "f", "en")); W(L1="Tea", L2="Water"); self.go("subs", "f", "en")
+        s = (self.p / "out" / "f.en.srt").read_text("utf-8"); self.assertIn("00:00:00,300 --> 00:00:01,300\nTea", s); self.assertIn("00:00:02,300", s)
+        self.assertIn("2 recordings in the queue", self.go("dub", "f", "en")); self.assertIn("0 recordings", self.go("dub", "f", "en")); self.assertFalse((self.p / "edit-en.json").exists())
+        c = [json.loads(f.read_text("utf-8")) for f in sorted((Path(self.env["MEDIA_STATE"]) / "queue").glob("*.json"))]; self.assertEqual([x["cmd"][x["cmd"].index("--text") + 1] for x in c], ["Tea", "Water"])
+        ff("-f", "lavfi", "-i", "sine=r=48000:d=1.8", self.p / "sound" / "L1.en.flac"); ff("-f", "lavfi", "-i", "sine=r=48000:d=3", self.p / "sound" / "L2.en.flac"); self.assertIn("L2: the en line takes 3.0 s and has 1.6", self.go("dub", "f", "en", code=1))
+        ff("-f", "lavfi", "-i", "sine=r=48000:d=1.2", self.p / "sound" / "L2.en.flac"); t = self.go("dub", "f", "en"); self.assertIn("s02: its own sound is off", t); n = json.loads((self.p / "edit-en.json").read_text("utf-8")); self.assertEqual([(x["text"], x["at"]) for x in n["sounds"]], [("Tea", 0.3), ("Water", 2.3)]); self.assertEqual(n["clips"][1]["db"], -99)
 
     def test_short_is_vertical(self):
         code = "import film; print(film.size('f', True), film.size('f', False))"

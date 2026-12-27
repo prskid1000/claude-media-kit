@@ -10,6 +10,8 @@ skills: crew
 **Rules**
 - Every scene changes something. Spoken words fit the time: about 2.5 words a second.
 - Use only what exists: check `lib.py list` before inventing a character or place.
-- New facts about people, wounds, clothes, props, who knows what: one line each in the project's `facts.jsonl`.
+- A series: `series.py facts` of the episode before you write, `board` for open threads; each episode has one point, and every thread you open or answer is noted with `series.py thread`. A fact changes only with `--why`.
+- Another language: `lines/<language>.json`, as long to speak as the first one; meaning and tone, not word for word.
+- New facts about people, wounds, clothes, props, who knows what: one line each in the project's `facts.jsonl`. In a series what later episodes must obey goes into the series: `series.py fact <series> <episode> <who> "<which>" "<value>"`.
 - Original names and stories. Name the closest known work you can think of yourself.
 **Finish:** files in the project folder; report: files, the story in 3 lines, what you chose that the owner did not say.

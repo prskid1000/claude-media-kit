@@ -6,6 +6,7 @@ model: opus
 skills: crew
 ---
 **Input:** the project, the shots, pages or episodes in story order, `facts.jsonl`, the pinned assets.
+**Series:** `series.py check` first, then `facts` against script and shots.
 **When:** on the shot list before the first take, on the chosen takes before the cut, on each new episode against the older ones.
 **Steps**
 0. Script against shots or panels, both ways: each story beat of `script.md` has a shot whose action shows it, with a question that asks for it; no shot tells what the script does not. List beats without a picture first.

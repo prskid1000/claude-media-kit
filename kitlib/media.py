@@ -5,7 +5,7 @@ image  crop F --aspect 9:16 | --size WxH [--at x,y]   resize F --width N | --hei
        adjust F [--brightness 1.0] [--contrast 1.0]   sharpen F   blur F [--radius 8]   cutout F [--color #ffffff]
        make [REF ...] --text "..." [--aspect 16:9] [--mp 4] [--seed N]     new picture; the files are references, <Picture 1>, <Picture 2> in the text
        edit F [REF ...] --text "Change ..." [--mp 2] [--seed N]     2 MP at most; a reference with another view can take over the view: then use words only. The whole picture is made again in the source's shape; --hold: same view, only one thing changes, the rest stays the source's own pixels
-       mask F --what "red cup" [--count 20] [--grow 0]     white = found, all of them up to --count    inpaint F [REF ...] --mask M --text "..." [--fill]     only the masked part changes; --fill hides the old content first
+       mask F --what "red cup" [--count 20] [--grow 0]     white = found, all of them up to --count; or by place, for what is too small or only a line: mask F --size WxH --at x,y (top left corner)    inpaint F [REF ...] --mask M --text "..." [--fill]     only the masked part changes; --fill hides the old content first
        outpaint F --left N --right N --top N --bottom N --text "what is there"     the source stays as it is
        match F --to REF --mask M --ref-mask N     the masked part gets the colours of the masked part of REF (clothes that drifted)
        upscale F [--by 2]     sharper and larger; look at faces before and after
@@ -197,7 +197,7 @@ def h3(o):
     fit = lambda im, a, b: g.add("ImageScale", image=im, width=a, height=b, upscale_method="lanczos", crop="disabled")
     if v == "mask":
         c = g.add("CheckpointLoaderSimple", ckpt_name="sam3.1_multiplex_fp16.safetensors")
-        m = g.add("SAM3_Detect", model=c, image=load(F[0]), conditioning=g.add("CLIPTextEncode", clip=Graph.out(c, 1), text=", ".join(f"{x.strip()}:{o.count}" for x in o.what.split(","))), threshold=0.5)
+        m = g.add("SAM3_Detect", model=c, image=load(F[0]), conditioning=g.add("CLIPTextEncode", clip=Graph.out(c, 1), text=sam3_words(o.what, o.count)), threshold=0.5)
         out = g.add("MaskToImage", mask=g.add("GrowMask", mask=m, expand=o.grow) if o.grow else m)
         W, H = w, h
     elif v == "make":
@@ -240,7 +240,7 @@ def h3(o):
         with Image.open(r["files"][0]) as m:
             n = m.convert("L").point(lambda p: 255 * (p > 127)).histogram()[255] / (w * h)
         if not n:
-            raise EngineError(f"nothing found for '{o.what}': use a simpler noun")
+            raise EngineError(f"nothing found for '{o.what}': use a simpler noun, or give the place: --size WxH --at x,y")
         print(f"mask covers {n:.1%} of the picture")
     return r
 
@@ -324,8 +324,37 @@ def match(o):
     return {"files": [out]}
 
 
+def sam3_words(what, count):
+    """One name with ":1" goes to the model as the word "person:1" (ComfyUI, sam3_clip.py), and it often finds nothing: 1 is what it takes without a number."""
+    names = [x.strip() for x in what.split(",") if x.strip()]
+    return names[0] if len(names) == 1 and count == 1 else ", ".join(f"{x}:{count}" for x in names)
+
+
+def place(o):
+    """A mask by position: a drawn mouth is one thin line, and SAM3 does not see it."""
+    from PIL import Image, ImageDraw
+    if not (o.files and re.fullmatch(r"\d+x\d+", o.size or "") and re.fullmatch(r"\d+,\d+", o.at or "")):
+        raise SystemExit("a mask by place needs the picture, --size WxH and --at x,y (top left corner)")
+    if o.what:
+        raise SystemExit("--what or --size with --at, not both")
+    (w, h), (x, y) = (int(n) for n in o.size.split("x")), (int(n) for n in o.at.split(","))
+    with Image.open(o.files[0]) as im:
+        W, H = im.size
+    x, y, w, h = x - o.grow, y - o.grow, w + 2 * o.grow, h + 2 * o.grow
+    if w < 1 or h < 1 or x >= W or y >= H or x + w <= 0 or y + h <= 0:
+        raise EngineError(f"the place lies outside the picture ({W}x{H}) or is empty")
+    m = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(m).rounded_rectangle((x, y, x + w - 1, y + h - 1), radius=min(w, h) // 3, fill=255)
+    out = Path(f"{o.out}.png")
+    m.convert("RGB").save(out)
+    print(f"mask covers {m.histogram()[255] / (W * H):.1%} of the picture")
+    return {"files": [out]}
+
+
 def image(o):
     v, F = o.verb, o.files
+    if v == "mask" and (o.size or o.at):
+        return place(o)
     if v == "match":
         return match(o)
     if v == "upscale":

@@ -145,6 +145,17 @@ class T(unittest.TestCase):
         o = self.make(self.edit({**self.RED, "into": "white"}, self.GREEN, {"card": "#000000", "seconds": 1})); look = lambda *a: subprocess.run([sys.executable, "-X", "utf8", str(KIT / "look.py"), "check", str(o), "--holds", *a], capture_output=True, text=True, encoding="utf-8").stdout
         t = look(); self.assertIn("black picture", t); self.assertIn("flash", t); t = look("--dark", "1.75-2.25,4-5", "--cuts", "4"); self.assertNotIn("black picture", t); self.assertNotIn("flash", t); self.assertNotIn("not planned", t)
 
+    def test_layers_twos_and_a_frame_that_goes_along(self):
+        ff("-f", "lavfi", "-i", "color=black@0:s=640x360,format=rgba,drawbox=x=300:y=100:w=40:h=160:c=white:t=fill:replace=1", "-frames:v", 1, self.h / "fig.png")
+        e = self.edit({"seconds": 1, "layers": [{"file": "p.png", "move": "left"}, {"file": "fig.png"}]}); v = pictures(self.make(e), 320, 180)
+        self.assertGreater(v[2][100, 160].min(), 235); self.assertGreater(v[22][100, 160].min(), 235); self.assertGreater(np.abs(v[1] - v[22])[:, :120].mean(), 5)   # the figure stands, the back moves
+        self.assertIn("no file", "".join(cutting.faults(self.h, self.edit({"seconds": 1, "layers": [{"file": "none.png"}]}))))
+        ff("-f", "lavfi", "-i", "testsrc2=s=320x180:r=24:d=2", "-c:v", "libx264", "-crf", "5", "-pix_fmt", "yuv420p", self.h / "mv.mp4"); C = {"file": "mv.mp4", "from": 0, "to": 2}
+        d = lambda **k: (np.abs(np.diff(pictures(self.make(self.edit({**C, **k})), 64, 36), axis=0)).mean((1, 2, 3)) > 0.5).sum(); self.assertGreater(d(), 40); self.assertTrue(20 <= d(every=2) <= 25); self.assertTrue(13 <= d(every=3) <= 17)
+        ff("-f", "lavfi", "-i", "color=black:s=640x360:r=24:d=2,geq=lum='255*lt(abs(X-(60+260*T)),20)':cb=128:cr=128", "-pix_fmt", "yuv420p", "-c:v", "libx264", self.h / "walk.mp4")
+        e = self.edit({"file": "walk.mp4", "from": 0, "to": 2, "center": [[0, 0.0], [2, 1.0]]}, size="180x320"); v = pictures(self.make(e), 45, 80); self.assertGreater(v[24][40].max(), 150); self.assertGreater(v[40][40].max(), 150)
+        self.assertIn("in order", "".join(cutting.faults(self.h, self.edit({"file": "walk.mp4", "from": 0, "to": 2, "center": [[2, 0], [1, 1]]}, size="180x320"))))
+
     def test_what_the_reader_found(self):
         import look
         self.assertEqual(look.compare("row your boat " * 4 + "home", "row your boat " * 4 + "home"), (0.0, [])); self.assertEqual(look.compare("row your boat " * 4 + "home", "row your boat " * 9 + "home")[0], 0)
@@ -166,6 +177,14 @@ class T(unittest.TestCase):
         (self.h / "i.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\n{\\an8}<i>soft</i>\n", "utf-8")
         with mock.patch.object(words, "sheet", side_effect=lambda w, h, said, **k: self.assertEqual(said[0][2], "soft") or "x"), mock.patch.object(media, "ff"):
             media.captions(self.h / "red.mp4", self.h / "i.srt", self.h / "i.mkv")
+
+    def test_layers_and_covers_refuse_what_they_cannot(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t); (t / "a.png").touch(); (t / "a.mp4").touch(); go = lambda **l: cutting.layer(t, {"file": "a.png", **l})
+            self.assertIsNone(go()); self.assertIsNone(go(move={"from": [.5, .5, 1], "to": [.5, .5, 1.2]})); self.assertIn("zoom", go(move={"from": 1, "to": 2})); self.assertIn("zoom", go(move="fly")); self.assertIn("no picture", go(file="a.mp4")); self.assertIn("no file", go(file="b.png"))
+        with self.assertRaises(words.No): words.cover("x", "  ", "y", (720, 1280))
+        with self.assertRaises(words.No): words.cover("x", "a", "y", (720, 1280), face="No, x")
 
     def test_repairs(self):
         self.assertEqual(media.shape(1856, 1056, 2.0), (1856, 1056)); self.assertEqual(media.shape(1344, 768, 2.0), (1856, 1056)); self.assertEqual(media.shape(16, 9, 4.0), (2656, 1504))

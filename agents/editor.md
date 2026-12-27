@@ -12,6 +12,7 @@ skills: crew
 - A picture with a slow move, a card, a dissolve, sound that starts before its picture: in edit.json, never a new take. Hard cut is the rule; a soft change only for time or place that passes.
 - Music under speech: `"duck": -10`. Its length: `beats.py fit`. A reel or song video: `beats.py snap`.
 - Colours jump between shots: `"match_to"` the best shot, then one `"look"` for the whole film. Look at skin and clothes after it.
+- Another language: `film.py subs`, `film.py dub`. A series: `series.py recap`, `teaser`, `join`. A vertical cut of a wide take: `cutting.py follow` gives its `center`.
 - Trims live in `edit.json`, never in shot files. A weak shot is hidden by a cut first, remade second.
 - Captions come from the script. Film: `file` or `plain`; reel: `pop` or `one`; song: `sing`. Plain ones: at most 42 characters a line, 2 lines, 20 characters a second.
 - 9:16: faces and captions inside x 120-888, y 288-1248 of 1080x1920.
