@@ -3,6 +3,7 @@ Usage: python -X utf8 tune.py verdict <job id>|last pass|fail    the judge's ans
        python -X utf8 tune.py checkers                          how often look.py agreed with the critic on real takes
        python -X utf8 tune.py control <good clip>               a copy with a neutral name; most copies hide one planted fault. The critic judges it like any take
        python -X utf8 tune.py answer <id> pass|"no @<second> <what>; ..."    the critic's words for it: only now you learn what was planted
+       python -X utf8 tune.py real <id> | unreal <id>           nothing was planted, yet the critic named a fault: somebody zoomed in, and it is there or not
        python -X utf8 tune.py best <tag>                         what each setting gave, the winner first
 In code: best(tag) -> settings or {}; limit(tag, size) -> seconds after which a job hangs.
 A setting needs 5 judged jobs before it can win. Exit codes: 0 ok, 1 refused, 2 usage."""
@@ -160,15 +161,25 @@ def answer(i, words):
         raise No('nothing recorded. Put the critic\'s words into this form: pass, or for each fault "no @<second> <what>", split by ";"')
     ts = [float(re.match(r"no @ ?(\d+(?:\.\d+)?)", t, re.I)[1]) for t in said] if not ok else []
     hit = any(c["a"] - 0.4 <= t <= c["b"] + 0.4 for t in ts)
-    res = ("right" if ok else "false alarm") if c["kind"] == "clean" else "found" if hit else "missed"
+    res = ("right" if ok else "unplanted") if c["kind"] == "clean" else "found" if hit else "missed"
     note({"id": i, "result": res, "words": words[:300]})
     what = "nothing was planted" if c["kind"] == "clean" else f"planted: {PLANTS[c['kind']]}, {c['a']} to {c['b']} s"
-    return f"{res.upper()}. {what}." + (" The critic's passes of this round are in doubt: a second, fresh critic looks at those takes before the cut." if res == "missed" else " Look at the critic's other refusals of this round before anything is made again." if res == "false alarm" else "")
+    return f"{res.upper()}. {what}." + (" The critic's passes of this round are in doubt: a second, fresh critic looks at those takes before the cut." if res == "missed" else " The clip itself may have these faults: look.py zoom at each one. Really there: whoever passed the clip was too lenient, look at it again: tune.py real " + i + ". Not there: tune.py unreal " + i + ", and look at the critic's other refusals of this round before anything is made again." if res == "unplanted" else "")
+
+
+def settle(i, real):
+    """A fault nobody planted was looked at again: is it in the clip? The first "false alarm" was a real one that an earlier critic had passed."""
+    r = {r["id"]: r["result"] for r in rows("controls.jsonl") if "result" in r}.get(i)
+    if r not in ("unplanted", "false alarm"):
+        raise No(f"{i} has no unplanted fault to settle")
+    note({"id": i, "result": "real fault" if real else "invented"})
+    return f"{i}: " + ("the critic was right" if real else "the critic saw what is not there")
 
 
 def controls():
-    n = [r["result"] for r in rows("controls.jsonl") if "result" in r]
-    return f"control clips: {n.count('found')} of {n.count('found') + n.count('missed')} planted faults found, {n.count('false alarm')} of {n.count('false alarm') + n.count('right')} clean clips refused by mistake" if n else ""
+    n = list({r["id"]: r["result"] for r in rows("controls.jsonl") if "result" in r}.values())   # the last word counts
+    k = n.count
+    return f"control clips: {k('found')} of {k('found') + k('missed')} planted faults found; without a plant: {k('right')} passed, {k('real fault')} real faults found, {k('invented')} refused by mistake" + (f", {k('unplanted') + k('false alarm')} not looked at again yet: tune.py real|unreal <id>" if k("unplanted") + k("false alarm") else "") if n else ""
 
 
 def main(a):
@@ -180,6 +191,8 @@ def main(a):
         print(control(a[1]))
     elif len(a) == 3 and a[0] == "answer":
         print(answer(a[1], a[2]))
+    elif len(a) == 2 and a[0] in ("real", "unreal"):
+        print(settle(a[1], a[0] == "real"))
     elif len(a) == 2 and a[0] == "best":
         for s, p, n, sec in table(a[1]) or []:
             print(f"{p}/{n} passed, {sec:.0f} s: {json.dumps(s)}" + ("" if n >= ENOUGH else " (too few to win)"))

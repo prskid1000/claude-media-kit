@@ -7,6 +7,7 @@ skills: crew
 ---
 **Input:** the exact words and language, where it is seen and at what size, the style id, stills it must sit on.
 **Rules**
+- Titles, names and credits inside a film: `titles` in edit.json (`cutting.py`), try one with `words.py try`. Logos, posters, covers: as below.
 - Words are set by code with open fonts (SIL OFL) as SVG; the model makes only pictures behind them. Keep each font's licence file.
 - Hindi and other Indian scripts: use a font that has them and check joined letters in the rendered picture.
 - One idea, at most 2 fonts. Look at it at thumbnail size and in grey: still readable?

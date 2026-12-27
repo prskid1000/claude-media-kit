@@ -12,6 +12,10 @@ One model per job. Pick the row, run the command; its help has the options. A jo
 | Larger and sharper, picture or clip | `media.py image upscale`, `video upscale` | seedvr2_3b_nvfp4 + seedvr2_ema_vae_fp16 | core SeedVR2 | clips: finished takes only, slow |
 | New clip with sound and speech | `film.py go`, single: `media.py video make` | fasth3_omniref_qad_nvfp4_comfy + minimax_h3_video_vae_int8_convrot + minimax_h3_audio_vae_fp32 | core H3 | --first and --last alone are hints: `film.py` also gives them as references, do the same by hand; the job prints how well they match (wanted 23 dB) |
 | Trim, join, dub, speed, captions, loop, frame, sound | `media.py video trim` ... | none | core, FFmpeg | |
+| Film before its clips exist | `film.py animatic` | none | none | judge story and lengths here |
+| Cut, soft changes, pictures with a move, cards, colours of all shots alike, looks, music down under speech | `film.py cut` with edit.json, all words: `cutting.py` | none | FFmpeg | takes need a little more than the cut shows |
+| Captions word by word, sung lines, titles, credits | edit.json `captions`, `titles`; try: `words.py try` | word times: whisper-large-v3-turbo | none | |
+| Tempo, cuts on the beat, music to an exact length | `beats.py find`, `snap`, `fit` | none | none | needs a steady beat |
 | Copy a voice, design a voice | `media.py voice clone`, `design` | OmniVoice | plugin ComfyUI-OmniVoice-TTS | clone only with consent on record |
 | Sound effect | `media.py sfx make` | stable_audio_3_small_sfx + t5gemma_b_b_ul2 | core | |
 | Song, music, score | `media.py song make`, `score` | yue2_3b_int8_convrot | core YuE2 | length is not exact: trim |

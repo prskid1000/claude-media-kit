@@ -74,8 +74,9 @@ class T(unittest.TestCase):
             for w in ("yes @1.4 all fine", "pass, looked closest @2.0", "no faults, looked closest @2.0", "no @0.2 odd hand; @2.0 flips", ""): self.assertRaises(tune.No, tune.answer, c, w)
             self.assertIn("RIGHT", tune.answer(c, "Pass.")); tune.control(f, "mirror"); r = tune.rows("controls.jsonl")[-1]; self.assertIn("FOUND", tune.answer(r["id"], f"no @0.1 odd hand; no @{r['a'] + 0.2:.1f} flips"))
             self.assertTrue(all(got[k] < got["clean"] - 4 for k in tune.PLANTS), got)
-            self.assertRaises(tune.No, tune.answer, last["id"], "looks bad"); self.assertIn("FALSE ALARM", tune.answer(last["id"], "no @1.0 a hand")); self.assertRaises(tune.No, tune.answer, last["id"], "pass")
-            self.assertEqual(tune.controls(), "control clips: 2 of 4 planted faults found, 1 of 2 clean clips refused by mistake")
+            self.assertRaises(tune.No, tune.answer, last["id"], "looks bad"); self.assertIn("UNPLANTED", tune.answer(last["id"], "no @1.0 a hand")); self.assertRaises(tune.No, tune.answer, last["id"], "pass")
+            self.assertIn("1 not looked at again", tune.controls()); self.assertRaises(tune.No, tune.settle, c, True); tune.settle(last["id"], True); self.assertRaises(tune.No, tune.settle, last["id"], False)
+            self.assertEqual(tune.controls(), "control clips: 2 of 4 planted faults found; without a plant: 1 passed, 1 real faults found, 0 refused by mistake")
 
     def test_silence(self): self.found("silence 1.", self.make(af="volume=0:enable='between(t,1,2.5)'"))
     def test_clipping(self): self.found("peak", self.make(af="volume=20dB"), code=1)

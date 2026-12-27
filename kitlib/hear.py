@@ -1,6 +1,6 @@
 """hear: speech to text with word times, local Whisper large-v3-turbo. Run with ComfyUI's Python; media.hear() does that.
-Usage: <venv python> -X utf8 hear.py <audio or video> [--language en]   last line = JSON {text, words: [[from, to, word]]}
-Exit codes: 0 ok, 1 failed, 3 GPU busy."""
+Usage: python -X utf8 hear.py <audio or video> [--language en]   last line = JSON {text, words: [[from, to, word]]}
+Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU busy."""
 import json, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -22,6 +22,13 @@ def main(f, language=None):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2 or sys.argv[1].startswith("-"):
+        print(__doc__)
+        sys.exit(2)
+    if not Path(sys.argv[1]).is_file():
+        sys.exit(f"no file {sys.argv[1]}")
+    if Path(sys.executable).resolve() != Path(engine.PY).resolve() and Path(engine.PY).is_file():   # torch lives in ComfyUI's Python only
+        sys.exit(subprocess.run([str(engine.PY), "-X", "utf8", *sys.argv]).returncode)
     try:
         with engine.gpu(wait=1200):
             r = main(sys.argv[1], sys.argv[sys.argv.index("--language") + 1] if "--language" in sys.argv else None)

@@ -8,9 +8,12 @@ skills: crew
 **Input:** the project, its chosen takes and sound files, the target (film, 9:16 short, trailer).
 **Rules**
 - `film.py start` writes `edit.json`, `film.py cut` builds and checks the film.
+- Before the clips exist: `film.py animatic <project>`. All words of edit.json: `cutting.py` without arguments; `cutting.py check` before each cut.
+- A picture with a slow move, a card, a dissolve, sound that starts before its picture: in edit.json, never a new take. Hard cut is the rule; a soft change only for time or place that passes.
+- Music under speech: `"duck": -10`. Its length: `beats.py fit`. A reel or song video: `beats.py snap`.
+- Colours jump between shots: `"match_to"` the best shot, then one `"look"` for the whole film. Look at skin and clothes after it.
 - Trims live in `edit.json`, never in shot files. A weak shot is hidden by a cut first, remade second.
-- Captions come from the script, times from `hear.py`: at most 42 characters a line, 2 lines, 20 characters a second.
+- Captions come from the script. Film: `file` or `plain`; reel: `pop` or `one`; song: `sing`. Plain ones: at most 42 characters a line, 2 lines, 20 characters a second.
 - 9:16: faces and captions inside x 120-888, y 288-1248 of 1080x1920.
-- Each export: `look.py check F --kind film --seconds N --cuts ...`.
 - A reel: the strongest moment in the first 2 seconds, readable without sound.
 **Finish:** the file, its check result, places the owner should watch.

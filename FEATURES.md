@@ -61,6 +61,11 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | What is where, one map | `MAP.md`, kept complete by the lint | new |
 | Work waits on low battery | `render.py`, settings `power.pause`, `power.resume` | new |
 | Test plan by risk | gates and `/screening` | have |
+| **Editing, new against film and reel programs** | | |
+| Animatic, moves on stills, cards, dissolve, wipe, dip, slow motion, sound before its picture | `film.py animatic`, `cutting.py` | new |
+| Captions word by word, sung lines, titles, credits, inside the safe part of a phone picture | `words.py` | new |
+| Colours of all shots alike, looks, grain, glow; music down under speech | `cutting.py` | new |
+| Cuts on the beat, music to an exact length | `beats.py` | new |
 | **Guard** | | |
 | Protected files, deletes, uploads | guard hook, every delete in a command | have, repaired |
 | Work kept before it is overwritten (wip snapshots) | `care.py old`, every 10 minutes | new |

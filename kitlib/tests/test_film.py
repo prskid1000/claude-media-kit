@@ -154,6 +154,12 @@ class T(unittest.TestCase):
         self.assertEqual(sorted(f.name for f in (self.p / "out").glob("*.mkv")), [])
         e["clips"][0]["to"] = 9; (self.p / "edit.json").write_text(json.dumps(e)); self.assertIn("the cut wants 9", self.go("cut", "f", code=1))
 
+    def test_animatic_without_a_clip_or_a_line(self):
+        (self.p / "stills").mkdir(); ff("-f", "lavfi", "-i", "testsrc2=s=864x480", "-frames:v", "1", self.p / "stills" / "a.png"); self.shot("s01", still="stills/a.png"); self.shot("s02")
+        t = self.go("animatic", "f"); self.assertIn("LOOK", t); self.assertNotIn("HARD", t); e = json.loads((self.p / "animatic.json").read_text("utf-8")); self.assertEqual([("card" in c, c["seconds"]) for c in e["clips"]], [(False, 2), (True, 2)])
+        self.assertEqual([x.name for x in (self.p / "out").glob("*") if x.suffix in (".graph", ".ass", ".mkv")], [])
+        (self.p / "edit.json").write_text(json.dumps(e)); self.assertIn("HARD the sound is silent", self.go("cut", "f", code=1))   # only a plan may be silent
+
     def test_short_is_vertical(self):
         code = "import film; print(film.size('f', True), film.size('f', False))"
         go = lambda: subprocess.run([sys.executable, "-X", "utf8", "-c", code], cwd=self.k, env=self.env, capture_output=True, text=True).stdout.split()

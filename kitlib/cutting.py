@@ -1,0 +1,412 @@
+"""cutting: everything edit.json can say. film.py cut builds it; this file knows how. Times are seconds, sounds and titles in film time.
+Usage: python -X utf8 cutting.py check <project> [<name>]     faults in edit.json (or <name>.json) and the times where each clip starts, before anything is built
+edit.json: {"size":"1344x768","clips":[...],"sounds":[...],"titles":[...],"captions":"file","look":{...}}
+clip: {"shot","file","from","to"}  a take; or {"file":"stills/x.png","seconds":3,"move":"push"}  a picture; or {"card":"#000000","seconds":2}  a plain card for a title
+   center 0 left to 1 right, middle 0 top to 1 bottom: what stays when the shape differs; or "fit": "blur" | "black": the whole picture, the rest filled
+   move: push, pull, left, right, up, down, still; or {"from":[x,y,zoom],"to":[x,y,zoom],"ease":true}, x and y the middle of what is seen, 0 to 1, zoom from 1. For takes too
+   speed 0.25 to 4 (0.5 = slow motion, twice as long in the film)
+   db: loudness of the take's own sound; early, late: its sound starts before its picture or goes on after it (J and L cut)
+   into: how the next clip comes: dissolve, dip (through black), white, wipe, slide, zoom; into_s 0.5. The film gets no shorter: half of it is taken from beyond each cut, so the takes need that much more
+   look: as below, only this clip; match false: keeps its own colours
+sound: {"file","at","db","text","from","seconds","in","out","loop_to","duck","beat"}  beat true: beats.py snap cuts to this music; text: words spoken in it, for captions; in, out: fades; duck -10: that much quieter while someone speaks
+title: {"kind":"title|top|lower|credits","text","small","at","to","how":"fade|none|roll","color","scale","font"}  credits: "lines":[["Story","Name"],...]
+captions: file (beside the film), burn or plain (whole sentences), pop, one, sing (words light up when spoken), none. caption_up share of the height, caption_color, caption_scale, caption_font
+open, close: seconds of fade from and to black.   match_to: "s01": every clip gets the colours of this one
+look: a name (warm, cool, night, faded, soft, noir) or {"light","contrast","color","warmth","grain","vignette","glow"}  light, warmth -1 to 1; contrast, color around 1; grain, vignette, glow 0 to 1
+Exit codes: 0 ok, 1 refused, 2 usage."""
+import re, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import conf, media, words   # noqa: E402
+from lib import No, load   # noqa: E402
+
+R = 24   # pictures a second, as the video model makes them
+STILL = (".png", ".jpg", ".jpeg", ".webp")
+INTO = {"dissolve": "fade", "dip": "fadeblack", "white": "fadewhite", "wipe": "wipeleft", "slide": "slideleft", "zoom": "zoomin"}
+MOVES = {"push": ((.5, .5, 1), (.5, .5, 1.12)), "pull": ((.5, .5, 1.12), (.5, .5, 1)), "left": ((1, .5, 1.12), (0, .5, 1.12)), "right": ((0, .5, 1.12), (1, .5, 1.12)),
+         "up": ((.5, 1, 1.12), (.5, 0, 1.12)), "down": ((.5, 0, 1.12), (.5, 1, 1.12)), "still": None}
+LOOKS = {"warm": {"warmth": 0.35, "color": 1.05, "contrast": 1.04}, "cool": {"warmth": -0.35, "color": 0.95, "contrast": 1.04}, "night": {"warmth": -0.45, "light": -0.25, "color": 0.8, "contrast": 1.08, "vignette": 0.4},
+         "faded": {"contrast": 0.88, "color": 0.8, "light": 0.08, "grain": 0.3}, "soft": {"glow": 0.5, "contrast": 0.95, "warmth": 0.12}, "noir": {"color": 0, "contrast": 1.25, "grain": 0.4, "vignette": 0.5}}
+RANGE = {"light": (-1, 1), "contrast": (0.3, 2), "color": (0, 2.5), "warmth": (-1, 1), "grain": (0, 1), "vignette": (0, 1), "glow": (0, 1)}
+CLIP = {"shot", "file", "from", "to", "card", "seconds", "center", "middle", "fit", "move", "speed", "db", "early", "late", "into", "into_s", "look", "match", "note"}
+SOUND = {"file", "at", "db", "beat", "text", "from", "seconds", "in", "out", "loop_to", "duck", "note"}
+TITLE = {"kind", "text", "small", "at", "to", "how", "color", "scale", "font", "lines", "note"}
+TOP = {"size", "clips", "sounds", "titles", "captions", "caption_up", "caption_color", "caption_scale", "caption_font", "open", "close", "match_to", "look", "note"}
+
+
+def is_still(c):
+    return bool(c.get("file")) and Path(c["file"]).suffix.lower() in STILL
+
+
+def length(c):
+    """How long the clip is in the film."""
+    if c.get("card") or is_still(c):
+        return round(float(c.get("seconds", 0)) * R) / R
+    return round((c["to"] - c["from"]) / c.get("speed", 1) * R) / R
+
+
+def starts(e):
+    out, t = [], 0.0
+    for c in e["clips"]:
+        out.append(round(t, 3))
+        t += length(c)
+    return out, round(t, 3)
+
+
+def over(c):
+    """Half of the change into the next clip, in whole pictures."""
+    return max(1, round(float(c.get("into_s", 0.5)) * R / 2)) / R if c.get("into") else 0.0
+
+
+def look_of(x):
+    if isinstance(x, str):
+        if x not in LOOKS:
+            raise No(f"no look {x}: {', '.join(LOOKS)}")
+        return LOOKS[x]
+    x = x or {}
+    for k, v in x.items():
+        if k not in RANGE or not isinstance(v, (int, float)) or not RANGE[k][0] <= v <= RANGE[k][1]:
+            raise No(f"look: {k} {v}: " + ", ".join(f"{n} {a} to {b}" for n, (a, b) in RANGE.items()))
+    return x
+
+
+def faults(h, e):
+    """Everything that would stop the cut or spoil it, before the slow part."""
+    out, cl = [], e.get("clips") or []
+    if not cl:
+        return ["no clips"]
+    if not re.fullmatch(r"\d+x\d+", str(e.get("size"))) or any(int(x) % 2 for x in e["size"].split("x")):
+        return ["size like 1344x768, both even"]
+    w, hh = (int(x) for x in e["size"].split("x"))
+    out += [f"unknown word {k}" for k in sorted(set(e) - TOP)]
+    if e.get("captions", "file") not in ("file", "burn", "none", *words.STYLES):
+        out.append(f"captions {e['captions']}: file, burn, none, {', '.join(words.STYLES)}")
+    if e.get("match_to") and e["match_to"] not in [c.get("shot") for c in cl if c.get("file")]:
+        out.append(f"match_to {e['match_to']}: no take or picture with that shot name")
+    good = []
+    for i, c in enumerate(cl):
+        n = f"clip {i + 1} {c.get('shot') or c.get('file') or 'card'}"
+        out += [f"{n}: unknown word {k}" for k in sorted(set(c) - CLIP)]
+        still = is_still(c) or bool(c.get("card"))
+        if still and not 0.1 <= c.get("seconds", 0) <= 120:
+            out.append(f"{n}: \"seconds\" is missing")
+            continue
+        if not still and not (isinstance(c.get("from"), (int, float)) and isinstance(c.get("to"), (int, float)) and 0 <= c["from"] < c["to"]):
+            out.append(f"{n}: from before to")
+            continue
+        if not 0.25 <= c.get("speed", 1) <= 4:
+            out.append(f"{n}: speed 0.25 to 4")
+            continue
+        if c.get("into") and c["into"] not in INTO:
+            out.append(f"{n}: into {c['into']}: {', '.join(INTO)}")
+        if c.get("into") and i == len(cl) - 1:
+            out.append(f"{n}: nothing comes after it: use \"close\"")
+        if c.get("fit") not in (None, "blur", "black"):
+            out.append(f"{n}: fit blur or black")
+        if isinstance(m := c.get("move"), str) and m not in MOVES:
+            out.append(f"{n}: move {m}: {', '.join(MOVES)}")
+        elif isinstance(m, dict) and not all(len(m.get(k) or []) == 3 and m[k][2] >= 1 and 0 <= m[k][0] <= 1 and 0 <= m[k][1] <= 1 for k in ("from", "to")):
+            out.append(f"{n}: move from and to are [x, y, zoom], zoom from 1")
+        if c.get("card"):
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", c["card"]):
+                out.append(f"{n}: card is a colour like #000000")
+        elif not (h / c.get("file", "-")).is_file():
+            out.append(f"{n}: no file {c.get('file')}")
+            continue
+        try:
+            look_of(c.get("look"))
+        except No as x:
+            out.append(f"{n}: {x}")
+        good.append(i)
+    try:
+        look_of(e.get("look"))
+    except No as x:
+        out.append(str(x))
+    if len(good) < len(cl):
+        return out
+    total = starts(e)[1]
+    for i, c in enumerate(cl):
+        n, before, after = f"clip {i + 1} {c.get('shot') or c.get('file') or 'card'}", over(cl[i - 1]) if i else 0.0, over(c)
+        if before + after > length(c) + 1e-6:
+            out.append(f"{n}: {length(c):g} s is too short for its changes: smaller into_s")
+        if c.get("card"):
+            continue
+        q = media.probe(h / c["file"])
+        v = q["video"]
+        if not v:
+            out.append(f"{n}: has no picture")
+            continue
+        if not is_still(c):
+            s = c.get("speed", 1)
+            if q["seconds"] + 0.05 < c["to"]:
+                out.append(f"{c['file']} is {q['seconds']:.2f} s, the cut wants {c['to']}")
+            elif q["seconds"] + 0.05 < c["to"] + after * s:
+                out.append(f"{n}: the change after it needs {after * s:.2f} s beyond {c['to']:g}, the take ends at {q['seconds']:.2f}: earlier \"to\" or smaller into_s")
+            if c["from"] < before * s - 1e-6:
+                out.append(f"{n}: the change before it needs {before * s:.2f} s before {c['from']:g}: later \"from\" or smaller into_s")
+        if not {"center", "fit"} & set(c) and not isinstance(c.get("move"), dict) and v["width"] / v["height"] > w / hh * 1.1:
+            out.append(f"{c.get('shot') or n}: this cut is narrower than the take, a hand or face may fall off: give the clip \"center\" (0 left to 1 right) after a look at its sheet")
+    for j, s in enumerate(e.get("sounds") or []):
+        n = f"sound {j + 1} {s.get('file')}"
+        out += [f"{n}: unknown word {k}" for k in sorted(set(s) - SOUND)]
+        if not (h / s.get("file", "-")).is_file():
+            out.append(f"{n}: no such file")
+        elif not isinstance(s.get("at"), (int, float)) or not 0 <= s["at"] < total:
+            out.append(f"{n}: starts at {s.get('at')}, the film is {total:g} s")
+        elif not media.probe(h / s["file"])["audio"] or s.get("from", 0) + 0.05 > media.probe(h / s["file"])["seconds"]:
+            out.append(f"{n}: nothing to hear from {s.get('from', 0)} on")
+        elif s.get("loop_to") and s["loop_to"] <= s["at"]:
+            out.append(f"{n}: loop_to before at")
+    if e.get("open", 0) + e.get("close", 0) > total or min(e.get("open", 0), e.get("close", 0)) < 0:
+        out.append(f"open and close are longer than the film, {total:g} s")
+    for j, t in enumerate(e.get("titles") or []):
+        out += [f"title {j + 1}: unknown word {k}" for k in sorted(set(t) - TITLE)]
+        if not isinstance(t.get("at"), (int, float)) or not isinstance(t.get("to"), (int, float)):
+            out.append(f"title {j + 1}: \"at\" and \"to\" are missing")
+            continue
+        try:
+            words.sheet(w, hh, [], [t])
+        except No as x:
+            out.append(str(x).replace("title 1", f"title {j + 1}"))
+        if t["to"] > total + 0.01:
+            out.append(f"title {j + 1}: ends at {t['to']}, the film at {total:g} s")
+    return out
+
+
+# ---- picture
+def moving(m, n):
+    """The seen part as four moving corners: finer than a pixel, so a slow push does not shake."""
+    a, b = (m["from"], m["to"]) if isinstance(m, dict) else MOVES[m]
+    p = f"min(on/{max(n - 1, 1)},1)"
+    if isinstance(m, dict) and m.get("ease"):
+        p = f"({p}*{p}*(3-2*{p}))"
+    def box(x, y, z):   # inside the picture, whatever was asked
+        s = 1 / max(z, 1)
+        return min(max(x - s / 2, 0), 1 - s), min(max(y - s / 2, 0), 1 - s), s
+    (x0, y0, s0), (x1, y1, s1) = box(*a), box(*b)
+    x, y, s = (f"({u:.5f}+{v - u:.5f}*{p})" for u, v in ((x0, x1), (y0, y1), (s0, s1)))
+    c = lambda q, d, side: f"{side}*({q}{'+' + s if d else ''})"
+    return ("perspective=" + ":".join(f"{k}='{v}'" for k, v in (("x0", c(x, 0, "W")), ("y0", c(y, 0, "H")), ("x1", c(x, 1, "W")), ("y1", c(y, 0, "H")), ("x2", c(x, 0, "W")), ("y2", c(y, 1, "H")), ("x3", c(x, 1, "W")), ("y3", c(y, 1, "H"))))
+            + ":sense=source:eval=frame:interpolation=cubic")
+
+
+def grade(l):
+    """The filters of one look; glow needs two copies of the picture, so it comes as its own piece."""
+    f = []
+    if {"light", "contrast", "color"} & set(l):
+        f.append(f"eq=gamma={2 ** (l.get('light', 0)):.4f}:contrast={l.get('contrast', 1)}:saturation={l.get('color', 1)}")
+    if w := l.get("warmth"):
+        f.append(f"colorbalance=rm={0.25 * w:.3f}:bm={-0.25 * w:.3f}:rh={0.12 * w:.3f}:bh={-0.12 * w:.3f}")   # never pl=1: it turned an orange shirt grey in patches
+    if v := l.get("vignette"):
+        f.append(f"vignette=a={0.25 + 0.55 * v:.3f}")
+    return f
+
+
+def finish(l, w, h, tag):
+    """Look for the whole film, laid over the finished picture: glow, then colours, grain last."""
+    g = ""
+    if k := l.get("glow"):
+        g += f"split[{tag}g1][{tag}g2];[{tag}g2]gblur=sigma={min(w, h) / 40:.1f}[{tag}g3];[{tag}g1][{tag}g3]blend=c0_mode=screen:c0_opacity={0.45 * k:.3f},"   # brightness only: on the colour axes it adds purple
+    f = grade(l)
+    if n := l.get("grain"):
+        f.append(f"noise=c0s={round(4 + 14 * n)}:c0f=t+u")
+    return g + ",".join(f or ["null"])
+
+
+def tone(f, a, b, still=False):
+    """Middle and spread of brightness, middle of the two colour axes, over a few pictures of the clip."""
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-v", "error", *([] if still else ["-ss", f"{a:.3f}", "-t", f"{max(b - a, 0.1):.3f}"]), "-i", str(f), "-vf", ("" if still else f"fps={min(24, 6 / max(b - a, 0.1)):.3f},") + "scale=96:96,format=yuv444p", "-f", "rawvideo", "-"], capture_output=True).stdout
+    x = np.frombuffer(r[:len(r) // 27648 * 27648], np.uint8).astype("float32").reshape(-1, 3, 9216)
+    if not len(x):
+        raise No(f"no picture to measure in {Path(f).name}")
+    return float(x[:, 0].mean()), float(x[:, 0].std()), float(x[:, 1].mean()), float(x[:, 2].mean())
+
+
+def matched(mine, want):
+    """One change for the whole clip, never per picture (that flickers), and never far: a night shot must stay one."""
+    k = min(max(want[1] / max(mine[1], 1), 0.85), 1.18)
+    lim = lambda v, m: min(max(v, -m), m)
+    y, u, v = lim(want[0] - mine[0], 18), lim(want[2] - mine[2], 9), lim(want[3] - mine[3], 9)
+    return f"lutyuv=y='clip((val-{mine[0]:.2f})*{k:.3f}+{mine[0] + y:.2f},16,235)':u='val{u:+.2f}':v='val{v:+.2f}'", (round(y), round(k, 2), round(u), round(v))
+
+
+def shaped(c, n, w, h):
+    """The clip in the film's shape."""
+    big = f"scale={w}:{h}:force_original_aspect_ratio="
+    if c.get("fit"):
+        back = "gblur=sigma=30,eq=brightness=-0.12" if c["fit"] == "blur" else "drawbox=c=black:t=fill"
+        return f"split[{n}A][{n}B];[{n}A]{big}increase,crop={w}:{h},{back}[{n}C];[{n}B]{big}decrease:flags=lanczos[{n}D];[{n}C][{n}D]overlay=(W-w)/2:(H-h)/2"
+    return f"{big}increase:flags=lanczos,crop={w}:{h}:(iw-ow)*{c.get('center', 0.5)}:(ih-oh)*{c.get('middle', 0.5)}"
+
+
+def speech(e, said):
+    """Where someone speaks, near ones joined: the music stays down between two sentences."""
+    out = []
+    for a, b, *_ in sorted(said):
+        if out and a - out[-1][1] < 1.0:
+            out[-1][1] = max(b, out[-1][1])
+        else:
+            out.append([a, b])
+    return out
+
+
+def build(h, e, said, texts=None):
+    """(ffmpeg inputs, filter graph, notes). The picture ends in [v], the sound in [a]."""
+    w, hh = (int(x) for x in e["size"].split("x"))
+    cl, (at, total) = e["clips"], starts(e)
+    inp, g, notes, wide, snd = [], [], [], 0, []
+    want = None
+    if e.get("match_to"):
+        m = next(c for c in cl if c.get("shot") == e["match_to"])
+        want = tone(h / m["file"], m.get("from", 0), m.get("to", 1), is_still(m))
+    for i, c in enumerate(cl):
+        pre, post, n = over(cl[i - 1]) if i else 0.0, over(c), length(c)
+        frames, s = round((pre + n + post) * R), c.get("speed", 1)
+        end = f"fps={R},tpad=stop_mode=clone:stop_duration=1,trim=end_frame={frames},setpts=PTS-STARTPTS,settb=1/{R},setsar=1"
+        f = []
+        if c.get("card"):
+            g.append(f"color={c['card']}:s={w}x{hh}:r={R}:d={frames / R + 0.1:.3f},{end},format=yuv420p[v{i}]")
+            continue
+        src = h / c["file"]
+        if is_still(c):
+            k = 1 if c.get("move", "push") == "still" else 1.5   # room for a smooth move
+            m = "push" if "move" not in c else c["move"]
+            inp += ["-loop", 1, "-framerate", R, "-t", f"{frames / R + 0.2:.3f}", "-i", src]
+            W, H = round(w * k / 2) * 2, round(hh * k / 2) * 2
+            f.append(shaped(c, f"p{i}", W, H))
+        else:
+            m, W, H = c.get("move", "still"), w, hh
+            inp += ["-i", src]
+            a = max(c["from"] - pre * s, 0)
+            f.append(f"trim={a:.4f}:{c['to'] + post * s + 0.2:.4f},setpts=(PTS-STARTPTS)/{s}")
+            if s < 1:
+                f.append(f"minterpolate=fps={R}:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=fdiff")
+            f.append(shaped(c, f"p{i}", W, H))
+        f += [end, "format=yuv420p"]
+        if m != "still":
+            f.append(moving(m, frames))
+        if (W, H) != (w, hh):
+            f.append(f"scale={w}:{hh}:flags=lanczos")
+        if want and c.get("match", True) and c.get("shot") != e["match_to"]:
+            t, d = matched(tone(src, c.get("from", 0), c.get("to", 1), is_still(c)), want)
+            f.append(t)
+            notes.append(f"{c.get('shot') or c['file']}: colours moved to {e['match_to']}: light {d[0]:+d}, contrast x{d[1]}, blue {d[2]:+d}, red {d[3]:+d}")
+        if c.get("look"):
+            f.append(finish(look_of(c["look"]), w, hh, f"l{i}"))
+        g.append(f"[{wide}:v]" + ",".join(f) + f",format=yuv420p,setsar=1,settb=1/{R}[v{i}]")
+        if not is_still(c) and c.get("db", 0) > -60 and media.probe(src)["audio"]:
+            early, late = max(float(c.get("early", 0)), pre), max(float(c.get("late", 0)), post)
+            early, late = min(early, c["from"] / s, at[i]), min(late, max(media.probe(src)["seconds"] - c["to"], 0) / s, max(total - at[i] - n, 0))
+            span, soft = early + n + late, lambda d: max(d, 0.04)
+            snd.append(f"[{wide}:a]atrim={c['from'] - early * s:.4f}:{c['to'] + late * s:.4f},asetpts=PTS-STARTPTS," + (media.tempo(s) + "," if s != 1 else "") + "aresample=48000,aformat=channel_layouts=stereo,"
+                       f"volume={c.get('db', 0)}dB,afade=t=in:d={soft(2 * pre):.3f},afade=t=out:st={max(span - soft(2 * post), 0):.3f}:d={soft(2 * post):.3f},adelay={round((at[i] - early) * 48000)}S:all=1[c{i}]")
+        wide += 1
+    # one after the other; a change lies over the cut, so nothing moves in time
+    cur, have = "v0", at[1] if len(cl) > 1 else total
+    for i in range(1, len(cl)):
+        d = over(cl[i - 1])
+        g.append(f"[{cur}][v{i}]" + (f"xfade=transition={INTO[cl[i - 1]['into']]}:duration={2 * d:.5f}:offset={at[i] - d:.5f}" if d else "concat=n=2:v=1:a=0") + f",settb=1/{R},setpts=N,fps={R}[j{i}]")
+        cur = f"j{i}"
+    last = [finish(look_of(e.get("look")), w, hh, "all")]
+    if e.get("open"):
+        last.append(f"fade=t=in:d={e['open']}")
+    if e.get("close"):
+        last.append(f"fade=t=out:st={total - e['close']:.3f}:d={e['close']}")
+    if texts:
+        last.append(words.burn(texts))
+    g.append(f"[{cur}]" + ",".join(last) + ",format=yuv420p[v]")
+    talk = speech(e, said)
+    for j, s in enumerate(e.get("sounds") or []):
+        a, loop = float(s["at"]), s.get("loop_to")
+        inp += (["-stream_loop", -1] if loop else []) + ["-i", h / s["file"]]
+        dur = loop - a if loop else min(s.get("seconds") or 1e6, media.probe(h / s["file"])["seconds"] - s.get("from", 0))
+        dur = min(dur, total - a)
+        out = s.get("out", 1.0 if loop else 0)
+        f = [f"atrim={s.get('from', 0)}:{s.get('from', 0) + dur:.4f}", "asetpts=PTS-STARTPTS", "aresample=48000", "aformat=channel_layouts=stereo", f"volume={s.get('db', 0)}dB"]
+        if s.get("in"):
+            f.append(f"afade=t=in:d={s['in']}")
+        if out:
+            f.append(f"afade=t=out:st={max(dur - out, 0):.3f}:d={out}")
+        if s.get("duck") and talk:
+            near = [f"min(clip((t-{x - a - 0.35:.2f})/0.35,0,1),clip(({y - a + 0.6:.2f}-t)/0.6,0,1))" for x, y in talk if y > a - 0.6 and x < a + dur + 0.35]
+            if near:
+                f.append(f"volume='pow(10,{-abs(s['duck'])}/20*({'+'.join(near)}))':eval=frame")   # a sum is enough: speech() leaves a second between two parts, the ramps need 0.95
+        snd.append(f"[{wide}:a]" + ",".join(f) + f",adelay={round(a * 48000)}S:all=1[s{j}]")
+        wide += 1
+    g += snd
+    names = "".join(re.search(r"\[\w+\]$", x)[0] for x in snd)
+    ends = (f",afade=t=in:d={e['open']}" if e.get("open") else "") + (f",afade=t=out:st={total - e['close']:.3f}:d={e['close']}" if e.get("close") else "")
+    g.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{total},asetpts=PTS-STARTPTS[z];[z]{names}amix=inputs={len(snd) + 1}:duration=first:normalize=0{ends}[a]")
+    return inp, ";".join(g), notes
+
+
+def spoken(h, e):
+    """[(from, to, words, recording or None, its offset)] in film time: from the sounds with text, and from takes whose own line is heard."""
+    at, _ = starts(e)
+    end = lambda s: min(s.get("loop_to") or 1e9, s["at"] + min(s.get("seconds") or 1e9, media.probe(h / s["file"])["seconds"] - s.get("from", 0)))
+    out = [(s["at"], end(s), s["text"], h / s["file"], s["at"] - s.get("from", 0), 1, s["text"]) for s in e.get("sounds") or [] if s.get("text")]
+    laid = [(x[0], x[1], x[2]) for x in out]
+    for c, a in zip(e["clips"], at):
+        f = h / "shots" / f"{c.get('shot')}.json"
+        l = load(f).get("line") if f.is_file() and c.get("file") and not is_still(c) and c.get("db", 0) > -40 else None
+        if not l or not l.get("text") or any(t == l["text"] and y > a and x < a + length(c) for x, y, t in laid) or not (r := h / l.get("file", "-")).is_file():
+            continue
+        s, t0 = c.get("speed", 1), l.get("at", 0.6)
+        t1 = t0 + media.probe(r)["seconds"]
+        if t1 > c["from"] and t0 < c["to"]:
+            part = l["text"]
+            if t0 < c["from"] - 0.15 or t1 > c["to"] + 0.15:   # one sentence over two clips: each gets the words it says
+                part = " ".join(w for x, y, w in words.spread(part, t0, t1) if c["from"] <= (x + y) / 2 < c["to"])
+                if not part:
+                    continue
+            out.append((round(a + max(t0 - c["from"], 0) / s, 3), round(a + (min(t1, c["to"]) - c["from"]) / s, 3), part, r, a + (t0 - c["from"]) / s, s, l["text"]))
+    return sorted(out, key=lambda x: x[:2])
+
+
+def timed(said):
+    """The same with the time of every word, for captions that move."""
+    return [(a, b, t, [[round(max(o + x / s, a), 3), round(min(o + y / s, b), 3), w] for x, y, w in words.times(r, full) if o + y / s > a + 0.02 and o + x / s < b - 0.02] if r else None) for a, b, t, r, o, s, full in said]
+
+
+def quiet_cuts(e):
+    """(hard cuts, soft or dark parts that were planned): what the machine check may expect."""
+    at, total = starts(e)
+    hard = [a for a, c in zip(at[1:], e["clips"]) if not c.get("into")]
+    dark = ([(0, e["open"])] if e.get("open") else []) + ([(total - e["close"], total)] if e.get("close") else [])
+    dark += [(a - over(c), a + over(c)) for a, c in zip(at[1:], e["clips"]) if c.get("into")]
+    dark += [(a, a + length(c)) for a, c in zip(at, e["clips"]) if c.get("card") and sum(int(c["card"][i:i + 2], 16) for i in (1, 3, 5)) < 90]
+    soft = []
+    for a, b in sorted(dark):   # a dip into a black card is one dark part
+        if soft and a <= soft[-1][1] + 0.05:
+            soft[-1][1] = max(b, soft[-1][1])
+        else:
+            soft.append([a, b])
+    return hard, [tuple(x) for x in soft]
+
+
+def main(a):
+    from lib import PROJECTS
+    if len(a) in (2, 3) and a[0] == "check":
+        f = PROJECTS / a[1] / f"{a[2] if len(a) == 3 else 'edit'}.json"
+        if not f.is_file():
+            raise No(f"no {f}")
+        e = load(f)
+        if bad := faults(f.parent, e):
+            print(*bad, sep="\n")
+            return 1
+        at, total = starts(e)
+        print(*(f"{t:7.2f} s  {c.get('shot') or c.get('file') or 'card'}  {length(c):g} s" + (f"  {c['into']}" if c.get("into") else "") for t, c in zip(at, e["clips"])), f"{total:7.2f} s  end", sep="\n")
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (No, media.EngineError) as e:
+        import learn
+        learn.refused(e)
+        sys.exit(1)

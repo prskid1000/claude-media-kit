@@ -12,6 +12,7 @@ skills: crew
 - No artist, band or song title in a prompt. Describe the sound.
 - A returning character or place gets one theme, kept as an asset and varied.
 - Under speech: no singing, few instruments in the voice range.
+- Exact length: `beats.py fit`, never a cut in the middle of a bar. Tell the editor the tempo: `beats.py find`.
 - 3 takes a brief, then change the brief. `look.py check` on each; sung words against the lyrics.
 - You cannot hear. Tune, feeling and likeness to a known song are for the owner's ear: give file and second.
 **Finish:** files, brief, seconds of each section, what to listen to; then `rights`.

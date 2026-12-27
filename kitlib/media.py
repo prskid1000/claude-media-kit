@@ -1,7 +1,7 @@
 """media: one command for every single operation. Prints the result file, time and memory; look.py checks the result.
 Usage: python -X utf8 media.py <kind> <verb> <file...> [--out <path without suffix>] [options]
 image  crop F --aspect 9:16 | --size WxH [--at x,y]   resize F --width N | --height N   rotate F --by 90|180|270   flip F --way h|v
-       pad F --left N --right N --top N --bottom N   stitch A B [--way right|down]   blend A B [--mix 0.5] [--mode normal]
+       pad F --left N --right N --top N --bottom N [--color #000000]   stitch A B [--way right|down]   blend A B [--mix 0.5] [--mode normal]
        adjust F [--brightness 1.0] [--contrast 1.0]   sharpen F   blur F [--radius 8]   cutout F [--color #ffffff]
        make [REF ...] --text "..." [--aspect 16:9] [--mp 4] [--seed N]     new picture; the files are references, <Picture 1>, <Picture 2> in the text
        edit F [REF ...] --text "Change ..." [--mp 2] [--seed N]     2 MP at most; a reference with another view can take over the view: then use words only. The whole picture is made again in the source's shape; --hold: same view, only one thing changes, the rest stays the source's own pixels
@@ -100,6 +100,8 @@ FILL = "#00b140"   # the flat colour that stands for "nothing here yet"
 
 def shape(w, h, mp):
     """The size nearest to w:h with about mp million pixels, both sides a multiple of 32."""
+    if w % 32 == h % 32 == 0 and abs(w * h / (mp * 1e6) - 1) < 0.06:   # it has such a size already: rounding it again changed 1856 to 1888
+        return w, h
     k = (mp * 1e6 / (w * h)) ** 0.5
     return max(32, round(w * k / 32) * 32), max(32, round(h * k / 32) * 32)
 
@@ -358,7 +360,9 @@ def image(o):
         if v == "flip":
             return g.add("ImageFlip", image=im[0], flip_method="y-axis: horizontally" if o.way != "v" else "x-axis: vertically")
         if v == "pad":
-            return g.add("ImagePadForOutpaint", image=im[0], left=o.left, right=o.right, top=o.top, bottom=o.bottom, feathering=0)
+            if min(o.left, o.right, o.top, o.bottom) < 0 or not re.fullmatch(r"#[0-9a-fA-F]{6}", o.color or "#000000"):
+                raise EngineError("pad: numbers from 0, and --color like #000000")
+            return g.add("ImageCompositeMasked", destination=g.add("EmptyImage", width=w + o.left + o.right, height=h + o.top + o.bottom, color=int((o.color or "#000000")[1:], 16)), source=im[0], x=o.left, y=o.top)
         if v == "stitch":
             return g.add("ImageStitch", image1=im[0], image2=im[1], direction=o.way or "right")
         if v == "blend":
@@ -488,25 +492,23 @@ def audio(o):
     return {"files": [out]}
 
 
-def captions(src, srt, out, up=None):
-    """Words burned in. The ass filter with complex shaping: the plain subtitles filter breaks joined Hindi letters. Higher on vertical pictures, where the app's buttons lie."""
+def captions(src, srt, out, up=None, style="plain"):
+    """Words burned in from an .srt; how they look: words.py."""
+    import words
     v, a = probe(src)["video"], Path(out).with_suffix(".ass")
-    ff("-i", srt, a)
-    tall = v["height"] > v["width"]
-    size, line, low = (13, 1.2, 62) if tall else (20, 2, 28)   # in 288ths of the height
-    low = low if up is None else round(288 * up)
-    t = re.sub(r"(?m)^PlayResX:.*$", f"PlayResX: {round(288 * v['width'] / v['height'])}", a.read_text("utf-8-sig"))
-    t = re.sub(r"(?m)^Style:.*$", f"Style: Default,Nirmala UI,{size},&Hffffff,&Hffffff,&H0,&H0,1,0,0,0,100,100,0,0,1,{line},0,2,10,10,{low},1", t)
-    a.write_text(t, "utf-8")
-    name = str(a.resolve()).replace("\\", "/").replace(":", "\\:").replace("'", r"\'")
-    ff("-i", src, "-vf", f"ass='{name}':shaping=complex", "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "copy", out)
+    sec = lambda t: sum(float(x) * k for x, k in zip(t.replace(",", ".").split(":"), (3600, 60, 1)))
+    said = [(sec(x), sec(y), " ".join(re.sub(r"<[^>]*>|\{[^}]*\}", "", t).split()), None) for x, y, t in re.findall(r"([\d:,.]+) --> ([\d:,.]+)[^\n]*\n(.*?)(?=\n\s*\n|\Z)", Path(srt).read_text("utf-8-sig").replace("\r\n", "\n"), re.S)]
+    if not said:
+        raise EngineError(f"no captions in {srt}")
+    a.write_text(words.sheet(v["width"], v["height"], said, captions=style, up=up), "utf-8")
+    ff("-i", src, "-vf", words.burn(a), "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "copy", out)
     a.unlink()
 
 
 def loud(src, out, lufs, video=False):
     """Two passes: one steady gain where the peak allows it, a limiter only where it must."""
     a = levels(src)
-    if a["lufs"] < -70:
+    if a["lufs"] < -69:
         raise EngineError("the sound is silent")
     gain = lufs - a["lufs"]
     f = f"volume={gain:.2f}dB" + (",aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000" if a["peak"] + gain > -1 else "")

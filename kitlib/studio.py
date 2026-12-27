@@ -455,7 +455,8 @@ def main(a):
         if have and item not in have:
             raise No(f"no shot, page or panel {item}: {', '.join(sorted(have)[:12])}")
         edit(n, lambda d: d.setdefault("splits", []).append({"n": len(d.get("splits", [])) + 1, "item": item, "q": q, "owner": "--owner" in r, "said": []}))
-        print(f"discussion {len(load(file(n))['splits'])}: next: the first answer, studio.py say")
+        i = len(load(file(n))["splits"])
+        print(f"discussion {i} saved. Nothing is recorded in it yet: whoever judged first says it too: studio.py say {n} {i} critic yes|no|unsure \"<what is seen, where, second>\"; then one who does not know that answer: studio.py say {n} {i} critic-2 ...")
     elif v == "say" and len(r) == 5:
         print(say(*r))
     elif v == "splits" and len(r) < 2:
@@ -539,7 +540,7 @@ def say(n, i, by, v, why):
     edit(n, fn)
     if "owner decides" in out[0]:
         mail.event(f"question for the owner in {n}: discussion {i} needs their word", n)
-    return out[0]
+    return f"saved: {by} says {v}. {out[0]}"
 
 
 def splits(n=None):

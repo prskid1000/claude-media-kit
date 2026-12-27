@@ -8,6 +8,7 @@ Usage: python -X utf8 film.py lint <project>                  faults in the shot
                                                               a new first or last picture must pass before its clip is queued: film.py pick <project> <shot> first|last "yes; no <what>; ..." --by critic, then go again
        python -X utf8 film.py start <project>                 writes edit.json from the shots and their picked takes (never overwrites one)
        python -X utf8 film.py cut <project> [<name>]          edit.json (or <name>.json, such as a reel) -> out/<project>-vN.mp4, checked; captions beside it
+       python -X utf8 film.py animatic <project>              the film before its clips exist: pictures or grey cards for each shot's real length, with the spoken lines. No GPU. Judge the story and the lengths here
 shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},"action","camera","sound","look",
    "line":{"id":"L1","who":"character/x","text","language","how","file":"sound/L1.flac","at":1.0},"still":"stills/s01.png","from":0.4,"questions":[],"before":{},"after":{},"take":null,
    "words":{"place/y":"..."},"pictures":{"character/x":["front"]},"faces":false}
@@ -15,15 +16,14 @@ shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},
    assets: pinned in the project; "still" is the first frame; "end": a picture of the last frame, for a shot whose point is how it ends (a hand that closes, a door that shuts), or false when the end does not matter; "at" and "from" are seconds in the take.
 For go: "first": what the first frame shows, in full; with "first_from": a finished picture, only what changes in it (steadier). "then": what is different in the last frame. "line": {..., "voice": "sound/x-sample.flac", "voice_text": "its words"}.
 A project of kind short is made vertical.
-edit.json: {"size":"1344x768","clips":[{"shot","file","from","to","db","center"}],"sounds":[{"file","at","db","text","loop_to"}],"captions":"burn"|"file"|"none"}
-   caption_up: how high burned words stand, share of the height (vertical 0.21, wide 0.1); they must not cover a face or the thing the shot is about
-   center: what stays in frame when the size is narrower than the take, 0 left to 1 right; look at each shot
+edit.json: clips, pictures with a slow move, cards, changes between clips, titles, credits, music that goes down under speech, colours: python -X utf8 cutting.py prints all of it
+   caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
 Exit codes: 0 ok, 1 refused or a fault, 2 usage."""
 import json, re, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import conf, media, render, tune   # noqa: E402
+import conf, cutting, media, render, tune, words   # noqa: E402
 from engine import EngineError   # noqa: E402
 from lib import No, PROJECTS, load, save, version   # noqa: E402
 
@@ -465,46 +465,65 @@ def cut(p, name="edit"):
     if not (h / f"{name}.json").is_file():
         raise No(f"no {name}.json")
     e = load(h / f"{name}.json")
-    w, hh = (int(x) for x in e["size"].split("x"))
+    if bad := cutting.faults(h, e):
+        raise No("; ".join(bad))
     (h / "out").mkdir(exist_ok=True)
     tag = p if name == "edit" else f"{p}-{name}"
     n = max([0, *(int(m[1]) for f in (h / "out").glob(f"{tag}-v*.mp4") if (m := re.search(r"-v(\d+)\.mp4$", f.name)))]) + 1
     out, raw = h / "out" / f"{tag}-v{n}.mp4", h / "out" / f"{tag}-v{n}.raw.mkv"
-    inp, g, at, cuts = [], "", 0.0, []
-    for i, c in enumerate(e["clips"]):
-        q, sec = media.probe(h / c["file"]), c["to"] - c["from"]
-        if q["seconds"] + 0.05 < c["to"]:
-            raise No(f"{c['file']} is {q['seconds']:.2f} s, the cut wants {c['to']}")
-        if "center" not in c and q["video"]["width"] / q["video"]["height"] > w / hh * 1.1:
-            raise No(f"{c['shot']}: this cut is narrower than the take, a hand or face may fall off: give the clip \"center\" (0 left to 1 right) after a look at its sheet")
-        inp += ["-i", h / c["file"]]
-        g += f"[{i}:v]trim={c['from']}:{c['to']},setpts=PTS-STARTPTS,scale={w}:{hh}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{hh}:(iw-ow)*{c.get('center', 0.5)}:(ih-oh)/2,setsar=1,fps=24,format=yuv420p[v{i}];"
-        g += (f"[{i}:a]atrim={c['from']}:{c['to']},asetpts=PTS-STARTPTS,volume={c.get('db', 0)}dB,afade=t=in:d=0.04,afade=t=out:st={sec - 0.04}:d=0.04," if q["audio"] else f"anullsrc=r=48000:cl=stereo:d={sec},") + \
-            f"aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{sec}[a{i}];"
-        at += sec
-        cuts.append(at)
-    k = len(e["clips"])
-    g += "".join(f"[v{i}][a{i}]" for i in range(k)) + f"concat=n={k}:v=1:a=1[v][base];"
-    for j, s in enumerate(e.get("sounds", [])):
-        inp += (["-stream_loop", "-1"] if s.get("loop_to") else []) + ["-i", h / s["file"]]
-        g += f"[{k + j}:a]aresample=48000,aformat=channel_layouts=stereo," + (f"atrim=0:{s['loop_to'] - s['at']},afade=t=out:st={s['loop_to'] - s['at'] - 1}:d=1," if s.get("loop_to") else "") + \
-             f"volume={s.get('db', 0)}dB,adelay={round(s['at'] * 1000)}:all=1[s{j}];"
-    m = len(e.get("sounds", []))
-    g += "[base]" + "".join(f"[s{j}]" for j in range(m)) + f"amix=inputs={m + 1}:duration=first:normalize=0[a]"
-    media.ff(*inp, "-filter_complex", g, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-c:a", "pcm_f32le", raw)
-    said = [(s["at"], s["at"] + media.probe(h / s["file"])["seconds"], s["text"]) for s in e.get("sounds", []) if s.get("text")]
-    srt = out.with_suffix(".srt")
-    srt.write_text("\n".join(f"{i}\n{stamp(a)} --> {stamp(max(b, a + 1.0))}\n{t}\n" for i, (a, b, t) in enumerate(said, 1)), "utf-8")
-    src = raw
-    if e.get("captions") == "burn" and said:
-        src = raw.with_name(raw.stem + ".cap.mkv")
-        media.captions(raw, srt, src, e.get("caption_up"))
-    media.loud(src, out, conf.get("loud.film"), video=True)
-    for f in {raw, src}:
-        f.unlink()
-    r = subprocess.run([sys.executable, "-X", "utf8", str(Path(__file__).with_name("look.py")), "check", str(out), "--kind", "film", "--seconds", f"{at:g}", "--cuts", ",".join(f"{c:g}" for c in cuts[:-1]) or "0",
-                        *(["--script", " ".join(t for _, _, t in said)] if said else [])], capture_output=True, text=True, encoding="utf-8")
-    return out, r.stdout + r.stderr + looks(h, e, said, cuts)
+    graph = raw.with_suffix(".graph")
+    (_, total), said, mode, ass = cutting.starts(e), cutting.spoken(h, e), e.get("captions", "file"), None
+    mode = "plain" if mode == "burn" else mode
+    if mode in words.STYLES and said or e.get("titles"):
+        ass = raw.with_suffix(".ass")
+        w, hh = (int(x) for x in e["size"].split("x"))
+        ass.write_text(words.sheet(w, hh, (cutting.timed(said) if mode != "plain" else [(*x[:3], None) for x in said]) if mode in words.STYLES else [], e.get("titles") or [], mode if mode in words.STYLES else None,
+                                   e.get("caption_up"), e.get("caption_color", "#ffd400"), e.get("caption_font"), e.get("caption_scale", 1.0)), "utf-8")
+    try:
+        inp, g, notes = cutting.build(h, e, said, ass)
+        graph.write_text(g, "utf-8")   # from a file: with 36 pictures the command line was too long for Windows
+        media.ff(*inp, "-/filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-c:a", "pcm_f32le", raw)
+        still = media.levels(raw)["lufs"] < -69   # the meter says -70 for silence
+        if still:   # an animatic without a line yet
+            media.ff("-i", raw, "-c:v", "copy", "-c:a", "aac", out)
+        else:
+            media.loud(raw, out, conf.get("loud.film"), video=True)
+    finally:
+        for f in (raw, ass, graph):
+            if f:
+                f.unlink(missing_ok=True)
+    if said and mode != "none":
+        out.with_suffix(".srt").write_text("\n".join(f"{i}\n{stamp(x[0])} --> {stamp(max(x[1], x[0] + 1.0))}\n{x[2]}\n" for i, x in enumerate(said, 1)), "utf-8")
+    hard, dark = cutting.quiet_cuts(e)
+    zone = 1 - (e.get("caption_up") or (0.35 if (lambda a, b: int(b) > int(a))(*e["size"].split("x")) else 0.1))
+    held = any(c.get("card") or cutting.is_still(c) for c in e["clips"])
+    r = subprocess.run([sys.executable, "-X", "utf8", str(Path(__file__).with_name("look.py")), "check", str(out), "--kind", "film", "--seconds", f"{total:g}", "--cuts", ",".join(f"{c:g}" for c in hard) or "0",
+                        *(["--dark", ",".join(f"{a:g}-{b:g}" for a, b in dark)] if dark else []), *(["--holds"] if held else []), *(["--silent"] if name == "animatic" and still and not said else []), *(["--words", f"{max(0.0, zone - 0.2):.2f}-{min(1.0, zone + 0.04):.2f}"] if mode in words.STYLES and said else []), *(["--script", " ".join(x[2] for x in said)] if said and name != "animatic" else [])], capture_output=True, text=True, encoding="utf-8")
+    at = cutting.starts(e)[0][1:] + [total]
+    return out, "".join(x + "\n" for x in notes) + r.stdout + r.stderr + looks(h, e, [x[:3] for x in said], at)
+
+
+def animatic(p):
+    """The whole film before any clip is made: each shot as its picture, or a grey card with its words, for its real length, with the lines already spoken."""
+    h, cl, sounds, titles, t = home(p), [], [], [], 0.0
+    for s in shots(p):
+        sec, l = float(s["seconds"]), s.get("line")
+        c = {"shot": s["id"], "seconds": sec}
+        if s.get("take") and (h / s["take"]).is_file():
+            c = {"shot": s["id"], "file": s["take"], "from": s.get("from", 0.0), "to": s.get("from", 0.0) + sec, "db": -99 if l else -6, "center": 0.5}
+        elif s.get("still") and (h / s["still"]).is_file():
+            c |= {"file": s["still"], "move": "push", "center": 0.5}
+        else:
+            c["card"] = "#3a3f46"
+            titles.append({"kind": "credits", "lines": [[f"{s['id']}, {sec:g} s", re.sub(r"[{}]", "", s.get("action", ""))[:160]]], "at": t, "to": t + cutting.length(c), "how": "none"})
+        if l and (h / l.get("file", "-")).is_file():
+            sounds.append({"file": l["file"], "at": round(t + max(l.get("at", 0.6) - s.get("from", 0), 0), 3), "db": 0, "text": l["text"]})
+        cl.append(c)
+        if not c.get("card"):
+            titles.append({"kind": "top", "text": s["id"], "at": t, "to": t + cutting.length(c), "how": "none", "scale": 0.6})
+        t += cutting.length(c)
+    save(h / "animatic.json", {"size": size(p, False), "clips": cl, "sounds": sounds, "titles": titles, "captions": "burn"})   # made new every time
+    return cut(p, "animatic")
 
 
 def looks(h, e, said, cuts):
@@ -544,8 +563,8 @@ def main(a):
         print(plan(r[1]))
     elif len(r) == 2 and r[0] == "start":
         print(begin(r[1]))
-    elif len(r) in (2, 3) and r[0] == "cut":
-        f, t = cut(*r[1:])
+    elif len(r) in (2, 3) and r[0] == "cut" or len(r) == 2 and r[0] == "animatic":
+        f, t = cut(*r[1:]) if r[0] == "cut" else animatic(r[1])
         print(f, t, sep="\n")
         return 1 if "HARD" in t else 0
     else:

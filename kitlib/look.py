@@ -1,5 +1,5 @@
 """look: judge a result without watching or hearing it. Prints only what is wrong; numbers go to <file>.look.json, pictures beside the file.
-Usage: python -X utf8 look.py check F [--script "words that must be said"] [--size WxH] [--seconds N] [--silent] [--holds] [--cuts 2.5,4.0] [--kind music|speech|film|raw]
+Usage: python -X utf8 look.py check F [--script "words that must be said"] [--size WxH] [--seconds N] [--silent] [--holds] [--cuts 2.5,4.0] [--dark 0-0.5] [--words 0.7-0.95] [--kind music|speech|film|raw]
        python -X utf8 look.py sheet F [--from s --to s] [--every fps]    16 frames with times (or one sound picture)
        python -X utf8 look.py board A.png B.png ... [--out F.png]        up to 16 pictures side by side with names, no GPU needed
        python -X utf8 look.py close F --at s                             8 frames a second around a doubtful moment
@@ -30,15 +30,40 @@ def words(t):
     return [w for w in (x.strip("'") for x in t.split()) if w]
 
 
+def unstuck(a, b):
+    """A phrase heard four times or more in a row: over silence and hum the transcriber loops (once 60 times). It counts once, or not at all when the script never says it, and is always shown."""
+    out, k, said = [], 0, []
+    while k < len(b):
+        for n in (2, 3, 4):
+            p, r = b[k:k + n], 1
+            while len(p) == n and b[k + r * n:k + (r + 1) * n] == p:
+                r += 1
+            if r >= 4:
+                m = max((next(c for c in range(len(a)) if a[i + c * n:i + (c + 1) * n] != p) for i in range(len(a))), default=0)   # as often as the script itself repeats it: a chorus
+                if r <= m:
+                    out += p * r
+                    k += r * n
+                    break
+                said.append(f"heard '{' '.join(p)}' {r} times in a row: the listener is stuck, or the voice is: listen")
+                out += p * m
+                k += r * n
+                break
+        else:
+            out.append(b[k])
+            k += 1
+    return out, said
+
+
 def compare(script, heard):
     """(share of wrong words, [differences])"""
     a, b = words(script), []
     for w, g in itertools.groupby(words(heard)):   # stuck on one word: the transcriber, not the voice
         g = list(g)
         b += g if len(g) < 6 else [w]
+    b, stuck = unstuck(a, b)
     if " ".join(a).replace(" ", "") == " ".join(b).replace(" ", ""):
-        return 0.0, []
-    out, n = [], 0
+        return 0.0, stuck
+    out, n = stuck, 0
     for op, i, j, k, m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         # an Indian script has several spellings for one sound: a near word is shown, not counted
         if op == "replace" and j - i == m - k and all(media.language(x) and difflib.SequenceMatcher(None, x, y).ratio() >= 0.7 for x, y in zip(a[i:j], b[k:m])):
@@ -85,7 +110,10 @@ def picture_checks(f, p, o, say, num):
     v = p["video"]
     fps = eval_rate(v["avg_frame_rate"])
     log = ff("-i", f, "-an", "-vf", "blackdetect=d=0.1:pix_th=0.08,freezedetect=n=-60dB:d=0.25,scdet=t=10", "-f", "null", "-")
+    dark = [tuple(float(x) for x in s.split("-")) for s in (o.dark or "").split(",") if s]   # planned: a fade, a soft change, a black card
     for a, b in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", log):
+        if any(x - 0.1 <= float(a) and float(b) <= y + 0.1 for x, y in dark):
+            continue
         say("HARD", f"black picture {float(a):.2f}-{float(b):.2f}s")
     for a, d in zip(re.findall(r"freeze_start: ([\d.]+)", log), re.findall(r"freeze_duration: ([\d.]+)", log) + ["to the end"] * 9):
         say("FLAG" if o.holds else "HARD", f"frozen picture from {float(a):.2f}s for {d if d[0] == 't' else f'{float(d):.2f}s'}")
@@ -102,7 +130,7 @@ def picture_checks(f, p, o, say, num):
             cuts.remove(t)
     num["cuts"] = cuts
     for t in cuts:
-        if not any(abs(t - x) < 0.15 for x in plan):
+        if not any(abs(t - x) < 0.15 for x in plan) and not any(x - 0.1 <= t <= y + 0.1 for x, y in dark):
             say("FLAG", f"cut at {t:.2f}s that was not planned")
     for x in plan:
         if not any(abs(t - x) < 0.15 for t in cuts):
@@ -112,14 +140,15 @@ def picture_checks(f, p, o, say, num):
         jump = np.abs(m[1:-1] - (m[:-2] + m[2:]) / 2)
         lim = max(6 * float(np.median(jump)), 2.0)
         hit = [i + 1 for i in np.flatnonzero(jump > lim) if not any(abs((i + 1) / fps - c) < 0.1 for c in cuts)]
-        hit = sorted({*hit, *flash})
+        hit = [i for i in sorted({*hit, *flash}) if not any(x - 0.1 <= i / fps <= y + 0.1 for x, y in dark)]
         hit = [i for i in hit if jump[i - 1] == max(jump[k - 1] for k in hit if abs(k - i) < 3)]   # one flash also moves its neighbours' numbers
         if hit:
             say("FLAG", f"flash or flicker at {', '.join(f'{i / fps:.2f}s' for i in hit[:4])}" + (f" and {len(hit) - 4} more" if len(hit) > 4 else ""))
         found = pops(f)
         num["pops"] = len(found)
         for a, b, x, y in found if len(found) <= 4 else []:   # more: small fast things all the time, no single fault
-            if not any(a - 0.1 < c < b + 0.1 for c in cuts):
+            lo, hi = (float(v) for v in (o.words or "2-2").split("-"))   # where the captions stand, words come and go
+            if not lo <= y <= hi and not any(a - 0.1 < c < b + 0.1 for c in cuts):
                 say("FLAG", f"something is there only from {a:.2f} to {b:.2f}s, at {x:.0%} from the left, {y:.0%} from the top: look close --at {a:.2f}")
         move = float(np.abs(np.diff(pic, axis=0)).mean())
         num["motion"] = round(move, 3)
@@ -162,7 +191,7 @@ def sound_checks(f, p, o, say, num, skipped):
         if o.script is not None:
             wer, diff = compare(o.script, heard["text"])
             num["wrong_words"] = round(wer, 3)
-            lost = any(re.search(r"\d|\b(not|no|never)\b|n't|नहीं|मत\b", d) for d in diff if not d.startswith("spelled"))
+            lost = any(re.search(r"\d|\b(not|no|never)\b|n't|नहीं|मत\b", d) for d in diff if not d.startswith(("spelled", "heard")))
             if wer > 0.05 or lost or diff:
                 say("HARD" if wer > 0.2 or lost else "FLAG", f"words {wer:.0%} off: {'; '.join(diff[:4])}")
     else:
@@ -321,7 +350,7 @@ def main(a):
     p = argparse.ArgumentParser(add_help=False, usage=__doc__)
     p.add_argument("verb", choices=["check", "sheet", "close"])
     p.add_argument("file")
-    for n in ("--script", "--size", "--cuts"):
+    for n in ("--script", "--size", "--cuts", "--dark", "--words"):
         p.add_argument(n)
     p.add_argument("--kind", default="raw", choices=["raw", *TARGET])
     for n, d in (("--seconds", "seconds"), ("--from", "start"), ("--to", "end"), ("--every", "every"), ("--at", "at")):
