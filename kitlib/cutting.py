@@ -11,10 +11,10 @@ clip: {"shot","file","from","to"}  a take; or {"file":"stills/x.png","seconds":3
    db: loudness of the take's own sound; early, late: its sound starts before its picture or goes on after it (J and L cut)
    into: how the next clip comes: dissolve, dip (through black), white, wipe, slide, zoom; into_s 0.5. The film gets no shorter: half of it is taken from beyond each cut, so the takes need that much more
    look: as below, only this clip; match false: keeps its own colours
-sound: {"file","at","db","text","from","seconds","in","out","loop_to","duck","beat"}  beat true: beats.py snap cuts to this music; text: words spoken in it, for captions; in, out: fades; duck -10: that much quieter while someone speaks
+sound: {"file","at","db","text","from","seconds","in","out","loop_to","duck","beat","part"}  part: voice, music or effects, for the separate tracks of film.py deliver (else: text is voice, duck or beat is music, the rest effects); beat true: beats.py snap cuts to this music; text: words spoken in it, for captions; in, out: fades; duck -10: that much quieter while someone speaks
 title: {"kind":"title|top|lower|credits","text","small","at","to","how":"fade|none|roll","color","scale","font"}  credits: "lines":[["Story","Name"],...]
 captions: file (beside the film), burn or plain (whole sentences), pop, one, sing (words light up when spoken), none. caption_up share of the height, caption_color, caption_scale, caption_font
-open, close: seconds of fade from and to black.   match_to: "s01": every clip gets the colours of this one
+silent: true: this film is meant to have no sound.   open, close: seconds of fade from and to black.   match_to: "s01": every clip gets the colours of this one
 look: a name (warm, cool, night, faded, soft, noir) or {"light","contrast","color","warmth","grain","vignette","glow"}  light, warmth -1 to 1; contrast, color around 1; grain, vignette, glow 0 to 1
 Exit codes: 0 ok, 1 refused, 2 usage."""
 import re, subprocess, sys
@@ -33,9 +33,10 @@ LOOKS = {"warm": {"warmth": 0.35, "color": 1.05, "contrast": 1.04}, "cool": {"wa
          "faded": {"contrast": 0.88, "color": 0.8, "light": 0.08, "grain": 0.3}, "soft": {"glow": 0.5, "contrast": 0.95, "warmth": 0.12}, "noir": {"color": 0, "contrast": 1.25, "grain": 0.4, "vignette": 0.5}}
 RANGE = {"light": (-1, 1), "contrast": (0.3, 2), "color": (0, 2.5), "warmth": (-1, 1), "grain": (0, 1), "vignette": (0, 1), "glow": (0, 1)}
 CLIP = {"layers", "every", "shot", "file", "from", "to", "card", "seconds", "center", "middle", "fit", "move", "speed", "db", "early", "late", "into", "into_s", "look", "match", "note"}
-SOUND = {"file", "at", "db", "beat", "text", "from", "seconds", "in", "out", "loop_to", "duck", "note"}
+SOUND = {"file", "at", "db", "beat", "text", "from", "seconds", "in", "out", "loop_to", "duck", "part", "note"}
+PARTS = ("voice", "music", "effects")
 TITLE = {"kind", "text", "small", "at", "to", "how", "color", "scale", "font", "lines", "note"}
-TOP = {"size", "clips", "sounds", "titles", "captions", "caption_up", "caption_color", "caption_scale", "caption_font", "open", "close", "match_to", "look", "joined", "note"}
+TOP = {"size", "clips", "sounds", "titles", "captions", "caption_up", "caption_color", "caption_scale", "caption_font", "open", "close", "match_to", "look", "joined", "silent", "note"}
 
 
 def boxes(m):
@@ -109,8 +110,8 @@ def faults(h, e):
         n = f"clip {i + 1} {c.get('shot') or c.get('file') or 'card'}"
         out += [f"{n}: unknown word {k}" for k in sorted(set(c) - CLIP)]
         still = is_still(c) or bool(c.get("card"))
-        if still and not 0.1 <= c.get("seconds", 0) <= 120:
-            out.append(f"{n}: \"seconds\" is missing")
+        if still and not (isinstance(c.get("seconds"), (int, float)) and 0.1 <= c["seconds"] <= 900):
+            out.append(f"{n}: \"seconds\" is missing, or not between 0.1 and 900")
             continue
         if not still and not (isinstance(c.get("from"), (int, float)) and isinstance(c.get("to"), (int, float)) and 0 <= c["from"] < c["to"]):
             out.append(f"{n}: from before to")
@@ -180,6 +181,8 @@ def faults(h, e):
     for j, s in enumerate(e.get("sounds") or []):
         n = f"sound {j + 1} {s.get('file')}"
         out += [f"{n}: unknown word {k}" for k in sorted(set(s) - SOUND)]
+        if s.get("part") and s["part"] not in PARTS:
+            out.append(f"{n}: part {s['part']}: {', '.join(PARTS)}")
         if not (h / s.get("file", "-")).is_file():
             out.append(f"{n}: no such file")
         elif not isinstance(s.get("at"), (int, float)) or not 0 <= s["at"] < total:
@@ -394,6 +397,36 @@ def build(h, e, said, texts=None):
     ends = (f",afade=t=in:d={e['open']}" if e.get("open") else "") + (f",afade=t=out:st={total - e['close']:.3f}:d={e['close']}" if e.get("close") else "")
     g.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{total},asetpts=PTS-STARTPTS[z];[z]{names}amix=inputs={len(snd) + 1}:duration=first:normalize=0{ends}[a]")
     return inp, ";".join(g), notes
+
+
+def part(s):
+    """Which separate track a sound belongs to."""
+    return s.get("part") or ("voice" if s.get("text") else "music" if s.get("duck") or s.get("beat") else "effects")
+
+
+def tracks(h, e, said):
+    """(ffmpeg inputs, filter graph, {track: what is in it}): the sound of the film as three tracks [voice], [music], [effects] that give the film's sound when played together."""
+    inp, g, _ = build(h, e, said)
+    keep = [x for x in g.split(";") if re.search(r"\[[cs]\d+\]$", x)]
+    whole = next(x for x in g.split(";") if x.endswith("[a]"))
+    ends = whole[whole.index("normalize=0") + 11:-3]
+    group, what = {k: [] for k in PARTS}, {k: [] for k in PARTS}
+    for x in keep:
+        kind, n = re.search(r"\[([cs])(\d+)\]$", x).groups()
+        if kind == "s":
+            s = e["sounds"][int(n)]
+            k, name = part(s), s["file"]
+        else:
+            c = e["clips"][int(n)]
+            f = h / "shots" / f"{c.get('shot')}.json"
+            talks = f.is_file() and load(f).get("line") and c.get("db", 0) > -40
+            k, name = "voice" if talks else "effects", f"{c.get('shot') or c['file']} (own sound{', with its room in it' if talks else ''})"
+        group[k].append(f"[{kind}{n}]")
+        what[k].append(name)
+    total = starts(e)[1]
+    for k, l in group.items():
+        keep.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{total},asetpts=PTS-STARTPTS[z{k}];[z{k}]{''.join(l)}amix=inputs={len(l) + 1}:duration=first:normalize=0{ends}[{k}]")
+    return inp, ";".join(keep), what
 
 
 def spoken(h, e):

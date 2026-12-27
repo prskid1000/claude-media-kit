@@ -134,7 +134,7 @@ def picture_checks(f, p, o, say, num):
         if not any(abs(t - x) < 0.15 for x in plan) and not any(x - 0.1 <= t <= y + 0.1 for x, y in dark):
             say("FLAG", f"cut at {t:.2f}s that was not planned")
     for x in plan:
-        if not any(abs(t - x) < 0.15 for t in cuts):
+        if x > 0 and not any(abs(t - x) < 0.15 for t in cuts):
             say("FLAG", f"no visible cut at the planned {x:.2f}s")
     if len(pic) > 8:
         m = pic.mean((1, 2))
@@ -186,6 +186,9 @@ def sound_checks(f, p, o, say, num, skipped):
         say("HARD", f"clipping at {np.flatnonzero(run.any(1))[0] / int(p['audio']['sample_rate']):.2f}s")
     if o.script is not None or o.silent:
         heard = media.hear(f, media.language(o.script))
+        if o.script and p["seconds"] > 25 and compare(o.script, heard["text"])[0] > 0.2:   # a long intro or music can catch the listener: once more in short parts, the better one counts
+            again = media.hear(f, media.language(o.script), True)
+            heard = min(heard, again, key=lambda h: compare(o.script, h["text"])[0])
         num["heard"] = heard["text"]
         if o.silent and len(words(heard["text"])) > 2:
             say("HARD", f"someone speaks in a silent shot: '{heard['text'][:80]}'")

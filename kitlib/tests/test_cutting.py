@@ -186,6 +186,55 @@ class T(unittest.TestCase):
         with self.assertRaises(words.No): words.cover("x", "  ", "y", (720, 1280))
         with self.assertRaises(words.No): words.cover("x", "a", "y", (720, 1280), face="No, x")
 
+    def test_unheard_words_stay_near_the_heard_ones(self):
+        w = words.align("a b c d e", [[24, 25, "c"], [26, 27, "d"]], 0, 60); self.assertGreater(w[0][0], 22); self.assertLess(w[4][1], 29); self.assertLess(words.known("one two three four", [[0, 1, "zzz"]]), 0.3); self.assertGreater(words.known("one two three", [[0, 1, "one"], [1, 2, "tvo"], [2, 3, "three"]]), 0.7)
+
+    def test_a_lyric_video(self):
+        import lib
+        with tempfile.TemporaryDirectory() as t:
+            old, lib.PROJECTS = lib.PROJECTS, Path(t); h = Path(t) / "p"; h.mkdir(); (h / "project.json").write_text("{}"); f = h / "s.flac"; media.ff("-f", "lavfi", "-i", "sine=d=20", f)
+            try:
+                for n in "abc": media.ff("-f", "lavfi", "-i", "color=red:s=320x180", "-frames:v", 1, "-update", 1, h / f"{n}.png")
+                said = "one two three four five six"; Path(str(f) + ".words.json").write_text(json.dumps({"size": f.stat().st_size, "text": "one two\u200b three four\u200b five six\u200b", "words": [[3 + 2.5 * i, 4 + 2.5 * i, w + "\u200b" * (i % 2)] for i, w in enumerate(said.split())]}))
+                go = lambda *a, **k: words.lyrics("p", str(f), "[Verse]\none two\n[Chorus]\nthree four\nfive six", *a, **k); x, sec, _ = go([str(h / f"{n}.png") for n in "abc"], title="Song"); e = json.loads(x.read_text("utf-8"))
+                self.assertEqual(cutting.faults(h, e), []); at, end = cutting.starts(e); self.assertEqual(end, 20); self.assertEqual([round(a, 1) for a in at], [0, 7.8, 12.8]); self.assertEqual(words.clean(e["sounds"][0]["text"]), said); self.assertEqual([" ".join(words.clean(w[2]) for w in g) for g in words.groups(words.times(f, e["sounds"][0]["text"]), 8, 60)], ["one two", "three four", "five six"]); self.assertEqual(e["titles"][0]["to"], 2.7)
+                self.assertRaisesRegex(No, "exists", go); x.unlink(); go(); self.assertEqual(cutting.faults(h, json.loads(x.read_text("utf-8"))), []); x.unlink(); self.assertRaisesRegex(No, "no words", words.lyrics, "p", str(f), "[Verse]")
+            finally: lib.PROJECTS = old
+
+    def test_captions_break_where_the_sense_does(self):
+        say = "When my father died, he left me this shop and one promise. I never opened the letter, because I already knew what it would say, and I was afraid."
+        ps = words.phrases(words.spread(say, 2, 12)); self.assertEqual(" ".join(t.replace("\n", " ") for _, _, t in ps), say); self.assertEqual((ps[0][0], ps[-1][1]), (2, 12))
+        for a, b, t in ps: self.assertLessEqual(len(t.split("\n")), 2); self.assertTrue(all(len(x) <= 42 for x in t.split("\n")), t); self.assertLess(a, b)
+        self.assertTrue(ps[0][2].replace("\n", " ").endswith("promise."), ps)
+        ja = words.phrases([[0, 6, "\u3042" * 50]]); self.assertEqual("".join(t.replace("\n", "").replace(" ", "") for _, _, t in ja), "\u3042" * 50); self.assertTrue(all(len(x) <= 16 for _, _, t in ja for x in t.split("\n")), ja)
+        song = words.phrases([[1, 2, "one"], [2, 3, "two\u200b"], [9, 10, "three\u200b"]]); self.assertEqual(song, [(1, 3, "one two"), (9, 10, "three")]); self.assertEqual(words.phrases([[0, 1, "x" * 60]])[0][2], "x" * 42 + "\n" + "x" * 18)
+        import film
+        r = film.rows([(0, 1, "ok", None), (1.1, 1.3, "no", None), (1.5, 9, say, None)], 9.5); self.assertTrue(all(x[1] <= y[0] and x[1] > x[0] for x, y in zip(r, r[1:])), r); self.assertLessEqual(r[-1][1], 9.5)
+
+    def test_two_at_once_and_signs(self):
+        import film
+        go = lambda *p, end=20: film.rows([(*x, None) for x in p], end)
+        self.assertEqual(go((1, 3, "Go away!"), (1, 3.5, "Never.")), [(1, 3.5, "- Go away!\n- Never.")]); r = go((1, 2, "one"), (1.1, 2.2, "two"), (1.15, 3, "three")); self.assertTrue(len(r) == 3 and all(b - a > 0.4 for a, b, _ in r) and all(x[1] <= y[0] + 1e-6 for x, y in zip(r, r[1:])), r)
+        r = go((1, 2, "Yes."), (1.4, 2.4, "No.")); self.assertEqual(len(r), 1); r = go((1, 9, "a long speech that goes on"), (6, 7, "What?")); self.assertEqual([x[2] for x in r], ["a long speech that goes on", "What?"]); self.assertLessEqual(r[0][1], 6)
+        t = words.sheet(1280, 720, [(1, 1.5, "Yes.", None), (1.4, 2.4, "No.", None)]); self.assertIn("0:00:01.00,0:00:01.50", t)
+        self.assertIn("0:00:01.00,0:00:05.00", words.sheet(1280, 720, [(1, 5, "one", None), (1.2, 3, "two", None)])); self.assertIn("one\\N- two", words.sheet(1280, 720, [(1, 5, "- one\n- two", None)]))
+        r = go((1, 5, "a long line that takes a while to be read by anybody at all"), (1.2, 5, "Stop!"), (1.3, 5, "and one more long line that wants its time on the screen too")); self.assertGreater(min(b - a for a, b, _ in r), 0.4)
+        ls = lambda s: [y for x in words.phrases(words.spread(s, 0, 9)) for y in x[2].split("\n")]; wide = lambda y: sum(1 if ord(c) > 0x2e7f else 0.5 for c in y); one = "\u3042" * 16 + "\u3002"
+        self.assertTrue(all(y[0] not in "\u3001\u3002\u300d" for s in (one, one * 3) for y in ls(s)), ls(one)); mix = "Sarah \u6628\u65e5\u306e\u591c\u3001" + "\u3042" * 40 + " internationalization \u3067\u3059\u3002"
+        self.assertTrue(all(wide(y) <= 16 for y in ls(mix)) and any("internationalization" in y for y in ls(mix)), ls(mix)); self.assertEqual("".join(ls(mix)).replace(" ", ""), mix.replace(" ", ""))
+        self.assertTrue(any("Sarah Smith" in y for y in ls("Sarah Smith \u6628\u65e5\u306e\u591c\u3001\u4f1a\u3044\u307e\u3057\u305f"))); self.assertEqual(cutting.faults(self.h, self.edit({"card": "#000000", "seconds": 185})), []); self.assertTrue(cutting.faults(self.h, self.edit({"card": "#000000"})))
+
+    def test_the_last_sung_line_leaves(self):
+        s = words.sheet(1280, 720, [(0, 30, "la la", [[17, 17.5, "la"], [17.5, 18, "la"]])], captions="sing"); self.assertIn("0:00:17.00,0:00:19.00", s)
+
+    def test_three_tracks_give_the_film(self):
+        e = self.edit(self.RED, {**self.GREEN, "db": -12}, open=0.3, close=0.5, sounds=[{"file": "talk.flac", "at": 1, "text": "hello"}, {"file": "music.flac", "at": 0, "duck": -10, "db": -8}, {"file": "music.flac", "at": 2, "seconds": 1, "part": "effects"}])
+        self.assertEqual(cutting.faults(self.h, e), []); said = cutting.spoken(self.h, e); film = self.make(e, said); inp, g, what = cutting.tracks(self.h, e, said); self.assertEqual({k: len(v) for k, v in what.items()}, {"voice": 1, "music": 1, "effects": 3})
+        media.ff(*inp, "-filter_complex", g, *(y for k in cutting.PARTS for y in ("-map", f"[{k}]", "-c:a", "pcm_f32le", self.h / f"{k}.wav")))
+        pcm = lambda f: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-f", "f32le", "-"], capture_output=True).stdout, np.float32); a, parts = pcm(film), [pcm(self.h / f"{k}.wav") for k in cutting.PARTS]
+        self.assertTrue(all(len(x) == len(a) for x in parts)); self.assertLess(np.abs(sum(parts) - a).max(), 1e-3); self.assertTrue(all(np.abs(x).max() > 0.01 for x in parts))
+        e["sounds"][0]["part"] = "speech"; self.assertIn("part", " ".join(cutting.faults(self.h, e)))
+
     def test_repairs(self):
         self.assertEqual(media.shape(1856, 1056, 2.0), (1856, 1056)); self.assertEqual(media.shape(1344, 768, 2.0), (1856, 1056)); self.assertEqual(media.shape(16, 9, 4.0), (2656, 1504))
         import render

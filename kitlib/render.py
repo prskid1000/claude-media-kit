@@ -85,7 +85,7 @@ def coming():
     return {str(Path(j["cwd"], c[c.index("--out") + 1]).resolve()).lower() for j in jobs() if j["state"] in ("waiting", "running") for c in [j["cmd"]] if "--out" in c[:-1]}
 
 
-MAKES = ("make", "edit", "inpaint", "clone", "design")   # what counts as a try; a painted-over part once went past the owner's limit unseen
+MAKES = ("make", "edit", "extend", "inpaint", "clone", "design")   # what counts as a try; a painted-over part once went past the owner's limit unseen
 
 
 def add(argv, project="", shot="", first=False, extra=False, why="", step=""):
@@ -170,7 +170,7 @@ def adopt():
                 time.sleep(1)
             c = j["cmd"]
             o = Path(j["cwd"], c[c.index("--out") + 1]) if "--out" in c[:-1] else None
-            if o and any(f.suffix in (".png", ".mp4", ".wav", ".flac", ".mp3") and f.stat().st_mtime >= j.get("started", 0) for f in o.parent.glob(o.name + ".*")):
+            if o and any(f.suffix in (".png", ".mp4", ".wav", ".flac", ".mp3") and f.stat().st_mtime >= j.get("started", 0) for f in o.parent.glob(o.name + ".*") if f.name == o.name + f.suffix):   # a.new.mp4 is only half of a.mp4
                 with locked("queue"):
                     j = get(j["id"])
                     j.pop("child", None)

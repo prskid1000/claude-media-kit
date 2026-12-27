@@ -123,6 +123,45 @@ class T(unittest.TestCase):
         self.assertLess(abs(o[70:130, 70:130].mean((0, 1)) - [95, 25, 40]).max(), 5)
         self.assertEqual(abs(o - np.asarray(Image.open(self.d / "a.png")).astype(int))[:30].max(), 0)
 
+    def test_pauses_pitch_and_hands(self):
+        import numpy as np
+        f, d = self.d / "talk.mp4", self.d; subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=24:d=6", "-f", "lavfi", "-i", "aevalsrc='0.3*sin(2*PI*220*t)*(lt(t,1)+between(t,3,4))':s=48000:d=6", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(f)], check=True)
+        k = media.talking(f, 0.4); self.assertEqual(len(k), 2); self.assertAlmostEqual(sum(b - a for a, b in k), 1 + .4 + 1 + .2, delta=0.1)
+        go = lambda *a: media.main([*a, "--out", str(d / "o")])
+        with contextlib.redirect_stdout(io.StringIO()):
+            go("video", "tight", str(f), "--pause", "0.4"); p = media.probe(d / "o.mp4"); self.assertAlmostEqual(p["seconds"], sum(b - a for a, b in k), delta=0.1); self.assertAlmostEqual(float(p["video"]["duration"]), float(p["audio"]["duration"]), delta=0.06)
+            for v in ("steady", "shake"): go("video", v, str(f)); p = media.probe(d / "o.mp4"); self.assertEqual((p["video"]["width"], p["video"]["height"], round(p["seconds"])), (320, 180, 6))
+            from PIL import Image, ImageDraw
+            i = Image.new("RGB", (320, 180)); ImageDraw.Draw(i).rectangle((150, 80, 170, 100), fill="white"); i.save(d / "dot.png"); media.ff("-loop", 1, "-t", 4, "-r", 24, "-i", d / "dot.png", "-pix_fmt", "yuv420p", d / "dot.mp4"); go("video", "shake", str(d / "dot.mp4"))
+            v = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(d / "o.mp4"), "-vf", "format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout, np.uint8).reshape(-1, 180, 320) > 128
+            x = np.array([np.nonzero(q)[1].mean() for q in v]); self.assertTrue(2 < np.ptp(x) < 9 and np.abs(np.diff(x)).max() < 1.2, (np.ptp(x), np.abs(np.diff(x)).max()))
+            media.ff("-f", "lavfi", "-i", "sine=f=220:r=48000:d=2", d / "s.flac"); media.main(["audio", "pitch", str(d / "s.flac"), "--by", "12", "--out", str(d / "h")])
+        x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(d / "h.flac"), "-ac", "1", "-f", "f32le", "-"], capture_output=True).stdout, np.float32); self.assertAlmostEqual(len(x) / 48000, 2, delta=0.05); self.assertAlmostEqual(np.abs(np.fft.rfft(x)).argmax() * 48000 / len(x), 440, delta=4)
+
+    def test_a_clip_goes_on_or_changes(self):
+        import argparse
+        d = self.d; clip = lambda n, c, s, t, snd=True: subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color={c}:s={s}:r=24:d={t}", *(["-f", "lavfi", "-i", f"sine=f=300:r=48000:d={t}"] if snd else []), "-c:v", "libx264", "-pix_fmt", "yuv420p", str(d / n)], check=True)
+        clip("old.mp4", "red", "640x360", 4); clip("new.mp4", "blue", "320x192", 3); clip("mute.mp4", "red", "640x360", 4, False)
+        px = lambda t: tuple(subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t), "-i", str(d / "x.mp4"), "-frames:v", "1", "-vf", "scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout)
+        with contextlib.redirect_stdout(io.StringIO()):
+            for f in ("old.mp4", "mute.mp4"):
+                media.finish_source(d / f, d / "new.mp4", d / "x.mp4", True); p = media.probe(d / "x.mp4"); self.assertAlmostEqual(float(p["video"]["duration"]), 4 + 3 - media.LAP / 24, delta=0.05); self.assertAlmostEqual(float(p["audio"]["duration"]), 4 + 3 - media.LAP / 24, delta=0.1); self.assertGreater(px(3.2)[0], 200); self.assertGreater(px(3.8)[2], 200)
+                media.finish_source(d / f, d / "new.mp4", d / "x.mp4", False); p = media.probe(d / "x.mp4"); self.assertEqual((p["video"]["width"], round(p["seconds"], 1)), (640, 4.0)); self.assertGreater(px(3.9)[2], 200)
+            wide = d / "wide.mp4"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=red:s=641x361:r=24:d=4", "-f", "lavfi", "-i", "sine=f=300:r=48000:d=7", "-c:v", "libx264", "-pix_fmt", "yuv444p", str(wide)], check=True)   # odd sides, sound longer than the picture
+            media.finish_source(wide, d / "new.mp4", d / "x.mp4", True); p = media.probe(d / "x.mp4"); self.assertEqual((p["video"]["width"], p["video"]["height"]), (640, 360)); self.assertAlmostEqual(float(p["video"]["duration"]), 4 + 3 - media.LAP / 24, delta=0.05); self.assertAlmostEqual(p["seconds"], 4 + 3 - media.LAP / 24, delta=0.1)
+            for v in ("tight", "steady", "shake"): media.main(["video", v, str(wide), "--out", str(d / "x")])
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-display_rotation", "90", "-i", str(d / "old.mp4"), "-c", "copy", str(d / "phone.mp4")], check=True); v = media.probe(d / "phone.mp4")["video"]; self.assertEqual((v["width"], v["height"]), (360, 640)); media.main(["video", "shake", str(d / "phone.mp4"), "--out", str(d / "x")]); v = media.probe(d / "x.mp4")["video"]; self.assertEqual((v["width"], v["height"]), (360, 640))
+        for w, h in ((720, 1080), (1920, 800), (1344, 768), (1080, 1920), (1000, 1000)): a, b = media.small(w, h); self.assertLess(abs(a / b / (w / h) - 1), 0.035); self.assertFalse(a % 32 or b % 32)
+        for n in ("mkv", "webm"):   # they do not say how long the picture is
+            x = d / f"long.{n}"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=red:s=320x192:r=24:d=2", "-f", "lavfi", "-i", "sine=d=5", *(["-c:v", "libvpx", "-c:a", "libopus"] if n == "webm" else ["-c:v", "libx264"]), str(x)], check=True); self.assertAlmostEqual(media.seen(media.probe(x)), 2, delta=0.06)
+        tv = d / "tv.mp4"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=red:s=720x576:r=24:d=4", "-vf", "setsar=16/11", "-pix_fmt", "yuv420p", str(tv)], check=True); self.assertEqual(media.square(media.probe(tv)["video"]), (1048, 576))
+        for grow in (True, False): media.finish_source(tv, d / "new.mp4", d / "x.mp4", grow); v = media.probe(d / "x.mp4")["video"]; self.assertEqual((v["width"], v["height"], v.get("sample_aspect_ratio", "1:1")), (1048, 576, "1:1"))
+        self.assertIn("no such file: gone.flac", media.ready(["video", "edit", str(tv), "--text", "x", "--say", "gone.flac"])); self.assertIn("the text is empty or its file is missing", media.ready(["video", "edit", str(tv), "--text", "@gone away.txt"]))
+        with self.assertRaises(media.EngineError): media.h3_source(argparse.Namespace(verb="edit", text="x", files=[str(d / "old.mp4")], out=str(d / "old"), size=None, say=None, seconds=0))
+        o = argparse.Namespace(text="He nods.", files=["a.mp4", "hat.png"], verb="edit"); t = media.words_for(o, "a.mp4")
+        for x in ("[video editing + reference generation]", "<Picture 1> shows", "non_diegetic_music:\nN/A"): self.assertIn(x, t)
+        o.verb, o.files = "extend", ["a.mp4"]; self.assertIn("[video continuation] ", media.words_for(o, "a.mp4")); self.assertTrue(media.ready(["video", "extend", "nope.mp4", "--text", "x"])); self.assertFalse(media.ready(["video", "edit", str(d / "old.mp4"), "--text", "x"]))
+
     def test_mask_words(self):
         self.assertEqual([media.sam3_words(*a) for a in (("person", 1), ("person", 20), ("cup, ,plate", 1))], ["person", "person:20", "cup:1, plate:1"])
 

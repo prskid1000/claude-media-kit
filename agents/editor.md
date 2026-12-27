@@ -14,7 +14,9 @@ skills: crew
 - Colours jump between shots: `"match_to"` the best shot, then one `"look"` for the whole film. Look at skin and clothes after it.
 - Another language: `film.py subs`, `film.py dub`. A series: `series.py recap`, `teaser`, `join`. A vertical cut of a wide take: `cutting.py follow` gives its `center`.
 - Trims live in `edit.json`, never in shot files. A weak shot is hidden by a cut first, remade second.
-- Captions come from the script. Film: `file` or `plain`; reel: `pop` or `one`; song: `sing`. Plain ones: at most 42 characters a line, 2 lines, 20 characters a second.
+- Captions come from the script. Film: `file` or `plain`; reel: `pop` or `one`; song: `sing`. The kit parts plain ones itself: 2 lines of 42, time to read.
+- To hand out a passed film: `film.py deliver <project>`. Read its list: a sound on the wrong track gets `"part": "voice"`, `"music"` or `"effects"` in edit.json, then cut and deliver again.
 - 9:16: faces and captions inside x 120-888, y 288-1248 of 1080x1920.
 - A reel: the strongest moment in the first 2 seconds, readable without sound.
+- Talk with long pauses: `media.py video tight`, a cutaway over each jump. A shaking take: `video steady`.
 **Finish:** the file, its check result, places the owner should watch.

@@ -154,6 +154,17 @@ class T(unittest.TestCase):
         lib("new", "prop/key", "an old key"); self.assertIn("main side", lib("put", "prop/key", f"main={pic}", f"side={pic}"))
         self.assertIn("image.make h3i seed 4 job j1", lib("show", "prop/key")); self.assertNotIn("side", lib("drop", "prop/key", "side")); lib("drop", "prop/key", "side", code=1)
 
+    def test_deliver(self):
+        for i, c in (("s01", "red"), ("s02", "blue")): ff("-f", "lavfi", "-i", f"testsrc2=s=320x192:r=24:d=3", "-f", "lavfi", "-i", "sine=f=400:r=48000:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", self.p / "takes" / f"{i}-v1.mp4")
+        e = {"size": "320x192", "clips": [{"shot": s, "file": f"takes/{s}-v1.mp4", "from": 0.5, "to": 2.5, "db": -99 if s == "s01" else -6} for s in ("s01", "s02")], "sounds": [{"file": "sound/L1.flac", "at": 0.3, "text": "\u091a\u093e\u092f"}], "titles": [{"kind": "title", "text": "F", "at": 2.2, "to": 3.5}]}
+        f = self.p / "edit.json"; f.write_text(json.dumps(e), "utf-8"); self.go("deliver", "f", code=1); subprocess.run([sys.executable, "-X", "utf8", str(self.k / "film.py"), "cut", "f"], capture_output=True, env=self.env)
+        c = self.p / "out" / "f-v1.mp4.cut.json"; k = json.loads(c.read_text("utf-8")); k["found"] = [["HARD", "a planted fault"]]; c.write_text(json.dumps(k)); self.go("deliver", "f", code=1); k["found"] = []; c.write_text(json.dumps(k))
+        t = self.go("deliver", "f"); d = self.p / "out" / "f-v1"; self.assertEqual(sorted(x.name for x in d.iterdir()), ["captions.srt", "effects.flac", "master.mkv", "phone.mp4", "voice.flac", "web.mp4"], t); self.assertIn("music: nothing", t)
+        kinds = lambda x: subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(d / x)], capture_output=True, text=True).stdout.split(); self.assertEqual(sorted(kinds("web.mp4")), ["audio", "subtitle", "video"]); self.assertEqual(sorted(kinds("master.mkv")), ["audio", "video"])
+        head = (d / "web.mp4").read_bytes(); self.assertLess(head.index(b"moov"), head.index(b"mdat")); self.go("deliver", "f", code=1); shutil.rmtree(d); f.write_text(json.dumps({**e, "close": 0.5}), "utf-8"); self.go("deliver", "f", code=1)
+        mute = {"size": "320x192", "clips": [{**c, "db": -99} for c in e["clips"]], "silent": True}; (self.p / "mute.json").write_text(json.dumps(mute), "utf-8"); self.assertNotIn("silent", self.go("cut", "f", "mute").replace("--silent", "")); (self.p / "out" / "f-mute.gu.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\nx\n", "utf-8"); self.go("deliver", "f", "mute")
+        self.assertIn("guj", subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream_tags=language", "-of", "csv=p=0", str(self.p / "out" / "f-mute-v1" / "phone.mp4")], capture_output=True, text=True).stdout)
+
     def test_cut(self):
         for i, src in (("s01-v1", "color=red"), ("s01-v2", "testsrc2"), ("s02-v1", "mandelbrot")):
             ff("-f", "lavfi", "-i", f"{src}{'=' if '=' not in src else ':'}s=864x480:r=24", "-f", "lavfi", "-i", "anoisesrc=a=0.02:r=32000", "-t", "3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", self.p / "takes" / f"{i}.mp4")

@@ -66,6 +66,9 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Captions word by word, sung lines, titles, credits, inside the safe part of a phone picture | `words.py` | new |
 | Colours of all shots alike, looks, grain, glow; music down under speech | `cutting.py` | new |
 | Cuts on the beat, music to an exact length | `beats.py` | new |
+| Lyric video from a song and pictures | `words.py lyrics` | new |
+| A finished take goes on after its end; one thing in it changes and the acting stays; new lips for a dub | `media.py video extend`, `edit` | new |
+| Shorter pauses, steady or hand-held picture, voice or song in another pitch | `media.py video tight`, `steady`, `shake`, `audio tight`, `pitch` | new |
 | **Manga, new against manga programs** | | |
 | Leaning, borderless, inset panels, bleed, figures over the frame, joined bubbles, small readings, cover titles | `manga.py` page file | new |
 | Printed dots, speed and focus lines, gloom, mood marks | `manga.py` | new |
@@ -75,6 +78,8 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Drawn faces that talk and blink, loops, depth from layers, animation on twos and threes | `anime.py`, `cutting.py` | new |
 | Nobody jumps over the line between two shots | `sides` in shots, `film.py lint` | new |
 | Subtitles and dubbing in other languages with the same voices | `film.py subs`, `dub` | new |
+| Captions parted where the sense parts: two lines of 42 letters, time to read, never over each other | `words.py phrases`, `film.py cut`, `subs` | new |
+| Files to hand out: web, phone, a master without letters, voice, music and effects as separate files | `film.py deliver` | new |
 | Covers with a phone view, a vertical frame that follows a person | `words.py cover`, `cutting.py follow` | new |
 | **Guard** | | |
 | Protected files, deletes, uploads | guard hook, every delete in a command | have, repaired |

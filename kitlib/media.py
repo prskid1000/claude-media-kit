@@ -13,13 +13,16 @@ voice  clone --ref F --text "..." [--ref-text "..."] [--seconds N] [--speed 1.0]
 sfx    make --text "..." [--seconds 8] [--seed N]
 song   make --style "Hindi, warm female voice, folk, 92 BPM, ..." --text "[Verse] ..."|@file [--seconds 60] [--abc SCORE] [--seed N]     writes the score beside the song (.abc)
        score --style "..." --text "..." [--seed N]     only the score, quick
-audio  trim F --from s --to s   join A B ...   mix A B ... [--gains 0,-12]   gain F --db N   fade F [--in s] [--out-fade s]   speed F --by 1.1
+audio  trim F --from s --to s   join A B ...   mix A B ... [--gains 0,-12]   gain F --db N   fade F [--in s] [--out-fade s]   speed F --by 1.1   pitch F --by 2 (half tones, the length stays)
+       tight F [--pause 0.35]     long pauses become this short; also video tight, picture and sound together
        eq F --low dB --mid dB --high dB   denoise F   loudness F [--lufs -16]   convert F --to wav|mp3|flac
 video  make [REF picture ...] --text "..."|@file [--seconds 5] [--size 864x480] [--first PICTURE] [--last PICTURE] [--say VOICE [--say-at 0.6]] [--ref VOICE] [--seed N]
             new clip with sound, 5 to 15 s. References are <Picture 1>, <Picture 2>; --say: this exact recording is spoken in the clip, then silence; --ref: only the voice's sound
+       extend F [REF picture ...] --text "what happens next" [--seconds 5]     the take goes on where it ends, picture and sound; the result is the old and the new part in one clip
+       edit F [REF picture ...] --text "Change ..." [--sound new|old] [--say VOICE --say-at 0.6]     one thing in a finished clip changes (clothes, an object, the weather), the movement stays; the whole picture is made again, 15 s at most. --say: the lips speak this recording instead, --text "<who> says <d>[English] the words</d>"
        upscale F [--by 2]     finished takes only, up to 15 s; slow: about 100 s of work for 1 s of picture
        trim F --from s --to s   crop F --aspect 9:16 [--center 0.5]   join A B ...   frame F --at s   sound F (take the sound out)
-       dub F --audio A [--keep dB]   speed F --by 0.5   resize F --height N   captions F --srt S   loop F --times N
+       dub F --audio A [--keep dB]   speed F --by 0.5   resize F --height N   captions F --srt S   loop F --times N   steady F (takes the shaking out, a little narrower)   shake F [--by 1.0] (a hand-held camera)
 --text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100). Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy."""
 import argparse, json, re, subprocess, sys, time
 from pathlib import Path
@@ -63,7 +66,30 @@ def probe(f):
                 raise EngineError(f"ffprobe gave half an answer for {f}") from None
     v = next((s for s in d["streams"] if s["codec_type"] == "video"), None)
     a = next((s for s in d["streams"] if s["codec_type"] == "audio"), None)
-    return {"video": v, "audio": a, "seconds": float(d["format"].get("duration", 0) or 0)}
+    if v and any(abs(int(x.get("rotation", 0) or 0)) % 180 == 90 for x in v.get("side_data_list") or []):   # a phone clip lies on its side in the file; FFmpeg turns it upright when it reads it
+        v["width"], v["height"] = v["height"], v["width"]
+        v["sample_aspect_ratio"] = ":".join(reversed(str(v.get("sample_aspect_ratio") or "1:1").split(":")))
+    return {"file": str(f), "video": v, "audio": a, "seconds": float(d["format"].get("duration", 0) or 0)}
+
+
+EVEN = "crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0"   # H.264 takes even sides only
+
+
+def seen(p):
+    """Seconds of picture: the sound may be longer."""
+    v = p["video"] or {}
+    if v and not v.get("duration") and p.get("file"):   # Matroska and WebM do not say it: the end of the last picture
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", str(v.get("index", "v:0")), "-show_entries", "packet=pts_time,duration_time", "-of", "json", p["file"]], capture_output=True, text=True, encoding="utf-8").stdout
+        ends = [float(x["pts_time"]) + float(x.get("duration_time") or 0) for x in json.loads(r or "{}").get("packets", []) if x.get("pts_time")]
+        v["duration"] = max(ends) - max(float(v.get("start_time") or 0), 0) if ends else 0
+    return min(float(v.get("duration") or 1e9), p["seconds"])
+
+
+def square(v):
+    """Width and height as the eye sees them, both even: old TV files have pixels that are not square."""
+    a, b = (int(x) for x in str(v.get("sample_aspect_ratio") or "1:1").split(":"))
+    k = a / b if a > 0 and b > 0 else 1
+    return round(v["width"] * k / 2) * 2 if k != 1 else v["width"] // 2 * 2, v["height"] // 2 * 2
 
 
 def aspect_box(w, h, text, center=0.5):
@@ -464,9 +490,9 @@ def language(text):
     return next((l for a, b, l in SCRIPTS if any(a <= c <= b for c in text or "")), None)
 
 
-def hear(f, language=None):
+def hear(f, language=None, pieces=False):
     """Words with times, from the large Whisper model (its own process, the GPU lock is taken there)."""
-    r = subprocess.run([str(engine.PY), "-X", "utf8", str(Path(__file__).with_name("hear.py")), str(f), *(["--language", language] if language else [])],
+    r = subprocess.run([str(engine.PY), "-X", "utf8", str(Path(__file__).with_name("hear.py")), str(f), *(["--language", language] if language else []), *(["--pieces"] if pieces else [])],
                        capture_output=True, text=True, encoding="utf-8")
     if r.returncode:
         raise (engine.Busy if r.returncode == 3 else EngineError)(r.stderr.strip()[-500:])
@@ -507,6 +533,14 @@ def audio(o):
             raise SystemExit("--gains needs one number per file")
         ff(*sum((["-i", f] for f in F), []), "-filter_complex", "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={d}dB[a{i}];" for i, d in enumerate(db)) +
            "".join(f"[a{i}]" for i in range(len(F))) + f"amix=inputs={len(F)}:duration=longest:normalize=0,alimiter=limit=0.89:level=false:latency=true", out)
+    elif v == "pitch":
+        if not -24 <= o.by <= 24:
+            raise SystemExit("--by -24 to 24 half tones")
+        ff("-i", F[0], "-af", f"rubberband=pitch={2 ** (o.by / 12):.6f}:pitchq=quality:formant=preserved,apad,atrim=0:{probe(F[0])['seconds']:.4f}", out)
+    elif v == "tight":
+        keep = talking(F[0], o.pause)
+        ff("-i", F[0], "-filter_complex", "".join(f"[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(b - a - 0.008, 0):.4f}:d=0.008[a{i}];" for i, (a, b) in enumerate(keep)) + "".join(f"[a{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1", out)
+        print(f"{probe(F[0])['seconds']:.1f} s -> {sum(b - a for a, b in keep):.1f} s, {len(keep) - 1} pauses inside shortened, the ends too")
     elif v == "loudness":
         loud(F[0], out, o.lufs)
     elif v == "fade":
@@ -519,6 +553,29 @@ def audio(o):
             raise SystemExit(f"audio has no verb {v}")
         ff("-i", F[0], "-af", f, *(["-b:a", "320k"] if out.suffix == ".mp3" else []), out)
     return {"files": [out]}
+
+
+def talking(f, pause=0.35):
+    """[(from, to)] of what stays when every pause longer than this is shortened to it, in whole pictures of 24."""
+    if not 0.08 <= pause <= 5:
+        raise SystemExit("--pause 0.08 to 5 seconds")
+    a, sec = levels(f), probe(f)["seconds"]
+    if a["lufs"] < -69:
+        raise EngineError("the sound is silent")
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(f), "-vn", "-af", f"silencedetect=noise={max(a['lufs'] - 20, -60):.1f}dB:d={pause + 0.1:.2f}", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    s, e = ([float(x) for x in re.findall(rf"silence_{k}: (-?[\d.]+)", r)] for k in ("start", "end"))
+    out, t = [], 0.0
+    for x, y in zip(s, e + [sec] * (len(s) - len(e))):
+        x, y = max(x, 0) + pause / 2 * (x > 0.02), y - pause / 2 * (y < sec - 0.02)   # what is left of the pause lies on both sides of the cut
+        x, y = round(x * 24) / 24, round(y * 24) / 24
+        if x > t:
+            out.append((t, x))
+        t = max(t, y)
+    if sec - t > 0.05:
+        out.append((t, sec))
+    if not out:
+        raise EngineError("nothing but pauses")
+    return out
 
 
 def captions(src, srt, out, up=None, style="plain"):
@@ -583,18 +640,113 @@ def h3_video(o):
         ff("-i", o.say, "-af", f"aresample=48000,apad,atrim=0:{n / 24 - o.say_at:.3f}", quiet)
         pos = g.add("MiniMaxH3AddGuide", positive=pos, latent=lat, audio_vae=avae, audio=g.add("LoadAudio", audio=engine.put(quiet)), frame_idx=round(o.say_at * 24))
         quiet.unlink()
+    r = h3_run(g, o, pos, lat, vae, avae, f"{w}x{h}x{n}", text, o.out)
+    if o.first or o.last:   # the model takes them as a strong hint, not as a fixed frame: measure what came out
+        m = {k: round(same_frame(r["files"][0], getattr(o, k), k == "last"), 1) for k in ("first", "last") if getattr(o, k)}
+        Path(f"{r['files'][0]}.match.json").write_text(json.dumps(m), "utf-8")
+        print("match with the given pictures, dB: " + ", ".join(f"{k} {v}" for k, v in m.items()))
+    return r
+
+
+def h3_run(g, o, pos, lat, vae, avae, size, text, out, final=None):
     m = g.add("MiniMaxH3SigmaShift", model=g.add("UNETLoader", unet_name=FAST["model"], weight_dtype="default"), shift_video=12.0, shift_audio=3.0)
     m = g.add("BlockSparseAttention", model=g.add("ModelAttentionBackend", model=m, attention="comfy kitchen attention"), **{"selection": "vsa", "selection.keep_percent": 10.0})
     s = g.add("SamplerCustomAdvanced", noise=g.add("RandomNoise", noise_seed=o.seed), guider=g.add("BasicGuider", model=m, conditioning=pos), sampler=g.add("KSamplerSelect", sampler_name=FAST["sampler"]),
               sigmas=g.add("BasicScheduler", model=m, scheduler=FAST["scheduler"], steps=FAST["steps"], denoise=1.0), latent_image=lat)
     v = g.add("CreateVideo", images=g.add("VAEDecode", samples=s, vae=vae), audio=g.add("VAEDecodeAudio", samples=s, vae=avae), fps=24.0)
     g.add("SaveVideo", video=v, filename_prefix="kit/v", **{"format": "auto", "format.codec": "auto"})
-    r = engine.run(g, out=o.out, tag="video.make", size=f"{w}x{h}x{n}", seed=o.seed, prompt=text, settings=dict(FAST))
-    if o.first or o.last:   # the model takes them as a strong hint, not as a fixed frame: measure what came out
-        m = {k: round(same_frame(r["files"][0], getattr(o, k), k == "last"), 1) for k in ("first", "last") if getattr(o, k)}
-        Path(f"{r['files'][0]}.match.json").write_text(json.dumps(m), "utf-8")
-        print("match with the given pictures, dB: " + ", ".join(f"{k} {v}" for k, v in m.items()))
-    return r
+    return engine.run(g, out=out, tag=f"video.{o.verb}", size=size, final=final, seed=o.seed, prompt=text, settings=dict(FAST))
+
+
+def small(w, h):
+    """The size a source clip is worked on: near 864x480 pixels, its own shape as near as steps of 32 allow, so nothing is cut off."""
+    return min(((a, b) for a in range(256, 1377, 32) for b in range(256, 1377, 32) if 0.8 <= a * b / (864 * 480) <= 1.15), key=lambda s: (round(abs(s[0] / s[1] / (w / h) - 1), 2), abs(s[0] * s[1] - 864 * 480)))
+
+
+LAP = 22   # frames of the old take the new part starts with: a movement needs more than one picture to go on
+
+
+def words_for(o, source):
+    """The form H3 was trained on for work with a source clip (its prompt guide, "video editing" and "video continuation")."""
+    t = o.text.strip()
+    if "summary:" in t:
+        return t
+    pics = [f"<Picture {i + 1}>" for i in range(len(o.files) - 1)]
+    keep = {"edit": ("video editing", f"The target video is an edit of <Video 1>: {t}", "partially_preserved - composition, camera movement, body, face, clothes and light stay as they are; only the lips and jaw follow the new words." if getattr(o, "say", None) else "fully_preserved - composition, camera movement, timing of every movement, faces, light and everything the summary does not name stay as they are."),
+            "extend": ("video continuation", f"The target video goes on from the last moment of <Video 1> without a cut: {t}", "fully_preserved - the same people, clothes, place, light, camera position and sound go on.")}[o.verb]
+    return (f"subject_definitions:\n<Video 1> is the source clip.\n" + "".join(f"{p} shows what the new thing looks like.\n" for p in pics)
+            + f"\nsummary:\n[{keep[0]}{' + reference generation' if pics else ''}] {keep[1]}\n\nretention_analysis:\n<Video 1> (appears in [Shot 1]): {keep[2]}\n" + "".join(f"{p} (appears in [Shot 1]): fully_preserved - its shape and colours.\n" for p in pics)
+            + f"\ndetailed_description:\n[Shot 1] The same single shot as <Video 1>, same camera. {t}\n\noverall_soundscape:\nThe same sound of the place as in <Video 1>.\n\nnon_diegetic_music:\nN/A")
+
+
+def finish_source(F, new, out, grow, new_sound=False):
+    """The model's clip beside its source. extend: the old file, and inside the pictures both have a short soft change to the new one. edit: the old size, length and sound."""
+    p, q = probe(F), probe(new)["video"]
+    (W, H), total = square(p["video"]), round(seen(p) * 24)
+    own = EVEN if W == p["video"]["width"] // 2 * 2 else f"scale={W}:{H}:flags=lanczos"
+    up = f"scale={W}:{H}:flags=lanczos," if (q["width"], q["height"]) != (W, H) else ""
+    hush = ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+    if grow:
+        x, at = 8 / 24, (total - LAP + 6) / 24
+        ff("-i", F, "-i", new, *hush, "-filter_complex", f"[0:v]fps=24,{own},format=yuv420p,setsar=1,tpad=stop=3:stop_mode=clone,settb=1/24,setpts=N,trim=end_frame={total}[a];[1:v]{up}fps=24,setsar=1,trim=start_frame=6,settb=1/24,setpts=N,format=yuv420p[b];[a][b]xfade=duration={x}:offset={at}[v];"
+           f"[{0 if p['audio'] else 2}:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{at + x}[s];[1:a]aresample=48000,aformat=channel_layouts=stereo,atrim=start=0.25,asetpts=PTS-STARTPTS[t];[s][t]acrossfade=d={x}[z]", "-map", "[v]", "-map", "[z]", *X264, out)
+        print(f"the new part begins at {total / 24:.2f} s; look at the seam. The model's own clip: {Path(new).name}")
+    else:
+        sound = "0:a" if new_sound else "1:a" if p["audio"] else "2:a"
+        ff("-i", new, "-i", F, *hush, "-map", "0:v", "-map", sound, "-vf", f"{up}setsar=1,tpad=stop=24:stop_mode=clone,trim=end_frame={total}", "-af", "apad", "-t", total / 24, *X264, out)
+
+
+def h3_source(o):
+    """extend and edit: a finished clip goes into the model as <Video 1>."""
+    import tempfile
+    if not o.text:
+        raise SystemExit("--text is missing")
+    if not o.files:
+        raise SystemExit("which clip?")
+    F, p = o.files[0], probe(o.files[0])
+    if not p["video"]:
+        raise EngineError(f"{F} has no picture")
+    (W, H), sec = square(p["video"]), seen(p)
+    if sec < 2 or o.verb == "edit" and sec > 15.1:
+        raise EngineError(f"the clip has {sec:.1f} s: 2 to 15 s, cut it first (video trim)")
+    w, h = (int(x) for x in o.size.split("x")) if o.size else (W, H) if not (W % 32 or H % 32) and W * H <= 864 * 480 else small(W, H)
+    if w % 32 or h % 32:
+        raise EngineError("both sides must be a multiple of 32: 864x480, 1344x768, 480x864, 768x1344")
+    grow, out = o.verb == "extend", Path(f"{o.out}.mp4")
+    if Path(F).resolve() in (out.resolve(), Path(f"{o.out}.new.mp4").resolve()):
+        raise EngineError("--out is the source: give another name")
+    n = frames((o.seconds or 5) + LAP / 24 if grow else sec)
+    if o.say and (grow or o.say_at + probe(o.say)["seconds"] > sec):
+        raise EngineError("--say is for edit, not for extend" if grow else f"the recording ends after the clip ({sec:.1f} s)")
+    text = words_for(o, F)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        d, g = Path(d), Graph()
+        fit = f"fps=24,scale={w}:{h}:flags=lanczos,setsar=1"
+        a = ["-map", "1:a"] if not p["audio"] else ["-map", "0:a"]
+        # the picture and the sound of one clip have the same length for the model: a short end is held
+        hush = ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+        total = round(sec * 24)
+        use = min(total, 56) if grow else n   # 124 pictures at 1344x768 beside the new ones: 4 minutes a step on 12 GB
+        ff("-i", F, *hush, "-map", "0:v", *a, "-vf", fit + f",trim=start_frame={total - use if grow else 0},setpts=PTS-STARTPTS,tpad=stop=-1:stop_mode=clone,trim=end_frame={use}", "-af", f"aresample=48000,atrim=start={(total - use) / 24 if grow else 0},asetpts=PTS-STARTPTS,apad,atrim=0:{use / 24}", *X264[:8], "-c:a", "aac", d / "src.mp4")
+        vid = lambda f: (lambda c: (c, Graph.out(c, 1)))(g.add("GetVideoComponents", video=g.add("LoadVideo", file=engine.put(f))))
+        pic, snd = vid(d / "src.mp4")
+        vae, avae = g.add("VAELoader", vae_name="minimax_h3_video_vae_int8_convrot.safetensors"), g.add("VAELoader", vae_name="minimax_h3_audio_vae_fp32.safetensors")
+        clip = g.add("CLIPLoader", clip_name="qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", type="minimax")
+        refs = {f"ref_images.ref_image_{i}": g.add("LoadImage", image=engine.put(f)) for i, f in enumerate(o.files[1:])}
+        c = g.add("MiniMaxH3ReferenceToVideo", clip=clip, vae=vae, audio_vae=avae, prompt=text, width=w, height=h, length=n, ref_image_size="match", **refs, **{"ref_videos.ref_video_0": pic})
+        lat, pos = Graph.out(c, 1), c
+        if grow:
+            ff("-i", d / "src.mp4", "-vf", f"trim=start_frame={use - LAP},setpts=PTS-STARTPTS", "-af", f"atrim=start={(use - LAP) / 24},asetpts=PTS-STARTPTS", *X264, d / "lap.mp4")
+            pic, snd = vid(d / "lap.mp4")
+            pos = g.add("MiniMaxH3AddGuide", positive=c, latent=lat, vae=vae, audio_vae=avae, image=pic, audio=snd, frame_idx=0)
+        if o.say:
+            ff("-i", o.say, "-af", f"aresample=48000,adelay={round(o.say_at * 1000)}:all=1,apad,atrim=0:{n / 24:.3f}", d / "say.flac")
+            pos = g.add("MiniMaxH3AddGuide", positive=c, latent=lat, audio_vae=avae, audio=g.add("LoadAudio", audio=engine.put(d / "say.flac")), frame_idx=0)
+        r = h3_run(g, o, pos, lat, vae, avae, f"{w}x{h}x{n}", text, f"{o.out}.new", out)
+        new = Path(r["files"][0])
+        finish_source(F, new, out, grow, o.sound == "new" or bool(o.say))
+        r["files"] = [out]
+        return r
 
 
 def same_frame(clip, pic, last=False):
@@ -617,6 +769,8 @@ def same_frame(clip, pic, last=False):
 def video(o):
     if o.verb == "make":
         return h3_video(o)
+    if o.verb in ("extend", "edit"):
+        return h3_source(o)
     if o.verb == "upscale":
         return upscale(o)
     v, F, out = o.verb, o.files, Path(f"{o.out}.mp4")
@@ -655,6 +809,31 @@ def video(o):
             ff("-i", F[0], "-i", o.audio, "-filter_complex", f"[1:a]apad,atrim=0:{p['seconds']}[m]", "-map", "0:v", "-map", "[m]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", out)
     elif v == "speed":
         ff("-i", F[0], "-filter_complex", f"[0:v]setpts=PTS/{o.by}" + (f",minterpolate=fps={p['video']['r_frame_rate']}:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=fdiff" if o.by < 1 else f",fps={p['video']['r_frame_rate']}") + "[v]" + (f";[0:a]{tempo(o.by)}[a]" if snd else ""), "-map", "[v]", *(["-map", "[a]"] if snd else []), *X264, out)
+    elif v == "tight":
+        if not snd:
+            raise EngineError("a clip without sound has no pauses to find")
+        keep, rate = talking(F[0], o.pause), p["video"]["r_frame_rate"]
+        ff("-i", F[0], "-filter_complex", "".join(f"[0:v]trim={a:.4f}:{b:.4f},setpts=PTS-STARTPTS,{EVEN}[v{i}];[0:a]aresample=48000,atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(b - a - 0.008, 0):.4f}:d=0.008[a{i}];" for i, (a, b) in enumerate(keep))
+           + "".join(f"[v{i}][a{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=1:a=1[x][a];[x]fps={rate}[v]", "-map", "[v]", "-map", "[a]", *X264, out)
+        print(f"{p['seconds']:.1f} s -> {sum(b - a for a, b in keep):.1f} s, {len(keep) - 1} pauses inside shortened, the ends too: each is a jump in the picture, a cutaway hides it")
+    elif v == "steady":
+        import tempfile
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:   # a plain name in its own folder: the filter cannot read a drive letter
+            src = str(Path(F[0]).resolve())
+            for f in (f"vidstabdetect=shakiness=6:accuracy=15:result=t.trf", None):
+                if f:
+                    r = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", src, "-vf", f, "-f", "null", "-"], cwd=d, capture_output=True, text=True, errors="replace")
+                else:
+                    r = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", src, "-vf", "vidstabtransform=input=t.trf:smoothing=24:optzoom=1:interpol=bicubic,unsharp=5:5:0.4:3:3:0," + EVEN, *X264, str(out.resolve())], cwd=d, capture_output=True, text=True, errors="replace")
+                if r.returncode:
+                    raise EngineError("steady: " + r.stderr.strip()[-300:])
+    elif v == "shake":
+        if not 0.1 <= o.by <= 4:
+            raise SystemExit("--by 0.1 to 4: how strong")
+        m = 0.012 * o.by   # slow waves that never repeat together, as a breathing hand
+        wave = lambda s: f"(0.5*sin(2*PI*t*0.43+{s})+0.3*sin(2*PI*t*0.97+{2 * s})+0.2*sin(2*PI*t*2.3+{3 * s}))"
+        W, H = round(w * (1 + 2.2 * m)) * 2, round(h * (1 + 2.2 * m)) * 2   # moved at twice the size: finer than a pixel
+        ff("-i", F[0], "-vf", f"scale={W}:{H}:flags=bicubic,crop={2 * w}:{2 * h}:x='(iw-ow)/2*(1+{wave(1.3)})':y='(ih-oh)/2*(1+{wave(4.1)})',scale={w // 2 * 2}:{h // 2 * 2}:flags=area", *X264, out)
     elif v == "captions":
         captions(F[0], o.srt, out)
     elif v == "loop":
@@ -672,6 +851,7 @@ def parser():
     for n in ("--out", "--aspect", "--size", "--at", "--way", "--color", "--ref", "--ref-text", "--text", "--voice", "--what", "--mask", "--style", "--abc", "--ref-mask", "--first", "--last", "--say", "--gains", "--audio", "--srt"):
         p.add_argument(n)
     p.add_argument("--mode", default="normal")
+    p.add_argument("--sound", choices=["old", "new"], default="old")
     p.add_argument("--to", dest="to")
     p.add_argument("--from", dest="start", type=float, default=0.0)
     p.add_argument("--in", dest="fade_in", type=float, default=0.02)
@@ -683,7 +863,7 @@ def parser():
     p.add_argument("--hold", action="store_true")
     p.add_argument("--times", type=int, default=2)
     for n, d in (("--by", 1.0), ("--center", 0.5), ("--mix", 0.5), ("--brightness", 1.0), ("--contrast", 1.0), ("--radius", 8.0), ("--speed", 1.0), ("--seconds", 0.0),
-                 ("--db", 0.0), ("--low", 0.0), ("--mid", 0.0), ("--high", 0.0), ("--lufs", -16.0), ("--keep", None), ("--mp", 0.0), ("--say-at", 0.6), ("--wait", 100.0)):
+                 ("--db", 0.0), ("--low", 0.0), ("--mid", 0.0), ("--high", 0.0), ("--lufs", -16.0), ("--pause", 0.35), ("--keep", None), ("--mp", 0.0), ("--say-at", 0.6), ("--wait", 100.0)):
         p.add_argument(n, type=float, default=d)
     return p
 
@@ -707,8 +887,12 @@ def ready(a, coming=()):
         o = parser().parse_intermixed_args([str(x) for x in a])
     except SystemExit:
         return ["wrong arguments: media.py without arguments prints the help"]
-    if o.kind not in ("image", "video") or o.verb not in ("make", "edit"):
+    if o.kind not in ("image", "video") or o.verb not in ("make", "edit", "extend"):
         return []
+    if o.kind == "video" and o.verb != "make":
+        lost = (o.text or "").startswith("@") and not Path(o.text[1:]).is_file()
+        t = "" if lost else Path(o.text[1:]).read_text("utf-8") if (o.text or "").startswith("@") else o.text or ""
+        return ([] if o.files else ["which clip?"]) + [f"no such file: {f}" for f in [*o.files, *filter(None, (o.say,))] if not Path(f).is_file() and str(Path(f).resolve().with_suffix("")).lower() not in coming] + ([] if t.strip() else ["the text is empty or its file is missing"])
     there = lambda f: Path(f).is_file() or str(Path(f).resolve().with_suffix("")).lower() in coming
     bad = [f"no such file: {f}" for f in [*o.files, *filter(None, (o.first, o.last, o.say))] if not there(f)]
     t = o.text or ""
@@ -752,6 +936,8 @@ def main(a):
     if bad := ready(a):
         raise EngineError("; ".join(bad))
     o.end = float(o.to) if o.verb == "trim" and o.to else None
+    if o.size and not re.fullmatch(r"[1-9]\d*x[1-9]\d*", o.size):
+        raise EngineError(f"--size is written 864x480, not {o.size}")
     for f in [*o.files, *filter(None, (o.ref, o.audio, o.srt, o.mask, o.first, o.last, o.say, o.abc, o.ref_mask))]:
         if not Path(f).is_file():
             raise EngineError(f"no such file: {f}")

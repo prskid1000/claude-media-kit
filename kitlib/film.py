@@ -11,6 +11,7 @@ Usage: python -X utf8 film.py lint <project>                  faults in the shot
        python -X utf8 film.py animatic <project>              the film before its clips exist: pictures or grey cards for each shot's real length, with the spoken lines. No GPU. Judge the story and the lengths here
        python -X utf8 film.py subs <project> <language> [<name>]     captions in another language at the same times: <film>.<language>.srt. First write lines/<language>.json: {"L1":"...", ...}, one text for each line id
        python -X utf8 film.py dub <project> <language> [<name>]      the same lines spoken in that language by the same voices: puts missing recordings into the queue; when all are there it writes <name>-<language>.json for film.py cut
+       python -X utf8 film.py deliver <project> [<name>]      what leaves the house, from the newest cut: out/<film>-vN/ with web.mp4, phone.mp4, master.mkv (no letters in the picture), voice, music and effects as separate files, the captions
 shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},"action","camera","sound","look",
    "line":{"id":"L1","who":"character/x","text","language","how","file":"sound/L1.flac","at":1.0},"still":"stills/s01.png","from":0.4,"questions":[],"before":{},"after":{},"take":null,
    "words":{"place/y":"..."},"pictures":{"character/x":["front"]},"faces":false}
@@ -23,7 +24,7 @@ A project of kind short is made vertical.
 edit.json: clips, pictures with a slow move, cards, changes between clips, titles, credits, music that goes down under speech, colours: python -X utf8 cutting.py prints all of it
    caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
 Exit codes: 0 ok, 1 refused or a fault, 2 usage."""
-import json, re, subprocess, sys
+import hashlib, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -474,10 +475,42 @@ def stamp(t):
     return f"{m // 3600000:02d}:{m // 60000 % 60:02d}:{m // 1000 % 60:02d},{m % 1000:03d}"
 
 
+def rows(parts, total):
+    """Captions in reading pieces, none over the next: [(from, to, text)]. parts: [(from, to, text, [[from, to, word]] or None)]"""
+    raw, out = sorted(x for a, b, t, ws in parts for x in words.phrases(ws or words.spread(t, a, b))), []
+    while raw:   # two who speak at once stand under each other; when that is too much, they share the time
+        g = [raw.pop(0)]
+        while raw and raw[0][0] < max(x[1] for x in g) - 0.15 and raw[0][0] - g[0][0] < max(0.8, min(1.2, sum(words.need(x[2]) for x in g))):
+            g.append(raw.pop(0))
+        a, b = g[0][0], max(x[1] for x in g)
+        if len(g) == 2 and all("\n" not in x[2] and len(x[2]) <= words.LINE - 2 for x in g):
+            g = [(a, b, f"- {g[0][2]}\n- {g[1][2]}")]
+        elif len(g) > 1:
+            t, all_ = a, sum(max(words.need(x[2]), 1.2) for x in g)
+            for k, x in enumerate(g):
+                g[k] = (t, t + (b - a) * max(words.need(x[2]), 1.2) / all_, x[2])
+                t = g[k][1]
+        out += g
+    for k, (a, b, t) in enumerate(out):
+        a = max(a, out[k - 1][1]) if k else a
+        room = out[k + 1][0] - 0.04 if k + 1 < len(out) else total
+        out[k] = (a, max(min(max(b, a + 1.0, a + words.need(t)), room), a + 0.1), t)
+    return out
+
+
+def srt(f, rs):
+    f.write_text("\n".join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{t}\n" for i, (a, b, t) in enumerate(rs, 1)), "utf-8")
+
+
+def mark(h, name):
+    return hashlib.sha256((h / f"{name}.json").read_bytes()).hexdigest()[:16]
+
+
 def cut(p, name="edit"):
     h = home(p)
     if not (h / f"{name}.json").is_file():
         raise No(f"no {name}.json")
+    was = mark(h, name)   # before the work: who changes the file meanwhile has to cut again
     e = load(h / f"{name}.json")
     if bad := cutting.faults(h, e):
         raise No("; ".join(bad))
@@ -488,10 +521,11 @@ def cut(p, name="edit"):
     graph = raw.with_suffix(".graph")
     (_, total), said, mode, ass = cutting.starts(e), cutting.spoken(h, e), e.get("captions", "file"), None
     mode = "plain" if mode == "burn" else mode
+    by_word = cutting.timed(said) if mode in words.STYLES and mode != "plain" else [(*x[:3], None) for x in said]
     if mode in words.STYLES and said or e.get("titles"):
         ass = raw.with_suffix(".ass")
         w, hh = (int(x) for x in e["size"].split("x"))
-        ass.write_text(words.sheet(w, hh, (cutting.timed(said) if mode != "plain" else [(*x[:3], None) for x in said]) if mode in words.STYLES else [], e.get("titles") or [], mode if mode in words.STYLES else None,
+        ass.write_text(words.sheet(w, hh, ([(a, b, t if t.startswith("- ") and "\n- " in t else t.replace("\n", " "), None) for a, b, t in rows(by_word, total)] if mode == "plain" else by_word) if mode in words.STYLES else [], e.get("titles") or [], mode if mode in words.STYLES else None,
                                    e.get("caption_up"), e.get("caption_color", "#ffd400"), e.get("caption_font"), e.get("caption_scale", 1.0)), "utf-8")
     try:
         inp, g, notes = cutting.build(h, e, said, ass)
@@ -507,14 +541,16 @@ def cut(p, name="edit"):
             if f:
                 f.unlink(missing_ok=True)
     if said and mode != "none":
-        out.with_suffix(".srt").write_text("\n".join(f"{i}\n{stamp(x[0])} --> {stamp(max(x[1], x[0] + 1.0))}\n{x[2]}\n" for i, x in enumerate(said, 1)), "utf-8")
+        srt(out.with_suffix(".srt"), rows(by_word, total))
     hard, dark = cutting.quiet_cuts(e)
     zone = 1 - (e.get("caption_up") or (0.35 if (lambda a, b: int(b) > int(a))(*e["size"].split("x")) else 0.1))
     held = any(c.get("card") or cutting.is_still(c) for c in e["clips"])
     r = subprocess.run([sys.executable, "-X", "utf8", str(Path(__file__).with_name("look.py")), "check", str(out), "--kind", "film", "--seconds", f"{total:g}", "--cuts", ",".join(f"{c:g}" for c in hard) or "0",
-                        *(["--dark", ",".join(f"{a:g}-{b:g}" for a, b in dark)] if dark else []), *(["--holds"] if held else []), *(["--joined"] if e.get("joined") else []), *(["--silent"] if name == "animatic" and still and not said else []), *(["--words", f"{max(0.0, zone - 0.2):.2f}-{min(1.0, zone + 0.04):.2f}"] if mode in words.STYLES and said else []), *(["--script", " ".join(x[2] for x in said)] if said and name != "animatic" else [])], capture_output=True, text=True, encoding="utf-8")
+                        *(["--dark", ",".join(f"{a:g}-{b:g}" for a, b in dark)] if dark else []), *(["--holds"] if held else []), *(["--joined"] if e.get("joined") else []), *(["--silent"] if still and not said and (name == "animatic" or e.get("silent")) else []), *(["--words", f"{max(0.0, zone - 0.2):.2f}-{min(1.0, zone + 0.04):.2f}"] if mode in words.STYLES and said else []), *(["--script", " ".join(x[2] for x in said)] if said and name != "animatic" and mode != "sing" else [])], capture_output=True, text=True, encoding="utf-8")
+    if mode == "sing" and said:
+        notes.append("sung words: no machine judges them, listen, and watch whether the colour runs with the voice")
     x = out.with_name(out.name + ".look.json")
-    save(out.with_name(out.name + ".cut.json"), {"found": load(x).get("found", []) if x.is_file() else [["HARD", "the check did not finish"]], "bytes": out.stat().st_size})   # what this check knew: a later plain check does not know which black was planned
+    save(out.with_name(out.name + ".cut.json"), {"found": load(x).get("found", []) if x.is_file() else [["HARD", "the check did not finish"]], "bytes": out.stat().st_size, "edit": was})   # what this check knew: a later plain check does not know which black was planned
     at = cutting.starts(e)[0][1:] + [total]
     return out, "".join(x + "\n" for x in notes) + r.stdout + r.stderr + looks(h, e, [x[:3] for x in said], at)
 
@@ -571,20 +607,88 @@ def subs(p, lang, name="edit"):
     h, out = home(p), []
     for x, i in sentences(ls, h, e):
         t = ls[i][1]
-        need = len(t) / 17   # signs a second an eye can follow
-        out.append((x[0], max(x[1], x[0] + 1.0), t, need))
+        out.append((x[0], x[1], t, None))
     notes = []
-    for k, (a, b, t, need) in enumerate(out):
-        room = (out[k + 1][0] if k + 1 < len(out) else cutting.starts(e)[1]) - a - 0.05
-        b = min(a + max(b - a, need), a + room)
-        if b - a < need * 0.85:
-            notes.append(f"'{t}' needs {need:.1f} s to read and has {b - a:.1f}: shorter words")
-        out[k] = (a, b, t)
+    out = rows(out, cutting.starts(e)[1])
+    for a, b, t in out:
+        if b - a < words.need(t) * 0.85:
+            notes.append(f"'{t}' needs {words.need(t):.1f} s to read and has {b - a:.1f}: shorter words".replace("\n", " "))
     tag = p if name == "edit" else f"{p}-{name}"
     (h / "out").mkdir(exist_ok=True)
     f = h / "out" / f"{tag}.{lang}.srt"
-    f.write_text("\n".join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{t}\n" for i, (a, b, t) in enumerate(out, 1)), "utf-8")
+    srt(f, out)
     return f, notes
+
+
+def deliver(p, name="edit"):
+    """The newest checked cut as the files other people need."""
+    h, tag = home(p), p if name == "edit" else f"{p}-{name}"
+    films = sorted(((int(m[1]), f) for f in (h / "out").glob(f"{tag}-v*.mp4") if (m := re.fullmatch(re.escape(tag) + r"-v(\d+)\.mp4", f.name))), key=lambda x: x[0])
+    if not films or not (h / f"{name}.json").is_file():
+        raise No(f"no film yet: film.py cut {p}" + ("" if name == "edit" else f" {name}"))
+    film = films[-1][1]
+    known = load(c) if (c := film.with_name(film.name + ".cut.json")).is_file() else {}
+    if known.get("edit") != mark(h, name) or known.get("bytes") != film.stat().st_size:
+        raise No(f"{film.name} was not cut from {name}.json as it is now: film.py cut first")
+    if hard := [x for x in known.get("found", []) if x[0] == "HARD"]:
+        raise No(f"{film.name} has a fault: {hard[0][1]}")
+    e = load(h / f"{name}.json")
+    if bad := cutting.faults(h, e):
+        raise No("; ".join(bad))
+    d, said, notes = film.with_suffix(""), cutting.spoken(h, e), []
+    if d.exists():
+        raise No(f"{d} is there already")
+    tmp = d.with_name(d.name + ".part")
+    shutil.rmtree(tmp, ignore_errors=True)   # what a stopped run left
+    tmp.mkdir()
+    graph = tmp / "graph.txt"
+    # sound: the tracks get the very gain the film got
+    inp, g, what = cutting.tracks(h, e, said)
+    graph.write_text(g + ";[voice]asplit[voice1][voice2];[music]asplit[music1][music2];[effects]asplit[effects1][effects2];[voice2][music2][effects2]amix=inputs=3:normalize=0[all]", "utf-8")
+    media.ff(*inp, "-/filter_complex", graph, *(y for k in cutting.PARTS for y in ("-map", f"[{k}1]", "-c:a", "pcm_f32le", tmp / f"{k}.wav")), "-map", "[all]", "-c:a", "pcm_f32le", tmp / "all.wav")
+    lv = media.levels(tmp / "all.wav")
+    gain = conf.get("loud.film") - lv["lufs"] if lv["lufs"] > -69 else 0.0
+    tops = [media.levels(tmp / f"{k}.wav")["peak"] + gain for k in cutting.PARTS if what[k]]
+    down = max(0.0, *(t + 0.5 for t in tops)) if tops else 0.0   # a track alone may be louder than the mix: all three go down together
+    for k in cutting.PARTS:
+        if what[k]:
+            media.ff("-i", tmp / f"{k}.wav", "-af", f"volume={gain - down:.2f}dB", "-c:a", "flac", "-sample_fmt", "s32", tmp / f"{k}.flac")
+            notes.append(f"{k}: " + ", ".join(dict.fromkeys(what[k])))
+        else:
+            notes.append(f"{k}: nothing, no file")
+    if down:
+        notes.append(f"the separate tracks are {down:.1f} dB lower than the film, all alike, so that none is cut off at the top")
+    # picture without letters
+    inp, g, _ = cutting.build(h, e, said)
+    graph.write_text(g + ";[a]anullsink", "utf-8")
+    media.ff(*inp, "-/filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "8", "-preset", "medium", tmp / "picture.mkv")
+    media.ff("-i", tmp / "picture.mkv", "-i", film, "-map", "0:v", "-map", "1:a", "-c", "copy", tmp / "master.mkv")
+    # captions of every language, unless the letters are in the picture
+    caps, old = [], []
+    if e.get("captions", "file") == "file" and film.with_suffix(".srt").is_file():
+        caps.append(("", film.with_suffix(".srt")))
+    for f in sorted((h / "out").glob(f"{tag}.*.srt")):
+        if m := re.fullmatch(re.escape(tag) + r"\.([a-z]{2,3})\.srt", f.name):
+            (caps if f.stat().st_mtime >= (h / f"{name}.json").stat().st_mtime else old).append((m[1], f))
+    for l, f in caps:
+        shutil.copyfile(f, tmp / f"captions{'.' + l if l else ''}.srt")
+    notes += [f"{f.name} is older than {name}.json and stays out: film.py subs {p} {l}" + ("" if name == "edit" else f" {name}") for l, f in old]
+    three = dict(x.split(":") for x in "en:eng hi:hin bn:ben gu:guj pa:pan kn:kan ml:mal ta:tam te:tel mr:mar ur:urd or:ori as:asm ne:nep si:sin sa:san sd:snd ks:kas ja:jpn zh:zho ko:kor fr:fra de:deu es:spa pt:por it:ita ru:rus uk:ukr pl:pol nl:nld ar:ara fa:fas he:heb tr:tur vi:vie th:tha id:ind ms:msa sw:swa sv:swe".split())   # MP4 keeps three letters only
+    subs_ = [y for l, f in caps for y in ("-i", f)]
+    maps = ["-map", "0:v", "-map", "0:a", *(y for k in range(len(caps)) for y in ("-map", f"{k + 1}:s"))]
+    tags = [y for k, (l, _) in enumerate(caps) for y in (f"-metadata:s:s:{k}", f"language={three.get(l, l) or 'und'}", f"-metadata:s:s:{k}", f"handler_name={l or 'original'}")]
+    for n, crf, vf, rate, sound in (("web", 18, "format=yuv420p", [], "256k"),
+                                    ("phone", 23, "scale='if(gt(iw,ih),-2,min(iw,720))':'if(gt(iw,ih),min(ih,720),-2)':flags=lanczos,format=yuv420p", ["-maxrate", "3M", "-bufsize", "6M"], "128k")):
+        media.ff("-i", film, *subs_, *maps, "-vf", vf, "-c:v", "libx264", "-profile:v", "high", "-crf", crf, "-preset", "slow", *rate, "-c:a", "aac", "-b:a", sound, *(["-c:s", "mov_text", *tags] if caps else []), "-movflags", "+faststart", tmp / f"{n}.mp4")
+    want = cutting.starts(e)[1]
+    for f in ("web.mp4", "phone.mp4", "master.mkv"):
+        x = media.probe(tmp / f)
+        if not x["video"] or not x["audio"] or abs(media.seen(x) - want) > 0.1:
+            raise No(f"{f} came out wrong ({x['seconds']:.2f} s, not {want:.2f}): nothing was delivered, see {tmp}")
+    for f in (graph, tmp / "picture.mkv", tmp / "all.wav", *(tmp / f"{k}.wav" for k in cutting.PARTS)):
+        f.unlink(missing_ok=True)
+    tmp.rename(d)
+    return d, [f"{f.name}  {f.stat().st_size / 1e6:.1f} MB" for f in sorted(d.iterdir())] + notes
 
 
 def dub(p, lang, name="edit", extra=False, why=""):
@@ -622,7 +726,7 @@ def dub(p, lang, name="edit", extra=False, why=""):
             notes.append(f"{c['shot']}: its own sound is off, the old voice is in it: lay room and hand sounds under it (sfx)")
     new["sounds"] = sounds
     save(h / f"{name}-{lang}.json", new)   # made new every time from <name>.json
-    notes.append(f"the lips still speak the first language: film.py cut {p} {name}-{lang}, and look at the close shots")
+    notes.append(f"the lips still speak the first language: film.py cut {p} {name}-{lang}, and look at the close shots. New lips for one of them: media.py video edit <take> --say <the new recording>")
     return h / f"{name}-{lang}.json", notes
 
 
@@ -690,6 +794,9 @@ def main(a):
         f, t = cut(*r[1:]) if r[0] == "cut" else animatic(r[1])
         print(f, t, sep="\n")
         return 1 if "HARD" in t else 0
+    elif len(r) in (2, 3) and r[0] == "deliver":
+        d, notes = deliver(*r[1:])
+        print(d, *notes, sep="\n")
     elif len(r) in (3, 4) and r[0] in ("subs", "dub"):
         f, notes = subs(*r[1:]) if r[0] == "subs" else dub(*r[1:], extra=o["--extra"], why=why)
         print(*([f] if f else []), *notes, sep="\n")

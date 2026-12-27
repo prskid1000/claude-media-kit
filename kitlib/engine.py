@@ -207,8 +207,9 @@ def fill(graph):
 WAIT = 0   # seconds to wait for a busy GPU when the caller names none
 
 
-def run(graph, out=None, tag="job", size="", wait=0, limit=None, **facts):
+def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **facts):
     """Run a graph. out = target path without suffix (files copied there as out.ext, out-2.ext) or None (left in ComfyUI's output).
+    final: the file the caller makes from the result; the log names it too, so a verdict on it finds this job.
     Returns {files, texts, seconds, peak_mb}; raises EngineError with the failing node."""
     if limit is None:
         import tune   # late: tune needs lib, not the engine
@@ -266,7 +267,7 @@ def run(graph, out=None, tag="job", size="", wait=0, limit=None, **facts):
             shutil.move(f, d)
             done.append(d)
         files = done
-    job = record(tag, size, sec, w.peak, True, made=[str(Path(f).resolve()) for f in files], **facts)
+    job = record(tag, size, sec, w.peak, True, made=[str(Path(f).resolve()) for f in [*([final] if final else []), *files]], **facts)
     return {"job": job, "files": files, "texts": texts, "seconds": sec, "peak_mb": w.peak}
 
 

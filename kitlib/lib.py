@@ -8,7 +8,7 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
        lib.py show <id>[@n] · list [word] · check · where <id>[@n] · impact <id>
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage."""
-import contextlib, hashlib, json, os, re, shutil, stat, sys, time
+import contextlib, hashlib, json, os, random, re, shutil, stat, sys, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("MEDIA_ROOT", Path(__file__).resolve().parents[2]))
@@ -22,14 +22,15 @@ class No(Exception):
 
 
 def patient(fn):
-    """Windows refuses to replace a file that another process reads at that moment: try again for 3 seconds."""
-    for i in range(60):
+    """Windows refuses to replace a file that another process reads at that moment: try again for 10 seconds, at uneven times: two that wait alike meet again and again."""
+    end = time.time() + 10
+    while True:
         try:
             return fn()
         except PermissionError:
-            if i == 59:
+            if time.time() > end:
                 raise
-            time.sleep(0.05)
+            time.sleep(random.uniform(0.005, 0.06))
 
 
 def load(p):

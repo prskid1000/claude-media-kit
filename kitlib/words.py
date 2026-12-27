@@ -2,6 +2,7 @@
 Usage: python -X utf8 words.py times <recording> "<its words>" [--language hi]     when each word is spoken: <recording>.words.json, used again by itself
        python -X utf8 words.py try <WxH> <style> "<words>" [--out F.png]           one picture that shows a style, no GPU
        python -X utf8 words.py cover <picture> "<title>" [--small "<line below>"] [--size 1280x720] [--place middle|top|low] [--color #ffffff] [--font F] [--out F.png]     cover or thumbnail; beside it a small view, as a phone shows it
+       python -X utf8 words.py lyrics <project> <song> "<its words>"|@file [--pictures a.png,b.png] [--size 1344x768] [--title "<name>"]     lyric video: writes lyrics.json, the pictures change where a line begins; then film.py cut <project> lyrics
 Styles for captions: plain (whole sentence), pop (a few words, the spoken one coloured), one (one big word at a time), sing (the line fills with colour as it is sung)
 film.py cut uses this for "captions" and "titles" in edit.json: python -X utf8 cutting.py. Exit codes: 0 ok, 1 refused, 2 usage."""
 import difflib, json, os, re, sys, tempfile
@@ -33,8 +34,11 @@ def color(c):
     return f"&H00{c[5:7]}{c[3:5]}{c[1:3]}&".upper().replace("&H", "&H")
 
 
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")
+
+
 def clean(t):
-    return re.sub(r"[{}\\]", "", str(t)).strip().replace("\n", r"\N")
+    return re.sub(r"[{}\\\u200b]", "", str(t)).strip().replace("\n", r"\N")
 
 
 def clock(t):
@@ -51,6 +55,96 @@ def spread(text, a, b):
         out.append([round(t, 3), round(e, 3), w])
         t = e
     return out
+
+
+LINE = 42   # letters in one line under a film; two lines at most
+
+
+def two(text, wide=LINE):
+    """The text as one or two lines, or None when it needs more."""
+    if len(text) <= wide:
+        return text
+    cut = [(abs(2 * m.start() - len(text)) - (12 if text[m.start() - 1] in ",;:.!?\u2014\u0964" else 0), m.start()) for m in re.finditer(" ", text) if m.start() <= wide and len(text) - m.start() - 1 <= wide]
+    if cut:
+        k = min(cut)[1]
+        return text[:k] + "\n" + text[k + 1:]
+    return None if " " in text or len(text) > 2 * wide else text[:wide] + "\n" + text[wide:]
+
+
+def signs(ws, wide=16):
+    """The same for Japanese and Chinese: no spaces, a sign as wide as two Latin letters. A Latin word stays whole, and no line begins with a full stop or a closing bracket."""
+    size, out, part = lambda ts: sum(1 if ord(c) > 0x2e7f else 0.5 for t in ts for c in t[2]), [], []
+
+    def lines(ts):
+        if size(ts) <= wide:
+            return "".join(t[2] for t in ts).strip()
+        cut = [(abs(2 * size(ts[:k]) - size(ts)) - (6 if ts[k - 1][2][-1] in "\u3001\u3002\uff01\uff1f" else 0), k) for k in range(1, len(ts)) if size(ts[:k]) <= wide and size(ts[k:]) <= wide]
+        return "\n".join("".join(t[2] for t in x).strip() for x in (ts[:min(cut)[1]], ts[min(cut)[1]:])) if cut else None
+
+    def lay(ts):
+        if (t := lines(ts)) or len(ts) == 1:
+            out.append((ts[0][0], ts[-1][1], t or ts[0][2]))
+            return
+        k = min(range(1, len(ts)), key=lambda k: abs(2 * size(ts[:k]) - size(ts)) / size(ts) + (0 if ts[k - 1][2][-1] in "\u3002\uff01\uff1f" else 0.35 if ts[k - 1][2][-1] == "\u3001" else 0.8))
+        lay(ts[:k])
+        lay(ts[k:])
+    for a, b, w in ws:
+        bare = w.replace("\u200b", "").strip()
+        ts = re.findall(r"[\u300c\u300e\uff08(]*(?:[A-Za-z0-9\u00c0-\u024f'&.-]+|.)[\u3001\u3002\uff01\uff1f\u300d\u300f\uff09\u2026\u30fc\u3063\u3083\u3085\u3087\u30c3\u30e3\u30e5\u30e7,.!?)]*", bare)
+        if ts and part and not (CJK.search(part[-1][2][-1]) or ord(part[-1][2][-1]) > 0x2e7f) and not ord(ts[0][0]) > 0x2e7f:
+            ts[0] = " " + ts[0]
+        n = 0
+        for t in ts:
+            part.append([a + (b - a) * n / len(bare), a + (b - a) * min(n + len(t.strip()), len(bare)) / len(bare), t])
+            n += len(t.strip())
+        if "\u200b" in w and part:
+            lay(part)
+            part = []
+    if part:
+        lay(part)
+    return out
+
+
+def need(t):
+    """Seconds an eye needs to read this: 17 letters, or 7 Japanese or Chinese signs a second."""
+    n = len(CJK.findall(t))
+    return n / 7 + (len(t) - n) / 17
+
+
+def phrases(ws, wide=LINE):
+    """[(from, to, text in one or two lines)] out of [[from, to, word]]: parted where the sense parts, not where the room ends. U+200B after a word ends a line of a song."""
+    if sum(len(CJK.findall(w[2])) for w in ws) > 0.3 * sum(len(w[2]) for w in ws):
+        return signs(ws)
+    ws = [[a + (b - a) * k / len(w), a + (b - a) * min(k + wide, len(w)) / len(w), w[k:k + wide]] for a, b, w in ws for k in range(0, len(w), wide)]   # nothing is longer than a line
+    out, part = [], []
+
+    def lay(p):
+        text = " ".join(w[2] for w in p)
+        if (t := two(text, wide)) or len(p) == 1:
+            out.append((p[0][0], p[-1][1], t or text))
+            return
+        n, at, best = len(text), 0, None
+        for k in range(1, len(p)):
+            at += len(p[k - 1][2]) + 1
+            end = p[k - 1][2].rstrip("\"')\u201d\u2019")[-1:]
+            cost = abs(2 * at - n) / n + (0 if end in ".!?\u0964\u3002" else 0.35 if end in ",;:\u2014\u3001" else 0.8)
+            if best is None or cost < best[0]:
+                best = cost, k
+        lay(p[:best[1]])
+        lay(p[best[1]:])
+    for a, b, w in ws:
+        bare = w.replace("\u200b", "").strip()
+        if bare:
+            part.append([a, b, bare])
+        if "\u200b" in w and part:
+            lay(part)
+            part = []
+    if part:
+        lay(part)
+    return out
+
+
+SLOW = 0.9   # seconds a word may take when nobody heard it
 
 
 def align(text, heard, a, b):
@@ -74,6 +168,8 @@ def align(text, heard, a, b):
             j += 1
         lo = got[i - 1][1] if i else a
         hi = max(got[j][0] if j < len(ws) else b, lo + 0.05 * (j - i))
+        if hi - lo > (j - i) * SLOW:   # not over a whole intro: close to the neighbour that was heard
+            lo, hi = (hi - (j - i) * SLOW, hi) if j < len(ws) and not i else (lo, lo + (j - i) * SLOW)
         got[i:j] = [s[:2] for s in spread(" ".join(ws[i:j]), lo, hi)]
         i = j
     out, last = [], 0.0
@@ -92,23 +188,73 @@ def times(f, text, language=None):
     k, c = {"size": f.stat().st_size, "text": " ".join(text.split())}, f.with_name(f.name + ".words.json")
     if c.is_file() and (o := json.loads(c.read_text("utf-8"))) and all(o.get(x) == v for x, v in k.items()):
         return o["words"]
-    h = media.hear(f, language or media.language(text))
-    w = align(text, h["words"], 0.0, media.probe(f)["seconds"])
-    c.write_text(json.dumps({**k, "words": w}, ensure_ascii=False), "utf-8")
+    sec = media.probe(f)["seconds"]
+    h = media.hear(f, language or media.language(text), sec > 25)
+    w = align(text, h["words"], 0.0, sec)
+    share = known(text, h["words"])
+    if share < 0.6:   # shown, because evenly spread words look like real times
+        print(f"NOTE {f.name}: only {share:.0%} of its words were heard, the others stand at guessed times: look at the captions, or put the times right in {c.name}")
+    c.write_text(json.dumps({**k, "words": w, "heard": round(share, 2)}, ensure_ascii=False), "utf-8")
     return w
+
+
+def known(text, heard):
+    """The share of the words that the listener heard, near enough: another spelling counts."""
+    import look
+    x, y = " ".join(look.words(text)), " ".join(look.words(" ".join(w[2] for w in heard)))
+    return sum(m.size for m in difflib.SequenceMatcher(None, x, y, autojunk=False).get_matching_blocks() if m.size > 1) / max(len(x), 1)
+
+
+def lyrics(p, song, text, pics=(), size="1344x768", title=None):
+    """A whole song with its words filling as they are sung, over slowly moving pictures or a dark card."""
+    import media
+    from lib import PROJECTS, save
+    h = PROJECTS / p
+    if not (h / "project.json").is_file():
+        raise No(f"no project {p}")
+    if (h / "lyrics.json").exists():
+        raise No("lyrics.json exists: change it by hand, or give it another name first")
+    rows = [clean(r) for r in re.sub(r"\[[^\]]*\]", "\n", text).splitlines()]   # [Verse], [Chorus] are for the model
+    rows = [r for r in rows if r]
+    inside = lambda f: Path(f).resolve().relative_to(h.resolve()).as_posix() if Path(f).resolve().is_relative_to(h.resolve()) else Path(f).resolve().as_posix()
+    if gone := [f for f in (song, *pics) if not Path(f).is_file()]:
+        raise No(f"no file {gone[0]}")
+    if not rows:
+        raise No("the song has no words")
+    sec = int(media.probe(song)["seconds"] * 24) / 24
+    sung = " ".join(r + "\u200b" for r in rows)   # a mark nobody sees: here a line ends
+    ws, starts, n = times(song, sung), [], 0
+    for r in rows:   # when each line begins
+        if n < len(ws):
+            starts.append(ws[n][0])
+        n += len(r.split())
+    turns = [6.0 * i for i in range(1, 99) if 6.0 * i < (starts[0] if starts else 0) - 3] + [t - 0.25 for t in starts]   # nobody sings in the intro: the pictures may change there too
+    cuts, k = [0.0], max(1, len(pics))
+    for i in range(1, k):   # near even parts, but only where a line begins, a little before it
+        near = [t for t in turns if cuts[-1] + 2 < t < sec - 2 * (k - i)]
+        if not near:
+            break
+        cuts.append(round(min(near, key=lambda t: abs(t - (cuts[-1] + (sec - cuts[-1]) / (k - i + 1)))) * 24) / 24)
+    if len(cuts) < k:
+        print(f"{k - len(cuts)} pictures more than the song has room for: left out")
+    ends, moves = [*cuts[1:], sec], ("push", "left", "pull", "right")
+    clips = [{"file": inside(f), "seconds": round(b - a, 4), "center": 0.5, "move": moves[i % 4], "look": {"light": -0.12}, **({"into": "dissolve"} if b < sec else {})} for i, (f, a, b) in enumerate(zip(pics, cuts, ends))] or [{"card": "#14121c", "seconds": round(sec, 4)}]
+    e = {"size": size, "clips": clips, "sounds": [{"file": inside(song), "at": 0, "text": sung}], "titles": [{"kind": "title", "text": title, "at": 0.3, "to": round(min(starts[0] - 0.3, 6), 2)}] if title and starts and starts[0] > 1.8 else [], "captions": "sing", "open": 0.5, "close": 1.0}
+    save(h / "lyrics.json", e)
+    return h / "lyrics.json", sec, "" if e["titles"] or not title else "no title: the singing starts too early"
 
 
 def groups(ws, most, letters):
     """A few words that are read at one glance; a new group after a pause or a full stop."""
-    out = []
+    out, sung = [], any("\u200b" in w[2] for w in ws)   # a song's own lines stay whole, over a held breath too
     for w in ws:
         g = out[-1] if out else None
-        if not g or len(g) >= most or sum(len(x[2]) + 1 for x in g) + len(w[2]) > letters or w[0] - g[-1][1] > 0.5 or re.search(r"[.!?\u0964…]$", g[-1][2]):
+        if not g or len(g) >= most and not sung or sum(len(x[2]) + 1 for x in g) + len(w[2]) > letters or w[0] - g[-1][1] > 0.5 and not sung or re.search(r"[.!?\u0964…\u200b]$", g[-1][2]):   # \u200b: the end of a sung line
             out.append([w])
         else:
             g.append(w)
     for a, b in zip(out, out[1:]):   # one word left alone on the screen reads badly
-        if most > 1 and len(b) == 1 and len(a) > 2 and b[0][0] - a[-1][1] <= 0.5 and not re.search(r"[.!?\u0964…]$", a[-1][2]):
+        if most > 1 and len(b) == 1 and len(a) > 2 and b[0][0] - a[-1][1] <= 0.5 and not re.search(r"[.!?\u0964…\u200b]$", a[-1][2]):
             b.insert(0, a.pop())
     return out
 
@@ -163,13 +309,14 @@ def sheet(w, h, said, titles=(), captions="plain", up=None, hue="#ffd400", face=
         big = {"plain": 0.08 if tall else 0.069, "pop": 0.105 if tall else 0.085, "one": 0.15 if tall else 0.12, "sing": 0.085 if tall else 0.075}[captions] * base * scale
         big = fit(all_, round(big), room)
         style("cap", f, big, 2, round(up * h))
-        for a, e, text, ws in said:
+        for k, (a, e, text, ws) in enumerate(said):
             if captions == "plain":
-                say(a, max(e, a + 1.0), "cap", clean(text))
+                nxt = next((x[0] for x in said[k + 1:] if x[0] > a), 1e9)
+                say(a, max(e, min(a + 1.0, nxt)), "cap", clean(text))
                 continue
             gs = groups(ws or spread(text, a, e), 1 if captions == "one" else 4 if captions == "pop" else 99, 99 if captions == "one" else 18 if tall else 28 if captions == "pop" else 42)
             for i, g in enumerate(gs):
-                end = min(g[-1][1] + 0.25, gs[i + 1][0][0]) if i + 1 < len(gs) else max(g[-1][1] + 0.25, e)
+                end = min(g[-1][1] + 0.25, gs[i + 1][0][0]) if i + 1 < len(gs) else max(g[-1][1] + 0.25, min(e, g[-1][1] + 1.0) if captions == "sing" else e)   # a song goes on after its last word
                 if captions == "sing":   # \kf fills from the left, in hundredths of a second
                     out, at = "", g[0][0]
                     for s, z, x in g:
@@ -261,6 +408,12 @@ def main(a):
     val = lambda k: a[a.index(k) + 1] if k in a[:-1] else None
     if len(a) >= 3 and a[0] == "times" and Path(a[1]).is_file():
         print(*(f"{s:7.2f} {e:7.2f} {w}" for s, e, w in times(a[1], a[2], val("--language"))), sep="\n")
+    elif len(a) >= 4 and a[0] == "lyrics" and re.fullmatch(r"\d*[02468]x\d*[02468]", val("--size") or "1344x768"):
+        if a[3].startswith("@") and not Path(a[3][1:]).is_file():
+            raise No(f"no text file {a[3][1:]}")
+        t = Path(a[3][1:]).read_text("utf-8") if a[3].startswith("@") else a[3]
+        f, sec, note = lyrics(a[1], a[2], t, [x for x in (val("--pictures") or "").split(",") if x], val("--size") or "1344x768", val("--title"))
+        print(f"{f}: {sec:.0f} s", *([note] if note else []), f"film.py cut {a[1]} lyrics; then watch whether the colour runs with the voice", sep="\n")
     elif len(a) >= 4 and a[0] == "try" and re.fullmatch(r"\d+x\d+", a[1]):
         w, h = (int(x) for x in a[1].split("x"))
         out = Path(val("--out") or media.WORK / "boards" / f"words-{a[2]}-{a[1]}.png")

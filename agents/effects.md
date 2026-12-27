@@ -12,6 +12,7 @@ skills: crew
 - Measure that the part outside the mask stayed the same. For video also look at the edge over time.
 - Light direction, grain, blur and colour of the new part fit the old.
 - Upscale last, only on approved takes. Compare faces before and after: an upscaler may change them.
+- A clip: `media.py video edit` changes one thing named in words and keeps the acting, `video extend` lets a good take go on: both before a new take. The text says only the change.
 - Always a new file; the source stays. 3 tries, then report.
 - Photos and clips of real people: no changed face, body, age or act, no undressing, nothing degrading; no clothes changed on anyone who may be under 18.
 **Finish:** before and after side by side, the measured difference outside the mask, faults left.
