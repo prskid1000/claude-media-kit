@@ -1,0 +1,134 @@
+"""mail: messages between agents and events for the producer. They reach an agent by themselves, after its next tool call.
+Usage: python -X utf8 mail.py send <to> "<text>" --from <who> [--project P] [--kind note|question|blocked|handoff|done]
+           to: producer, or a role (writer artist inker designer mangaka director animator sound music effects editor critic continuity rights keeper researcher)
+       python -X utf8 mail.py inbox <reader>           unread ones, then they count as read
+       python -X utf8 mail.py wait [--minutes 55]      producer, in the background: ends when something arrives, which wakes the session
+       python -X utf8 mail.py log [n]                  the last ones, read or not
+Events the kit sends itself: a job failed, the queue is empty, an asset has a new version, a setting changed, downloads ended.
+Exit codes: 0 ok (wait: something came), 1 nothing or refused, 2 usage."""
+import json, os, re, sys, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lib import No, ROOT, lines, load, locked, save   # noqa: E402
+
+STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
+WAIT = STATE / "wait.json"
+BOX, SEEN = STATE / "mail.jsonl", STATE / "mail-seen.json"
+ROLES = ("producer", "writer", "artist", "inker", "designer", "mangaka", "director", "animator", "sound", "music", "effects", "editor", "critic", "continuity", "rights", "keeper", "researcher")
+KINDS = ("note", "question", "blocked", "handoff", "done", "event")
+KEEP = 12 * 3600   # an older message to a role is history: a new agent does not get it
+
+
+def rows():
+    return lines(BOX)
+
+
+def send(to, text, who, project="", kind="note"):
+    if to not in ROLES or kind not in KINDS or not text.strip() or not who:
+        raise No(f"send <{'|'.join(ROLES)}> \"<text>\" --from <who> [--kind {'|'.join(KINDS[:-1])}]")
+    with locked("mail"):
+        all_ = rows()
+        r = {"n": all_[-1]["n"] + 1 if all_ else 1, "at": time.time(), "to": to, "from": who, "project": project, "kind": kind, "text": text.strip()[:1500]}
+        BOX.parent.mkdir(parents=True, exist_ok=True)
+        if BOX.exists() and BOX.stat().st_size > 1e6:   # every tool call reads this file
+            BOX.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in all_[-300:]), "utf-8")
+        with BOX.open("a", encoding="utf-8") as h:
+            h.write(json.dumps(r, ensure_ascii=False) + "\n")
+    return r["n"]
+
+
+def event(text, project="", to="producer"):
+    """Never stops the work that reports it."""
+    try:
+        send(to, text, "kit", project, "event")
+    except (No, OSError, ValueError):
+        pass
+
+
+def unread(role, reader=None, take=True):
+    """New messages for the role. Each reader (an agent's own id) has its own mark; the producer has one for all sessions."""
+    if not BOX.exists() or role not in ROLES:
+        return []
+    reader = reader or role
+    with locked("mail"):
+        seen = load(SEEN) if SEEN.exists() else {}
+        last = seen.get(reader, seen.get(role, [0]) if role == "producer" else [0])[0]   # a side session starts where the producer is and takes nothing away
+        out = [r for r in rows() if r["n"] > last and r["to"] == role and (role == "producer" or time.time() - r["at"] < KEEP)]
+        if out and take:
+            seen[reader] = [out[-1]["n"], time.time()]
+            save(SEEN, {k: v for k, v in seen.items() if k in ROLES or time.time() - v[1] < 7 * 86400})
+    return out
+
+
+def quiet():
+    """One event for each agent that stopped without a report: its session ended, it hangs, or it was cut off."""
+    import render, studio   # late: they need mail
+    g, w = render.gone(), STATE / "gone.txt"
+    if not g:
+        w.unlink(missing_ok=True)
+    elif not w.exists():
+        w.write_text(g)
+        event(g + ": ask the owner once, then render.py start --owner-said")
+    f = STATE / "quiet.json"
+    told = load(f) if f.exists() else []
+    for role, task, state, minutes, last in studio.crew(3):
+        if state == "stopped" and minutes >= 20 and [role, task] not in told:
+            told.append([role, task])
+            save(f, told[-50:])
+            event(f"{role} has been silent for {minutes:.0f} min in '{task}', last step: {last}. ROUTER Events: agent stopped")
+
+
+def text(rs):
+    out = [f"[{r['kind']} from {r['from']}{' about ' + r['project'] if r['project'] else ''}, {max(0, time.time() - r['at']) / 60:.0f} min ago] {r['text']}" for r in rs[-12:]]
+    return (f"({len(rs) - 12} older ones: mail.py log)\n" if len(rs) > 12 else "") + "\n".join(out)
+
+
+def main(a):
+    o = {}
+    for k in ("--from", "--project", "--kind", "--minutes"):
+        if k in a[:-1]:
+            i = a.index(k)
+            o[k] = a[i + 1]
+            del a[i:i + 2]
+    if len(a) == 3 and a[0] == "send":
+        print("sent", send(a[1], a[2], o.get("--from"), o.get("--project", ""), o.get("--kind", "note")))
+    elif len(a) == 2 and a[0] == "inbox" and re.split(r"-\d", a[1])[0] in ROLES:
+        rs = unread(re.split(r"-\d", a[1])[0], a[1])
+        print(text(rs) or "nothing new")
+        return 0 if rs else 1
+    elif a == ["wait"]:
+        import render
+        me = {"pid": os.getpid(), "born": render.born(os.getpid())}
+        save(WAIT, me)
+        asked = 0
+        end = time.time() + float(o.get("--minutes", 55)) * 60
+        while time.time() < end:
+            if load(WAIT) != me:
+                print("another, newer wait gets the events now: do not start this one again")
+                return 1
+            if rs := unread("producer", take=False):
+                print(text(rs), flush=True)
+                unread("producer")   # counted as read only after it was told
+                return 0
+            time.sleep(1)
+            if time.time() - asked > 60:
+                asked = time.time()
+                quiet()
+        print("nothing came")
+        return 1
+    elif a and a[0] == "log":
+        print("\n".join(f"{time.strftime('%d %b %H:%M', time.localtime(r['at']))} {r['from']} -> {r['to']} [{r['kind']}] {r['text'][:200]}" for r in rows()[-int(a[1]) if len(a) > 1 else -20:]) or "no messages")
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except No as e:
+        import learn
+        learn.refused(e)
+        sys.exit(1)

@@ -1,0 +1,87 @@
+# Features: dev kit against media kit
+Checked 2026-12-27, second pass: all agents, skills, workflows and script headers; the inside of the learning, guard, storage, stop, wake and budget scripts. Third pass the same day: the inside of work, recovery, waiting, sessions, compaction, practice, documents and settings (29 scripts, in full). Read by header only: usage and supervise pages, deploy, tracker, environment, phone and test-bench scripts. Status: have, new (built with this list), later, no (does not fit media).
+
+| Dev kit feature | Media kit | Status |
+|---|---|---|
+| **Coordination** | | |
+| Router, first row wins | `ROUTER.md` | have |
+| Coordinator and crew with contracts | producer and 16 agents | have |
+| Research agent (`rechy`) | `researcher` | new |
+| Brief before a build (`briefy`) | brief step of `/produce`, `writer` | have |
+| Mechanical steps by a cheap model (`steppy`) | scripts do them | no |
+| Video reader (`vidy`) | `look.py`, `hear.py`, `critic` | have |
+| Board: who works on what, one holder | `studio.py claim`, `release` | new |
+| Messages between agents, inbox, handoff | `mail.py`, delivered after the next tool call | new |
+| Events table, wake the coordinator | events from queue, assets, settings, downloads; `mail.py wait`; `ROUTER.md` Events | new |
+| Stop word, start word | `studio.py stop`, `go` for everything or one production, reaches running agents; `render.py stop` | new |
+| Ask once after a crash | start hook tells that the queue was cut, the owner decides | new |
+| Work record, resume from checkpoints | `project.json`, queue states, `studio.py stage` | have |
+| Decisions asked once and kept | `studio.py ask`, `answer`: only the named shots wait; gates and assets with the owner's words | new |
+| A correction reaches every sibling | `studio.py rule`, shown to every agent; `ROUTER.md` event | new |
+| Standing rules from repeated answers | `learn.py habits`: said on 2 days or more, asked once, at most 5 a day | new |
+| Debate before a split question | critic and rights answer apart; the owner decides | later |
+| Modes manual, semi-auto, autonomous | `studio.py mode` full, main, final | new |
+| Agents on a local model | not needed now | later |
+| Heartbeat and supervise | the queue runs alone; dashboard shows it | new |
+| Approval bound to the content, only a plain yes counts | `studio.py approve`, `lib.py approve`: hashes, "CHANGED since the owner's yes" | new |
+| Owner's stop and crash question hold until their word | `render.py start --owner-said` | new |
+| A wait has a waker, one wait at a time, dead worker reported | Stop hook, `mail.py wait` | new |
+| Work of a dead agent handed over | `studio.py handover` | new |
+| A job that outlives its worker is not made twice | `render.py` | new |
+| Settings history, extra tries on the owner's word | `conf.py log`, `--owner-said` | new |
+| Keys masked in the kit's own files | `lib.mask` | new |
+| **Context** | | |
+| Load by role, sections, run scripts and not read them | `crew` skill, short files, script help | have |
+| Context check at a token limit | after-tool hook | new |
+| Big results to a file, part shown | Claude Code does it by itself now | have |
+| Before and after compaction | hooks with state and the owner's last messages | have, messages new |
+| Search the own transcript after a compaction | `studio.py find` | new |
+| Token budget and cost pages | Claude Code shows its own | no |
+| **Learning** | | |
+| Signals noted by themselves, retro when due (`/learny`) | `learn.py`: failures, refusals, blocks, defects, second tries, crashed commands | new |
+| Issues grouped and weighed, opened again when a fix did not hold | `learn.py digest`, `judge`, `fixed` | new |
+| Look at earlier work first | `learn.py prior` | new |
+| Owner turns captured | prompt hook | new |
+| Notes by cue, merged, contradicted, expired | lessons with `cue` shown before the matching command, `tidy`, `retire` | new |
+| Notes by role, path, level | agent files, project rules, `research/` by section | have, simpler: one owner, one folder |
+| Outcomes per task | `jobs.jsonl` with verdicts | new |
+| Learned tunables | time limits with spikes, drift, small steps and roll back (`learn.py limits`); best settings (`tune.py`) | new |
+| Predicted minutes | `studio.py estimate`, `film.py plan` (range with real tries) | new |
+| **Quality** | | |
+| Independent review with evidence | `critic`, `look.py` | have |
+| Second check of each failure | a second `critic` before a costly remake (`/screening`) | new |
+| Control sample for the checkers | `tune.py checkers`: look.py against the critic on real takes; a planted bad clip | first half new, planted clip later |
+| Proof per goal | one answer per question with its second, by someone who did not make it: `film.py pick`, `manga.py pick` | new |
+| Checks before the costly step (precheck) | `media.ready`, `film.py lint`, `manga.py lint`: before any GPU time | new |
+| Second try needs a cause, method ladder | `render.py add --why`, first-try share `render.py tries` | new |
+| Disputes: maker answers once, reviewer once, then the owner | `crew` skill | new |
+| Slow-job notice, silent agents | events from `engine.py` and `mail.py wait` | new |
+| Spec against result | story match: spoken and lettered lines word for word against `script.md` (lint), each story beat has a shot (`continuity`), a viewer who never saw the script retells the film (`/screening`) | new |
+| First pictures judged before the costly step | `film.py pick ... first/last`, no clip before it | new |
+| What is where, one map | `MAP.md`, kept complete by the lint | new |
+| Work waits on low battery | `render.py`, settings `power.pause`, `power.resume` | new |
+| Test plan by risk | gates and `/screening` | have |
+| **Guard** | | |
+| Protected files, deletes, uploads | guard hook, every delete in a command | have, repaired |
+| Work kept before it is overwritten (wip snapshots) | `care.py old`, every 10 minutes | new |
+| State that survives a power cut or a damaged line | `lib.save`, `lib.lines`, queue | new |
+| Kill only your own processes | guard hook | new |
+| Private files masked | guard hook refuses login files | new |
+| One GPU, memory and named locks | engine lock, file locks, notice when other programs hold the card | have |
+| Disk check before heavy work | queue and downloads stop below 25 GB | new |
+| **Kit upkeep** | | |
+| Setup, check, repair, versions | `setup.py` with patches and roll back | have |
+| Kit lint and tests | `care.py lint`, `kitlib/tests` | new |
+| Cleanup and disk care | `care.py disk`, `clean` | new |
+| Dashboard on this PC only | `dash.py`, with queue buttons and settings | new |
+| Settings with checked values, also on the dashboard | `conf.py`, 13 settings | new |
+| Kit in git | private GitHub repository, kit files only; `README.md` has the setup steps | have |
+| A second reader for each change | | later |
+| Marked fault pictures (red boxes) | critic names time and place in words | later |
+| Setup questions for a new user | one owner now | later |
+| Backup | library and projects to another drive | later |
+| **Only for code** | | |
+| Merge requests, CI, trackers, tags, deploys, worktrees, land train | | no |
+| Test environments, databases, phones, browser tests | | no |
+| Org layers, teams, git hosts, report adapters | | no |
+| Reverse engineering, log watching | | no |

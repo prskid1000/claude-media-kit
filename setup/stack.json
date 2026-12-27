@@ -1,0 +1,29 @@
+{
+ "python": "3.14.7",
+ "repos": {
+  "ComfyUI": {
+   "url": "https://github.com/Comfy-Org/ComfyUI.git",
+   "commit": "6fe8a34635f29664a0e2b12cc135c4426fe24dda"
+  },
+  "comfyui-kjnodes": {
+   "url": "https://github.com/kijai/ComfyUI-KJNodes",
+   "commit": "1762f9af14bb97e9e6441ac5d030c47553d446d3"
+  },
+  "ComfyUI-OmniVoice-TTS": {
+   "url": "https://github.com/Saganaki22/ComfyUI-OmniVoice-TTS.git",
+   "commit": "3fe8e42a6d4a03628471aa1ba8506657e2e96dea"
+  },
+  "comfyui-rmbg": {
+   "url": "https://github.com/1038lab/ComfyUI-RMBG",
+   "commit": "e9262c9885928b65945e4c54429fc1316835cc5a"
+  },
+  "comfyui-videohelpersuite": {
+   "url": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite",
+   "commit": "775ae691ecbab6a6d09a2c186f95d130cf8a10d3"
+  },
+  "ComfyUI-Whisper": {
+   "url": "https://github.com/yuvraj108c/ComfyUI-Whisper",
+   "commit": "006a709848259ed3d69e2f9fcfd7a75f6c860ddd"
+  }
+ }
+}

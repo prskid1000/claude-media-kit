@@ -1,0 +1,17 @@
+[
+ {"repo": "Comfy-Org/stable-audio-3", "file": "checkpoints/stable_audio_3_small_sfx.safetensors", "job": "sound effects"},
+ {"repo": "Comfy-Org/stable-audio-3", "file": "text_encoders/t5gemma_b_b_ul2.safetensors", "job": "sound effects"},
+ {"repo": "Comfy-Org/MiniMax-H3", "file": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "job": "text encoder"},
+ {"repo": "Comfy-Org/MiniMax-H3-Image", "file": "vae/minimax_h3_image_vae_fp16.safetensors", "job": "image"},
+ {"repo": "Comfy-Org/MiniMax-H3-Image", "file": "diffusion_models/minimax_h3_image_pruned_nvfp4.safetensors", "job": "image"},
+ {"repo": "Comfy-Org/sam3.1", "file": "checkpoints/sam3.1_multiplex_fp16.safetensors", "job": "masks"},
+ {"repo": "Comfy-Org/MiniMax-H3", "file": "vae/minimax_h3_audio_vae_fp32.safetensors", "job": "video"},
+ {"repo": "Comfy-Org/MiniMax-H3", "file": "vae/minimax_h3_video_vae_int8_convrot.safetensors", "job": "video"},
+ {"repo": "FastVideo/FastH3-Omni-NVFP4-QAD-Comfy", "file": "fasth3_omniref_qad_nvfp4_comfy.safetensors", "to": "diffusion_models/fasth3_omniref_qad_nvfp4_comfy.safetensors", "job": "video, fast"},
+ {"repo": "Comfy-Org/SeedVR2", "file": "diffusion_models/seedvr2_3b_nvfp4.safetensors", "job": "upscale"},
+ {"repo": "Comfy-Org/SeedVR2", "file": "vae/seedvr2_ema_vae_fp16.safetensors", "job": "upscale"},
+ {"repo": "Comfy-Org/YuE2", "file": "checkpoints/yue2_3b_int8_convrot.safetensors", "job": "music"},
+ {"repo": "k2-fsa/OmniVoice", "rev": "3fc979d1cd72492cd679c5ac2611e0d7ac047ba1", "folder": "omnivoice/OmniVoice", "job": "voices", "files": ["config.json", "chat_template.jinja", "tokenizer_config.json", "tokenizer.json", "audio_tokenizer/config.json", "audio_tokenizer/preprocessor_config.json", "audio_tokenizer/model.safetensors", "model.safetensors"]},
+ {"repo": "1038lab/RMBG-2.0", "rev": "1cd4787601caeb4c8e826dba7ea8e2163b5208df", "folder": "RMBG/RMBG-2.0", "job": "cutouts", "files": ["config.json", "BiRefNet_config.py", "birefnet.py", "model.safetensors"]},
+ {"repo": "openai/whisper-large-v3-turbo", "rev": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9", "folder": "audio_encoders/models--openai--whisper-large-v3-turbo/snapshots/41f01f3fe87f28c78e2fbf8b568835947dd65ed9", "job": "speech to text", "files": ["added_tokens.json", "config.json", "generation_config.json", "merges.txt", "normalizer.json", "preprocessor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "vocab.json", "model.safetensors"]}
+]

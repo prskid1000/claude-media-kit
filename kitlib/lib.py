@@ -1,0 +1,375 @@
+"""lib: the shared asset library. A character, place or voice is made once, approved by the owner, then every film, episode, short and manga uses that exact version.
+Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tags a,b]     kinds: character costume place prop voice music sound style graphic
+       lib.py put <id> <role>=<file> ...        add files to the draft (needed: character face front side back; costume front back; place wide; prop main; voice sample; more roles are free, a place also reverse)
+       lib.py drop <id> <role> ...              take files out of the draft
+       lib.py set <id> <field>=<value> ...      change the draft (value may be JSON)
+       lib.py rights <id> clear|look|change --closest "<work or none>" --why "<text>"      the rights agent's answer, needed before approve
+       lib.py approve <id> --owner-said "<the owner's words>"      locks the draft as the next version; --test: only for a test production, recorded as not judged
+       lib.py show <id>[@n] · list [word] · check · where <id>[@n] · impact <id>
+Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
+Exit codes: 0 ok, 1 refused or a problem, 2 usage."""
+import contextlib, hashlib, json, os, re, shutil, stat, sys, time
+from pathlib import Path
+
+ROOT = Path(os.environ.get("MEDIA_ROOT", Path(__file__).resolve().parents[2]))
+LIB, PROJECTS = ROOT / "library", ROOT / "projects"
+KINDS = {"character": ["face", "front", "side", "back"], "costume": ["front", "back"], "place": ["wide"], "prop": ["main"],
+         "voice": ["sample"], "music": ["song"], "sound": ["sound"], "style": ["plate"], "graphic": ["main"]}   # files an approval needs
+
+
+class No(Exception):
+    pass
+
+
+def patient(fn):
+    """Windows refuses to replace a file that another process reads at that moment: try again for 3 seconds."""
+    for i in range(60):
+        try:
+            return fn()
+        except PermissionError:
+            if i == 59:
+                raise
+            time.sleep(0.05)
+
+
+def load(p):
+    return json.loads(patient(lambda: p.read_text("utf-8")))
+
+
+def save(p, d):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    t = p.with_name(f"{p.name}.{os.getpid()}.tmp")
+    with t.open("w", encoding="utf-8", newline="\n") as h:
+        h.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+        h.flush()
+        os.fsync(h.fileno())   # a power cut leaves the old file or the new one, never half
+    patient(lambda: t.replace(p))
+
+
+def lines(p):
+    """The rows of a .jsonl file; half a line after a crash is left out, the rest still counts."""
+    out = []
+    for l in p.read_text("utf-8", "replace").splitlines() if p.exists() else []:
+        try:
+            out.append(json.loads(l))
+        except ValueError:
+            pass
+    return out
+
+
+@contextlib.contextmanager
+def locked(name, wait=30):
+    """Agents work side by side: read, change and write of one file is one step."""
+    import msvcrt
+    p = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state")) / "locks" / f"{name}.lock"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    t = time.time()
+    with open(p, "a+") as h:
+        while True:
+            try:
+                h.seek(0)
+                msvcrt.locking(h.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                if time.time() - t > wait:
+                    raise No(f"{name} is locked for {wait} s by another process") from None
+                time.sleep(0.05)
+        try:
+            yield
+        finally:
+            h.seek(0)
+            msvcrt.locking(h.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def split(i):
+    m = re.fullmatch(r"([a-z]+)/([a-z0-9][a-z0-9-]*)(?:@(\d+))?", i)
+    if not m or m[1] not in KINDS:
+        raise No(f"bad id {i}: <kind>/<name-in-lower-case>, kinds: {' '.join(KINDS)}")
+    return m[1], m[2], int(m[3]) if m[3] else None
+
+
+def home(i):
+    k, n, _ = split(i)
+    return LIB / f"{k}s" / n
+
+
+def entry(i):
+    p = home(i) / "asset.json"
+    if not p.exists():
+        raise No(f"no such asset: {i}")
+    return load(p)
+
+
+def version(i):
+    """(number, folder, data) of id or id@n; no number = the current approved one."""
+    e, n = entry(i), split(i)[2]
+    n = n or e["current"]
+    if not n:
+        raise No(f"{i} is not approved yet")
+    d = home(i) / f"v{n:03d}"
+    if not d.exists():
+        raise No(f"{i}: no version {n}")
+    return n, d, load(d / "data.json")
+
+
+def hashes(d):
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(d.iterdir()) if f.is_file()}
+
+
+def fingerprint(draft):
+    """What the rights answer was about: any later change of a file or the words asks for a new one."""
+    d = load(draft / "data.json")
+    d.pop("rights", None)
+    h = {k: v for k, v in hashes(draft).items() if k != "data.json"}
+    return hashlib.sha256(json.dumps([d, h], sort_keys=True).encode()).hexdigest()
+
+
+def draft(i):
+    d = home(i) / "draft"
+    if not d.exists():   # a change starts from the approved version
+        _, v, _ = version(i.split("@")[0])
+        shutil.copytree(v, d, copy_function=shutil.copyfile)
+        data = load(d / "data.json")
+        data.pop("rights", None)
+        save(d / "data.json", data)
+    return d
+
+
+def new(i, text, tags):
+    k, n, _ = split(i)
+    h = home(i)
+    if h.exists():
+        raise No(f"{i} exists: ids are never used twice")
+    save(h / "asset.json", {"id": f"{k}/{n}", "kind": k, "current": 0, "tags": tags, "versions": {}})
+    save(h / "draft" / "data.json", {"id": f"{k}/{n}", "text": text, "never_change": [], "files": {}, "made": time.strftime("%Y-%m-%d")})
+
+
+def put(i, pairs):
+    d = draft(i)
+    data = load(d / "data.json")
+    for p in pairs:
+        role, _, f = p.partition("=")
+        src = Path(f)
+        if not f or not re.fullmatch(r"[a-z0-9_]+", role) or not src.is_file():
+            raise No(f"wanted <role>=<file>, got {p}")
+        t = d / f"{role}{src.suffix.lower()}"
+        if role in data["files"]:
+            (d / data["files"][role]).unlink(missing_ok=True)
+        shutil.copyfile(src, t)
+        data["files"][role] = t.name
+        data.setdefault("made_by", {})[role] = maker(src)
+    save(d / "data.json", data)
+
+
+def maker(f):
+    """Which job made this file, from the job log: tells the rights agent the model."""
+    log = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state")) / "jobs.jsonl"
+    want = str(Path(f).resolve()).lower()
+    for r in reversed(lines(log)):
+        if want in [x.lower() for x in r.get("made", [])]:
+            return f"{r['tag']} {(r.get('settings') or {}).get('model', '')} seed {r.get('seed')} job {r['id']}"
+    return "unknown"
+
+
+def drop(i, roles):
+    d = draft(i)
+    data = load(d / "data.json")
+    for r in roles:
+        if r not in data["files"]:
+            raise No(f"{i} has no file {r}")
+        (d / data["files"].pop(r)).unlink(missing_ok=True)
+        data.get("made_by", {}).pop(r, None)
+    save(d / "data.json", data)
+
+
+def change(i, pairs):
+    d = draft(i)
+    data = load(d / "data.json")
+    for p in pairs:
+        k, eq, v = p.partition("=")
+        if not eq or k in ("id", "files", "rights"):
+            raise No(f"cannot set {p}")
+        try:
+            v = json.loads(v)
+        except ValueError:
+            pass
+        data[k] = v
+    save(d / "data.json", data)
+
+
+KEYS = re.compile(r"(hf_|sk-|ghp_|gho_|glpat-|xox[a-z]-|AIza)[A-Za-z0-9_-]{12,}|AKIA[0-9A-Z]{16}|eyJ[\w-]{15,}\.[\w.-]{15,}|(?i:(?<=password)|(?<=passwd)|(?<=token)|(?<=secret)|(?<=api key)|(?<=api_key))\s*(?:[:=]|is)\s*\S{6,}")
+
+
+def mask(t):
+    """Keys and passwords never go into the kit's own files."""
+    return KEYS.sub(" [hidden]", str(t))
+
+
+NOT_YES = re.compile(r"\?|\b(no|not|nope|never|don'?t|dont|isn'?t|wait|later|but|if|unless|except|until|wrong|bad|change|redo|nahi|nahin|mat)\b", re.I)
+
+
+def yes(said, what):
+    """An approval is a plain yes. "Not yet, the face is wrong" once would have locked the asset."""
+    if not said or not said.strip():
+        raise No(f"only the owner approves {what}: --owner-said \"<their words>\"")
+    if m := NOT_YES.search(said):
+        raise No(f"'{said[:80]}' is no plain yes to {what} ('{m[0]}'): do what it asks, show the result, ask again")
+    return said
+
+
+def heard(said):
+    """Did the owner write these words here? The hook keeps their messages."""
+    import os
+    plain = lambda t: " ".join(re.findall(r"\w+", t.lower()))
+    f = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state")) / "owner.jsonl"
+    return any(r.get("by", "owner") == "owner" and plain(said) in plain(r["text"]) for r in lines(f)) if plain(said) else False
+
+
+def rights(i, level, closest, why):
+    if level not in ("clear", "look", "change") or not closest or not why:
+        raise No("rights <id> clear|look|change --closest <work or none> --why <text>")
+    d = home(i) / "draft"
+    if not d.exists():
+        raise No(f"{i} has no draft")
+    data = load(d / "data.json")
+    data["rights"] = {"level": level, "closest": closest, "why": why, "on": time.strftime("%Y-%m-%d"), "of": fingerprint(d)}
+    save(d / "data.json", data)
+
+
+def approve(i, said, test=False):
+    k, n, _ = split(i)
+    e, d = entry(i), home(i) / "draft"
+    if test and not said:
+        raise No("--test needs --owner-said \"<their words that allow a test>\"")
+    if not test:
+        yes(said, i)
+    if not d.exists():
+        raise No(f"{i} has no draft")
+    data = load(d / "data.json")
+    gone = [r for r in KINDS[k] if r not in data["files"]]
+    if gone:
+        raise No(f"{i} still needs: {', '.join(gone)}")
+    r = data.get("rights") or {}
+    if r.get("of") != fingerprint(d):
+        raise No(f"{i} has no rights answer for this exact draft: the rights agent looks first")
+    if r["level"] == "change":
+        raise No(f"{i} must change first: {r['why']}")
+    if k == "voice" and not data.get("consent"):
+        raise No("a voice needs consent on record: lib.py set <id> consent=\"designed\" or whose voice, who said yes, when")
+    v = max([0, *map(int, e["versions"])]) + 1
+    t = home(i) / f"v{v:03d}"
+    d.rename(t)
+    e["versions"][str(v)] = {"on": time.strftime("%Y-%m-%d"), "owner_said": said, **({"test": "locked for a test, the owner has not judged it"} if test else {} if heard(said) else {"unconfirmed": "these words are in no stored message of the owner"}), "rights": r["level"], "files": hashes(t)}
+    e["current"] = v
+    save(home(i) / "asset.json", e)
+    for f in t.iterdir():
+        f.chmod(stat.S_IREAD)
+    return v
+
+
+def assets():
+    return [load(p)["id"] for p in sorted(LIB.glob("*/*/asset.json"))]
+
+
+def check():
+    """Approved files must still be the approved files; projects must point at versions that exist."""
+    bad = []
+    for i in assets():
+        for n, v in entry(i)["versions"].items():
+            d = home(i) / f"v{int(n):03d}"
+            now = hashes(d) if d.exists() else {}
+            bad += [f"{i}@{n}: {f} changed or missing" for f, h in v["files"].items() if now.get(f) != h]
+    for p in PROJECTS.glob("*/project.json"):
+        for i, n in load(p).get("assets", {}).items():
+            try:
+                version(f"{i}@{n}")
+            except No as e:
+                bad.append(f"{p.parent.name}: {e}")
+    return bad
+
+
+def where(i):
+    """[(project, version, [shots])]: a shot names its assets in shots/*.json "assets": [ids]."""
+    a, n, out = i.split("@")[0], split(i)[2], []
+    for p in sorted(PROJECTS.glob("*/project.json")):
+        v = load(p).get("assets", {}).get(a)
+        if v and (not n or v == n):
+            out.append((p.parent.name, v, [s.stem for s in sorted((p.parent / "shots").glob("*.json")) if a in load(s).get("assets", [])]))
+    return out
+
+
+def main(a):
+    if len(a) < 1:
+        print(__doc__)
+        return 2
+    opt = {"--test": 1} if "--test" in a else {}
+    a = [x for x in a if x != "--test"]
+    for k in ("--tags", "--closest", "--why", "--owner-said"):
+        if k in a:
+            j = a.index(k)
+            opt[k] = a[j + 1] if j + 1 < len(a) else ""
+            del a[j:j + 2]
+    v, r = a[0], a[1:]
+    if v in ("new", "put", "drop", "set", "rights", "approve"):
+        with locked("library"):
+            return do(v, r, opt)
+    return do(v, r, opt)
+
+
+def do(v, r, opt):
+    if v == "new" and len(r) == 2:
+        new(r[0], r[1], [t for t in opt.get("--tags", "").split(",") if t])
+        print(f"{r[0]}: draft made, needs {', '.join(KINDS[split(r[0])[0]])}")
+    elif v == "put" and len(r) > 1:
+        put(r[0], r[1:])
+        print("in the draft:", " ".join(sorted(load(draft(r[0]) / "data.json")["files"])))
+    elif v == "drop" and len(r) > 1:
+        drop(r[0], r[1:])
+        print("in the draft:", " ".join(sorted(load(draft(r[0]) / "data.json")["files"])))
+    elif v == "set" and len(r) > 1:
+        change(r[0], r[1:])
+    elif v == "rights" and len(r) == 2:
+        rights(r[0], r[1], opt.get("--closest"), opt.get("--why"))
+        print(f"{r[0]}: rights {r[1]} recorded")
+    elif v == "approve" and len(r) == 1:
+        n = approve(r[0], opt.get("--owner-said"), "--test" in opt)
+        print(f"{r[0]}@{n} approved and locked")
+        import mail   # late: mail needs lib
+        for p, o, s in where(r[0]):
+            if o != n:
+                for to in ("producer", "director"):
+                    mail.event(f"{r[0]} has version {n}; {p} still uses {o} in {len(s)} shots: {' '.join(s[:12])}. Nothing changes before the owner decides.", p, to)
+        for p, o, s in where(r[0]):
+            if o != n:
+                print(f" {p} still uses @{o} in {len(s)} shots: impact {r[0]}, then ask the owner")
+    elif v == "show" and len(r) == 1:
+        n, d, data = version(r[0]) if entry(r[0])["current"] or "@" in r[0] else ("draft", home(r[0]) / "draft", load(home(r[0]) / "draft" / "data.json"))
+        print(f"{r[0].split('@')[0]}@{n} {d}\n{json.dumps(data, ensure_ascii=False)}")
+    elif v == "list":
+        for i in assets():
+            e = entry(i)
+            line = f"{i:<28} {'@' + str(e['current']) if e['current'] else 'draft':<6} {'draft open ' if e['current'] and (home(i) / 'draft').exists() else ''}{' '.join(e['tags'])}"
+            if not r or r[0].lower() in line.lower():
+                print(line)
+    elif v == "check":
+        bad = check()
+        print(*(f"PROBLEM {b}" for b in bad) if bad else ["library OK"], sep="\n")
+        return 1 if bad else 0
+    elif v in ("where", "impact") and len(r) == 1:
+        cur = entry(r[0])["current"]
+        for p, n, s in where(r[0]):
+            if v == "where" or n != cur:
+                print(f"{p}: @{n}{f' (current @{cur})' if n != cur else ''}: {len(s)} shots {' '.join(s)}")
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except No as e:
+        import learn
+        learn.refused(e)
+        sys.exit(1)

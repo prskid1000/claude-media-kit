@@ -1,0 +1,312 @@
+"""look: judge a result without watching or hearing it. Prints only what is wrong; numbers go to <file>.look.json, pictures beside the file.
+Usage: python -X utf8 look.py check F [--script "words that must be said"] [--size WxH] [--seconds N] [--silent] [--holds] [--cuts 2.5,4.0] [--kind music|speech|film|raw]
+       python -X utf8 look.py sheet F [--from s --to s] [--every fps]    16 frames with times (or one sound picture)
+       python -X utf8 look.py board A.png B.png ... [--out F.png]        up to 16 pictures side by side with names, no GPU needed
+       python -X utf8 look.py close F --at s                             8 frames a second around a doubtful moment
+       python -X utf8 look.py zoom PICTURE|CLIP --part x,y,w,h [--at s]  one part enlarged, in shares of the picture: 0.4,0.1,0.3,0.3. No GPU needed
+Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
+Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage."""
+import argparse, difflib, itertools, json, re, subprocess, sys, unicodedata
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import conf, engine, media   # noqa: E402
+
+TARGET = {"music": (conf.get("loud.music"), 1.5), "speech": (conf.get("loud.speech"), 1.5), "film": (conf.get("loud.film"), 2.0)}   # LUFS and how far off is fine
+FONT = "C\\:/Windows/Fonts/arial.ttf"
+
+
+def ff(*a, binary=False):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", *map(str, a)], capture_output=True)
+    return r.stdout if binary else r.stderr.decode("utf-8", "replace")
+
+
+def words(t):
+    """Words of any script. Vowel signs belong to their letter; Hindi spellings that sound the same count as the same."""
+    t = unicodedata.normalize("NFKD", t).lower().replace("’", "'").replace("\u093c", "").replace("\u0901", "\u0902")
+    t = "".join(c if unicodedata.category(c)[0] in "LNM" or c == "'" else " " for c in unicodedata.normalize("NFC", t))
+    t = re.sub(r"(.)\1{3,}", r"\1", t)   # the transcriber stutters on hummed or empty parts
+    return [w for w in (x.strip("'") for x in t.split()) if w]
+
+
+def compare(script, heard):
+    """(share of wrong words, [differences])"""
+    a, b = words(script), []
+    for w, g in itertools.groupby(words(heard)):   # stuck on one word: the transcriber, not the voice
+        g = list(g)
+        b += g if len(g) < 6 else [w]
+    if " ".join(a).replace(" ", "") == " ".join(b).replace(" ", ""):
+        return 0.0, []
+    out, n = [], 0
+    for op, i, j, k, m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        # an Indian script has several spellings for one sound: a near word is shown, not counted
+        if op == "replace" and j - i == m - k and all(media.language(x) and difflib.SequenceMatcher(None, x, y).ratio() >= 0.7 for x, y in zip(a[i:j], b[k:m])):
+            out.append(f"spelled '{' '.join(a[i:j])}' -> '{' '.join(b[k:m])}'")
+        elif op != "equal":
+            n += max(j - i, m - k)
+            out.append(f"'{' '.join(a[i:j])}' -> '{' '.join(b[k:m])}'")
+    return n / max(len(a), 1), out
+
+
+def frames(f, w=64, h=36):
+    import numpy as np
+    b = ff("-v", "error", "-i", f, "-vf", f"scale={w}:{h}:flags=area,format=gray", "-f", "rawvideo", "-", binary=True)
+    return np.frombuffer(b, np.uint8).reshape(-1, h, w).astype("float32")
+
+
+def pops(f):
+    """[(from, to, x, y)]: something jumps in within one frame and out again within half a second, x and y from 0 to 1. Mouths, steam and hands move gradually."""
+    import numpy as np
+    b = ff("-v", "error", "-i", f, "-vf", "scale=64:36:flags=area,fps=24", "-f", "rawvideo", "-pix_fmt", "rgb24", "-", binary=True)
+    v = np.frombuffer(b, np.uint8).reshape(-1, 36, 64, 3).astype("float32")
+    d = lambda x, y: np.abs(x - y).max(-1)
+    jump = np.array([d(x, y) for x, y in zip(v[1:], v)])   # jump[i]: from frame i to i + 1
+    out = []
+    for i in range(len(jump)):
+        came = jump[i] > POP
+        if not 4 <= came.sum() <= 460:   # more than a fifth of the picture: a cut or a flash, checked elsewhere
+            continue
+        for u in range(i + 1, min(i + 13, len(jump))):
+            back = came & (jump[u] > POP) & (d(v[u + 1], v[i]) < POP / 2)
+            if back.sum() >= 4:
+                y, x = np.nonzero(back)
+                if not out or i + 1 > out[-1][1] + 2:
+                    out.append((i + 1, u, x.mean() / 64, y.mean() / 36))
+                break
+    return [(a / 24, (b + 1) / 24, x, y) for a, b, x, y in out]
+
+
+POP = 45   # colour steps of 255
+
+
+def picture_checks(f, p, o, say, num):
+    import numpy as np
+    v = p["video"]
+    fps = eval_rate(v["avg_frame_rate"])
+    log = ff("-i", f, "-an", "-vf", "blackdetect=d=0.1:pix_th=0.08,freezedetect=n=-60dB:d=0.25,scdet=t=10", "-f", "null", "-")
+    for a, b in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", log):
+        say("HARD", f"black picture {float(a):.2f}-{float(b):.2f}s")
+    for a, d in zip(re.findall(r"freeze_start: ([\d.]+)", log), re.findall(r"freeze_duration: ([\d.]+)", log) + ["to the end"] * 9):
+        say("FLAG" if o.holds else "HARD", f"frozen picture from {float(a):.2f}s for {d if d[0] == 't' else f'{float(d):.2f}s'}")
+    plan = [float(x) for x in o.cuts.split(",")] if o.cuts else []
+    cuts = [float(t) for s, t in re.findall(r"lavfi\.scd\.score: ([\d.]+), lavfi\.scd\.time: ([\d.]+)", log)]
+    pic = frames(f)
+    num["frames"] = len(pic)
+    flash = []
+    for t in cuts[:]:   # one odd frame and then the old picture again is a flash, not a cut
+        i = round(t * fps)
+        if 0 < i < len(pic) - 1 and np.abs(pic[i + 1] - pic[i - 1]).mean() < 0.3 * np.abs(pic[i] - pic[i - 1]).mean():
+            flash.append(i)
+        if i in flash or i - 1 in flash:
+            cuts.remove(t)
+    num["cuts"] = cuts
+    for t in cuts:
+        if not any(abs(t - x) < 0.15 for x in plan):
+            say("FLAG", f"cut at {t:.2f}s that was not planned")
+    for x in plan:
+        if not any(abs(t - x) < 0.15 for t in cuts):
+            say("FLAG", f"no visible cut at the planned {x:.2f}s")
+    if len(pic) > 8:
+        m = pic.mean((1, 2))
+        jump = np.abs(m[1:-1] - (m[:-2] + m[2:]) / 2)
+        lim = max(6 * float(np.median(jump)), 2.0)
+        hit = [i + 1 for i in np.flatnonzero(jump > lim) if not any(abs((i + 1) / fps - c) < 0.1 for c in cuts)]
+        hit = sorted({*hit, *flash})
+        hit = [i for i in hit if jump[i - 1] == max(jump[k - 1] for k in hit if abs(k - i) < 3)]   # one flash also moves its neighbours' numbers
+        if hit:
+            say("FLAG", f"flash or flicker at {', '.join(f'{i / fps:.2f}s' for i in hit[:4])}" + (f" and {len(hit) - 4} more" if len(hit) > 4 else ""))
+        found = pops(f)
+        num["pops"] = len(found)
+        for a, b, x, y in found if len(found) <= 4 else []:   # more: small fast things all the time, no single fault
+            if not any(a - 0.1 < c < b + 0.1 for c in cuts):
+                say("FLAG", f"something is there only from {a:.2f} to {b:.2f}s, at {x:.0%} from the left, {y:.0%} from the top: look close --at {a:.2f}")
+        move = float(np.abs(np.diff(pic, axis=0)).mean())
+        num["motion"] = round(move, 3)
+        if move < 0.15 and not o.holds:
+            say("FLAG", "almost nothing moves")
+
+
+def eval_rate(t):
+    a, b = (t.split("/") + ["1"])[:2]
+    return float(a) / float(b or 1) if float(b or 1) else 0.0
+
+
+def sound_checks(f, p, o, say, num, skipped):
+    import numpy as np
+    l = media.levels(f)
+    num["sound"] = l
+    if l["lufs"] < -60:
+        say("FLAG" if o.silent else "HARD", "the sound is silent") if not o.silent else None
+        return
+    if l["peak"] > (0.0 if o.kind == "raw" else -0.9):
+        say("HARD", f"peak {l['peak']:.1f} dB, limit -1: lower it")
+    if o.kind in TARGET and abs(l["lufs"] - TARGET[o.kind][0]) > TARGET[o.kind][1]:
+        say("HARD", f"loudness {l['lufs']:.1f}, target {TARGET[o.kind][0]}: media.py audio loudness")
+    log = ff("-i", f, "-vn", "-af", "silencedetect=n=-50dB:d=0.8", "-f", "null", "-")
+    end = p["seconds"]
+    for a, b in zip(re.findall(r"silence_start: (-?[\d.]+)", log), re.findall(r"silence_end: ([\d.]+)", log) + [str(end)]):
+        if float(b) - float(a) > 0.8:
+            say("FLAG", f"silence {max(float(a), 0):.2f}-{float(b):.2f}s")
+    x = np.frombuffer(ff("-v", "error", "-i", f, "-vn", "-f", "f32le", "-", binary=True), np.float32)
+    x = x.reshape(-1, int(p["audio"]["channels"]))   # each channel alone: a sum of both would look clipped
+    top = np.abs(x) >= 0.999
+    run = top[2:] & top[1:-1] & top[:-2]
+    if run.any():
+        say("HARD", f"clipping at {np.flatnonzero(run.any(1))[0] / int(p['audio']['sample_rate']):.2f}s")
+    if o.script is not None or o.silent:
+        heard = media.hear(f, media.language(o.script))
+        num["heard"] = heard["text"]
+        if o.silent and len(words(heard["text"])) > 2:
+            say("HARD", f"someone speaks in a silent shot: '{heard['text'][:80]}'")
+        if o.script is not None:
+            wer, diff = compare(o.script, heard["text"])
+            num["wrong_words"] = round(wer, 3)
+            lost = any(re.search(r"\d|\b(not|no|never)\b|n't|नहीं|मत\b", d) for d in diff if not d.startswith("spelled"))
+            if wer > 0.05 or lost or diff:
+                say("HARD" if wer > 0.2 or lost else "FLAG", f"words {wer:.0%} off: {'; '.join(diff[:4])}")
+    else:
+        skipped.append("words (no --script)")
+
+
+def check(o):
+    f, p = Path(o.file), media.probe(o.file)
+    found, num, skipped = [], {}, []
+    say = lambda level, text: found.append((level, text))
+    still = p["video"] and (p["video"]["codec_name"] in ("png", "mjpeg", "webp", "bmp")) and p["seconds"] < 0.1
+    if p["video"]:
+        size = f"{p['video']['width']}x{p['video']['height']}"
+        num["size"] = size
+        if o.size and o.size != size:
+            say("HARD", f"size {size}, wanted {o.size}")
+    if not still:
+        num["seconds"] = round(p["seconds"], 2)
+        if o.seconds and abs(p["seconds"] - o.seconds) > 0.1:
+            say("HARD", f"length {p['seconds']:.2f}s, wanted {o.seconds:.2f}s")
+        if p["video"]:
+            picture_checks(f, p, o, say, num)
+        if num.get("pops", 0) > 4:
+            skipped.append("things that flash in (too much fast movement): step through it")
+        d = [float(p[k].get("duration", 0) or 0) for k in ("video", "audio") if p[k]]
+        if len(d) == 2 and min(d) and abs(d[0] - d[1]) > 0.1:
+            say("FLAG", f"picture {d[0]:.2f}s and sound {d[1]:.2f}s differ")
+        m = f.with_name(f.name + ".match.json")
+        for k, v in json.loads(m.read_text("utf-8")).items() if m.exists() else []:
+            num[f"match_{k}"] = v
+            if v < 23:
+                say("FLAG", f"the {k} frame differs from its given picture ({v:g} dB, wanted 23): compare them side by side")
+        if p["audio"]:
+            sound_checks(f, p, o, say, num, skipped)
+        elif not o.silent:
+            say("FLAG", "no sound track")
+    skipped += ["who is in it", "hands, text, action: open the sheet"] if p["video"] else ["how it sounds: the owner listens"]
+    found.sort(key=lambda x: x[0] != "HARD")
+    bad = any(x == "HARD" for x, _ in found)
+    f.with_name(f.name + ".look.json").write_text(json.dumps({"found": found, **num}, ensure_ascii=False, indent=1), "utf-8")
+    print(f"{f.name}: {'FIX' if bad else 'LOOK' if found else 'OK'} | " + " ".join(f"{k}={v}" for k, v in num.items() if k in ("size", "seconds", "motion")))
+    for a, t in found[:8]:
+        print(f" {a} {t}")
+    print(" not checked: " + "; ".join(skipped))
+    return 1 if bad else 0
+
+
+def sheet(o, fps=None, a=None, b=None, name="sheet"):
+    f, p = Path(o.file), media.probe(o.file)
+    out = f.with_name(f"{f.stem}.{name}.png")
+    if not p["video"]:
+        media.ff("-i", f, "-lavfi", "showspectrumpic=s=1000x360:legend=1:scale=log", "-frames:v", 1, "-update", 1, out)
+        print(out)
+        return 0
+    a = a if a is not None else o.start or 0.0
+    b = min(b if b is not None else o.end or p["seconds"], p["seconds"])
+    w, h = p["video"]["width"], p["video"]["height"]
+    cols, tile = (4, 476) if w >= h else (8, 236)
+    fps = fps or o.every or 16 / max(b - a, 0.1)
+    stamp = f"drawtext=fontfile='{FONT}':text='%{{pts\\:flt\\:{a}}}':x=6:y=6:fontsize={max(12, round(22 * w / tile))}:fontcolor=white:box=1:boxcolor=black"   # stamped before frames are picked: the true time
+    media.ff("-ss", a, "-t", b - a, "-i", f, "-vf", f"{stamp},fps={fps:.4f}:start_time=0,scale={tile}:-2,tile={cols}x{16 // cols}:padding=4", "-frames:v", 1, "-update", 1, out)
+    print(out)
+    return 0
+
+
+def board(files, out=None):
+    """Pictures side by side with their names. Runs on the processor, so it never waits for the GPU."""
+    fs = [Path(f) for f in files]
+    if gone := [str(f) for f in fs if not f.is_file()]:
+        print("NO: no file", ", ".join(gone))
+        return 1
+    if not out:   # never into the library or a draft
+        (media.WORK / "boards").mkdir(parents=True, exist_ok=True)
+        out = media.WORK / "boards" / f"{fs[0].parent.name}-{fs[0].stem}-{len(fs)}.png"
+    out = Path(out)
+    if out.resolve() in [f.resolve() for f in fs]:
+        print("NO: the board would overwrite a picture")
+        return 1
+    cols = min(len(fs), 4)
+    tile = 1920 // cols
+    g = ""
+    for i, f in enumerate(fs):
+        name = re.sub(r"[^\w.\- ]", "_", f"{i + 1} {f.parent.name if f.parent.name != 'draft' else f.parent.parent.name} {f.stem}")
+        g += f"[{i}:v]scale={tile}:{tile}:force_original_aspect_ratio=decrease,pad={tile}:{tile + 30}:(ow-iw)/2:30:white,setsar=1,format=rgb24,drawtext=fontfile='{FONT}':text='{name}':x=6:y=5:fontsize=18:fontcolor=black[p{i}];"
+    spots = "|".join(f"{i % cols * tile}_{i // cols * (tile + 30)}" for i in range(len(fs)))
+    g += "".join(f"[p{i}]" for i in range(len(fs))) + (f"xstack=inputs={len(fs)}:layout={spots}:fill=white" if len(fs) > 1 else "null")
+    media.ff(*(x for f in fs for x in ("-i", f)), "-filter_complex", g, "-frames:v", 1, "-update", 1, out)
+    print(out)
+    return 0
+
+
+def zoom(a):
+    """One part of a picture or of one frame, 1400 wide, beside nothing else: for hands, eyes, seams, letters."""
+    val = lambda k, d="": a[a.index(k) + 1] if k in a[:-1] else d
+    f = Path(a[1])
+    try:
+        x, y, w, h = (float(v) for v in val("--part").split(","))
+        at = float(val("--at", "0"))
+    except ValueError:
+        x = y = w = h = at = -1
+    if not f.is_file() or not (0 <= x < 1 and 0 <= y < 1 and 0 < w <= 1 - x + 1e-6 and 0 < h <= 1 - y + 1e-6 and at >= 0):
+        print("NO: zoom <picture or clip> --part x,y,w,h in shares from 0 to 1, x+w and y+h at most 1")
+        return 1
+    d = media.WORK / "boards"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / f"{f.parent.name}-{f.stem}-zoom-{'-'.join(f'{round(v * 100)}' for v in (x, y, w, h))}{f'-{at:g}s' if at else ''}.png"
+    media.ff(*(["-ss", at] if at else []), "-i", f, "-vf", f"crop=iw*{w}:ih*{h}:iw*{x}:ih*{y},scale=1400:-2:flags=lanczos", "-frames:v", 1, "-update", 1, out)
+    print(out)
+    return 0
+
+
+def main(a):
+    if a[:1] == ["zoom"] and len(a) > 1:
+        return zoom(a)
+    if a[:1] == ["board"] and len(a) > 1:
+        out = a[a.index("--out") + 1] if "--out" in a[:-1] else None
+        return board([x for i, x in enumerate(a) if i and x != "--out" and a[i - 1] != "--out"][:16], out)
+    p = argparse.ArgumentParser(add_help=False, usage=__doc__)
+    p.add_argument("verb", choices=["check", "sheet", "close"])
+    p.add_argument("file")
+    for n in ("--script", "--size", "--cuts"):
+        p.add_argument(n)
+    p.add_argument("--kind", default="raw", choices=["raw", *TARGET])
+    for n, d in (("--seconds", "seconds"), ("--from", "start"), ("--to", "end"), ("--every", "every"), ("--at", "at")):
+        p.add_argument(n, dest=d, type=float)
+    p.add_argument("--silent", action="store_true")
+    p.add_argument("--holds", action="store_true")
+    if not a:
+        print(__doc__)
+        return 2
+    o = p.parse_args(a)
+    if o.verb == "check":
+        return check(o)
+    if o.verb == "close":
+        return sheet(o, 8, max((o.at or 0) - 1, 0), max((o.at or 0) - 1, 0) + 2, f"close-{o.at or 0:g}")
+    return sheet(o)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except engine.Busy as e:
+        print("BUSY:", e)
+        sys.exit(3)
+    except engine.EngineError as e:
+        import learn
+        learn.refused(e, "FAILED")
+        sys.exit(1)

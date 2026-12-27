@@ -1,0 +1,754 @@
+"""media: one command for every single operation. Prints the result file, time and memory; look.py checks the result.
+Usage: python -X utf8 media.py <kind> <verb> <file...> [--out <path without suffix>] [options]
+image  crop F --aspect 9:16 | --size WxH [--at x,y]   resize F --width N | --height N   rotate F --by 90|180|270   flip F --way h|v
+       pad F --left N --right N --top N --bottom N   stitch A B [--way right|down]   blend A B [--mix 0.5] [--mode normal]
+       adjust F [--brightness 1.0] [--contrast 1.0]   sharpen F   blur F [--radius 8]   cutout F [--color #ffffff]
+       make [REF ...] --text "..." [--aspect 16:9] [--mp 4] [--seed N]     new picture; the files are references, <Picture 1>, <Picture 2> in the text
+       edit F [REF ...] --text "Change ..." [--mp 2] [--seed N]     2 MP at most; a reference with another view can take over the view: then use words only. The whole picture is made again in the source's shape; --hold: same view, only one thing changes, the rest stays the source's own pixels
+       mask F --what "red cup" [--count 20] [--grow 0]     white = found, all of them up to --count    inpaint F [REF ...] --mask M --text "..." [--fill]     only the masked part changes; --fill hides the old content first
+       outpaint F --left N --right N --top N --bottom N --text "what is there"     the source stays as it is
+       match F --to REF --mask M --ref-mask N     the masked part gets the colours of the masked part of REF (clothes that drifted)
+       upscale F [--by 2]     sharper and larger; look at faces before and after
+voice  clone --ref F --text "..." [--ref-text "..."] [--seconds N] [--speed 1.0] [--seed N]   design --voice "female, low pitch" --text "..."
+sfx    make --text "..." [--seconds 8] [--seed N]
+song   make --style "Hindi, warm female voice, folk, 92 BPM, ..." --text "[Verse] ..."|@file [--seconds 60] [--abc SCORE] [--seed N]     writes the score beside the song (.abc)
+       score --style "..." --text "..." [--seed N]     only the score, quick
+audio  trim F --from s --to s   join A B ...   mix A B ... [--gains 0,-12]   gain F --db N   fade F [--in s] [--out-fade s]   speed F --by 1.1
+       eq F --low dB --mid dB --high dB   denoise F   loudness F [--lufs -16]   convert F --to wav|mp3|flac
+video  make [REF picture ...] --text "..."|@file [--seconds 5] [--size 864x480] [--first PICTURE] [--last PICTURE] [--say VOICE [--say-at 0.6]] [--ref VOICE] [--seed N]
+            new clip with sound, 5 to 15 s. References are <Picture 1>, <Picture 2>; --say: this exact recording is spoken in the clip, then silence; --ref: only the voice's sound
+       upscale F [--by 2]     finished takes only, up to 15 s; slow: about 100 s of work for 1 s of picture
+       trim F --from s --to s   crop F --aspect 9:16 [--center 0.5]   join A B ...   frame F --at s   sound F (take the sound out)
+       dub F --audio A [--keep dB]   speed F --by 0.5   resize F --height N   captions F --srt S   loop F --times N
+--text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100). Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy."""
+import argparse, json, re, subprocess, sys, time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import engine   # noqa: E402
+from engine import EngineError   # noqa: E402
+
+WORK = engine.KIT.parent / "work"
+X264 = ["-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k"]
+
+
+class Graph(dict):
+    """g.add("ImageCrop", image=x, width=5) returns the link to its first output; g.out(link, 1) the second."""
+    def add(self, kind, **inputs):
+        n = str(len(self) + 1)
+        self[n] = {"class_type": kind, "inputs": inputs}
+        return [n, 0]
+
+    @staticmethod
+    def out(link, k):
+        return [link[0], k]
+
+
+def ff(*a):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-y", *map(str, a)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        raise EngineError("ffmpeg: " + r.stderr.strip()[-600:])
+
+
+def probe(f):
+    for last in (False, True):
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(f)], capture_output=True, text=True, encoding="utf-8")
+        if r.returncode:
+            raise EngineError(f"cannot read {f}")
+        try:
+            d = json.loads(r.stdout)
+            break
+        except ValueError:   # seen once with 10 test files side by side: half an answer
+            if last:
+                raise EngineError(f"ffprobe gave half an answer for {f}") from None
+    v = next((s for s in d["streams"] if s["codec_type"] == "video"), None)
+    a = next((s for s in d["streams"] if s["codec_type"] == "audio"), None)
+    return {"video": v, "audio": a, "seconds": float(d["format"].get("duration", 0) or 0)}
+
+
+def aspect_box(w, h, text, center=0.5):
+    """The largest box of the shape inside w x h, even sizes: (w, h, x, y)."""
+    a, b = (float(x) for x in text.split(":"))
+    cw, ch = (w, int(w * b / a)) if w * b <= h * a else (int(h * a / b), h)
+    cw, ch = cw - cw % 2, ch - ch % 2
+    x = min(max(int(w * center - cw / 2), 0), w - cw)
+    return cw, ch, x, (h - ch) // 2
+
+
+# ---- image: ComfyUI nodes; transparency goes through the same steps as the picture
+def picture(files, step, o, tag):
+    from PIL import Image
+    g, links, clear = Graph(), [], []
+    for f in files:
+        with Image.open(f) as im:
+            size, alpha = im.size, "A" in im.getbands() or "transparency" in im.info
+        l = g.add("LoadImage", image=engine.put(f))
+        links.append((l, size))
+        clear.append(alpha)
+    out = step(g, [x for x, _ in links], links[0][1])
+    if clear[0] and len(files) == 1:
+        m = step(g, [g.add("MaskToImage", mask=Graph.out(links[0][0], 1))], links[0][1])
+        out = g.add("JoinImageWithAlpha", image=out, alpha=g.add("ImageToMask", image=m, channel="red"))
+    g.add("SaveImage", images=out, filename_prefix="kit/i")
+    return engine.run(g, out=o.out, tag=tag, size="x".join(map(str, links[0][1])))
+
+
+# ---- image: MiniMax H3 Image and SAM 3.1
+H3 = {"model": "minimax_h3_image_pruned_nvfp4", "steps": 6, "sampler": "euler", "scheduler": "simple"}   # fixed by the maker: a distilled model
+FILL = "#00b140"   # the flat colour that stands for "nothing here yet"
+
+
+def shape(w, h, mp):
+    """The size nearest to w:h with about mp million pixels, both sides a multiple of 32."""
+    k = (mp * 1e6 / (w * h)) ** 0.5
+    return max(32, round(w * k / 32) * 32), max(32, round(h * k / 32) * 32)
+
+
+def h3_image(g, text, w, h, refs, seed):
+    clip = g.add("CLIPLoader", clip_name="qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", type="minimax")
+    vae = g.add("VAELoader", vae_name="minimax_h3_image_vae_fp16.safetensors")
+    c = g.add("MiniMaxH3ImageConditioning", clip=clip, vae=vae, prompt=text, width=w, height=h, **{f"images.image_{i}": r for i, r in enumerate(refs, 1)})
+    s = g.add("KSampler", model=g.add("UNETLoader", unet_name="minimax_h3_image_pruned_nvfp4.safetensors", weight_dtype="default"), positive=c, negative=g.add("ConditioningZeroOut", conditioning=c),
+              latent_image=Graph.out(c, 1), seed=seed, steps=H3["steps"], cfg=1.0, sampler_name=H3["sampler"], scheduler=H3["scheduler"], denoise=1.0)
+    return g.add("VAEDecode", samples=s, vae=vae)
+
+
+def soft(g, mask, w, h, grow, blur):
+    """A mask picture as a mask, a little larger and with a soft edge."""
+    m = g.add("GrowMask", mask=g.add("ImageToMask", image=mask, channel="red"), expand=grow)
+    return g.add("ImageToMask", image=g.add("ImageBlur", image=g.add("MaskToImage", mask=m), blur_radius=blur, sigma=max(blur / 2, 0.1)), channel="red") if blur else m
+
+
+def around(mask, w, h):
+    """The part of the picture the model gets: the mask with room around it, at least 512 wide, never flatter than 1:3."""
+    from PIL import Image
+    with Image.open(mask) as m:
+        if m.size != (w, h):
+            raise EngineError(f"the mask is {m.size[0]}x{m.size[1]}, the picture {w}x{h}")
+        b = m.convert("L").point(lambda p: 255 * (p > 127)).getbbox()
+    if not b:
+        raise EngineError("the mask is empty")
+    bw, bh = b[2] - b[0], b[3] - b[1]
+    need = max(bw, bh) * 0.5
+    cw = min(w, int(max(bw + 2 * need, 512, (bh + 2 * need) / 3)))
+    ch = min(h, int(max(bh + 2 * need, 512, (bw + 2 * need) / 3)))
+    x = min(max((b[0] + b[2] - cw) // 2, 0), w - cw)
+    y = min(max((b[1] + b[3] - ch) // 2, 0), h - ch)
+    return x, y, cw, ch
+
+
+def keep(src, new):
+    """An edit paints the whole picture again and leaves spots in the parts nobody meant: where it made no clear change, the source's own pixels come back.
+    Returns the share that changed, or None when the change is spread over the picture (new light, rain taken away): then the edit stays as it is,
+    pasting would bring thin old lines back. The edit itself is kept as .raw.png."""
+    import cv2
+    import numpy as np
+    from PIL import Image, ImageFilter
+    a, b = Image.open(src).convert("RGB"), Image.open(new).convert("RGB")
+    if a.size != b.size:
+        a = a.resize(b.size, Image.LANCZOS)
+    A, B = (np.asarray(x, np.float32) for x in (a, b))
+    k = max(b.size) / 1888
+    soft_ = lambda x, r: cv2.GaussianBlur(x, (0, 0), max(r * k, 0.5))
+    disc = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * max(1, round(r * k)) + 1,) * 2)
+    d = np.abs(soft_(A, 2) - soft_(B, 2)).max(2)
+    if (d > 15).mean() > 0.5:
+        return None
+    thin = np.abs((soft_(A, 1) - soft_(A, 6)) - (soft_(B, 1) - soft_(B, 6))).max(2)   # fine lines only one of the two has
+
+    def big(m, area):
+        _, l, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
+        ok = st[:, 4] >= area * k * k
+        ok[0] = False
+        return ok[l]
+    m = (big(d > 55, 60) | big(thin > 22, 40)).astype(np.uint8)
+    if not m.any():
+        return 0.0   # nothing changed: the edit stays, the message says it
+    m = cv2.erode(cv2.dilate(m, disc(30)), disc(18))   # one piece, with room for the soft edge
+    h, w = m.shape
+    _, l, st, _ = cv2.connectedComponentsWithStats(1 - m, connectivity=4)
+    for n, (x, y, bw, bh, area) in enumerate(st):   # holes inside a changed thing: the old bud shone through the new flower
+        if n and x > 0 and y > 0 and x + bw < w and y + bh < h and area < 0.03 * w * h:
+            m[l == n] = 1
+    if m.mean() > 0.35:
+        return None
+    Path(new).replace(Path(new).with_suffix(".raw.png"))
+    Image.composite(b, a, Image.fromarray(m * 255).filter(ImageFilter.GaussianBlur(5 * k))).save(new)
+    return float(m.mean())
+
+
+def h3(o):
+    from PIL import Image
+    v, F, g = o.verb, o.files, Graph()
+    if v == "edit" and (o.mp or 0) > 2.1:
+        raise EngineError("edits above 2 MP come out speckled (seen twice): edit at 2, then image upscale")
+    if v == "make" and not o.mp:
+        import tune
+        o.mp = tune.best("image.make").get("mp", 0)   # what gave the best results here, once 5 were judged
+    o.mp = o.mp or (4.0 if v in ("make", "outpaint") else 2.0)   # edits at 4 MP came out speckled, 2 MP clean (artist, 27 Dec 2026)
+    if v != "make" and not F:
+        raise SystemExit("which file?")
+    if not (o.what if v == "mask" else o.text):
+        raise SystemExit("--what is missing" if v == "mask" else "--text is missing")
+    load = lambda f: g.add("LoadImage", image=engine.put(f))
+    w, h = Image.open(F[0]).size if F else (0, 0)
+    fit = lambda im, a, b: g.add("ImageScale", image=im, width=a, height=b, upscale_method="lanczos", crop="disabled")
+    if v == "mask":
+        c = g.add("CheckpointLoaderSimple", ckpt_name="sam3.1_multiplex_fp16.safetensors")
+        m = g.add("SAM3_Detect", model=c, image=load(F[0]), conditioning=g.add("CLIPTextEncode", clip=Graph.out(c, 1), text=", ".join(f"{x.strip()}:{o.count}" for x in o.what.split(","))), threshold=0.5)
+        out = g.add("MaskToImage", mask=g.add("GrowMask", mask=m, expand=o.grow) if o.grow else m)
+        W, H = w, h
+    elif v == "make":
+        a, b = (float(x) for x in (o.aspect or "16:9").split(":"))
+        W, H = shape(a, b, o.mp)
+        out = h3_image(g, o.text, W, H, [load(f) for f in F], o.seed)
+    elif v == "edit":
+        W, H = shape(w, h, o.mp)
+        out = h3_image(g, o.text, W, H, [load(f) for f in F], o.seed)
+    elif v == "inpaint":
+        if not o.mask:
+            raise SystemExit("--mask is missing")
+        x, y, cw, ch = around(o.mask, w, h)
+        W, H = shape(cw, ch, o.mp)
+        src, mask = load(F[0]), load(o.mask)
+        full = src
+        if o.fill:
+            full = g.add("ImageCompositeMasked", destination=src, source=g.add("EmptyImage", width=w, height=h, color=int(FILL[1:], 16)), mask=soft(g, mask, w, h, 4, 0))
+        part = g.add("ImageCrop", image=full, width=cw, height=ch, x=x, y=y)
+        new = fit(h3_image(g, o.text, W, H, [part, *(load(f) for f in F[1:])], o.seed), cw, ch)
+        edge = max(2, min(12, min(cw, ch) // 100))
+        whole = g.add("ImageCompositeMasked", destination=src, source=new, x=x, y=y)
+        out = g.add("ImageCompositeMasked", destination=src, source=whole, mask=soft(g, mask, w, h, 2 * edge if not o.fill else 4 + 2 * edge, edge))
+    else:   # outpaint
+        l, r, t, b = o.left, o.right, o.top, o.bottom
+        if not any((l, r, t, b)) or min(l, r, t, b) < 0:
+            raise SystemExit("--left, --right, --top or --bottom: how many pixels to add")
+        TW, TH = w + l + r, h + t + b
+        W, H = shape(TW, TH, o.mp)
+        src = load(F[0])
+        big = g.add("ImageCompositeMasked", destination=g.add("EmptyImage", width=TW, height=TH, color=int(FILL[1:], 16)), source=src, x=l, y=t)
+        text = f"In <Picture 1> replace the flat green area with a natural continuation of the scene: {o.text}. The picture that is already there stays the same. Same light, perspective, focus and grain, no visible border."
+        new = fit(h3_image(g, text, W, H, [big], o.seed), TW, TH)
+        e = max(4, min(w, h) // 60)   # the soft edge lies inside the source, only on sides that grow
+        keep = g.add("FeatherMask", mask=g.add("SolidMask", value=1.0, width=w, height=h), left=e * bool(l), right=e * bool(r), top=e * bool(t), bottom=e * bool(b))
+        out = g.add("ImageCompositeMasked", destination=new, source=src, x=l, y=t, mask=keep)
+    g.add("SaveImage", images=out, filename_prefix="kit/i")
+    r = engine.run(g, out=o.out, tag=f"image.{v}", size=f"{W}x{H}", seed=o.seed, prompt=o.what if v == "mask" else o.text, settings={} if v == "mask" else dict(H3, mp=o.mp))
+    if v == "mask":
+        with Image.open(r["files"][0]) as m:
+            n = m.convert("L").point(lambda p: 255 * (p > 127)).histogram()[255] / (w * h)
+        if not n:
+            raise EngineError(f"nothing found for '{o.what}': use a simpler noun")
+        print(f"mask covers {n:.1%} of the picture")
+    return r
+
+
+def seed_up(g, images, by, seed, chunk):
+    """SeedVR2: one step. Long clips go through in chunks that fit the GPU."""
+    vae = g.add("VAELoader", vae_name="seedvr2_ema_vae_fp16.safetensors")
+    m = g.add("UNETLoader", unet_name="seedvr2_3b_nvfp4.safetensors", weight_dtype="default")
+    big = g.add("ImageScaleBy", image=images, upscale_method="lanczos", scale_by=by)
+    tile = dict(tile_size=512, overlap=128, temporal_size=64, temporal_overlap=8)
+    lat = g.add("VAEEncodeTiled", pixels=g.add("SeedVR2Preprocess", resized_images=big), vae=vae, **tile)
+    if chunk:
+        lat = g.add("SeedVR2TemporalChunk", latent=lat, temporal_overlap=2, chunking_mode="auto")
+    c = g.add("SeedVR2Conditioning", model=m, vae_conditioning=lat)
+    s = g.add("KSampler", model=m, positive=c, negative=Graph.out(c, 1), latent_image=lat, seed=seed, steps=1, cfg=1.0, sampler_name="euler", scheduler="simple", denoise=1.0)
+    if chunk:
+        s = g.add("SeedVR2TemporalMerge", latents=s, temporal_overlap=Graph.out(lat, 1))
+    return g.add("SeedVR2PostProcessing", images=g.add("VAEDecodeTiled", samples=s, vae=vae, **tile), original_resized_images=big, color_correction_method="lab")
+
+
+def upscale(o):
+    f, g, by = o.files[0], Graph(), o.by if o.by > 1 else 2.0
+    v = probe(f)["video"]
+    if o.kind == "image":
+        g.add("SaveImage", images=seed_up(g, g.add("LoadImage", image=engine.put(f)), by, o.seed, False), filename_prefix="kit/i")
+    else:
+        if probe(f)["seconds"] > 15.5:
+            raise EngineError("upscale takes of at most 15 s, then cut")
+        c = g.add("GetVideoComponents", video=g.add("LoadVideo", file=engine.put(f)))
+        out = seed_up(g, c, by, o.seed, True)
+        sound = {"audio": Graph.out(c, 1)} if probe(f)["audio"] else {}
+        g.add("SaveVideo", video=g.add("CreateVideo", images=out, fps=Graph.out(c, 2), **sound), filename_prefix="kit/v", **{"format": "auto", "format.codec": "auto"})
+    n = f"x{v.get('nb_frames', '?')}" if o.kind == "video" else ""
+    return engine.run(g, out=o.out, tag=f"{o.kind}.upscale", size=f"{v['width']}x{v['height']}{n}x{by:g}", seed=o.seed, settings={"model": "seedvr2_3b_nvfp4"})
+
+
+def song(o):
+    if o.verb not in ("make", "score") or not o.style or not o.text:
+        raise SystemExit("song make|score --style ... --text ...")
+    words = o.text
+    g = Graph()
+    m = g.add("CheckpointLoaderSimple", ckpt_name="yue2_3b_int8_convrot.safetensors")
+    clip = Graph.out(m, 1)
+    abc = Path(o.abc).read_text("utf-8") if o.abc else g.add("YuE2GenerateABC", clip=clip, style=o.style, lyrics=words, seed=o.seed, mode="full")
+    if not o.abc:
+        g.add("PreviewAny", source=abc)
+    if o.verb == "make":
+        c = g.add("YuE2GenerateMusic", clip=clip, style=o.style, lyrics=words, abc=abc, seed=o.seed, mode="full", max_duration=o.seconds or 90.0)
+        s = g.add("KSampler", model=m, positive=c, negative=g.add("ConditioningZeroOut", conditioning=c), latent_image=g.add("EmptyYuE2LatentAudio", seconds=Graph.out(c, 1), batch_size=1),
+                  seed=o.seed, steps=32, cfg=1.0, sampler_name="dpm_2", scheduler="sgm_uniform", denoise=1.0)
+        g.add("SaveAudio", audio=g.add("VAEDecodeAudio", samples=s, vae=Graph.out(m, 2)), filename_prefix="kit/m")
+    r = engine.run(g, out=o.out, tag=f"song.{o.verb}", size=f"{o.seconds or 90:g}s", seed=o.seed, prompt=f"{o.style}\n{words}", settings={"model": "yue2_3b_int8"})
+    if not o.abc and r["texts"]:
+        f = Path(f"{o.out}.abc")
+        f.write_text(r["texts"][0], "utf-8")
+        r["files"] = [*r["files"], f]
+    for f in r["files"]:
+        if f.suffix == ".flac":
+            peak_down(f)
+    return r
+
+
+def match(o):
+    """Mean and spread of brightness, mean of the two colour axes; texture and light stay."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    if not (o.to and o.mask and o.ref_mask):
+        raise SystemExit("--to, --mask and --ref-mask are needed")
+    K = np.array([[0.299, 0.587, 0.114], [-0.168736, -0.331264, 0.5], [0.5, -0.418688, -0.081312]])
+    src, m = Image.open(o.files[0]).convert("RGB"), Image.open(o.mask).convert("L")
+    a, b = (np.asarray(x).astype("float64") @ K.T for x in (src, Image.open(o.to).convert("RGB")))
+    on, n = np.asarray(m) > 127, np.asarray(Image.open(o.ref_mask).convert("L")) > 127
+    if a.shape[:2] != on.shape or b.shape[:2] != n.shape or not on.any() or not n.any():
+        raise EngineError("a mask is empty or has another size than its picture")
+    ma, mb, k = a[on].mean(0), b[n].mean(0), np.clip(b[n].std(0) / (a[on].std(0) + 1e-3), 0.7, 1.3)
+    c = ((a - ma) * k + mb) @ np.linalg.inv(K).T
+    out = Path(f"{o.out}.png")
+    Image.composite(Image.fromarray(np.clip(np.round(c), 0, 255).astype("uint8")), src, m.filter(ImageFilter.GaussianBlur(3))).save(out)
+    rgb = lambda x: (x @ np.linalg.inv(K).T).round().astype(int).tolist()
+    print(f"colour of the part: {rgb(ma)} -> {rgb(mb)}")
+    return {"files": [out]}
+
+
+def image(o):
+    v, F = o.verb, o.files
+    if v == "match":
+        return match(o)
+    if v == "upscale":
+        return upscale(o)
+    if v in ("make", "edit", "mask", "inpaint", "outpaint"):
+        r = h3(o)
+        if v == "edit" and o.hold:
+            s = keep(F[0], r["files"][0])
+            print("changed in many places: the edit stays whole, look for spots" if s is None else "NOTHING CHANGED: say it in other words" if not s else f"{s:.0%} changed, the rest is the source's own pixels")
+        return r
+    need = 2 if v in ("stitch", "blend") else 1
+    if len(F) != need:
+        raise SystemExit(f"image {v} needs {need} file(s)")
+
+    def step(g, im, size):
+        w, h = size
+        if v == "crop":
+            if o.aspect:
+                cw, ch, x, y = aspect_box(w, h, o.aspect, o.center)
+            else:
+                cw, ch = (int(n) for n in o.size.split("x"))
+                x, y = (int(n) for n in o.at.split(",")) if o.at else ((w - cw) // 2, (h - ch) // 2)
+            if x < 0 or y < 0 or x + cw > w or y + ch > h:
+                raise EngineError(f"the box {cw}x{ch} at {x},{y} is outside the {w}x{h} picture")
+            return g.add("ImageCrop", image=im[0], width=cw, height=ch, x=x, y=y)
+        if v == "resize":
+            nw = o.width or round(w * o.height / h)
+            nh = o.height or round(h * o.width / w)
+            return g.add("ImageScale", image=im[0], width=nw, height=nh, upscale_method="lanczos", crop="disabled")
+        if v == "rotate":
+            return g.add("ImageRotate", image=im[0], rotation=f"{int(o.by)} degrees")
+        if v == "flip":
+            return g.add("ImageFlip", image=im[0], flip_method="y-axis: horizontally" if o.way != "v" else "x-axis: vertically")
+        if v == "pad":
+            return g.add("ImagePadForOutpaint", image=im[0], left=o.left, right=o.right, top=o.top, bottom=o.bottom, feathering=0)
+        if v == "stitch":
+            return g.add("ImageStitch", image1=im[0], image2=im[1], direction=o.way or "right")
+        if v == "blend":
+            return g.add("ImageBlend", image1=im[0], image2=im[1], blend_factor=o.mix, blend_mode=o.mode)
+        if v == "adjust":
+            return g.add("AdjustContrast", images=g.add("AdjustBrightness", images=im[0], factor=o.brightness), factor=o.contrast)
+        if v == "sharpen":
+            return g.add("ImageSharpen", image=im[0], sharpen_radius=1, sigma=1.0, alpha=0.6)
+        if v == "blur":
+            return g.add("ImageBlur", image=im[0], blur_radius=int(o.radius), sigma=max(o.radius / 3, 0.1))
+        if v == "cutout":
+            return g.add("RMBG", image=im[0], model="RMBG-2.0", refine_foreground=True, background="Color" if o.color else "Alpha", background_color=o.color or "#222222")
+        raise SystemExit(f"image has no verb {v}")
+    return picture(F, step, o, f"image.{v}")
+
+
+# ---- voice and sound effects
+def voice(o):
+    g = Graph()
+    same = dict(model="OmniVoice", text=o.text, seed=o.seed, speed=o.speed, duration=o.seconds or 0.0)
+    if o.verb == "clone":
+        a = probe(o.ref)["seconds"]
+        if not 2.5 <= a <= 20:
+            raise EngineError(f"the voice sample is {a:.1f} s: use 3 to 10 s of one clear voice")
+        words = o.ref_text or hear(o.ref)["text"]
+        out = g.add("OmniVoiceVoiceCloneTTS", ref_audio=g.add("LoadAudio", audio=engine.put(o.ref)), ref_text=words, **same)
+    elif o.verb == "design":
+        out = g.add("OmniVoiceVoiceDesignTTS", voice_instruct=o.voice, **same)
+    else:
+        raise SystemExit(f"voice has no verb {o.verb}")
+    g.add("SaveAudio", audio=out, filename_prefix="kit/v")
+    return engine.run(g, out=o.out, tag=f"voice.{o.verb}", size=f"{len(o.text.split())}w", seed=o.seed, prompt=o.text)
+
+
+def sfx(o):
+    g, sec = Graph(), o.seconds or 8.0
+    m = g.add("CheckpointLoaderSimple", ckpt_name="stable_audio_3_small_sfx.safetensors")
+    c = g.add("CLIPLoader", clip_name="t5gemma_b_b_ul2.safetensors", type="stable_audio")
+    s = g.add("KSampler", model=m, positive=g.add("CLIPTextEncode", clip=c, text=o.text), negative=g.add("CLIPTextEncode", clip=c, text=""),
+              latent_image=g.add("EmptyLatentAudio", seconds=sec + SFX_TAIL, batch_size=1), seed=o.seed, steps=8, cfg=1.0, sampler_name="lcm", scheduler="simple", denoise=1.0)
+    a = g.add("VAEDecodeAudio", samples=s, vae=Graph.out(m, 2))
+    g.add("SaveAudio", audio=a, filename_prefix="kit/s")
+    r = engine.run(g, out=o.out, tag="sfx.make", size=f"{sec:g}s", seed=o.seed, prompt=o.text)
+    f = r["files"][0]
+    t = f.with_name(f.stem + ".tmp" + f.suffix)
+    ff("-i", f, "-af", f"atrim=0:{sec},afade=t=out:st={sec - min(0.3, sec / 4)}:d={min(0.3, sec / 4)}", t)
+    t.replace(f)
+    peak_down(f)
+    return r
+
+
+SFX_TAIL = 3.0   # the model fades to silence about 2 s before the end: make it longer, cut it
+
+
+def peak_down(f, top=-1.0):
+    """A raw result can touch full scale: lower the whole file, never squash it."""
+    p = levels(f)["peak"]
+    if p > top:
+        t = f.with_name(f.stem + ".tmp" + f.suffix)
+        ff("-i", f, "-af", f"volume={top - p:.2f}dB", t)
+        t.replace(f)
+
+
+SCRIPTS = (("\u0900", "\u097f", "hi"), ("\u0980", "\u09ff", "bn"), ("\u0a00", "\u0a7f", "pa"), ("\u0a80", "\u0aff", "gu"), ("\u0b80", "\u0bff", "ta"), ("\u0c00", "\u0c7f", "te"),
+           ("\u0c80", "\u0cff", "kn"), ("\u0d00", "\u0d7f", "ml"), ("\u3040", "\u30ff", "ja"), ("\uac00", "\ud7af", "ko"))
+
+
+def language(text):
+    """The language the letters show, or None. Whisper alone writes spoken Hindi in Urdu letters now and then."""
+    return next((l for a, b, l in SCRIPTS if any(a <= c <= b for c in text or "")), None)
+
+
+def hear(f, language=None):
+    """Words with times, from the large Whisper model (its own process, the GPU lock is taken there)."""
+    r = subprocess.run([str(engine.PY), "-X", "utf8", str(Path(__file__).with_name("hear.py")), str(f), *(["--language", language] if language else [])],
+                       capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        raise (engine.Busy if r.returncode == 3 else EngineError)(r.stderr.strip()[-500:])
+    return json.loads(r.stdout.splitlines()[-1])
+
+
+# ---- audio: ffmpeg (keeps quality, any length)
+def levels(f):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(f), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    s = r[r.rfind("Summary:"):]
+    n = lambda k: float(m[1]) if (m := re.search(k + r":\s+(-?[\d.]+|-inf)", s)) and m[1] != "-inf" else -99.0
+    if "Summary:" not in r:
+        raise EngineError(f"no sound in {f}")
+    return {"lufs": n("I"), "peak": n("Peak"), "range": n("LRA")}
+
+
+def tempo(x):
+    """atempo takes 0.5 to 2 at a time."""
+    out = []
+    while x > 2:
+        out.append("atempo=2"); x /= 2
+    while x < 0.5:
+        out.append("atempo=0.5"); x /= 0.5
+    return ",".join(out + [f"atempo={x:.6f}"])
+
+
+def audio(o):
+    v, F, sfxs = o.verb, o.files, Path(o.files[0]).suffix.lower()
+    out = Path(f"{o.out}{'.' + o.to if v == 'convert' else sfxs if sfxs in ('.wav', '.flac', '.mp3') else '.flac'}")
+    if v == "trim":
+        ff("-i", F[0], "-af", f"atrim={o.start}:{o.end or 1e6},asetpts=N/SR/TB,afade=t=in:d=0.005", out)
+    elif v == "join":
+        ff(*sum((["-i", f] for f in F), []), "-filter_complex", "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}];" for i in range(len(F))) +
+           "".join(f"[a{i}]" for i in range(len(F))) + f"concat=n={len(F)}:v=0:a=1", out)
+    elif v == "mix":
+        db = [float(x) for x in o.gains.split(",")] if o.gains else [0.0] * len(F)
+        if len(db) != len(F):
+            raise SystemExit("--gains needs one number per file")
+        ff(*sum((["-i", f] for f in F), []), "-filter_complex", "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={d}dB[a{i}];" for i, d in enumerate(db)) +
+           "".join(f"[a{i}]" for i in range(len(F))) + f"amix=inputs={len(F)}:duration=longest:normalize=0,alimiter=limit=0.89:level=false:latency=true", out)
+    elif v == "loudness":
+        loud(F[0], out, o.lufs)
+    elif v == "fade":
+        n = probe(F[0])["seconds"]
+        ff("-i", F[0], "-af", f"afade=t=in:d={o.fade_in},afade=t=out:st={max(n - o.fade_out, 0)}:d={o.fade_out}", out)
+    else:
+        f = {"gain": f"volume={o.db}dB", "speed": tempo(o.by), "denoise": "afftdn=nr=12:nf=-40", "convert": "anull",
+             "eq": f"bass=g={o.low}:f=120,equalizer=f=1200:t=q:w=0.8:g={o.mid},treble=g={o.high}:f=6000"}.get(v)
+        if not f:
+            raise SystemExit(f"audio has no verb {v}")
+        ff("-i", F[0], "-af", f, *(["-b:a", "320k"] if out.suffix == ".mp3" else []), out)
+    return {"files": [out]}
+
+
+def captions(src, srt, out, up=None):
+    """Words burned in. The ass filter with complex shaping: the plain subtitles filter breaks joined Hindi letters. Higher on vertical pictures, where the app's buttons lie."""
+    v, a = probe(src)["video"], Path(out).with_suffix(".ass")
+    ff("-i", srt, a)
+    tall = v["height"] > v["width"]
+    size, line, low = (13, 1.2, 62) if tall else (20, 2, 28)   # in 288ths of the height
+    low = low if up is None else round(288 * up)
+    t = re.sub(r"(?m)^PlayResX:.*$", f"PlayResX: {round(288 * v['width'] / v['height'])}", a.read_text("utf-8-sig"))
+    t = re.sub(r"(?m)^Style:.*$", f"Style: Default,Nirmala UI,{size},&Hffffff,&Hffffff,&H0,&H0,1,0,0,0,100,100,0,0,1,{line},0,2,10,10,{low},1", t)
+    a.write_text(t, "utf-8")
+    name = str(a.resolve()).replace("\\", "/").replace(":", "\\:").replace("'", r"\'")
+    ff("-i", src, "-vf", f"ass='{name}':shaping=complex", "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "copy", out)
+    a.unlink()
+
+
+def loud(src, out, lufs, video=False):
+    """Two passes: one steady gain where the peak allows it, a limiter only where it must."""
+    a = levels(src)
+    if a["lufs"] < -70:
+        raise EngineError("the sound is silent")
+    gain = lufs - a["lufs"]
+    f = f"volume={gain:.2f}dB" + (",aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000" if a["peak"] + gain > -1 else "")
+    ff("-i", src, "-af", f, *(["-c:v", "copy", "-c:a", "aac", "-b:a", "256k"] if video else []), out)
+
+
+# ---- video: ffmpeg (a long film does not fit in memory as pictures)
+FAST = {"model": "fasth3_omniref_qad_nvfp4_comfy.safetensors", "steps": 8, "sampler": "euler", "scheduler": "simple"}   # fixed by the maker
+
+
+def frames(sec):
+    """H3 makes 17k + 5 frames, 24 a second; trained from 124 to 362."""
+    n = max(124, round(sec * 24))
+    n += (5 - n % 17) % 17
+    if n > 362:
+        raise EngineError(f"{sec:g} s is too long: at most 15 s a clip")
+    return n
+
+
+def h3_video(o):
+    if not o.text:
+        raise SystemExit("--text is missing")
+    text = o.text
+    w, h = (int(x) for x in (o.size or "864x480").split("x"))
+    if w % 32 or h % 32:
+        raise EngineError("both sides must be a multiple of 32: 864x480, 1344x768, 480x864, 768x1344")
+    n, g = frames(o.seconds or 5), Graph()
+    if o.say and o.say_at + probe(o.say)["seconds"] > n / 24:
+        raise EngineError(f"the recording ends after the clip ({n / 24:.1f} s)")
+    vae, avae = g.add("VAELoader", vae_name="minimax_h3_video_vae_int8_convrot.safetensors"), g.add("VAELoader", vae_name="minimax_h3_audio_vae_fp32.safetensors")
+    clip = g.add("CLIPLoader", clip_name="qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", type="minimax")
+    refs = {f"ref_images.ref_image_{i}": g.add("LoadImage", image=engine.put(f)) for i, f in enumerate(o.files)}
+    if o.ref:
+        refs["ref_audios.ref_audio_0"] = g.add("LoadAudio", audio=engine.put(o.ref))
+    c = g.add("MiniMaxH3ReferenceToVideo", clip=clip, vae=vae, audio_vae=avae, prompt=text, width=w, height=h, length=n, ref_image_size="match", **refs)
+    lat, pos = Graph.out(c, 1), c
+    for f, at in ((o.first, 0), (o.last, n - 1)):
+        if f:
+            pos = g.add("MiniMaxH3AddGuide", positive=pos, latent=lat, vae=vae, image=g.add("LoadImage", image=engine.put(f)), frame_idx=at)
+    if o.say:
+        # silence after the line up to the end of the clip: else the model fills the rest with words of its own
+        quiet = Path(f"{o.out}.say.flac")
+        ff("-i", o.say, "-af", f"aresample=48000,apad,atrim=0:{n / 24 - o.say_at:.3f}", quiet)
+        pos = g.add("MiniMaxH3AddGuide", positive=pos, latent=lat, audio_vae=avae, audio=g.add("LoadAudio", audio=engine.put(quiet)), frame_idx=round(o.say_at * 24))
+        quiet.unlink()
+    m = g.add("MiniMaxH3SigmaShift", model=g.add("UNETLoader", unet_name=FAST["model"], weight_dtype="default"), shift_video=12.0, shift_audio=3.0)
+    m = g.add("BlockSparseAttention", model=g.add("ModelAttentionBackend", model=m, attention="comfy kitchen attention"), **{"selection": "vsa", "selection.keep_percent": 10.0})
+    s = g.add("SamplerCustomAdvanced", noise=g.add("RandomNoise", noise_seed=o.seed), guider=g.add("BasicGuider", model=m, conditioning=pos), sampler=g.add("KSamplerSelect", sampler_name=FAST["sampler"]),
+              sigmas=g.add("BasicScheduler", model=m, scheduler=FAST["scheduler"], steps=FAST["steps"], denoise=1.0), latent_image=lat)
+    v = g.add("CreateVideo", images=g.add("VAEDecode", samples=s, vae=vae), audio=g.add("VAEDecodeAudio", samples=s, vae=avae), fps=24.0)
+    g.add("SaveVideo", video=v, filename_prefix="kit/v", **{"format": "auto", "format.codec": "auto"})
+    r = engine.run(g, out=o.out, tag="video.make", size=f"{w}x{h}x{n}", seed=o.seed, prompt=text, settings=dict(FAST))
+    if o.first or o.last:   # the model takes them as a strong hint, not as a fixed frame: measure what came out
+        m = {k: round(same_frame(r["files"][0], getattr(o, k), k == "last"), 1) for k in ("first", "last") if getattr(o, k)}
+        Path(f"{r['files'][0]}.match.json").write_text(json.dumps(m), "utf-8")
+        print("match with the given pictures, dB: " + ", ".join(f"{k} {v}" for k, v in m.items()))
+    return r
+
+
+def same_frame(clip, pic, last=False):
+    """How exactly a clip starts or ends on a picture, PSNR in dB: under 23 something in it is missing or moved."""
+    import numpy as np
+    v = probe(clip)["video"]
+    w, h = v["width"], v["height"]
+    scale = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}"
+    def raw(f, *seek):
+        r = subprocess.run(["ffmpeg", "-v", "error", *seek, "-i", str(f), "-vf", scale, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+        a = np.frombuffer(r.stdout, np.uint8)
+        k = w * h * 3
+        return a[-k:].astype(float) if last else a[:k].astype(float)
+    a, b = raw(clip, *(("-sseof", "-0.2") if last else ("-t", "0.05"))), raw(pic)
+    if len(a) != len(b):
+        return 0.0
+    return float(10 * np.log10(65025 / max(((a - b) ** 2).mean(), 1e-6)))
+
+
+def video(o):
+    if o.verb == "make":
+        return h3_video(o)
+    if o.verb == "upscale":
+        return upscale(o)
+    v, F, out = o.verb, o.files, Path(f"{o.out}.mp4")
+    p = probe(F[0])
+    if not p["video"]:
+        raise EngineError(f"{F[0]} has no picture")
+    w, h, snd = p["video"]["width"], p["video"]["height"], bool(p["audio"])
+    if v == "trim":
+        ff("-ss", o.start, *(["-to", o.end] if o.end else []), "-i", F[0], *X264, out)
+    elif v == "crop":
+        cw, ch, x, y = aspect_box(w, h, o.aspect, o.center)
+        ff("-i", F[0], "-vf", f"crop={cw}:{ch}:{x}:{y}", *X264, out)
+    elif v == "resize":
+        ff("-i", F[0], "-vf", f"scale=-2:{o.height}:flags=lanczos", *X264, out)
+    elif v == "join":
+        ps = [probe(f) for f in F]
+        rate = p["video"]["r_frame_rate"]
+        g = ""
+        for i, q in enumerate(ps):
+            g += f"[{i}:v]scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:-1:-1,setsar=1,fps={rate},format=yuv420p[v{i}];"
+            g += (f"[{i}:a]" if q["audio"] else f"anullsrc=r=48000:cl=stereo:d={q['seconds']},") + f"aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{q['seconds']}[a{i}];"
+        ff(*sum((["-i", f] for f in F), []), "-filter_complex", g + "".join(f"[v{i}][a{i}]" for i in range(len(F))) + f"concat=n={len(F)}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", *X264, out)
+    elif v == "frame":
+        out = Path(f"{o.out}.png")
+        ff("-ss", o.at or 0, "-i", F[0], "-frames:v", 1, "-update", 1, out)
+        if not out.exists():
+            raise EngineError(f"no frame at {o.at} s, the clip is {p['seconds']:.2f} s")
+    elif v == "sound":
+        out = Path(f"{o.out}.flac")
+        ff("-i", F[0], "-vn", out)
+    elif v == "dub":
+        if o.keep is not None and snd:
+            ff("-i", F[0], "-i", o.audio, "-filter_complex", f"[0:a]volume={o.keep}dB[a];[1:a]apad[b];[a][b]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89:level=false:latency=true[m]",
+               "-map", "0:v", "-map", "[m]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", out)
+        else:
+            ff("-i", F[0], "-i", o.audio, "-filter_complex", f"[1:a]apad,atrim=0:{p['seconds']}[m]", "-map", "0:v", "-map", "[m]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", out)
+    elif v == "speed":
+        ff("-i", F[0], "-filter_complex", f"[0:v]setpts=PTS/{o.by}" + (f",minterpolate=fps={p['video']['r_frame_rate']}:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=fdiff" if o.by < 1 else f",fps={p['video']['r_frame_rate']}") + "[v]" + (f";[0:a]{tempo(o.by)}[a]" if snd else ""), "-map", "[v]", *(["-map", "[a]"] if snd else []), *X264, out)
+    elif v == "captions":
+        captions(F[0], o.srt, out)
+    elif v == "loop":
+        ff("-stream_loop", o.times - 1, "-i", F[0], *X264, out)
+    else:
+        raise SystemExit(f"video has no verb {v}")
+    return {"files": [out]}
+
+
+def parser():
+    p = argparse.ArgumentParser(add_help=False, usage=__doc__)
+    p.add_argument("kind", choices=["image", "voice", "sfx", "song", "audio", "video"])
+    p.add_argument("verb")
+    p.add_argument("files", nargs="*")
+    for n in ("--out", "--aspect", "--size", "--at", "--way", "--color", "--ref", "--ref-text", "--text", "--voice", "--what", "--mask", "--style", "--abc", "--ref-mask", "--first", "--last", "--say", "--gains", "--audio", "--srt"):
+        p.add_argument(n)
+    p.add_argument("--mode", default="normal")
+    p.add_argument("--to", dest="to")
+    p.add_argument("--from", dest="start", type=float, default=0.0)
+    p.add_argument("--in", dest="fade_in", type=float, default=0.02)
+    p.add_argument("--out-fade", dest="fade_out", type=float, default=0.5)
+    for n in ("--width", "--height", "--left", "--right", "--top", "--bottom", "--grow", "--seed"):
+        p.add_argument(n, type=int, default=0)
+    p.add_argument("--count", type=int, default=20)
+    p.add_argument("--fill", action="store_true")
+    p.add_argument("--hold", action="store_true")
+    p.add_argument("--times", type=int, default=2)
+    for n, d in (("--by", 1.0), ("--center", 0.5), ("--mix", 0.5), ("--brightness", 1.0), ("--contrast", 1.0), ("--radius", 8.0), ("--speed", 1.0), ("--seconds", 0.0),
+                 ("--db", 0.0), ("--low", 0.0), ("--mid", 0.0), ("--high", 0.0), ("--lufs", -16.0), ("--keep", None), ("--mp", 0.0), ("--say-at", 0.6), ("--wait", 100.0)):
+        p.add_argument(n, type=float, default=d)
+    return p
+
+
+def loose(a):
+    """A first or last picture that is not also a reference: the clip then starts without some of its things. Asked when a job is queued."""
+    if a[:2] != ["video", "make"]:
+        return []
+    try:
+        o = parser().parse_intermixed_args([str(x) for x in a])
+    except SystemExit:
+        return []   # ready() reports it
+    same = {str(Path(f).resolve()).lower() for f in o.files}
+    return [f"--{k} must also be one of the references, with '<Picture n> is the exact {k} frame of the video.' in the text (film.py does it)"
+            for k in ("first", "last") if (f := getattr(o, k)) and str(Path(f).resolve()).lower() not in same]
+
+
+def ready(a, coming=()):
+    """What would waste GPU time in this command: found before it waits or runs."""
+    try:
+        o = parser().parse_intermixed_args([str(x) for x in a])
+    except SystemExit:
+        return ["wrong arguments: media.py without arguments prints the help"]
+    if o.kind not in ("image", "video") or o.verb not in ("make", "edit"):
+        return []
+    there = lambda f: Path(f).is_file() or str(Path(f).resolve().with_suffix("")).lower() in coming
+    bad = [f"no such file: {f}" for f in [*o.files, *filter(None, (o.first, o.last, o.say))] if not there(f)]
+    t = o.text or ""
+    if t.startswith("@"):
+        if not Path(t[1:]).is_file():
+            return bad + [f"no text file: {t[1:]}"]
+        t = Path(t[1:]).read_text("utf-8")
+    if not t.strip():
+        bad.append("the text is empty")
+    if m := re.search(r"\{[\w/-]+\}", t):
+        bad.append(f"{m[0]} was never filled in")
+    said = {int(n) for n in re.findall(r"<Picture (\d+)>", t)}
+    if over := sorted(n for n in said if n > len(o.files) or n < 1):
+        bad.append(f"the text names <Picture {over[0]}>, but {len(o.files)} pictures are given")
+    if (said or len(o.files) > 1) and (left := [n for n in range(1, len(o.files) + 1) if n not in said]):
+        bad.append(f"the text never says what <Picture {left[0]}> ({Path(o.files[left[0] - 1]).name}) is for")
+    if o.kind == "video":
+        if lost := sorted({n for n in re.findall(r"<Subject (\d+)>", t) if not re.search(rf"<Subject {n}> is ", t)}):
+            bad.append(f"<Subject {lost[0]}> is used but never defined")
+        if bad:
+            return bad
+        if o.say and o.seconds and Path(o.say).is_file() and (e := o.say_at + probe(o.say)["seconds"]) > o.seconds:
+            bad.append(f"the line ends at {e:.1f} s, the clip at {o.seconds:g} s")
+        w, h = (int(x) for x in (o.size or "864x480").split("x"))
+        for k in ("first", "last"):
+            if (f := getattr(o, k)) and Path(f).is_file():   # one still to come is checked when the clip runs
+                v = probe(f)["video"]
+                if not (v and v.get("width") and v.get("height")):
+                    bad.append(f"--{k} {Path(f).name} is damaged: make it again")
+                elif abs(v["width"] / v["height"] / (w / h) - 1) > 0.15:
+                    bad.append(f"--{k} is {v['width']}x{v['height']}, the clip {w}x{h}: make that picture in the clip's shape")
+    return bad
+
+
+def main(a):
+    if len(a) < 2:
+        print(__doc__)
+        return 2
+    o = parser().parse_intermixed_args(a)
+    engine.WAIT = o.wait
+    if bad := ready(a):
+        raise EngineError("; ".join(bad))
+    o.end = float(o.to) if o.verb == "trim" and o.to else None
+    for f in [*o.files, *filter(None, (o.ref, o.audio, o.srt, o.mask, o.first, o.last, o.say, o.abc, o.ref_mask))]:
+        if not Path(f).is_file():
+            raise EngineError(f"no such file: {f}")
+    if (o.text or "").startswith("@"):   # for every kind: image make once drew the file's name into eight panels
+        if not Path(o.text[1:]).is_file():
+            raise EngineError(f"no text file: {o.text[1:]}")
+        o.text = Path(o.text[1:]).read_text("utf-8")
+    if o.kind in ("image", "audio", "video") and o.verb != "make" and not o.files:
+        raise SystemExit("which file?")
+    o.out = o.out or str(WORK / o.kind / f"{Path((o.files or [o.verb])[0]).stem}-{o.verb}-{time.strftime('%H%M%S')}")
+    Path(o.out).parent.mkdir(parents=True, exist_ok=True)
+    src = {str(Path(f).resolve()).lower() for f in o.files}
+    if any(str(Path(o.out + e).resolve()).lower() in src for e in ("", ".png", ".mp4", ".wav", ".flac", ".mp3")):
+        raise EngineError("--out would overwrite the source file")
+    r = {"image": image, "voice": voice, "sfx": sfx, "song": song, "audio": audio, "video": video}[o.kind](o)
+    print(*r["files"], sep="\n")
+    if "seconds" in r:
+        print(f"job {r['job']}: {r['seconds']} s, peak {r['peak_mb']} MB")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except engine.Busy as e:
+        print("BUSY:", e)
+        sys.exit(3)
+    except EngineError as e:
+        import learn
+        learn.refused(e, "FAILED")
+        sys.exit(1)

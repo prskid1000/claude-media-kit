@@ -1,0 +1,155 @@
+"""From shot files to a cut film with planted mistakes. No GPU. Run: python -X utf8 test_film.py"""
+import json, os, re, shutil, subprocess, sys, tempfile, unittest
+os.environ["MEDIA_PORT"] = "1"   # never the real ComfyUI
+from pathlib import Path
+
+KIT = Path(__file__).resolve().parents[1]
+
+
+def ff(*a):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        r = Path(self.t.name)
+        shutil.copytree(KIT, r / ".claude" / "kitlib", ignore=shutil.ignore_patterns("__pycache__", "tests"))
+        self.k = r / ".claude" / "kitlib"
+        self.env = dict(os.environ, MEDIA_ROOT=str(r), MEDIA_STATE=str(r / "state"), PYTHONIOENCODING="utf-8")
+        self.p = r / "projects" / "f"
+        for d in ("shots", "takes", "sound"):
+            (self.p / d).mkdir(parents=True)
+        (self.p / "project.json").write_text(json.dumps({"name": "f", "assets": {"character/mira": 1, "place/shop": 1}}))
+        for i, k, fs in (("mira", "character", ("face", "front")), ("shop", "place", ("wide",))):
+            v = r / "library" / f"{k}s" / i / "v001"
+            v.mkdir(parents=True)
+            (v.parent / "asset.json").write_text(json.dumps({"id": f"{k}/{i}", "kind": k, "current": 1, "tags": [], "versions": {}}))
+            for x in fs:
+                (v / f"{x}.png").write_bytes(b"x")
+            (v / "data.json").write_text(json.dumps({"id": f"{k}/{i}", "text": f"the look of {i}", "files": {x: f"{x}.png" for x in fs}}))
+        ff("-f", "lavfi", "-i", "aevalsrc='0.2*sin(2*PI*300*t)':s=48000:d=1", self.p / "sound" / "L1.flac")
+        self.shot("s01", after={"cup": "full"}, line={"id": "L1", "who": "character/mira", "text": "चाय", "language": "Hindi", "how": "softly", "file": "sound/L1.flac", "at": 0.8})
+        self.shot("s02", before={"cup": "full"})
+
+    def tearDown(self):
+        self.t.cleanup()
+
+    def shot(self, i, **k):
+        d = {"id": i, "seconds": 2, "assets": ["character/mira", "place/shop"], "action": "{mira} lifts the cup", "camera": "A static medium shot of {mira} in {shop}", "from": 0.5, "questions": ["a", "b", "c"], **k}
+        (self.p / "shots" / f"{i}.json").write_text(json.dumps(d, ensure_ascii=False), "utf-8")
+
+    def go(self, *a, code=0):
+        r = subprocess.run([sys.executable, "-X", "utf8", str(self.k / "film.py"), *a], capture_output=True, text=True, encoding="utf-8", env=self.env)
+        self.assertEqual(r.returncode, code, r.stdout + r.stderr)
+        return r.stdout
+
+    def test_lint(self):
+        self.assertIn("2 shots OK, 4 s", self.go("lint", "f"))
+        self.shot("s02", before={"cup": "empty"}, action="{mira} waits without the cup")
+        self.shot("s03", assets=["character/nobody"], questions=["a"], line={"id": "L1", "who": "character/mira", "text": "x", "file": "sound/L1.flac", "at": 2.2})
+        t = self.go("lint", "f", code=1)
+        for x in ("s01 -> s02: cup is 'full', then 'empty'", "'without' in action", "not pinned", "1 questions", "ends at 3.2 s, after the cut", "speaker"):
+            self.assertIn(x, t)
+
+    def test_lines_are_the_scripts(self):
+        f = self.p / "script.md"; f.write_text("| L1 | चाय! | tea |", "utf-8"); self.assertNotIn("script.md", self.go("lint", "f"))
+        f.write_text("| L1 | चाये | tea |", "utf-8"); self.assertIn("s01: the line 'चाय' is not in script.md", self.go("lint", "f", code=1))
+
+    def test_prompt(self):
+        t = self.go("prompt", "f", "s01")
+        for x in ("<Subject 1> is the character in <Picture 1> and <Picture 2>: the look of mira.", "<Subject 2> is the place in <Picture 3>", "medium shot of <Subject 1> in <Subject 2>", "<d>[Hindi] चाय</d>", "non_diegetic_music:\nN/A"):
+            self.assertIn(x, t)
+        self.assertLess(t.index("subject_definitions"), t.index("retention_analysis"))
+        self.assertIn("lips stay closed", self.go("prompt", "f", "s02"))
+        self.shot("s02", still="stills/a.png", end="stills/b.png"); t = self.go("prompt", "f", "s02")
+        n = [int(x) for x in re.findall(r"<Picture (\d+)> is the exact (?:first|last) frame", t)]; self.assertEqual(n[1], n[0] + 1)
+        self.assertIn(f"starts exactly on <Picture {n[0]}> and ends exactly on <Picture {n[1]}>", t); self.assertNotIn("exactly on", self.go("prompt", "f", "s01"))
+
+    def test_words_pictures_and_inserts(self):
+        d = json.loads((self.p / "project.json").read_text()); d["assets"]["character/bob"] = 1; (self.p / "project.json").write_text(json.dumps(d))
+        f = next((Path(self.t.name) / "library" / "places" / "shop").glob("v001/data.json")); f.write_text(f.read_text().replace("the look of shop", "a shop, Bob stands left"))
+        self.assertIn("name character/bob", self.go("lint", "f", code=1))
+        self.shot("s01"); self.shot("s02", faces=False, words={"place/shop": "a plain counter"}, pictures={"character/mira": ["front"]}, before={"cup": "gone", "handover": "the cup went to him in the cut"})
+        self.assertNotIn("s02", self.go("lint", "f", code=1)); t = self.go("prompt", "f", "s02")
+        self.assertTrue("a plain counter" in t and "Bob" not in t and "lips" not in t and "<Picture 3>" not in t and "face, hair" not in t, t)
+
+    def test_shoot(self):
+        self.assertIn("s01 take 1", self.go("shoot", "f", "s01")); self.assertIn("no picked draft", self.go("shoot", "f", "s01", "--final", code=1))
+        (self.p / "takes" / "s01-v1.mp4").write_bytes(b"x"); P = lambda t, *o, **k: self.go("pick", "f", "s01", "1", t, *o, **k)
+        P("yes @1; yes @2", "--by", "critic", code=1); P("yes; yes; yes", "--by", "critic", code=1); P("yes @1; yes @1; yes @2", code=1)
+        self.assertIn("c -> no @2 fist open", P("yes @1; yes @1; no @2 fist open", "--by", "critic", code=1)); self.assertIn("no picked", self.go("start", "f", code=1))
+        self.assertIn("nothing recorded", P("yes @1; yes @1; unsure @2 the thumb", "--by", "critic", code=1))
+        self.shot("s01", questions=["a", "nice: b", "c"], take="takes/s01-v1.mp4", line={"id": "L1", "who": "character/mira", "text": "चाय", "file": "sound/L1.flac", "at": 0.8}); P("yes @1; yes @1; no @2 fist", "--by", "critic", code=1); g = json.loads((self.p / "shots" / "s01.json").read_text("utf-8")); self.assertNotIn("take", g)
+        j = self.p / "project.json"; d = json.loads(j.read_text()); j.write_text(json.dumps({**d, "working": {"s01": {"by": "critic", "at": 0}}, "asks": [{"n": 1, "q": "red or blue?", "blocks": ["s01"]}]}))
+        self.assertIn("critic made this", P("yes @1; yes @1; yes @2", "--by", "critic", code=1)); P("yes @1; yes @1; yes @2", "--by", "producer", code=1); P("yes @1; no @1 a bit dark; yes @2", "--by", "continuity")
+        self.assertIn("red or blue", self.go("shoot", "f", "s01", "--final", code=1)); j.write_text(json.dumps(d)); self.assertIn("GPU time left", self.go("plan", "f"))
+        self.assertIn("s01 take 2", self.go("shoot", "f", "s01", "--final"))
+        c = [json.loads(f.read_text("utf-8")) for f in sorted((Path(self.env["MEDIA_STATE"]) / "queue").glob("*.json"))]
+        self.assertIn("864x480", c[0]["cmd"]); self.assertIn("1344x768", c[1]["cmd"]); self.assertEqual(c[1]["cmd"][c[1]["cmd"].index("--seed") + 1], "1"); self.assertIn("--say", c[0]["cmd"]); self.assertEqual(c[0]["shot"], "s01")
+
+    def test_go(self):
+        (self.p / "stills").mkdir(); (self.p / "stills" / "x.png").write_bytes(b"x")
+        self.shot("s01", action="{mira} closes her hand", still="stills/not-made.png", first="{mira} sits in {shop}", then="Her hand is closed", line={"id": "L9", "who": "character/mira", "text": "चाय", "file": "sound/L9.flac", "voice": "sound/L1.flac", "at": 0.8})
+        self.shot("s02", first="The cup is blue", first_from="stills/x.png")
+        t = self.go("go", "f"); self.assertEqual([l.split(": ")[1] for l in t.splitlines()[:-1]], ["s01 line", "s01 first", "s01 last", "s02 first", "no clip yet, the critic must pass first", "no clip yet, the critic must pass first"])
+        for n in ("s01.png", "s01-end.png", "s02.png"):
+            ff("-f", "lavfi", "-i", "color=red:s=864x480", "-frames:v", "1", self.p / "stills" / n)
+        bad = self.p / "bad.png"; bad.write_bytes(b"x"); sys.path.insert(0, str(KIT)); import media; self.assertIn("damaged", media.ready(["video", "make", str(bad), "--text", "<Picture 1> is it", "--first", str(bad)])[0])
+        Y = "yes; yes; yes; yes"; self.assertIn("must pass the picture first", self.go("shoot", "f", "s02", code=1)); self.go("pick", "f", "s02", "first", Y, code=1)
+        self.assertIn("fails", self.go("pick", "f", "s01", "last", "yes; yes; no a sixth finger; yes", "--by", "critic", code=1)); g = json.loads((self.p / "shots" / "s01.json").read_text("utf-8")); self.assertTrue("end" not in g and "still" in g)
+        g["end"] = "stills/s01-end.png"; (self.p / "shots" / "s01.json").write_text(json.dumps(g), "utf-8")
+        for w in (("s01", "first"), ("s01", "last"), ("s02", "first")):
+            self.go("pick", "f", *w, Y, "--by", "critic")
+        t = self.go("go", "f"); self.assertEqual([l.split(": ")[1] for l in t.splitlines()[:-1]], ["s01 draft 1", "s02 draft 1"])
+        self.assertIn("s01: its clip is in the queue", self.go("go", "f"))
+        for q in (Path(self.env["MEDIA_STATE"]) / "queue").glob("0*.json"):
+            q.write_text(json.dumps({**json.loads(q.read_text("utf-8")), "state": "done"}), "utf-8")
+        (self.p / "takes" / "s01-v1.mp4").write_bytes(b"x"); (self.p / "takes" / "s02-v1.mp4").write_bytes(b"x"); self.assertIn("s02: its clip is made", self.go("go", "f"))
+        a = (self.p / "stills" / "s01.txt").read_text("utf-8"); self.assertTrue("the character from <Picture 1> and <Picture 2> sits in the place" in a and "<Picture 3>" not in a, a)
+        c = [json.loads(f.read_text("utf-8"))["cmd"] for f in sorted((Path(self.env["MEDIA_STATE"]) / "queue").glob("*.json"))]
+        self.assertEqual(c[3][:3], ["media.py", "image", "edit"]); self.assertIn("--last", c[4]); self.assertIn("--first", c[5]); self.assertIn("--say", c[4])
+
+    def test_missing_input_is_found_before_the_job(self):
+        sys.path.insert(0, str(KIT))
+        import engine
+        engine._INFO["Save"] = {"input": {"required": {"video": ["VIDEO", {}], "format": ["COMFY_DYNAMICCOMBO_V3", {"options": [{"key": "auto"}, {"key": "mp4"}]}], "fps": ["INT", {"default": 24}]}}}
+        self.assertEqual(engine.fill({"1": {"class_type": "Save", "inputs": {"video": ["2", 0]}}})["1"]["inputs"], {"video": ["2", 0], "format": "auto", "fps": 24})
+        with self.assertRaisesRegex(engine.EngineError, "'video' is missing"):
+            engine.fill({"1": {"class_type": "Save", "inputs": {}}})
+
+    def test_drafts_know_their_job_and_lose_files(self):
+        pic = self.p / "a.png"; pic.write_bytes(b"x")
+        st = Path(self.env["MEDIA_STATE"]); st.mkdir(exist_ok=True)
+        (st / "jobs.jsonl").write_text(json.dumps({"id": "j1", "tag": "image.make", "seed": 4, "settings": {"model": "h3i"}, "made": [str(pic.resolve())]}) + "\n")
+        lib = lambda *a, code=0: (r := subprocess.run([sys.executable, "-X", "utf8", str(self.k / "lib.py"), *map(str, a)], capture_output=True, text=True, encoding="utf-8", env=self.env), self.assertEqual(r.returncode, code, r.stdout + r.stderr))[0].stdout
+        lib("new", "prop/key", "an old key"); self.assertIn("main side", lib("put", "prop/key", f"main={pic}", f"side={pic}"))
+        self.assertIn("image.make h3i seed 4 job j1", lib("show", "prop/key")); self.assertNotIn("side", lib("drop", "prop/key", "side")); lib("drop", "prop/key", "side", code=1)
+
+    def test_cut(self):
+        for i, src in (("s01-v1", "color=red"), ("s01-v2", "testsrc2"), ("s02-v1", "mandelbrot")):
+            ff("-f", "lavfi", "-i", f"{src}{'=' if '=' not in src else ':'}s=864x480:r=24", "-f", "lavfi", "-i", "anoisesrc=a=0.02:r=32000", "-t", "3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", self.p / "takes" / f"{i}.mp4")
+        for s, t in (("s01", "s01-v2"), ("s02", "s02-v1")):
+            f = self.p / "shots" / f"{s}.json"; f.write_text(json.dumps({**json.loads(f.read_text("utf-8")), "take": f"takes/{t}.mp4"}, ensure_ascii=False), "utf-8")
+        self.go("start", "f"); self.go("start", "f", code=1)
+        e = json.loads((self.p / "edit.json").read_text("utf-8"))
+        self.assertEqual((e["clips"][0]["file"], e["sounds"][0]["at"]), ("takes/s01-v2.mp4", 0.3))
+        e["sounds"][0].pop("text"); e["sounds"].append({"file": "sound/L1.flac", "at": 2.5, "db": -3, "loop_to": 4}); (self.p / "edit.json").write_text(json.dumps(e))
+        self.go("cut", "f"); self.go("cut", "f")
+        q = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(self.p / "out" / "f-v2.mp4")], capture_output=True, text=True).stdout)
+        self.assertAlmostEqual(float(q["format"]["duration"]), 4.0, delta=0.06)
+        self.assertEqual((q["streams"][0]["width"], q["streams"][0]["height"]), (1344, 768))
+        self.assertEqual(sorted(f.name for f in (self.p / "out").glob("*.mkv")), [])
+        e["clips"][0]["to"] = 9; (self.p / "edit.json").write_text(json.dumps(e)); self.assertIn("the cut wants 9", self.go("cut", "f", code=1))
+
+    def test_short_is_vertical(self):
+        code = "import film; print(film.size('f', True), film.size('f', False))"
+        go = lambda: subprocess.run([sys.executable, "-X", "utf8", "-c", code], cwd=self.k, env=self.env, capture_output=True, text=True).stdout.split()
+        self.assertEqual(go(), ["1344x768", "864x480"])
+        d = json.loads((self.p / "project.json").read_text())
+        (self.p / "project.json").write_text(json.dumps({**d, "kind": "short"}))
+        self.assertEqual(go(), ["768x1344", "480x864"])
+
+
+if __name__ == "__main__":
+    unittest.main()

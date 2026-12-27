@@ -1,0 +1,6 @@
+.state/
+__pycache__/
+kit.json
+*.tmp
+*.bad
+settings.local.json
