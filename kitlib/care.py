@@ -3,13 +3,16 @@ Usage: python -X utf8 care.py disk            free space and what takes it
        python -X utf8 care.py clean [--yes]   leftovers only (lists them; --yes deletes). Never projects, library, models, archive
        python -X utf8 care.py old <file in projects>    earlier states of a shot, page, script or cut, kept by themselves
        python -X utf8 care.py lint            the kit's files: scripts compile, JSON reads, named files and commands exist, sizes, secrets
+       python -X utf8 care.py change          what is new in the kit since the last saved state: files, and the whole change as one file for the reader
+       python -X utf8 care.py reviewed clean|"<fault; fault>" --by reader --state <what change printed>     the answer of a second reader who did not write the change
+       python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when the reader found this exact state clean, and lint and tests pass. Uploads nothing
 Exit codes: 0 ok, 1 problems, 2 usage."""
-import ast, builtins, json, os, re, shutil, sys, time
+import ast, builtins, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf   # noqa: E402
-from lib import PROJECTS, ROOT, load   # noqa: E402
+from lib import PROJECTS, ROOT, lines, load, locked   # noqa: E402
 
 KIT = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude"))
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
@@ -164,6 +167,62 @@ def lint():
     return bad
 
 
+def git(*a, ok=True):
+    r = subprocess.run(["git", "-C", str(KIT), *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if ok and r.returncode:
+        raise RuntimeError((r.stderr or r.stdout).strip()[-400:])
+    return r.stdout.strip()
+
+
+def state():
+    """The exact content of the kit now: one changed letter gives another value."""
+    git("add", "-A")
+    return git("write-tree")
+
+
+def change():
+    now = state()
+    if not (s := git("diff", "--cached", "--stat")):
+        return "nothing changed since the last saved state"
+    f = ROOT / "work" / "kit-change.diff"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(git("diff", "--cached") + "\n", "utf-8")
+    return f"{s}\nthe whole change: {f}\nstate {now[:12]}: " + verdict(now)
+
+
+def verdict(now):
+    r = next((r for r in reversed(lines(STATE / "reviews.jsonl")) if r["state"] == now), None)
+    return "not read by a second reader yet" if not r else "clean" if r["words"] == "clean" else "faults: " + r["words"]
+
+
+def reviewed(words, seen):
+    now = state()
+    if len(seen) < 12 or not now.startswith(seen):
+        raise RuntimeError(f"the kit is no longer what you read ({seen}): care.py change again, read what is new")
+    STATE.mkdir(parents=True, exist_ok=True)
+    with locked("reviews"), (STATE / "reviews.jsonl").open("a", encoding="utf-8") as h:
+        h.write(json.dumps({"state": now, "words": words, "at": time.strftime("%Y-%m-%dT%H:%M:%S")}, ensure_ascii=False) + "\n")
+    return f"state {now[:12]}: {verdict(now)}"
+
+
+def keep(*text):
+    now = state()
+    if not git("diff", "--cached", "--name-only"):
+        return "nothing changed since the last saved state"
+    if (v := verdict(now)) != "clean":
+        raise RuntimeError(f"{v}. A `reader` agent who did not write it reads care.py change first; every edit after that needs a new look")
+    if bad := lint():
+        raise RuntimeError("lint: " + "; ".join(bad))
+    if (t := KIT / "kitlib" / "tests" / "all.sh").is_file():
+        r = subprocess.run(["sh", t.as_posix()], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode:
+            raise RuntimeError("tests: " + r.stdout.strip()[-600:])
+    if state() != now:
+        raise RuntimeError("the kit changed while the tests ran")
+    git("commit", "-q", *(x for t in text for x in ("-m", t)))
+    return "saved " + git("log", "-1", "--format=%h %s")
+
+
 def main(a):
     if a == ["disk"]:
         print(f"{free():.0f} GB free on {ROOT.drive or ROOT}")
@@ -174,6 +233,14 @@ def main(a):
         clean("--yes" in a)
     elif len(a) == 2 and a[0] == "old":
         print("\n".join(map(str, old(a[1]))) or "no earlier state kept")
+    elif a == ["change"] or a[:1] == ["reviewed"] and len(a) == 6 and a[2] == "--by" and a[4] == "--state" or a[:1] == ["save"] and len(a) > 1:
+        try:
+            if a[0] == "reviewed" and a[3] != "reader":
+                raise RuntimeError("--by reader: the one who wrote a change does not pass it")
+            print(change() if a[0] == "change" else reviewed(a[1], a[5]) if a[0] == "reviewed" else keep(*a[1:]))
+        except RuntimeError as e:
+            print("NO:", e)
+            return 1
     elif a == ["lint"]:
         bad = lint()
         print("\n".join(f"PROBLEM {b}" for b in bad) or "kit files OK")

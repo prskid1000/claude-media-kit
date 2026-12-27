@@ -1,7 +1,8 @@
 # Router: the first row that fits
 | Request | Do |
 |---|---|
-| A kit script, model, node or update fails, or the kit itself changes | `keeper` agent |
+| The kit is new on this PC | `/setup` |
+| A kit script, model, node or update fails, or the kit itself changes | `keeper` agent, then `reader` agent, then `care.py save` |
 | One operation on one file (crop, cut out, trim, voice, sound effect, captions) | yourself: `media.py`, then `look.py check` |
 | Change something inside a picture or clip (remove, replace, fill in, extend, background) | `effects` agent, then `critic` |
 | A sketch to clean lines, colouring, black and white | `inker` agent, then `critic` |

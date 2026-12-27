@@ -44,6 +44,39 @@ class T(unittest.TestCase):
     def test_cut(self): self.found("cut at 2.00s that was not planned", self.make("negate=enable='gte(t,2)'"))
     def test_cut_planned(self): self.assertNotIn("FLAG", self.run_look(self.make("negate=enable='gte(t,2)'"), "--cuts", "2.0")[1])
     def test_cut_missing(self): self.found("no visible cut at the planned 3.00s", self.make(), "--cuts", "3.0")
+    def test_mark(self):
+        f = self.make(src="color=c=0x203040:s=640x360:r=24:d=4"); o = self.d / "m.png"
+        with contextlib.redirect_stdout(io.StringIO()):
+            look.main(["mark", str(f), "--at", "1", "--box", "0.25,0.25,0.5,0.5", "it's 100% wrong: x", "--out", str(o)])
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(o), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        w = 1400; at = lambda x, y: r[(y * w + x) * 3:(y * w + x) * 3 + 3]
+        p = at(700, int(1400 * 9 / 16 * 0.25) + 2); self.assertTrue(p[0] > 180 and p[1] < 80, p); self.assertLess(at(700, 400)[0], 80)
+        for bad in (["--box", "0.9,0.1,0.5,0.1", "x"], ["--box", "a,b", "x"], []):
+            self.assertRaises(look.engine.EngineError, look.main, ["mark", str(f), *bad])
+
+    def test_control_clips(self):
+        import tempfile, tune
+        from pathlib import Path as P
+        from unittest import mock
+        f = self.make()
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(tune, "STATE", P(t)), mock.patch.object(tune, "ROOT", P(t)):
+            got = {}
+            for k in (*tune.PLANTS, "clean"):
+                o = tune.control(f, k); r = tune.rows("controls.jsonl")[-1]; self.assertEqual(o.stem, "take-" + r["id"]); self.assertNotIn(k, o.name)
+                psnr = subprocess.run(["ffmpeg", "-hide_banner", "-ss", str(r["a"] + 0.2), "-t", "0.3", "-i", str(f), "-ss", str(r["a"] + 0.2), "-t", "0.3", "-i", str(o), "-lavfi", "psnr", "-f", "null", "-"], capture_output=True, text=True).stderr
+                got[k] = float(psnr.split("average:")[1].split()[0].replace("inf", "99")); last = r
+                if k == "double": tune.answer(r["id"], f"no @{r['a'] + 0.1:.1f} a second lamp")
+                if k == "mirror": self.assertIn("MISSED", tune.answer(r["id"], "pass"))
+                if k == "smear": self.assertIn("MISSED", tune.answer(r["id"], "no @0.1 a face"))
+            g = self.d / "grey.mp4"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", "hue=s=0", str(g)], check=True); self.assertRaises(tune.Faint, tune.control, g, "colour")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", "hue=s=0,noise=c0s=60:c0f=t", str(g)], check=True); self.assertRaises(tune.Faint, tune.control, g, "colour")
+            c = tune.control(f, "clean").stem[5:]
+            for w in ("yes @1.4 all fine", "pass, looked closest @2.0", "no faults, looked closest @2.0", "no @0.2 odd hand; @2.0 flips", ""): self.assertRaises(tune.No, tune.answer, c, w)
+            self.assertIn("RIGHT", tune.answer(c, "Pass.")); tune.control(f, "mirror"); r = tune.rows("controls.jsonl")[-1]; self.assertIn("FOUND", tune.answer(r["id"], f"no @0.1 odd hand; no @{r['a'] + 0.2:.1f} flips"))
+            self.assertTrue(all(got[k] < got["clean"] - 4 for k in tune.PLANTS), got)
+            self.assertRaises(tune.No, tune.answer, last["id"], "looks bad"); self.assertIn("FALSE ALARM", tune.answer(last["id"], "no @1.0 a hand")); self.assertRaises(tune.No, tune.answer, last["id"], "pass")
+            self.assertEqual(tune.controls(), "control clips: 2 of 4 planted faults found, 1 of 2 clean clips refused by mistake")
+
     def test_silence(self): self.found("silence 1.", self.make(af="volume=0:enable='between(t,1,2.5)'"))
     def test_clipping(self): self.found("peak", self.make(af="volume=20dB"), code=1)
     def test_loud_stereo_is_not_clipping(self):

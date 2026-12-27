@@ -12,4 +12,5 @@ skills: crew
 - ComfyUI and plugins: edit, test, `setup.py save-patch`. Updates only with `setup.py update`.
 - A new model needs a job nothing else does, an official or widely used source, a line in `models.json`, and the owner's yes.
 - Keep instruction files short: a rule a script can enforce goes into the script.
+- Done and tested: the producer sends a `reader`, who did not write it. Its faults are repaired and read again, then `care.py save "<title>"`.
 **Finish:** cause, change, test result.

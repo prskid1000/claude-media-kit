@@ -297,8 +297,27 @@ def takes(p, s):
     return sorted((home(p) / "takes").glob(f"{s}-v*.mp4"), key=lambda f: int(re.search(r"-v(\d+)", f.name)[1]))
 
 
+def boxed(p, f, bad):
+    """An answer may end with the place, [x,y,w,h] in shares of the picture: the one who repairs it gets a picture with red boxes."""
+    g = {}
+    for t in bad:
+        if m := re.search(r"\[([\d., ]+)\]\W*$", t):
+            v = [float(x) for x in re.findall(r"\d*\.?\d+", m[1])]
+            at = re.search(r"@ ?(\d+(?:\.\d+)?)", t)
+            g.setdefault(float(at[1]) if at else 0.0, []).append((tuple(v), re.sub(r"\s*\[[\d., ]+\]\W*$", "", t)))
+    out = []
+    import look
+    for at, b in g.items():
+        try:
+            out.append(str(look.mark(f, [x for x in b if len(x[0]) == 4], at, home(p) / "faults" / f"{f.stem}{f'-{at:g}s' if at else ''}.png")))
+        except Exception as e:   # the verdict counts, with or without its picture
+            out.append(f"(no marked picture: {str(e)[:120]})")
+    return f" Marked: {', '.join(out)}" if out else ""
+
+
 def judge(p, item, f, q, seen, by, when=True, drop=None):
     """One answer per question by someone who did not make it. A no is recorded and refused; drop() takes the rejected file out of the film or page."""
+    disputed(p, item)
     r = [t.strip() for t in seen.split(";") if t.strip()]
     if len(r) != len(q) or not all(re.match(r"(yes|no|unsure)\b" + (r".*@ ?\d" if when else ""), t, re.I) for t in r):
         raise No(f"{item}: {len(q)} answers wanted, split by ';', each " + ("'yes @<second>', 'no @<second> <what is seen>' or 'unsure @<second> <what to look at>'" if when else "'yes', 'no <what is seen>' or 'unsure <what to look at>'") + ": " + " | ".join(q))
@@ -311,14 +330,25 @@ def judge(p, item, f, q, seen, by, when=True, drop=None):
         tune.judged(f, False)
         if drop:
             drop()
-        raise No(f"{f.name} fails: {'; '.join(bad)}. {render.LADDER}")
+        raise No(f"{f.name} fails: {'; '.join(bad)}. {render.LADDER}" + boxed(p, f, [t for _, t in must if t.lower().startswith("no")]))
     if open_ := [f"{a} -> {t}" for a, t in must if t.lower().startswith("unsure")]:
         raise No(f"{f.name}: nothing recorded, look closer or show the owner: {'; '.join(open_)}")
+
+
+def disputed(p, item):
+    """Nothing is made or passed while judges discuss it, or while such a discussion waits for the owner. A page stops its panels."""
+    d = load(home(p) / "project.json")
+    here = lambda i: item == i or item.startswith(i + "-")
+    if [x for x in d.get("splits", []) if here(x["item"]) and not x.get("end")]:
+        raise No(f"{item}: two judges disagree and it is not settled yet: studio.py splits {p}")
+    if [a for a in d.get("asks", []) if a.get("split") and not a.get("answer") and any(here(b) for b in a["blocks"])]:
+        raise No(f"{item}: the judges' question waits for the owner")
 
 
 def asked(p, item):
     if q := [a for a in load(home(p) / "project.json").get("asks", []) if not a.get("answer") and item in a["blocks"]]:
         raise No(f"{item} waits for the owner: {q[0]['q']}")
+    disputed(p, item)
 
 
 def seed_of(p, f):

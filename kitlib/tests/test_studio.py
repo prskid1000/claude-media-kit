@@ -118,6 +118,29 @@ class T(unittest.TestCase):
         (self.r / "state").mkdir(); (self.r / "state/jobs.jsonl").write_text("".join(json.dumps({"tag": "video", "size": "a", "seconds": s, "ok": o, "peak_mb": 5}) + "\n" for s, o in ((60, True), (120, True), (180, True), (9, False))))
         self.assertIn("120 s each (middle of 3), 10 = 20 min", self.go("studio.py", "estimate", "video", "a", "10"))
 
+    def test_discussion(self):
+        s = lambda *a, **k: self.go("studio.py", *a, **k); s("new", "film", "sea", "x"); E = "one cup at 2.1 s left"
+        s("split", "sea", "s01", "Is there one cup?"); self.assertIn("does not know the first", s("say", "sea", "1", "critic", "no", "two cups at 2.1 s left"))
+        self.assertIn("does not know the first", s("splits")); self.assertNotIn("two cups", s("splits"))
+        s("say", "sea", "1", "critic", "no", E, code=1); s("say", "sea", "1", "producer", "yes", E, code=1); s("say", "sea", "1", "continuity", "yes", "looks fine", code=1)
+        self.assertIn("critic once more", s("say", "sea", "1", "continuity", "yes", E)); s("say", "sea", "1", "critic-2", "yes", E, code=1)
+        self.assertIn("continuity once more", s("say", "sea", "1", "critic", "no", E)); self.assertIn("a third", s("say", "sea", "1", "continuity", "yes", E))
+        s("say", "sea", "1", "critic", "yes", E, code=1); self.assertIn("settled: yes", s("say", "sea", "1", "critic-2", "yes", E)); self.assertIn("nobody disagrees", s("splits", "sea")); s("say", "sea", "1", "critic-3", "yes", E, code=1)
+        s("split", "sea", "s02", "Is it too like a known film?")
+        s("say", "sea", "2", "rights", "no", E); self.assertIn("the owner decides", s("say", "sea", "2", "critic", "no", E)); d = json.loads((self.r / "projects/sea/project.json").read_text("utf-8")); self.assertEqual(d["asks"][0]["blocks"], ["s02"])
+        s("split", "sea", "s03", "Is the hat nice?", "--owner"); s("say", "sea", "3", "critic", "yes", E); self.assertIn("the owner decides", s("say", "sea", "3", "critic-2", "yes", E))
+        s("split", "sea", "s04", "One cup?"); s("claim", "sea", "s04", "continuity-2"); s("say", "sea", "4", "continuity", "yes", E, code=1); s("say", "sea", "4", "animator", "yes", E, code=1)
+        (self.r / "projects/sea/shots").mkdir(); (self.r / "projects/sea/shots/s01.json").write_text("{}"); self.assertIn("no shot, page or panel s1", s("split", "sea", "s1", "One cup?", code=1))
+
+    def test_kit_change_needs_a_second_reader(self):
+        k = self.r / "kit"; (k / "kitlib").mkdir(parents=True); g = lambda *a: subprocess.run(["git", "-C", str(k), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, text=True).stdout
+        for n in K.glob("*.py"): (k / "kitlib" / n.name).write_bytes(n.read_bytes())
+        g("init", "-q"); g("config", "user.name", "t"); g("config", "user.email", "t@t"); g("add", "-A"); g("commit", "-qm", "one"); self.env["MEDIA_KIT"] = str(k)
+        c = lambda *a, **x: self.go("care.py", *a, *(["--state", re.search(r"state (\w+)", self.go("care.py", "change"))[1]] if a[0] == "reviewed" else []), **x); self.assertIn("nothing changed", c("change")); f = k / "note.txt"; f.write_text("a")
+        self.assertIn("not read", c("change")); self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "keeper", code=1)
+        c("reviewed", "note.txt:1 wrong word", "--by", "reader"); self.assertIn("faults", c("save", "two", code=1)); f.write_text("b"); c("reviewed", "clean", "--by", "reader"); f.write_text("c")
+        self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "reader"); self.assertIn("saved", c("save", "two")); f.write_text("d"); old = re.search(r"state (\w+)", c("change"))[1]; f.write_text("e"); self.assertIn("no longer", self.go("care.py", "reviewed", "clean", "--by", "reader", "--state", old, code=1)); self.assertEqual(g("log", "-1", "--format=%s").strip(), "two")
+
     def test_guard(self):
         def g(tool, blocked, **i): self.go("studio.py", "hook", "guard", stdin=json.dumps({"tool_name": tool, "tool_input": i}), code=2 if blocked else 0)
         g("Write", True, file_path="D:\\Media\\library\\characters\\mira\\v001\\data.json"); g("Write", False, file_path="D:/Media/library/characters/mira/draft/data.json")

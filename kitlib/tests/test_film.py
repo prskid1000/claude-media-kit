@@ -88,6 +88,18 @@ class T(unittest.TestCase):
         c = [json.loads(f.read_text("utf-8")) for f in sorted((Path(self.env["MEDIA_STATE"]) / "queue").glob("*.json"))]
         self.assertIn("864x480", c[0]["cmd"]); self.assertIn("1344x768", c[1]["cmd"]); self.assertEqual(c[1]["cmd"][c[1]["cmd"].index("--seed") + 1], "1"); self.assertIn("--say", c[0]["cmd"]); self.assertEqual(c[0]["shot"], "s01")
 
+    def test_fault_gets_red_boxes(self):
+        ff("-f", "lavfi", "-i", "color=blue:s=864x480:d=3", self.p / "takes" / "s01-v1.mp4")
+        t = self.go("pick", "f", "s01", "1", "yes @1; yes @1; no @2 two cups [0.1,0.2,0.3,0.3]", "--by", "critic", code=1)
+        self.assertIn("Marked:", t); self.assertTrue((self.p / "faults" / "s01-v1-2s.png").is_file())
+        self.assertIn("no marked picture", self.go("pick", "f", "s01", "1", "yes @1; yes @1; no @2 two cups [0.9,0.2,0.3,0.3]", "--by", "critic", code=1))
+        d = json.loads((self.p / "project.json").read_text()); d["splits"] = [{"n": 1, "item": "s01", "q": "one cup?", "owner": False, "said": []}]; (self.p / "project.json").write_text(json.dumps(d))
+        self.assertIn("not settled", self.go("shoot", "f", "s01", code=1)); ok = ("pick", "f", "s01", "1", "yes @1; yes @1; yes @2", "--by", "critic"); self.assertIn("not settled", self.go(*ok, code=1))
+        d["splits"][0]["end"] = "owner"; d["asks"] = [{"n": 1, "split": 1, "q": "x", "blocks": ["s01"]}]; (self.p / "project.json").write_text(json.dumps(d)); self.assertIn("waits for the owner", self.go(*ok, code=1))
+        d["asks"][0]["answer"] = "yes"; (self.p / "project.json").write_text(json.dumps(d)); self.go(*ok)
+        self.assertIn("nothing at 9", self.go("pick", "f", "s01", "1", "yes @1; yes @1; no @9 cup [0.1,0.2,0.3,0.3]", "--by", "critic", code=1))
+        self.go("pick", "f", "s01", "1", "yes @1; yes @1; no @1.5 hand -> claw [0.1,0.2,0.3,0.3].", "--by", "critic", code=1); self.assertTrue((self.p / "faults" / "s01-v1-1.5s.png").is_file())
+
     def test_go(self):
         (self.p / "stills").mkdir(); (self.p / "stills" / "x.png").write_bytes(b"x")
         self.shot("s01", action="{mira} closes her hand", still="stills/not-made.png", first="{mira} sits in {shop}", then="Her hand is closed", line={"id": "L9", "who": "character/mira", "text": "चाय", "file": "sound/L9.flac", "voice": "sound/L1.flac", "at": 0.8})

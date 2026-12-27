@@ -4,6 +4,7 @@ Usage: python -X utf8 look.py check F [--script "words that must be said"] [--si
        python -X utf8 look.py board A.png B.png ... [--out F.png]        up to 16 pictures side by side with names, no GPU needed
        python -X utf8 look.py close F --at s                             8 frames a second around a doubtful moment
        python -X utf8 look.py zoom PICTURE|CLIP --part x,y,w,h [--at s]  one part enlarged, in shares of the picture: 0.4,0.1,0.3,0.3. No GPU needed
+       python -X utf8 look.py mark PICTURE|CLIP --box x,y,w,h "what is wrong" [--box ...] [--at s] [--out F.png]    red numbered boxes on the faults
 Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
 Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage."""
 import argparse, difflib, itertools, json, re, subprocess, sys, unicodedata
@@ -268,12 +269,50 @@ def zoom(a):
     d = media.WORK / "boards"
     d.mkdir(parents=True, exist_ok=True)
     out = d / f"{f.parent.name}-{f.stem}-zoom-{'-'.join(f'{round(v * 100)}' for v in (x, y, w, h))}{f'-{at:g}s' if at else ''}.png"
+    out.unlink(missing_ok=True)
     media.ff(*(["-ss", at] if at else []), "-i", f, "-vf", f"crop=iw*{w}:ih*{h}:iw*{x}:ih*{y},scale=1400:-2:flags=lanczos", "-frames:v", 1, "-update", 1, out)
-    print(out)
+    print(made(out, f, at))
     return 0
 
 
+def made(out, f, at):
+    """ffmpeg says nothing when the second lies after the end: no picture is a refusal, never a path to nothing."""
+    if not out.is_file():
+        raise engine.EngineError(f"no picture: {Path(f).name} has nothing at {at:g} s")
+    return out
+
+
+def mark(f, boxes, at=0.0, out=None):
+    """Red numbered boxes with their faults written under the picture. boxes: [((x, y, w, h), text)] in shares of the picture."""
+    f = Path(f)
+    if not f.is_file() or not boxes or not all(0 <= x < 1 and 0 <= y < 1 and 0 < w <= 1 - x + 1e-6 and 0 < h <= 1 - y + 1e-6 for (x, y, w, h), _ in boxes):
+        raise engine.EngineError("mark <picture or clip> --box x,y,w,h \"what is wrong\", in shares from 0 to 1, x+w and y+h at most 1")
+    out = Path(out) if out else media.WORK / "boards" / f"{f.parent.name}-{f.stem}-marked{f'-{at:g}s' if at else ''}.png"
+    if out.resolve() == f.resolve():
+        raise engine.EngineError("the marked picture would overwrite the original")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    at = 0 if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") else at
+    out.unlink(missing_ok=True)   # an older one must not pass for the new one
+    g = "scale=1400:-2"
+    for i, ((x, y, w, h), _) in enumerate(boxes, 1):
+        g += f",drawbox=x=iw*{x}:y=ih*{y}:w=iw*{w}:h=ih*{h}:c=red:t=5,drawtext=fontfile='{FONT}':text='{i}':x=w*{x}+9:y=h*{y}+8:fontsize=34:fontcolor=white:box=1:boxcolor=red:boxborderw=5"
+    g += f",pad=iw:ih+{len(boxes) * 34 + 8}:0:0:white"
+    for i, (_, t) in enumerate(boxes, 1):
+        t = re.sub(r"[^\w.,\- ]", " ", t)[:110]
+        g += f",drawtext=fontfile='{FONT}':expansion=none:text='{i}  {t}':x=10:y=h-{(len(boxes) - i + 1) * 34}:fontsize=24:fontcolor=red"
+    media.ff(*(["-ss", at] if at else []), "-i", f, "-vf", g, "-frames:v", 1, "-update", 1, out)
+    return made(out, f, at)
+
+
 def main(a):
+    if a[:1] == ["mark"] and len(a) > 1:
+        val = lambda k: a[a.index(k) + 1] if k in a[:-1] else None
+        try:
+            b = [(tuple(float(v) for v in a[i + 1].split(",")), a[i + 2]) for i, x in enumerate(a[:-2]) if x == "--box"]
+            print(mark(a[1], [x for x in b if len(x[0]) == 4], float(val("--at") or 0), val("--out")))
+        except ValueError:
+            raise engine.EngineError("--box x,y,w,h needs four numbers, --at a second")
+        return 0
     if a[:1] == ["zoom"] and len(a) > 1:
         return zoom(a)
     if a[:1] == ["board"] and len(a) > 1:

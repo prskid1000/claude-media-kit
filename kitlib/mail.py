@@ -15,7 +15,7 @@ from lib import No, ROOT, lines, load, locked, save   # noqa: E402
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 WAIT = STATE / "wait.json"
 BOX, SEEN = STATE / "mail.jsonl", STATE / "mail-seen.json"
-ROLES = ("producer", "writer", "artist", "inker", "designer", "mangaka", "director", "animator", "sound", "music", "effects", "editor", "critic", "continuity", "rights", "keeper", "researcher")
+ROLES = ("producer", "writer", "artist", "inker", "designer", "mangaka", "director", "animator", "sound", "music", "effects", "editor", "critic", "continuity", "rights", "keeper", "researcher", "reader")
 KINDS = ("note", "question", "blocked", "handoff", "done", "event")
 KEEP = 12 * 3600   # an older message to a role is history: a new agent does not get it
 

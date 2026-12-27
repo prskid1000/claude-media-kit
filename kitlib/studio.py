@@ -8,6 +8,9 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py fault <name> "<shot: what is wrong>" | fixed <name> <number>
        studio.py ask <name> "<question>" --options "A ...; B ..." --recommend A [--blocks s03,s04] [--from <your role>]     a question for the owner; only these shots wait
        studio.py answer <name> <number> --owner-said "<their words>"
+       studio.py split <name> <shot or page> "<yes/no question>" [--owner]      two judges disagree: opens a discussion. --owner: taste, rights or money, no vote decides it
+       studio.py say <name> <number> <role> yes|no|unsure "<evidence with second or place>"     prints whose turn it is. A second or third critic is critic-2, critic-3
+       studio.py splits [name]      open discussions and what is missing
        studio.py rule <name> "<the owner's words>"     counts for this whole production, every agent sees it at the start; fix every shot it touches
        studio.py claim <name> <shot or page> <agent> ["<last step, file, next step>"] [--resume] | release <name> <shot or page>     so two agents never do the same thing
        studio.py learn "<what happened -> what to do>" --about <topic>    a lesson, unproven until counted
@@ -318,7 +321,8 @@ def hook(kind):
     elif kind in ("start", "after"):
         s = status(few=3)
         r = "\n".join(l for l in show().splitlines() if " RULE " in l)[:3000]
-        print("Media kit state" + (" (put back after the compaction)" if kind == "after" else "") + ":\n" + (s or "no project yet") + (f"\nProven lessons:\n{r}" if r else "")
+        fresh = "" if (ROOT / ".comfyui" / ".ready").exists() else "This PC is not set up yet: /setup before anything else.\n"
+        print(fresh + "Media kit state" + (" (put back after the compaction)" if kind == "after" else "") + ":\n" + (s or "no project yet") + (f"\nProven lessons:\n{r}" if r else "")
               + ("\n" + q if (q := render.brief()) else "") + ("\n" + w if (w := care.warning()) else "") + ("\n" + w if (w := learn.due()) else "") + ("\nNew messages:\n" + mail.text(m) if (m := mail.unread("producer", side(j))) else "") + (f"\nThe owner's last messages, word for word:\n{m}" if kind == "after" and (m := owner_last(j.get("session_id", ""))) else ""))
     elif kind == "guard":
         why = guard(j)
@@ -444,6 +448,18 @@ def main(a):
         edit(r[0], answer)
         for w in {"producer", to[0].get("from") or "producer"} & set(mail.ROLES):
             mail.event(f"the owner answered '{to[0]['q']}': {said}" + (f". Goes on: {', '.join(to[0]['blocks'])}" if to[0]["blocks"] else ""), r[0], w)
+    elif v == "split" and len([x for x in r if x != "--owner"]) == 3:
+        n, item, q = [x for x in r if x != "--owner"]
+        h = file(n).parent
+        have = {f.stem for f in (h / "shots").glob("*.json")} | {f.stem for f in (h / "pages").glob("*.json")} | {f"{f.stem}-{q['id']}" for f in (h / "pages").glob("*.json") for w in load(f).get("rows", []) for q in w["panels"]}
+        if have and item not in have:
+            raise No(f"no shot, page or panel {item}: {', '.join(sorted(have)[:12])}")
+        edit(n, lambda d: d.setdefault("splits", []).append({"n": len(d.get("splits", [])) + 1, "item": item, "q": q, "owner": "--owner" in r, "said": []}))
+        print(f"discussion {len(load(file(n))['splits'])}: next: the first answer, studio.py say")
+    elif v == "say" and len(r) == 5:
+        print(say(*r))
+    elif v == "splits" and len(r) < 2:
+        print(splits(*r) or "nobody disagrees")
     elif v == "rule" and len(r) == 2:
         edit(r[0], lambda d: d.setdefault("rules", []).append(r[1]))
         d = file(r[0]).parent
@@ -466,6 +482,71 @@ def main(a):
         print(__doc__)
         return 2
     return 0
+
+
+def turn(x):
+    """What a discussion needs next, or its end. First two answers blind, then each answers the other once, then a third fresh voice; taste and rights go to the owner."""
+    by = {}
+    for s in x["said"]:
+        by.setdefault(s["by"], []).append(s)
+    who = list(by)
+    if len(who) < 2:
+        return "next", "an answer from someone who does not know the first one" if who else "the first answer"
+    a, b = by[who[0]], by[who[1]]
+    owner = x["owner"] or any(n.split("-")[0] == "rights" for n in who)
+    if a[-1]["v"] == b[-1]["v"] != "unsure":
+        return ("owner", "") if owner else ("end", a[-1]["v"])   # two agents who agree still do not decide taste, rights or money
+    for s, o, n in ((a, b, who[0]), (b, a, who[1])):
+        if len(s) == 1:
+            return "next", f"{n} once more, after looking again. The other side ({o[-1]['v']}): {o[-1]['why']}"
+    if owner:
+        return "owner", ""
+    if len(who) < 3:
+        return "next", "a third, fresh critic who gets both reasons without names: " + " | ".join(f"{s[-1]['v']}: {s[-1]['why']}" for s in (a, b))
+    v = [by[n][-1]["v"] for n in who[:3]]
+    return next((("end", k) for k in ("yes", "no") if v.count(k) >= 2), ("owner", ""))
+
+
+def say(n, i, by, v, why):
+    if by.split("-")[0] not in ("critic", "continuity", "rights"):
+        raise No("only critic, continuity and rights have a voice, a second critic is critic-2. The maker's reason goes into the question")
+    if v not in ("yes", "no", "unsure") or len(why.split()) < 4:
+        raise No("yes, no or unsure, with evidence: what is seen, where and at which second")
+    out = []
+    def fn(d):
+        x = next((x for x in d.get("splits", []) if str(x["n"]) == str(i)), None)
+        if not x or x.get("end"):
+            raise No(f"no open discussion {i} in {n}")
+        if by.split("-")[0] == str(((d.get("working") or {}).get(x["item"]) or {}).get("by")).split("-")[0]:
+            raise No(f"{by} made {x['item']}: another one judges it")
+        k, t = turn(x)
+        mine = [s for s in x["said"] if s["by"] == by]
+        names = list(dict.fromkeys(s["by"] for s in x["said"]))
+        if mine and not t.startswith(by + " once more") or not mine and len(names) >= 2 and not t.startswith("a third"):
+            raise No(f"not {by}'s turn. Wanted: {t}")
+        x["said"].append({"by": by, "v": v, "why": why})
+        k, t = turn(x)
+        if k == "end":
+            x["end"] = t
+            out.append(f"settled: {t}. The critic records it with film.py or manga.py pick, and the maker gets the evidence")
+        elif k == "owner":
+            best = lambda w: next((s["why"] for s in reversed(x["said"]) if s["v"] == w), "nobody")
+            x["end"] = "owner"
+            d.setdefault("asks", []).append({"n": len(d.get("asks", [])) + 1, "split": x["n"], "q": f"{x['item']}: {x['q']}", "options": f"yes: {best('yes')}; no: {best('no')}", "recommend": "look yourself: " + ", ".join(f"{s['by']} {s['v']}" for s in x["said"][-3:]), "blocks": [x["item"]], "from": "", "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
+            out.append(f"the owner decides: question {len(d['asks'])}")
+        else:
+            out.append("next: " + t)
+    edit(n, fn)
+    if "owner decides" in out[0]:
+        mail.event(f"question for the owner in {n}: discussion {i} needs their word", n)
+    return out[0]
+
+
+def splits(n=None):
+    r = []
+    for f in [file(n)] if n else sorted(PROJECTS.glob("*/project.json")):
+        r += [f"{f.parent.name} {x['n']} {x['item']}: {x['q']} -> next: {turn(x)[1]}" for x in load(f).get("splits", []) if not x.get("end")]
+    return "\n".join(r)
 
 
 def teach(v, r, about):

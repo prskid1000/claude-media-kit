@@ -1,5 +1,6 @@
 """setup: build, check, update and patch the local ComfyUI in one fixed way. The repos stay clean; our changes are files in patches/<name>/*.patch.
-Usage: python -X utf8 setup.py check                    what is installed, missing, changed; which patches are on
+Usage: python -X utf8 setup.py questions                what this PC has and lacks, and the few things to ask its owner before the install
+       python -X utf8 setup.py check                    what is installed, missing, changed; which patches are on
        python -X utf8 setup.py install                  make what is missing: folders, Python, repos at the pinned commits, patches, packages, plugin links
        python -X utf8 setup.py patch                    put the patches on (safe to repeat)
        python -X utf8 setup.py save-patch <name> <title>   turn your edits in a repo into the next patch file
@@ -20,6 +21,7 @@ STACK = Path(os.environ.get("MEDIA_STACK", HERE / "stack.json"))
 PATCHES = Path(os.environ.get("MEDIA_PATCHES", HERE / "patches"))
 STATE = Path(os.environ.get("MEDIA_STATE", KIT / ".state")) / "setup.json"
 LOCK = HERE / "requirements.lock"
+READY = BASE / ".ready"   # written by a check without faults: a broken off install has none
 PY = BASE / ".venv" / "Scripts" / "python.exe"
 ENV = {**os.environ, "UV_CACHE_DIR": str(BASE / ".cache" / "uv"), "UV_HTTP_TIMEOUT": "600", "GIT_TERMINAL_PROMPT": "0"}
 INDEX = ["--extra-index-url", "https://download.pytorch.org/whl/cu132", "--index-strategy", "unsafe-best-match"]
@@ -208,6 +210,51 @@ def missing():
     return sorted(norm(LOCK.read_text("utf-8")) - norm(freeze())) if PY.exists() else ["all packages"]
 
 
+# ---- a new PC
+def facts():
+    """[(ok, text)]: what the kit needs. Reads only."""
+    import care, ctypes
+    out = []
+    r = shutil.which("nvidia-smi") and sh("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits", ok=False)
+    card = r.stdout.strip().splitlines()[0].rsplit(",", 1) if r and r.returncode == 0 and r.stdout.strip() else None
+    out.append((bool(card) and float(card[1]) > 11500, f"graphics card: {card[0].strip()}, {float(card[1]) / 1024:.0f} GB" if card else "graphics card: no NVIDIA card found") )
+    try:
+        m = (ctypes.c_ulonglong * 8)()
+        ctypes.cast(m, ctypes.POINTER(ctypes.c_ulong))[0] = 64
+        ctypes.windll.kernel32.GlobalMemoryStatusEx(m)
+        gb = m[1] / 2**30
+        out.append((gb > 60, f"memory: {gb:.0f} GB (runs on 64; less was never tried)"))
+    except AttributeError:
+        out.append((False, "memory: not read, this is not Windows"))
+    have = sum(f.stat().st_size for f in (BASE / "models").rglob("*") if f.is_file()) / 1e9 if (BASE / "models").exists() else 0
+    need = max(0, 64 - have) + (0 if PY.exists() else 15) + 25
+    out.append((care.free() > need, f"free disk: {care.free():.0f} GB, wanted {need:.0f}"))
+    out.append((KIT.as_posix().lower() == "d:/media/.claude", f"folder: {KIT.as_posix()} (agents and hooks use D:/Media/.claude)"))
+    for t in ("git", "ffmpeg", "ffprobe", "curl", "uv"):
+        out.append((bool(shutil.which(t)), f"{t}: {'there' if shutil.which(t) else 'missing'}"))
+    v = stack()["python"]
+    there = (BASE / "python" / v / "python.exe").exists() or bool(shutil.which("uv")) and sh("uv", "python", "find", "--no-python-downloads", v, ok=False).returncode == 0
+    out.append((there, f"Python {v}: {'there' if there else 'missing (pyenv install ' + v + ')'}"))
+    out.append((READY.exists(), "ComfyUI: " + ("installed" if READY.exists() else "begun, not finished: setup.py install goes on" if PY.exists() else "not installed yet: setup.py install")))
+    return out
+
+
+def questions():
+    import conf, render
+    for ok, t in facts():
+        print("ok     " if ok else "MISSING", t)
+    laptop = render.power() is not None
+    print("\nAsk the owner, all in one message; store each answer that differs with conf.py set <key> <value> --owner-said \"<their words>\":")
+    ask = [("approval.mode", "Which steps should wait for your yes: every step (full), the main ones (main), or only the finished work (final)?"),
+           ("queue.autostart", "May slow jobs start as soon as they are added (true), or only when told (false)?"),
+           ("disk.warn", "Below how many GB of free disk shall I warn you?"),
+           ("learn.owner", "May I keep your messages on this PC, so that corrections are not forgotten (true or false)?")]
+    if laptop:
+        ask[2:2] = [("power.pause", "Laptop: below which battery percent shall slow work wait?"), ("power.resume", "Laptop: at which battery percent shall it go on by itself?")]
+    for k, q in ask:
+        print(f"- {k} (now {str(conf.get(k)).lower()}): {q}")
+
+
 # ---- check, test, update
 def check():
     bad = []
@@ -230,6 +277,8 @@ def check():
         bad.append(f"packages: {len(m)} differ from the lock: {', '.join(m[:5])}")
     print(f"packages {len(LOCK.read_text('utf-8').split())} pinned, {len(m)} differ")
     print(*(f"PROBLEM {b}" for b in bad), sep="\n") if bad else print("ALL GOOD")
+    if not bad:   # a later fault is a repair, not a new PC
+        READY.write_text(time.strftime("%Y-%m-%dT%H:%M:%S"))
     return not bad
 
 
@@ -332,6 +381,9 @@ def main(a):
     v = a[0] if a else ""
     if v == "check":
         return 0 if check() else 1
+    if v == "questions":
+        questions()
+        return 0
     if v == "install":
         install()
         return 0 if check() else 1

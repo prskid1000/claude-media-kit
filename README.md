@@ -18,6 +18,8 @@ python -X utf8 setup/setup.py check
 python -X utf8 setup/setup.py test       # starts ComfyUI and runs one small job
 ```
 
+Or, after the clone, start Claude Code in `D:/Media` and say `/setup`: it checks the PC, asks a few questions and does the steps above.
+
 Then start Claude Code in `D:/Media` and say what you want to make.
 
 ## Later

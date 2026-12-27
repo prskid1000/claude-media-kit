@@ -89,6 +89,14 @@ class T(unittest.TestCase):
         self.assertRaises(self.s.Problem, self.s.update)
         self.back()
 
+    def test_questions_change_nothing(self):
+        import contextlib, io
+        h = io.StringIO()
+        with contextlib.redirect_stdout(h): self.s.questions()
+        self.assertIn("MISSING ComfyUI", h.getvalue()); self.assertIn("approval.mode", h.getvalue()); self.assertFalse(self.s.PY.exists()); self.s.PY.parent.mkdir(parents=True); self.s.PY.write_text("x"); h.truncate(0)
+        with contextlib.redirect_stdout(h): self.s.questions()
+        self.assertIn("begun, not finished", h.getvalue())
+
     def test_update_refuses_unsaved_edits(self):
         self.edit(b"line3\n", b"THREE\n"); self.upstream(b"line15\n", b"F\n")
         self.assertRaises(self.s.Problem, self.s.update)

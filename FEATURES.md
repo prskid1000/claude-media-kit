@@ -5,7 +5,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 |---|---|---|
 | **Coordination** | | |
 | Router, first row wins | `ROUTER.md` | have |
-| Coordinator and crew with contracts | producer and 16 agents | have |
+| Coordinator and crew with contracts | producer and 17 agents | have |
 | Research agent (`rechy`) | `researcher` | new |
 | Brief before a build (`briefy`) | brief step of `/produce`, `writer` | have |
 | Mechanical steps by a cheap model (`steppy`) | scripts do them | no |
@@ -19,7 +19,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Decisions asked once and kept | `studio.py ask`, `answer`: only the named shots wait; gates and assets with the owner's words | new |
 | A correction reaches every sibling | `studio.py rule`, shown to every agent; `ROUTER.md` event | new |
 | Standing rules from repeated answers | `learn.py habits`: said on 2 days or more, asked once, at most 5 a day | new |
-| Debate before a split question | critic and rights answer apart; the owner decides | later |
+| Debate before a split question | `studio.py split`, `say`: two blind answers, one reply each, a third voice; taste and rights go to the owner | new |
 | Modes manual, semi-auto, autonomous | `studio.py mode` full, main, final | new |
 | Agents on a local model | not needed now | later |
 | Heartbeat and supervise | the queue runs alone; dashboard shows it | new |
@@ -50,7 +50,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | **Quality** | | |
 | Independent review with evidence | `critic`, `look.py` | have |
 | Second check of each failure | a second `critic` before a costly remake (`/screening`) | new |
-| Control sample for the checkers | `tune.py checkers`: look.py against the critic on real takes; a planted bad clip | first half new, planted clip later |
+| Control sample for the checkers | `tune.py checkers`: look.py against the critic on real takes; `tune.py control`: planted faults and clean copies | new |
 | Proof per goal | one answer per question with its second, by someone who did not make it: `film.py pick`, `manga.py pick` | new |
 | Checks before the costly step (precheck) | `media.ready`, `film.py lint`, `manga.py lint`: before any GPU time | new |
 | Second try needs a cause, method ladder | `render.py add --why`, first-try share `render.py tries` | new |
@@ -76,9 +76,9 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Dashboard on this PC only | `dash.py`, with queue buttons and settings | new |
 | Settings with checked values, also on the dashboard | `conf.py`, 13 settings | new |
 | Kit in git | private GitHub repository, kit files only; `README.md` has the setup steps | have |
-| A second reader for each change | | later |
-| Marked fault pictures (red boxes) | critic names time and place in words | later |
-| Setup questions for a new user | one owner now | later |
+| A second reader for each change | `reader` agent, `care.py change`, `reviewed`, `save`: git keeps only a state the reader found clean | new |
+| Marked fault pictures (red boxes) | place in the critic's answer, or `look.py mark` | new |
+| Setup questions for a new user | `/setup`, `setup.py questions` | new |
 | Backup | library and projects to another drive | later |
 | **Only for code** | | |
 | Merge requests, CI, trackers, tags, deploys, worktrees, land train | | no |
