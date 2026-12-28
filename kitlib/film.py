@@ -42,7 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gate, conf, cutting, media, render, story, tune, words   # noqa: E402
 from engine import EngineError   # noqa: E402
-from lib import No, PROJECTS, heard, load, save, talk, trial, version, views, yes, who as called, crew_args   # noqa: E402
+from lib import No, PROJECTS, heard, load, patient, save, talk, trial, version, views, yes, who as called, crew_args   # noqa: E402
 
 DRAFT, FINAL = "864x480", "1344x768"
 ROLES = {"character": ("face", "front"), "place": ("wide",)}   # the pictures the model gets for each kind
@@ -789,7 +789,7 @@ def cut(p, name="edit"):
     finally:
         for f in (raw, ass, graph):
             if f:
-                f.unlink(missing_ok=True)
+                patient(lambda: f.unlink(missing_ok=True))
     if said and mode != "none":
         srt(out.with_suffix(".srt"), rows(by_word, total))
     hard, dark = cutting.quiet_cuts(e)
@@ -987,7 +987,7 @@ def deliver(p, name="edit"):
             raise No(f"{f} still holds our prompt or workflow: nothing was delivered, see {tmp}")
     for f in (graph, tmp / "picture.mkv", tmp / "all.wav", *(tmp / f"{k}.wav" for k in cutting.PARTS)):
         f.unlink(missing_ok=True)
-    tmp.rename(d)
+    patient(lambda: tmp.rename(d))
     gate.listed(p, sorted(d.iterdir()))
     return d, [f"{f.name}  {f.stat().st_size / 1e6:.1f} MB" for f in sorted(d.iterdir())] + notes
 
@@ -1118,7 +1118,7 @@ def board(p):
     d = h / "out" / "board"
     d.mkdir(parents=True, exist_ok=True)
     for f in d.glob("*.jpg"):
-        f.unlink()
+        patient(lambda: f.unlink(missing_ok=True))
     each = []   # a picture for every shot, those inside one take too: (name, shot file, view, second in the take, seconds)
     for s in ss:
         vs, a = views(s), s.get("from", 0.0)

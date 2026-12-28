@@ -15,7 +15,7 @@ import hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, PROJECTS, lines, load, save, who as called, crew_args   # noqa: E402
+from lib import No, PROJECTS, lines, load, patient, save, who as called, crew_args   # noqa: E402
 
 JUDGED = ("action", "camera", "look", "sound", "line", "cuts", "clothes", "words", "pictures", "assets", "questions", "sides")   # what a take is judged against; not: where the cut begins, notes
 STILL = ("first", "assets", "clothes", "look", "sides", "questions")   # a first picture; the last one also "then"
@@ -302,7 +302,7 @@ def release(p, names):
         if LEAK.search(tmp.read_bytes().decode("latin-1")):
             tmp.unlink()
             raise No(f"{f.name} still holds our prompt or workflow: save it as png and release that")
-        tmp.rename(o)
+        patient(lambda: tmp.rename(o))   # a player or the page may hold it for a moment
         done.append(o)
     listed(p, done)
     return done

@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film, gate, render   # noqa: E402
 from engine import EngineError   # noqa: E402
-from lib import No, load, save, version, crew_args   # noqa: E402
+from lib import No, load, patient, save, version, crew_args   # noqa: E402
 
 LAYOUTS = {   # name: (use, rows as [height, [widths], more]); in the order they are read
     "steady-3": ("three even rows: a quiet page, a walk, time that passes", [[1, [1]], [1, [1]], [1, [1]]]),
@@ -714,7 +714,7 @@ def slices(p, wide=800, most=1280, lang=None):
     d = h / "out" / f"scroll{end}"
     d.mkdir(exist_ok=True)
     for f in d.glob("*.jpg"):
-        f.unlink()
+        patient(lambda: f.unlink(missing_ok=True))
     out, notes = [], []
     for f, x in zip(fs, pics):
         im = Image.open(x).convert("RGB")
