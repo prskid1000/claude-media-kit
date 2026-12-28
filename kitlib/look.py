@@ -9,7 +9,9 @@ Usage: python -X utf8 look.py check F [--script "words that must be said"] [--si
        python -X utf8 look.py zoom PICTURE|CLIP --part x,y,w,h [--at s]  one part enlarged, in shares of the picture: 0.4,0.1,0.3,0.3. No GPU needed
        python -X utf8 look.py mark PICTURE|CLIP --box x,y,w,h "what is wrong" [--box ...] [--at s] [--out F.png]    red numbered boxes on the faults
 Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
-Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage."""
+Files: writes beside the file it looks at: <file>.look.json, sheets and marked pictures.
+Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage.
+Sections: L25-88 basics · L89-253 checks · L254-375 sheets · L376-477 compare · L478-507 answers · L508-561 command line"""
 import argparse, difflib, itertools, json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -20,6 +22,7 @@ TARGET = {"music": (conf.get("loud.music"), 1.5), "speech": (conf.get("loud.spee
 FONT = "C\\:/Windows/Fonts/arial.ttf"
 
 
+# ---- basics: ffmpeg, words, frames
 def ff(*a, binary=False):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", *map(str, a)], capture_output=True)
     return r.stdout if binary else r.stderr.decode("utf-8", "replace")
@@ -83,6 +86,7 @@ def frames(f, w=64, h=36):
     return np.frombuffer(b, np.uint8).reshape(-1, h, w).astype("float32")
 
 
+# ---- checks: picture, sound, words
 def pops(f):
     """[(from, to, x, y)]: something jumps in within one frame and out again within half a second, x and y from 0 to 1. Mouths, steam and hands move gradually."""
     import numpy as np
@@ -247,6 +251,7 @@ def check(o):
     return 1 if bad else 0
 
 
+# ---- sheets: contact sheets, seams, boards
 def sheet(o, fps=None, a=None, b=None, name="sheet"):
     f, p = Path(o.file), media.probe(o.file)
     out = f.with_name(f"{f.stem}.{name}.png")
@@ -368,10 +373,10 @@ def faces(im):
     return sorted(((float(f[3]) / h, [round(float(v), 3) for v in (f[0] / w, f[1] / h, f[2] / w, f[3] / h)], rec.feature(rec.alignCrop(im, f)).copy()) for f in (got if got is not None else [])), key=lambda x: -x[0])
 
 
+# ---- compare: same, zoom
 def cut_short(f, p):
     """How far the data of a clip really goes, when that is clearly less than the file says, else None. Read, not decoded: quick."""
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "packet=stream_index,pts_time,duration_time", "-of", "json", str(f)], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
-    d = json.loads(r or "{}")
+    d = media.ask(f, "-show_entries", "packet=stream_index,pts_time,duration_time") or {}
     ends = {}
     for x in d.get("packets", []):
         if x.get("pts_time"):
@@ -470,6 +475,7 @@ def zoom(a):
     return 0
 
 
+# ---- answers: what was made, marks
 def made(out, f, at):
     """ffmpeg says nothing when the second lies after the end: no picture is a refusal, never a path to nothing."""
     if not out.is_file():
@@ -499,6 +505,7 @@ def mark(f, boxes, at=0.0, out=None):
     return made(out, f, at)
 
 
+# ---- command line: verbs
 def main(a):
     if a[:1] == ["mark"] and len(a) > 1:
         val = lambda k: a[a.index(k) + 1] if k in a[:-1] else None

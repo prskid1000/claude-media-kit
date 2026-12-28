@@ -13,6 +13,8 @@ In black and white there is no coat colour to help: people are known by outline,
 
 ## Do
 - Design apart: two people who share scenes differ in height, head shape, hair mass and share of black.
+- Faces: a child is short and round below the brows; an old face sinks, its lower parts sag; a strong one is square, its weight low (Tatelab).
+- Put the cast on two axes, looks and temper: two in one corner are one person too many (Shogakukan). Stand all in one line and look.
 - One strong mark each, visible from far, back and side.
 - Scene sheet before drawing: who wears what, buttons, wet or dry, bag on which shoulder, what is in each hand at start and end, where the light comes from.
 - Follow the thing: note from panel to panel in which hand the key is.
@@ -47,3 +49,5 @@ MISSING: the strip per person made by command from the measured `heads`. MISSING
 - Mannavi, mangaka Miwa Yoshiyuki on his work (JA), https://mannavi.net/15534/: flipping a panel for room. read
 - Ando Noboru, a professional mangaka looks at a generated manga (JA), https://note.com/noboruando/n/na19713b05959: figures and place must hold together. read; the paid part not
 - Pipeline Comics, Spotting Blacks with Jeff Smith, https://www.pipelinecomics.com/spotting-blacks-with-jeff-smith/: figures held apart by black areas. read
+- Tatelab textbook, telling faces apart (JA), https://tatelab.sorajima.jp/textbook: child, old, strong. read
+- Shogakukan manga course 13 and 14, character map and sheet (JA), https://shincomi.shogakukan.co.jp/training/: two axes, line-up. read

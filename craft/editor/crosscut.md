@@ -19,15 +19,16 @@ Cutting between places says "at the same time", or "compare these". We know more
 6. Toward the meeting the stays shorten. At the meeting stop: one shared view, longer.
 7. The more complex the whole, the simpler each part.
 ## Avoid
-- A third or fourth line because there is material.
+- A third or fourth line because there is material. Four at once hold only when all hang on one deadline and each has its own look.
 - Regular A, B, A, B of one length: a clock.
 - A line that only waits for the others.
 - Cutting away from the acting that matters most.
 ## Decide
 - Only one line has tension: play that scene through, use the other as one insert.
-- Lines run at different speeds of time: possible; viewers then follow each moment and may miss the scheme. It must work for them too.
+- Lines run at different speeds of time: normal: skip steps in one line, stretch the other. It must work also for those who miss the scheme.
 - Trick (two lines seem joined, they are not): works once, and must mean something about a person.
 - Meeting shown again from the other side: only if we learn something new.
+- Leave a line out on purpose for long: its return surprises. Or tell the years away by one message that is watched: harder than cutting to them.
 - Idea instead of time (a baptism, murders): lay one unbroken sound over both.
 ## Example
 She waits at the registry office, dry, yellow light, clock 11:40. He stands in rain, bus gone. She folds the form (we leave before she stands up). He runs, right to left. The clerk takes his stamp. He is at a door, wrong building. She looks to the door: it opens. Hold: an old couple comes in.
@@ -44,4 +45,4 @@ MISSING: `match_to` for each place.
 - [Uhlin, Introduction to Film & TV, part IV](https://open.library.okstate.edu/introfilmtv/): simultaneous lines, lines that depend on each other, the misleading doorbell (read)
 - [Sharman, Moving Pictures, ch. 6](https://uark.pressbooks.pub/movingpictures/): dread through alternation, lines that converge (read)
 - [Gardner, Close-Ups, ch. 12](https://ohiostate.pressbooks.pub/introfilm/): one sound over both lines, rising pace (read)
-- [Bordwell, Christopher Nolan: A Labyrinth of Linkages, ch. 4 and 6](https://www.davidbordwell.net/books/nolan.php): different clocks, peaks out of step, simple parts in a complex whole (read)
+- [Bordwell, Christopher Nolan: A Labyrinth of Linkages, ch. 4 to 6](https://www.davidbordwell.net/books/nolan.php): different clocks, peaks out of step, simple parts, the line left out, the watched messages (4 and 6 read, 5 in part)

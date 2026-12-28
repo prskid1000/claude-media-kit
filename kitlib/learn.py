@@ -1,16 +1,19 @@
 """learn: how the kit gets better by itself. Every failure, refusal and repeat is a signal; like signals make one issue; an issue stays open until a fix or lesson is on record, and opens again when it comes back.
 Usage: python -X utf8 learn.py signal <kind> "<what happened>" [--about <script verb or topic>]     kinds: failure refused blocked defect retry friction cost win idea
        learn.py digest [n]                 open issues, heaviest first: times x agents x productions
-       learn.py judge <issue> fix|lesson|reject "<what is done about it, or why nothing>"
+       learn.py judge <issue> fix|lesson|study|reject "<what is done about it, or why nothing>"
        learn.py fixed <issue> "<file or check that now stops it>"      comes back = open again
-       learn.py retro done                 after /learny
-       learn.py cue <lesson> "<pattern>"   the lesson shows by itself before a matching command, once per agent; a pattern with ! in front stops that command once
+       learn.py retro done [--rest "<why the small open ones can wait>"]     after /learny: every heavy or returned issue needs a verdict first
+       learn.py cue <lesson> "<pattern>"   the lesson shows by itself before a matching command, once per agent; ! in front stops that command once; file:<pattern> before a matching file is read or changed; task:<pattern> at the first step of an agent with a matching order
        learn.py retire <lesson> "<why>" · tidy        same lessons become one, unused ones end after 60 days; the owner's never
        learn.py habits                     what the owner had to say on two days or more: ask, at most 5 a day
        learn.py habit <id> yes|no --owner-said "<their words>"       yes = a rule from now on
        learn.py prior "<words>"            before new work: lessons, assets, productions and passed or failed prompts like it
        learn.py limits                     learned time limits and how each one moved
-Lessons themselves: studio.py learn, count, lessons. Exit codes: 0 ok, 1 refused, 2 usage."""
+Lessons themselves: studio.py learn, count, lessons.
+Files: .state/: signals.jsonl, issues.json, lessons.json, habits.json, limits.json, retro.json, context/seen-*.json.
+Exit codes: 0 ok, 1 refused, 2 usage.
+Sections: L42-79 signals · L80-159 issues · L160-308 lessons · L309-372 habits · L373-487 limits · L488-536 command line"""
 import hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
 
@@ -36,7 +39,7 @@ def read(p, empty):
     return load(p) if p.exists() else empty
 
 
-# ---- signals
+# ---- signals: what went wrong, once each
 def signal(kind, text, about="general", who="", run=""):
     """Never raises: a kit that cannot note a fault must still report it."""
     try:
@@ -74,7 +77,7 @@ def like(a, b):
     return len(a & b) / len(a | b) if a and b else 0.0
 
 
-# ---- issues
+# ---- issues: like signals together, verdicts
 def groups(rs=None):
     """Signals in time order; each joins the most alike group. The same command needs half the likeness."""
     gs = []
@@ -94,7 +97,7 @@ def groups(rs=None):
             gs.append({"id": "g-" + r["id"][:6], "about": r["about"], "kind": r["kind"], "words": w, "rows": [r]})
     for g in gs:
         q = g["rows"]
-        g["weight"] = len(q) * max(1, len({r["who"] for r in q})) * max(1, len({r["run"] for r in q if r["run"]}))
+        g["weight"] = len({(r["who"], int(r["t"] // 3600)) for r in q}) * max(1, len({r["who"] for r in q})) * max(1, len({r["run"] for r in q if r["run"]}))
         g["last"], g["text"] = q[-1]["t"], q[-1]["text"]
     return gs
 
@@ -105,7 +108,7 @@ def standing(g, led):
     if not x:
         return "closed" if g["kind"] == "win" and len(g["rows"]) == 1 else "open"
     new = sum(r["t"] > x["t"] for r in g["rows"])
-    if x["state"] == "judged" and x["verdict"] == "fix":
+    if x["state"] == "judged" and x["verdict"] in ("fix", "study"):
         return "open"   # decided, not built yet
     if x["state"] == "fixed" or x["verdict"] == "lesson":
         return "again" if new else "closed"
@@ -151,10 +154,10 @@ def due():
     n = sum(r["t"] > t and r["kind"] != "win" for r in rows(SIGNALS))
     q = issues()
     heavy = [g for s, g, x in q if (s == "again" or g["weight"] >= HEAVY) and g["last"] > t]
-    return f"Learning: {n} new signals, {len(q)} open issues" + (f", {len(heavy)} heavy or came back" if heavy else "") + " -> /learny" if n >= DUE or heavy else ""
+    return f"Learning: {n} new signals, {len(q)} open issues" + (f", {len(heavy)} heavy or came back" if heavy else "") + " -> /learny, then /study for what the crew did not know" if n >= DUE or heavy else ""
 
 
-# ---- lessons
+# ---- lessons: taught, shown, retired
 def lessons():
     return read(LESSONS, [])
 
@@ -192,6 +195,12 @@ def teach(text, about="general", owner=False, cue=None):
                     raise No(f"CONFLICT with lesson {x['id']}{' (the owner said it)' if x['owner'] else ''}: {x['text']} -> ask, or retire that one first")
                 x["retired"] = {"why": "the owner said the opposite", "t": NOW()}
             elif like(words(x["text"]), words(text)) >= 0.7:
+                if (a := re.findall(r"\d[\d.]*", x["text"])) != (b := re.findall(r"\d[\d.]*", text)) and a and b:   # same words, other numbers: the newer measurement counts, or it is another case
+                    if like(words(x["text"]), words(text)) < 0.95 or len(a) != len(b):
+                        continue
+                    if x["owner"] and not owner:
+                        raise No(f"CONFLICT with lesson {x['id']} (the owner said it): {x['text']}")
+                    x["was"], x["text"] = [*x.get("was", []), x["text"]][-5:], text
                 x["hits"], x["used"] = x.get("hits", 1) + 1, NOW()
                 x["owner"] = x["owner"] or owner
                 save(LESSONS, xs)
@@ -213,11 +222,12 @@ def change(i, fn):
 
 
 def cue(i, pat):
+    p = re.sub(r"^!?(file:|task:)?", "", pat)
     try:
-        re.compile(pat.lstrip("!"))
+        re.compile(p)
     except re.error as e:
         raise No(f"bad pattern: {e}") from None
-    if not pat.lstrip("!") or re.search(pat.lstrip("!"), ""):
+    if not p or re.search(p, ""):
         raise No("this pattern fits every command")
     change(i, lambda x: x.update(cue=pat))
 
@@ -230,13 +240,29 @@ def retire(i, why):
     change(i, fn)
 
 
-def before(command, agent, cap=3):
-    """(must stop, text): lessons whose cue fits this command and that this agent has not seen."""
-    if "kitlib" not in command:
+def seen_file(agent):
+    return STATE / "context" / f"seen-{re.sub(r'[^A-Za-z0-9-]', '', str(agent)) or 'main'}.json"
+
+
+def forget(agent):
+    """After a compaction the lessons are gone from the summary: they may show again."""
+    seen_file(agent).unlink(missing_ok=True)
+
+
+def fits(cue, text, kind):
+    """A cue counts for kit commands; with file: for a path that is read or written, with task: for an agent's order."""
+    c = cue.lstrip("!")
+    k = next((k for k in ("file:", "task:") if c.startswith(k)), "")
+    return k == kind and re.search(c[len(k):], text.replace("\\", "/") if k == "file:" else text, re.I if k else 0)
+
+
+def before(command, agent, kind="", cap=3):
+    """(must stop, text): lessons whose cue fits this command, file or order and that this agent has not seen."""
+    if not command or not kind and "kitlib" not in command:
         return False, ""
-    f = STATE / "context" / f"seen-{re.sub(r'[^A-Za-z0-9-]', '', str(agent)) or 'main'}.json"
+    f = seen_file(agent)
     seen = read(f, [])
-    hit = [x for x in alive() if x.get("cue") and x["id"] not in seen and re.search(x["cue"].lstrip("!"), command)]
+    hit = [x for x in alive() if x.get("cue") and x["id"] not in seen and fits(x["cue"], command, kind)]
     hit.sort(key=lambda x: (not x["cue"].startswith("!"), not proven(x), -x.get("hits", 1), -x["id"]))
     hit = hit[:cap]
     if not hit:
@@ -280,7 +306,7 @@ def tidy():
     return out
 
 
-# ---- the owner's repeated words
+# ---- habits: the owner's repeated words
 FIX = re.compile(r"\b(no|not|n'?t|dont|didnt|never|again|told|said|why|wrong|instead|stop|always|should|must|only|use|want|bad|better|fix|change|remove)\b", re.I)
 
 
@@ -344,7 +370,7 @@ def habit(i, yes, said):
     return r
 
 
-# ---- learned time limits
+# ---- limits: learned time limits
 FIRST, FLOOR, TOP = 7200, 600, 6 * 3600
 
 
@@ -459,9 +485,10 @@ def slow(tag, size=""):
     return quantile(calm(since_drift(good)), 0.9) * 1.8 if len(good) >= 5 else None
 
 
+# ---- command line: verbs
 def main(a):
     val = lambda k: a[a.index(k) + 1] if k in a[:-1] else None
-    about, said = val("--about"), val("--owner-said")
+    about, said, rest = val("--about"), val("--owner-said"), val("--rest")
     v, r = (a[0] if a else ""), [x for i, x in enumerate(a) if i and not x.startswith("--") and a[i - 1] not in ("--about", "--owner-said")]
     if v == "signal" and len(r) == 2:
         if SAME.get(r[0], r[0]) not in KINDS:
@@ -469,13 +496,18 @@ def main(a):
         print(signal(r[0], r[1], about or "general") or "signals are off (conf.py learn.signals)")
     elif v == "digest" and len(r) < 2:
         print(digest(int(r[0]) if r else 12) or "no open issue")
-    elif v == "judge" and len(r) == 3 and r[1] in ("fix", "lesson", "reject"):
+    elif v == "judge" and len(r) == 3 and r[1] in ("fix", "lesson", "study", "reject"):
         print(decide(r[0], "judged", r[1], r[2]) or f"{r[0]}: {r[1]}")
     elif v == "fixed" and len(r) == 2:
         decide(r[0], "fixed", "fix", r[1])
         print(r[0], "fixed; it opens again when it comes back")
-    elif v == "retro" and r == ["done"]:
-        save(STATE / "retro.json", {"t": NOW()})
+    elif v == "retro" and r in (["done"], ["done", rest]):
+        q = issues()
+        if big := [g["id"] for s, g, _ in q if s == "again" or g["weight"] >= HEAVY]:
+            raise No(f"{len(big)} heavy or returned issues have no verdict: {', '.join(big[:12])}. learn.py judge <id> fix|lesson|study|reject \"<what, or why nothing>\"")
+        if q and not rest:
+            raise No(f"{len(q)} small issues are open: judge them, or say why they can wait: retro done --rest \"<why>\"")
+        save(STATE / "retro.json", {"t": NOW(), "rest": rest or "", "open": len(q)})
     elif v == "cue" and len(r) == 2:
         cue(*r)
     elif v == "retire" and len(r) == 2:

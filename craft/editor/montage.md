@@ -6,7 +6,7 @@ steps: script, storyboard, edit
 when: Time, work or a change must pass in a short run of pictures
 gist: Begin in one state, repeat one thing under changed conditions, end in another state; else it is only pretty pictures.
 words: montage, time passes, training, compress time, sequence, music sequence, pretty pictures, progress, ellipsis, juxtaposition, kuleshov
-see: editor/rhythm, director/transitions, editor/flow
+see: editor/rhythm, editor/leave-out, editor/song-cut, director/transitions, editor/flow
 ---
 ## Why
 A normal scene hides its gaps, a montage shows them. The viewer fills in the rest if a measure is repeated that lets them see change. Two pictures side by side also make a third thought that is in neither.

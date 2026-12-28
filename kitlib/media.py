@@ -29,9 +29,14 @@ video  make [REF picture ...] --text "..."|@file [--seconds 5] [--size 864x480] 
        apart F --what "man" --back blur|grey|dark|PICTURE|CLIP [--mask M]     the person stays, everything around changes (one thing in colour, another place); light and shadow stay as they were: for a real change of place use edit
        upscale F [--by 2]     finished takes only, up to 15 s; slow: about 100 s of work for 1 s of picture
        trim F --from s --to s   crop F --aspect 9:16 [--center 0.5]   join A B ...   frame F --at s   sound F (take the sound out)
-       dub F --audio A [--keep dB]   speed F --by 0.5   resize F --height N   captions F --srt S   loop F --times N   steady F (takes the shaking out, a little narrower)   shake F [--by 1.0] (a hand-held camera)
---text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100). Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy."""
-import argparse, json, re, subprocess, sys, time
+       dub F --audio A [--keep dB]   speed F --by 0.5   resize F --height N   captions F --srt S   loop F --times N   steady F (takes the shaking out, a little narrower)   calm F [--reach 3] [--limit 0.03] (a still background stops crawling; what moves stays; over 0.05 fine movement goes too)   shake F [--by 1.0] (a hand-held camera)
+More verbs, and all of one kind: media.py image | audio | voice | sfx | song | video. By what you want: ops.py find "<words>".
+--text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100).
+Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
+Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
+Sections: L133-150 graph · L151-522 pictures · L523-582 image verbs · L583-670 voice · L671-873 audio · L874-912 video · L913-1159 clips · L1160-1242 video
+verbs · L1243-1276 more verbs · L1277-1526 command line"""
+import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,17 +65,32 @@ def ff(*a):
         raise EngineError("ffmpeg: " + r.stderr.strip()[-600:])
 
 
-def probe(f):
-    for last in (False, True):
-        r = subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(f)], capture_output=True, text=True, encoding="utf-8")
+def twice(ps):
+    """A dict that loses nothing when a file carries the same tag twice: "x" and "x (2)"."""
+    d = {}
+    for k, v in ps:
+        n, i = k, 1
+        while n in d:
+            n = f"{k} ({(i := i + 1)})"
+        d[n] = v
+    return d
+
+
+def ask(f, *a):
+    """What ffprobe says about a file, None when it cannot read it. On a full PC its answer now and then lacks a piece in the middle, with exit code 0: so it is asked again."""
+    for _ in range(4):
+        r = subprocess.run(["ffprobe", "-v", "error", *a, "-of", "json", str(f)], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
-            raise EngineError(f"cannot read {f}")
-        try:
-            d = json.loads(r.stdout)
-            break
-        except ValueError:   # seen once with 10 test files side by side: half an answer
-            if last:
-                raise EngineError(f"ffprobe gave half an answer for {f}") from None
+            return None
+        with contextlib.suppress(ValueError):
+            return json.loads(r.stdout, object_pairs_hook=twice)
+    raise EngineError(f"ffprobe gave half an answer for {f}: is the PC very busy? Try again")
+
+
+def probe(f):
+    d = ask(f, "-show_streams", "-show_format")
+    if d is None:
+        raise EngineError(f"cannot read {f}")
     v = next((s for s in d["streams"] if s["codec_type"] == "video"), None)
     a = next((s for s in d["streams"] if s["codec_type"] == "audio"), None)
     if v and any(abs(int(x.get("rotation", 0) or 0)) % 180 == 90 for x in v.get("side_data_list") or []):   # a phone clip lies on its side in the file; FFmpeg turns it upright when it reads it
@@ -88,8 +108,8 @@ def seen(p):
     """Seconds of picture: the sound may be longer."""
     v = p["video"] or {}
     if v and not v.get("duration") and p.get("file"):   # Matroska and WebM do not say it: the end of the last picture
-        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", str(v.get("index", "v:0")), "-show_entries", "packet=pts_time,duration_time", "-of", "json", p["file"]], capture_output=True, text=True, encoding="utf-8").stdout
-        ends = [float(x["pts_time"]) + float(x.get("duration_time") or 0) for x in json.loads(r or "{}").get("packets", []) if x.get("pts_time")]
+        d = ask(p["file"], "-select_streams", str(v.get("index", "v:0")), "-show_entries", "packet=pts_time,duration_time") or {}
+        ends = [float(x["pts_time"]) + float(x.get("duration_time") or 0) for x in d.get("packets", []) if x.get("pts_time")]
         v["duration"] = max(ends) - max(float(v.get("start_time") or 0), 0) if ends else 0
     return min(float(v.get("duration") or 1e9), p["seconds"])
 
@@ -110,7 +130,7 @@ def aspect_box(w, h, text, center=0.5):
     return cw, ch, x, (h - ch) // 2
 
 
-# ---- image: ComfyUI nodes; transparency goes through the same steps as the picture
+# ---- graph: ComfyUI nodes; transparency goes through the same steps as the picture
 def picture(files, step, o, tag):
     from PIL import Image
     g, links, clear = Graph(), [], []
@@ -128,7 +148,7 @@ def picture(files, step, o, tag):
     return engine.run(g, out=o.out, tag=tag, size="x".join(map(str, links[0][1])))
 
 
-# ---- image: MiniMax H3 Image and SAM 3.1
+# ---- pictures: MiniMax H3 Image and SAM 3.1
 H3 = {"model": "minimax_h3_image_pruned_nvfp4", "steps": 6, "sampler": "euler", "scheduler": "simple"}   # fixed by the maker: a distilled model
 FILL = "#00b140"   # the flat colour that stands for "nothing here yet"
 
@@ -312,6 +332,22 @@ def upscale(o):
     return engine.run(g, out=o.out, tag=f"{o.kind}.upscale", size=f"{v['width']}x{v['height']}{n}x{by:g}", seed=o.seed, settings={"model": "seedvr2_3b_nvfp4"})
 
 
+def calm(o):
+    """Our own node KitCalm: still parts averaged over neighbouring frames."""
+    f, g = o.files[0], Graph()
+    p = probe(f)
+    if not p["video"] or p["seconds"] > 15.5:
+        raise EngineError("calm takes a clip of at most 15 s: single takes, before the cut")
+    if not (1 <= o.reach <= 12 and 0.002 <= o.limit <= 0.3):
+        raise EngineError("--reach 1 to 12 frames, --limit 0.002 to 0.3")
+    c = g.add("GetVideoComponents", video=g.add("LoadVideo", file=engine.put(f)))
+    sound = {"audio": Graph.out(c, 1)} if p["audio"] else {}
+    out = g.add("KitCalm", images=c, reach=o.reach, limit=o.limit)
+    g.add("SaveVideo", video=g.add("CreateVideo", images=out, fps=Graph.out(c, 2), **sound), filename_prefix="kit/v", **{"format": "auto", "format.codec": "auto"})
+    v = p["video"]
+    return engine.run(g, out=o.out, tag="video.calm", size=f"{v['width']}x{v['height']}x{v.get('nb_frames', '?')}", settings={"reach": o.reach, "limit": o.limit})
+
+
 def short_intro(abc, bars=3):
     """A score whose opening is long keeps only its last bars, so that the words fit into the asked seconds. (score, bars before, bars now)"""
     ls = abc.splitlines()
@@ -484,6 +520,7 @@ def place(o):
     return {"files": [out]}
 
 
+# ---- image verbs: every operation on a picture
 def image(o):
     v, F = o.verb, o.files
     if v == "mask" and (o.size or o.at):
@@ -543,7 +580,7 @@ def image(o):
     return picture(F, step, o, f"image.{v}")
 
 
-# ---- voice and sound effects
+# ---- voice: speech and sound effects
 FEEL = ("laughter", "sigh", "confirmation-en", "question-en", "question-ah", "question-oh", "question-ei", "question-yi", "surprise-ah", "surprise-oh", "surprise-wa", "surprise-yo", "dissatisfaction-hnn")   # what OmniVoice does; any other word in brackets it reads aloud
 
 
@@ -687,6 +724,11 @@ def through(src, out, what):
         ff("-i", raw, "-af", f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000", "-metadata", f"comment=said={said:.3f}", out)
 
 
+def both(p):
+    """Any sound on two channels at its own level: FFmpeg's own way makes one channel 3 dB softer. p: from probe."""
+    return "aresample=48000," + ("pan=stereo|c0=c0|c1=c0" if int(p["audio"]["channels"]) == 1 else "aformat=channel_layouts=stereo")
+
+
 def audio(o):
     v, F, sfxs = o.verb, o.files, Path(o.files[0]).suffix.lower()
     bare = ["-map_metadata", "-1"]   # the note where the words end is wrong after a cut
@@ -696,13 +738,13 @@ def audio(o):
     if v == "trim":
         ff("-i", F[0], "-af", f"atrim={o.start}:{o.end or 1e6},asetpts=N/SR/TB,afade=t=in:d=0.005", *bare, out)
     elif v == "join":
-        ff(*sum((["-i", f] for f in F), []), "-filter_complex", "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}];" for i in range(len(F))) +
+        ff(*sum((["-i", f] for f in F), []), "-filter_complex", "".join(f"[{i}:a]{both(probe(f))}[a{i}];" for i, f in enumerate(F)) +
            "".join(f"[a{i}]" for i in range(len(F))) + f"concat=n={len(F)}:v=0:a=1", *bare, out)
     elif v == "mix":
         db = [float(x) for x in o.gains.split(",")] if o.gains else [0.0] * len(F)
         if len(db) != len(F):
             raise SystemExit("--gains needs one number per file")
-        ff(*sum((["-i", f] for f in F), []), "-filter_complex", "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={d}dB[a{i}];" for i, d in enumerate(db)) +
+        ff(*sum((["-i", f] for f in F), []), "-filter_complex", "".join(f"[{i}:a]{both(probe(F[i]))},volume={d}dB[a{i}];" for i, d in enumerate(db)) +
            "".join(f"[a{i}]" for i in range(len(F))) + f"amix=inputs={len(F)}:duration=longest:normalize=0,alimiter=limit=0.89:level=false:latency=true", *bare, out)
     elif v == "pitch":
         if not -24 <= o.by <= 24:
@@ -816,8 +858,17 @@ def loud(src, out, lufs, video=False):
     if a["lufs"] < -69:
         raise EngineError("the sound is silent")
     gain = lufs - a["lufs"]
-    f = f"volume={gain:.2f}dB" + (",aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000" if a["peak"] + gain > -1 else "")
-    ff("-i", src, "-af", f, *(["-c:v", "copy", "-c:a", "aac", "-b:a", "256k"] if video else []), out)
+    held = a["peak"] + gain > -1
+    for again in (True, False):   # the limiter takes loudness away: measured, and given back once, at most 2 dB
+        f = f"volume={gain:.2f}dB" + (",aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000" if held else "")
+        ff("-i", src, "-af", f, *(["-c:v", "copy", "-c:a", "aac", "-b:a", "256k"] if video else []), out)
+        if not (held and again):
+            break
+        if (less := lufs - levels(out)["lufs"]) < 0.2:
+            return
+        gain += min(less * 1.2, 2.0)
+    if (less := lufs - levels(out)["lufs"]) > 0.5:
+        print(f"{less:.1f} dB softer than asked: more would squash its peaks")
 
 
 # ---- video: ffmpeg (a long film does not fit in memory as pictures)
@@ -835,7 +886,9 @@ def frames(sec):
 
 def told(f):
     """All tags of a file, as text: what anybody who gets it can read."""
-    return subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags:stream_tags", "-of", "json", str(f)], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
+    if (d := ask(f, "-show_entries", "format_tags:stream_tags")) is None:
+        raise EngineError(f"cannot read {f}")
+    return json.dumps(d, ensure_ascii=False)
 
 
 def says(o):
@@ -857,6 +910,7 @@ def says(o):
     return out
 
 
+# ---- clips: MiniMax H3 Video
 def h3_video(o):
     if not o.text:
         raise SystemExit("--text is missing")
@@ -1103,13 +1157,14 @@ def same_frame(clip, pic, last=False):
     return float(10 * np.log10(65025 / max(((a - b) ** 2).mean(), 1e-6)))
 
 
+# ---- video verbs: every operation on a clip
 def video(o):
     if o.verb == "make":
         return h3_video(o)
     if o.verb in ("extend", "edit"):
         return h3_source(o)
-    if o.verb == "upscale":
-        return upscale(o)
+    if o.verb in ("upscale", "calm"):
+        return upscale(o) if o.verb == "upscale" else calm(o)
     if o.verb in ("mask", "apart"):
         return track(o) if o.verb == "mask" else apart(o)
     v, F, out = o.verb, o.files, Path(f"{o.out}.mp4")
@@ -1130,7 +1185,7 @@ def video(o):
         g = ""
         for i, q in enumerate(ps):
             g += f"[{i}:v]scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:-1:-1,setsar=1,fps={rate},format=yuv420p[v{i}];"
-            g += (f"[{i}:a]" if q["audio"] else f"anullsrc=r=48000:cl=stereo:d={q['seconds']},") + f"aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{q['seconds']}[a{i}];"
+            g += (f"[{i}:a]{both(q)}" if q["audio"] else f"anullsrc=r=48000:cl=stereo:d={q['seconds']}") + f",apad,atrim=0:{q['seconds']}[a{i}];"
         ff(*sum((["-i", f] for f in F), []), "-filter_complex", g + "".join(f"[v{i}][a{i}]" for i in range(len(F))) + f"concat=n={len(F)}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", *X264, out)
     elif v == "frame":
         out = Path(f"{o.out}.png")
@@ -1176,12 +1231,50 @@ def video(o):
     elif v == "captions":
         captions(F[0], o.srt, out)
     elif v == "loop":
-        ff("-stream_loop", o.times - 1, "-i", F[0], *X264, out)
+        n = float(p["video"].get("duration") or p["seconds"])   # not -stream_loop: sound a little longer than the picture gave a doubled picture at each seam
+        each = "".join(f"[{i}:v]" + (f"[a{i}]" if p["audio"] else "") for i in range(o.times))
+        ff(*["-i", F[0]] * o.times, "-filter_complex", "".join(f"[{i}:a]apad,atrim=0:{n}[a{i}];" for i in range(o.times) if p["audio"]) + each + f"concat=n={o.times}:v=1:a={int(bool(p['audio']))}[v]" + ("[a]" if p["audio"] else ""),
+           "-map", "[v]", *(["-map", "[a]"] if p["audio"] else []), *X264, out)
     else:
         raise SystemExit(f"video has no verb {v}")
     return {"files": [out]}
 
 
+# ---- more verbs: pictures.py, sounds.py, clips.py
+MORE = {"image": "pictures", "audio": "sounds", "voice": "sounds", "sfx": "sounds", "song": "sounds", "video": "clips"}
+
+
+def elsewhere(a):
+    """The verb of another file, or None: each has VERBS = {(kind, verb): (function, "its options", "what it does", {option: keywords for argparse})}. The function gets o like the ones here and returns {"files": [...]}."""
+    if len(a) < 2 or a[0] not in MORE:
+        return None
+    import importlib
+    m = importlib.import_module(MORE[a[0]])   # late: they need this file
+    return m.VERBS.get((a[0], a[1]))
+
+
+def verbs(kind):
+    """What media.py can do with one kind of file: the lines above and those of the other file."""
+    import importlib
+    out, on = [], False
+    for l in __doc__.splitlines():
+        on = l.startswith(kind + " ") or on and l.startswith(" ")
+        out += [l] if on else []
+    m = importlib.import_module(MORE[kind])
+    return "\n".join(out + [f"{k:<6} {v} {use}     {what}" for (k, v), (_, use, what, _) in m.VERBS.items() if k == kind])
+
+
+def own(v, a):
+    """The options of a verb from another file: only those it names, so a wrong one is refused."""
+    p = argparse.ArgumentParser(prog=f"media.py {a[0]} {a[1]}", usage=f"media.py {a[0]} {a[1]} {v[1]}", add_help=False, allow_abbrev=False)
+    p.add_argument("kind"), p.add_argument("verb"), p.add_argument("files", nargs="*")
+    p.add_argument("--out"), p.add_argument("--wait", type=float, default=100.0)
+    for k, d in v[3].items():
+        p.add_argument(k, **d)
+    return p.parse_intermixed_args([str(x) for x in a])
+
+
+# ---- command line: checks and verbs
 def parser():
     p = argparse.ArgumentParser(add_help=False, usage=__doc__)
     p.add_argument("kind", choices=["image", "voice", "sfx", "song", "audio", "video"])
@@ -1198,6 +1291,8 @@ def parser():
     for n in ("--width", "--height", "--left", "--right", "--top", "--bottom", "--grow", "--seed"):
         p.add_argument(n, type=int, default=0)
     p.add_argument("--count", type=int, default=20)
+    p.add_argument("--reach", type=int, default=3)
+    p.add_argument("--limit", type=float, default=0.03)
     p.add_argument("--sure", type=float, default=0.5)
     p.add_argument("--guide-as", choices=["pose", "line", "ready"], default="pose")
     p.add_argument("--strength", type=float, default=0.6)   # at 1 the picture turns dark and patterned: seen with this fast model
@@ -1225,16 +1320,48 @@ def loose(a):
             for k in ("first", "last") if (f := getattr(o, k)) and str(Path(f).resolve()).lower() not in same]
 
 
+FILE = re.compile(r"\.(png|jpe?g|webp|tiff?|bmp|gif|heic|mp4|mov|mkv|webm|avi|wav|flac|mp3|ogg|m4a|srt|vtt|ass|cube|json|abc|midi?|ttf|otf)$", re.I)
+
+
+def strings(t):
+    """Every string in a JSON text, as the verb will read it: Python writes a Hindi name as \\u0905."""
+    def walk(d):
+        return [d] if isinstance(d, str) else [s for x in (d.values() if isinstance(d, dict) else d if isinstance(d, list) else ()) for s in walk(x)]
+    try:
+        return walk(json.loads(t.lstrip("\ufeff")))
+    except (ValueError, RecursionError):   # not JSON: the verb says so itself
+        return []
+
+
+def named(o):
+    """Every file an option names, also inside "file=b.png at=0,0" and "en=film.srt": to check that it is there, and that nothing is written over it."""
+    out = []
+    for k, v in vars(o).items():
+        if k == "do" and isinstance(v, str):   # a whole command for many files: its words, paths with blanks in quotes
+            out += [w for m in re.findall(r"""\"([^\"]*)\"|'([^']*)'|(\S+)""", re.sub(r"""--(?:text|title|words)[ =]+("[^"]*"|'[^']*'|\S+)""", "", v)) if FILE.search(w := "".join(m))]
+            continue
+        if k in ("out", "text", "files", "kind", "verb", "title", "name", "words", "what", "say_text", "tags", "style", "caption", "to"):
+            continue
+        for x in v if isinstance(v, (list, tuple)) else [v]:
+            if isinstance(x, str) and len(x) < 1000 and "\n" not in x:
+                p = re.split(r"(?:^|\s+)([\w.]{1,40})=", x)   # the part before the first key, then key, value, key, value
+                out += [x] if Path(x).is_file() else [w for n, w in zip(["", *p[1::2]], p[::2]) if n not in ("text", "name") and FILE.search(w)]
+    return out
+
+
 def ready(a, coming=()):
     """What would waste GPU time in this command: found before it waits or runs."""
     try:
-        o = parser().parse_intermixed_args([str(x) for x in a])
+        x = elsewhere([str(x) for x in a])
+        o = own(x, a) if x else parser().parse_intermixed_args([str(x) for x in a])
     except SystemExit:
         return ["wrong arguments: media.py without arguments prints the help"]
+    if x:
+        return [f"no such file: {f}" for f in [*o.files, *named(o)] if not Path(f).is_file() and str(Path(f).resolve().with_suffix("")).lower() not in coming]
     if o.guide and (o.kind, o.verb) != ("video", "make"):
         return ["--guide belongs to video make"]
     if o.kind not in ("image", "video") or o.verb not in ("make", "edit", "extend"):
-        return []
+        return [f"no such file: {f}" for f in [*o.files, *named(o)] if not Path(f).is_file() and str(Path(f).resolve().with_suffix("")).lower() not in coming]
     if o.kind == "video" and o.verb != "make":
         lost = (o.text or "").startswith("@") and not Path(o.text[1:]).is_file()
         t = "" if lost else Path(o.text[1:]).read_text("utf-8") if (o.text or "").startswith("@") else o.text or ""
@@ -1273,12 +1400,89 @@ def ready(a, coming=()):
     return bad
 
 
+def guarded(do, src, to):
+    """Sources whose names begin like --out could be hit by a side file (a-in.png beside --out a): kept apart, compared, put back. And a broken file is a plain word, not a traceback."""
+    from PIL import Image
+    near = [f for f in dict.fromkeys(src) if f.is_file() and f.parent == to.parent and f.name.lower().startswith(to.name.lower())]
+    with tempfile.TemporaryDirectory(prefix="keep-", ignore_cleanup_errors=True) as d:
+        kept = [(f, Path(shutil.copy2(f, Path(d) / f"{i}{f.suffix}")), f.stat()) for i, f in enumerate(near)]
+        try:
+            r = do()
+        except (EngineError, SystemExit, KeyboardInterrupt):
+            raise
+        except (OSError, ValueError, SyntaxError, IndexError, struct.error, Image.DecompressionBombError) as e:
+            import traceback
+            at = traceback.extract_tb(e.__traceback__)[-1]
+            raise EngineError(f"a file that cannot be worked on, or an answer nobody expected: {type(e).__name__}: {str(e)[:200]} ({Path(at.filename).name}:{at.lineno})") from None
+        finally:
+            hurt = [f for f, k, s in kept if not f.is_file() or (f.stat().st_size, f.stat().st_mtime_ns) != (s.st_size, s.st_mtime_ns)]
+            for f, k, _ in kept:
+                if f in hurt:
+                    shutil.copy2(k, f)
+        if hurt:
+            raise EngineError(f"--out {to.name} would write over the source {hurt[0].name}: it was put back as it was. Give another --out")
+    return r
+
+
+def other(do, o):
+    """Runs a verb of another file under the same rules: files exist, no source is written over, text from @file."""
+    given = [str(v) for k, v in vars(o).items() if k not in ("out", "files", "kind", "verb") and isinstance(v, str)]
+    if lost := [f for f in o.files if not Path(f).is_file()]:
+        raise EngineError(f"no such file: {lost[0]}")
+    for k, v in vars(o).items():
+        if isinstance(v, str) and v.startswith("@") and k in ("text", "words", "style"):
+            if not Path(v[1:]).is_file():
+                raise EngineError(f"no text file: {v[1:]}")
+            setattr(o, k, Path(v[1:]).read_text("utf-8"))
+    o.out = o.out or str(WORK / o.kind / f"{Path((o.files or [o.verb])[0]).stem}-{o.verb}-{time.strftime('%H%M%S')}")
+    to = Path(o.out).resolve()
+    to.parent.mkdir(parents=True, exist_ok=True)
+    src = [Path(f).resolve() for f in [*o.files, *named(o), *(g for g in given if len(g) < 260 and Path(g).is_file())]]
+    for f, t in [(f, f.read_text("utf-8", "replace")) for f in src if f.suffix.lower() == ".json" and f.is_file() and f.stat().st_size < 2e6] + [(Path("x").resolve(), t) for t in (getattr(o, "text", None),) if isinstance(t, str) and t.lstrip()[:1] in ("{", "[")]:   # a list of layers or tracks names sources too
+        src += [p for w in strings(t) if len(w) < 300 and "\n" not in w and FILE.search(w) for p in [(f.parent / w).resolve()] if p.is_file()]
+    if any(f.parent == to.parent and (f.name.lower() == to.name.lower() or f.stem.lower() == to.name.lower()) for f in src):
+        raise EngineError("--out would overwrite the source file")
+    r = guarded(lambda: do(o), src, to)
+    if r.get("job"):
+        engine.seal(r["job"], r["files"])
+    print(*r["files"], *r.get("say", []), sep="\n")
+    if "seconds" in r:
+        print(f"job {r['job']}: {r['seconds']} s, peak {r['peak_mb']} MB")
+    return int(r.get("exit", 0))   # a check says 1
+
+
+def upright(o, d):
+    """A phone stores a photo lying down with a mark "turn me". ComfyUI obeys the mark, its size does not tell: every crop went wrong. So the job gets a turned copy."""
+    from PIL import Image, ImageOps
+    def right(f):
+        if not f or Path(f).suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"):
+            return f
+        try:
+            with Image.open(f) as im:
+                if im.getexif().get(0x112, 1) in (0, 1):
+                    return f
+                t = Path(d) / f"{len(list(Path(d).iterdir()))}-{Path(f).stem}.png"
+                ImageOps.exif_transpose(im).save(t)
+                return str(t)
+        except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):   # not a picture, or a broken or giant one: the verb says so in its own words
+            return f
+    o.files = [right(f) for f in o.files]
+    for k in ("mask", "ref_mask", "first", "last", "ref"):
+        if isinstance(getattr(o, k, None), str):
+            setattr(o, k, right(getattr(o, k)))
+    if o.kind == "image" and isinstance(o.to, str):
+        o.to = right(o.to)
+
+
 def main(a):
     if len(a) < 2:
-        print(__doc__)
+        print(verbs(a[0]) if a and a[0] in MORE else __doc__)
         return 2
-    o = parser().parse_intermixed_args(a)
+    x = elsewhere(a)
+    o = own(x, a) if x else parser().parse_intermixed_args(a)
     engine.WAIT = o.wait
+    if x:
+        return other(x[0], o)
     if bad := ready(a):
         raise EngineError("; ".join(bad))
     o.end = float(o.to) if o.verb == "trim" and o.to else None
@@ -1295,11 +1499,13 @@ def main(a):
         raise SystemExit("which file?")
     o.out = o.out or str(WORK / o.kind / f"{Path((o.files or [o.verb])[0]).stem}-{o.verb}-{time.strftime('%H%M%S')}")
     Path(o.out).parent.mkdir(parents=True, exist_ok=True)
-    src = {str(Path(f).resolve()).lower() for f in [*o.files, *filter(None, [o.guide])]}
+    src = [Path(f).resolve() for f in [*o.files, *named(o), *(f for _, f in says(o))]]
     more = [".mix.wav", *(f"-{n}.flac" for n in ("karaoke", *STEMS))] if (o.kind, o.verb) == ("audio", "stems") else ["-guide.mp4", ".guide.mp4"] if o.guide else []
-    if any(str(Path(o.out + e).resolve()).lower() in src for e in ("", ".png", ".mp4", ".wav", ".flac", ".mp3", *more)):
+    if any(str(Path(o.out + e).resolve()).lower() in {str(f).lower() for f in src} for e in ("", ".png", ".mp4", ".wav", ".flac", ".mp3", *more)):
         raise EngineError("--out would overwrite the source file")
-    r = {"image": image, "voice": voice, "sfx": sfx, "song": song, "audio": audio, "video": video}[o.kind](o)
+    with tempfile.TemporaryDirectory(prefix="upright-", ignore_cleanup_errors=True) as d:
+        upright(o, d)
+        r = guarded(lambda: {"image": image, "voice": voice, "sfx": sfx, "song": song, "audio": audio, "video": video}[o.kind](o), src, Path(o.out).resolve())
     if r.get("job"):
         engine.seal(r["job"], r["files"])
     print(*r["files"], sep="\n")

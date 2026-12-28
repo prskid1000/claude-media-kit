@@ -32,6 +32,12 @@ see: writer/order, critic/script-coverage
 | Nobody presses "next" | closed button | cut on the question | episode-two-minutes |
 | Strong last page unread | no early big picture | move one forward | manga-chapter |
 | Reveal seen too soon | wrong side of the turn | move by a page | page-beats |
+| A joke that nobody laughs at | victim pitied, or everyone jokes | earnest people, we know more | comedy |
+| Tense scene leaves us cold | danger not shown, or solved by chance | tell it early, close a way out | suspense |
+| Side story feels like another film | touches nothing | one effect on the main line, or out | long-story |
+| Film of a book is a summary | all events kept | combine, keep what the end needs | adaptation |
+| Voice tells what we see | two columns say one thing | strike the voice | narration |
+| Dub sounds rushed | near translation | three versions against the clock | dub-lines |
 | Could be any people | no odd reaction | over or gap | character |
 | Feels generated | stock objects, tidy | stubborn particular | ai-tells |
 

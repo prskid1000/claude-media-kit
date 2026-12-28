@@ -27,7 +27,7 @@ Two kinds (Shogakukan): scenery tells place, hour and season; effect backgrounds
 
 ## Avoid
 - The same black or white nothing behind each figure of a scene.
-- Vanishing points close together: swollen corners. Stones, grass or waves lined up on the grid.
+- Vanishing points close together: swollen corners (`mangaka/shadow-mirror`). Stones, grass or waves lined up on the grid.
 - A long street stretched into depth: draw far parts tighter than you think.
 - Vanishing lines that do not fit the figure's eye height.
 - Shop signs, phone numbers, other people's photographs as a source.

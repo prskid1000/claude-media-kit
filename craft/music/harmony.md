@@ -6,7 +6,7 @@ steps: make, sound
 when: You choose the chords or the key of a song or cue, or a piece sounds like every other one.
 gist: Choose where home is and when the listener gets there; the chord loop follows from that, and from nothing else.
 words: chords, chord progression, key, major, minor, tonic, loop, cadence, modal, sad chords, heroic, nostalgia, modulation, bridge, harmony, ABC
-see: music/song-form, music/song-writing, music/themes, music/flow
+see: music/harmony-recipes, music/song-form, music/song-writing, music/themes, music/flow
 ---
 ## Why
 A chord row by itself says little. What the listener feels is distance from the home chord: at rest, on the way, or denied. Left alone the model takes C major and the commonest loop; both scores we have on disk are in C.
@@ -44,7 +44,7 @@ The third is the strongest tool for a song that must change something in a story
 ## Example
 She practises saying no. Verse in E minor over C, D, C, D: E is never played under her. Lead-in stops on D. Chorus "Not this Sunday": G major at last, on the word "not". Last line of the film: the C, D again, without G.
 ## With our tools
-- `media.py song score` gives the ABC: chords stand in quotes, `K:` is the key. Change them by hand, then `song make --abc`. Allowed chords: research/music.md 2A.
+- `media.py song score` gives the ABC: chords stand in quotes, `K:` is the key. Change them by hand, then `song make --abc`. Allowed chords, modes, ends of phrases, rows in real chord names: harmony-recipes.
 - Write the chord list and the bar where home arrives into the brief.
 ## Checks
 - Can you say in one sentence where home is heard first, and why there?

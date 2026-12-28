@@ -13,7 +13,9 @@ Had: agents/music.md (rules, tools), research/music.md (model, stages, checks, v
 | Flow | no | flow | level curves |
 | Anime stock and film scoring | no | anime-score | the book on gekiban is not open |
 | Openings | 90 s, 89 unverified | openings | an opening director's own words on cutting to music (page empty) |
-| Song writing | syllable rules | song-writing | open course on lyrics |
+| Song writing | syllable rules | song-writing, melody | open course on lyrics |
+| Chords by feeling, registers, kinds of scene | no | harmony-recipes, instrument-colours, scene-recipes | modern open book on film scoring |
+| Ragas and rhythm cycles in notes and syllables | no | raga-table, tala | a second, newer source on hours and moods |
 | Indian film songs | no | indian-film-songs | arranger's and score composer's practice; Bengali, Tamil, Malayalam |
 | Mix | start values | song-production | |
 | Being taken for real | no | tells | blind test with persons |

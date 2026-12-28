@@ -6,7 +6,7 @@ steps: storyboard, make, review
 when: You plan or judge a vertical scroll, its gaps, reveals and episode end.
 gist: In a scroll distance is time: one piece of information per stop, gaps set by feeling on a real phone, and a long approach before each big picture.
 words: webtoon, scroll, vertical, gap, spacing, episode, phone, swipe, reveal, long panel, tateyomi, infinite canvas, strip
-see: mangaka/talk, mangaka/action, mangaka/rhythm, mangaka/page-turn, mangaka/time-and-silence, mangaka/bubbles
+see: mangaka/talk, mangaka/action, mangaka/rhythm, mangaka/page-turn, mangaka/scroll-recipes, mangaka/bubbles
 ---
 ## Why
 There is no facing page and no turn: the reader sees one window, moved by the thumb. Nothing is seen "at once", so the page's tools (spread, turn, contrast side by side) are gone; falling, approach, gap and slow uncovering come in place. koma's editor told her: panels too small, too many for one scene. A cut-up page is therefore no webtoon.
@@ -14,7 +14,7 @@ There is no facing page and no turn: the reader sees one window, moved by the th
 ## Do
 - One information per panel, one panel per window; at most two and a bubble. If you want to stop and read, it is too dense (Atsushi).
 - Everyday talk is the exception: two or three small panels a window, narrow gaps, bubbles right and left in turn.
-- Serious scene: the opposite. Panels in the middle, even distances; a path that is too smooth makes it light.
+- Serious scene: the opposite. Panels in the middle, no smooth zigzag, and gaps that vary, wider as it hurts more: even ones go dull (Tatelab).
 - Gap: narrow for quick talk, none in a blow, as high as a panel or more for a breath. Guides give at 800 px width 200 px at least, 600 to 1000 px for a change of time or place. Atsushi uses no fixed value: he lays out, then scrolls on a phone. Start with numbers, end with the thumb.
 - Big moment: 1.5 to 2 screens high; a view that travels from sky to ground up to 3 screens (Atsushi). Before it a long gap or a cut-in face, because no spread announces it.
 - Use down: falls, stairs, rain, looks downward, a letter unrolling, a figure at the foot of a long wall.
@@ -27,11 +27,12 @@ There is no facing page and no turn: the reader sees one window, moved by the th
 - A close-up brakes the thumb: place it where the reader shall stay.
 
 ## Avoid
-- Equal gaps throughout (only fear uses them on purpose). Wide panels with tiny people. Side-by-side talk that needs left and right reading.
+- Equal gaps throughout (only fear uses long equal ones, with small panels). Wide panels with tiny people. Side-by-side talk that needs left and right reading.
 - Too many big panels: editors name them as the commonest correction (summary only).
 
 ## Decide
 - Length: one studio aims at about 80 panels an episode, neither far more nor fewer.
+- A scene of one kind (fear, grief, blows, slow motion, truth): `mangaka/scroll-recipes`.
 - Episode end: strongest question last, then gap, then black or white. The studio puts the hero's worst danger at the last free episode.
 - Crossing the line is easier here: a wide gap or a cutaway between resets the eye.
 

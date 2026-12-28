@@ -1,5 +1,5 @@
 """Pages with planted lettering faults. No GPU, needs Chrome or Edge. Run: python -X utf8 test_manga.py"""
-import json, os, shutil, subprocess, sys, tempfile, unittest, zipfile
+import io, json, math, os, shutil, subprocess, sys, tempfile, unittest, zipfile
 os.environ["MEDIA_PORT"] = "1"   # never the real ComfyUI
 from pathlib import Path
 from PIL import Image
@@ -34,6 +34,55 @@ class T(unittest.TestCase):
         r = subprocess.run([sys.executable, "-X", "utf8", str(self.k / "manga.py"), *a], capture_output=True, text=True, encoding="utf-8", env=self.env)
         self.assertEqual(r.returncode, code, r.stdout + r.stderr)
         return r.stdout
+
+    def noise(self, name, size=(1200, 800)):
+        im = Image.effect_noise(size, 60).convert("RGB"); im.paste((120, 120, 120), (0, 0, *size)); im.save(self.p / "panels" / name)
+
+    def test_panels_of_other_shapes(self):
+        """Outside its shape a panel is paper, inside it is the picture, up to the edge."""
+        self.noise("001-a-v1.png"); self.noise("001-b-v1.png"); self.noise("001-c-v1.png")
+        q = lambda i, s: {"id": i, "picture": "rain on a roof", "shape": s}
+        self.js("book.json", {"title": "t", "width": 1000, "height": 1400}); self.js("pages/001.json", {"rows": [{"panels": [q("a", "ellipse")]}, {"panels": [q("b", "cloud"), q("c", [[0, .3], [1, 0], [1, 1], [.2, 1]])]}]})
+        self.run_("page", "m", "001"); g = Image.open(self.p / "out/001.png").convert("L"); box = dict(json.loads((self.p / "out/001.place.json").read_text("utf-8"))["panels"])
+        at = lambda i, a, b: g.getpixel((round(box[i][0] + a * box[i][2]), round(box[i][1] + b * box[i][3])))
+        for i, outside in (("a", [(.06, .06), (.94, .06), (.94, .94)]), ("b", [(.04, .04), (.96, .96)]), ("c", [(.1, .1), (.03, .9)])):
+            self.assertTrue(all(at(i, *z) == 255 for z in outside), i); self.assertTrue(80 < at(i, .5, .5) < 160, i)
+        self.assertTrue(80 < at("a", .5, .03) < 160 and 80 < at("a", .97, .5) < 160 and 80 < at("c", .95, .1) < 160)   # the picture fills the shape
+        notch = [at("b", .5 + r * .5 * math.cos(o), .5 + r * .5 * math.sin(o)) > 200 for r in [.94] for o in (2 * math.pi * k / 360 for k in range(360))]
+        self.assertGreater(sum(a != b for a, b in zip(notch, notch[1:])), 12)   # bumps, not an ellipse
+        for bad in ("star", [[0, 0], [1, 1]], [[0, 0], [.1, 0], [.1, .1]], [[0, 0], [2, 0], [1, 1]]):
+            self.js("pages/001.json", {"rows": [{"panels": [q("a", bad)]}]}); self.assertIn("001: a: ", self.run_("lint", "m", code=1))
+
+    def test_bubbles_of_other_shapes(self):
+        """Each outline is another one, the words keep clear of it, the tail bends to the side that was asked."""
+        self.noise("001-a-v1.png"); self.js("book.json", {"title": "t"}); ink = {}; self.heads = {"character/y": self.heads["character/y"]}
+        def go(**k):
+            self.js("pages/001.json", {"rows": [{"panels": [{"id": "a", "picture": "two people talk", "heads": self.heads, "words": [{"who": "character/y", "text": "Can you hear me now, over there?", "at": [.6, .22], "size": 40, **k}]}]}]}); self.run_("page", "m", "001"); g = Image.open(self.p / "out/001.png").convert("L"); x0, y0, x1, y1 = json.loads((self.p / "out/001.place.json").read_text("utf-8"))["words"][0]
+            cx, cy, a, b = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2; out = []
+            for d in range(270, 450, 2):   # the right half: no tail there. Seen from outside, the first black point
+                c, s = math.cos(math.radians(d)), math.sin(math.radians(d)); out.append(next(r for r in (1.6 - i / 200 for i in range(300)) if g.getpixel((round(cx + a * r * c), round(cy + b * r * s))) < 60))
+            low = [x for x in range(int(cx - 2.6 * a), int(cx + a)) if g.getpixel((x, min(int(y1 + 30), g.height - 1))) > 235]; return out, (sum(low) / len(low) if low else 0), g.crop([int(v) for v in (x0, y0, x1, y1)])
+        for s in (None, "jagged", "wavy", "double", "square"): ink[s] = go(**({"shape": s} if s else {}))
+        turns = lambda r: sum((b - a) * (c - b) < 0 and abs(b - a) + abs(c - b) > .02 for a, b, c in zip(r, r[1:], r[2:]))
+        self.assertLess(max(ink[None][0]) - min(ink[None][0]), .06); self.assertGreater(turns(ink["jagged"][0]), 8); self.assertGreater(max(ink["wavy"][0]) - min(ink["wavy"][0]), .05); self.assertLess(turns(ink["wavy"][0]), turns(ink["jagged"][0]))
+        self.assertGreater(max(ink["square"][0]), 1.35)   # the corner of a box lies 1.41 away
+        line = lambda im: sum(im.getpixel((im.width // 2, y)) < 60 for y in range(im.height // 6)); self.assertGreater(line(ink["double"][2]), line(ink[None][2]) + 1)   # a second line inside the first
+        left, right = go(tail={"bend": .5})[1], go(tail={"bend": -.5})[1]; self.assertGreater(abs(left - right), 30)
+        for k in ({"shape": "star"}, {"shape": "wavy", "kind": "thought"}, {"tail": {"bend": 3}}, {"tail": 1}): self.page([{"who": "character/y", "text": "x", **k}]); self.assertRegex(self.run_("lint", "m", code=1), "shape of a bubble|tail is")
+
+    def test_a_picture_over_two_pages(self):
+        """One drawing at double width, cut in the middle; nothing important in the fold."""
+        one = {"rows": [{"panels": [{"id": "a", "picture": "rain", "art": "panels/001-a-v1.png"}]}]}; im = Image.new("RGB", (3000, 2000), (200, 200, 200)); im.paste((60, 60, 60), (0, 0, 1500, 2000)); im.save(self.p / "panels" / "002-a-v1.png")
+        big = lambda **k: self.js("pages/002.json", {"spread": True, "rows": [{"panels": [{"id": "a", "picture": "the sea", "art": "panels/002-a-v1.png", **k}]}]}); self.js("pages/001.json", one); big(); self.js("pages/003.json", one); (self.p / "script.md").write_text("Look!", "utf-8")
+        for way, first in (("ltr", 60), ("rtl", 200)):
+            self.js("book.json", {"title": "t", "direction": way, "numbers": True, "width": 800, "height": 1130}); self.run_("page", "m"); self.run_("book", "m"); w = Image.open(self.p / "out/002.png"); w.load(); self.assertEqual(w.size, (1600, 1130))
+            with zipfile.ZipFile(self.p / "out/m.cbz") as z:
+                n = [x for x in z.namelist() if x.endswith(".png")]; self.assertEqual(len(n), 4); half = [Image.open(io.BytesIO(z.read(x))).convert("L") for x in n[1:3]]; self.assertEqual([x.size for x in half], [(800, 1130)] * 2)
+            self.assertLess(abs(half[0].getpixel((400, 500)) - first), 25); self.assertGreater(abs(half[1].getpixel((400, 500)) - first), 80)
+            self.assertEqual([json.loads((self.p / f"out/{x}.place.json").read_text("utf-8"))["number"] for x in ("001", "002", "003")], [1, 2, 4])
+        say = {"text": "Look!", "kind": "narration", "at": [.5, .1]}; big(words=[say]); self.assertIn("lies in the fold", self.run_("page", "m", "002", code=1)); big(words=[{**say, "at": [.2, .1]}]); self.run_("page", "m", "002")
+        big(words=[{k: v for k, v in say.items() if k != "at"}]); self.run_("page", "m", "002")   # the free place that is searched avoids the fold too
+        big(heads={"character/x": [.45, .3, .55, .6]}); self.assertIn("the fold goes through the head", self.run_("page", "m", "002", code=1)); big(); self.assertIn("pages OK", self.run_("lint", "m")); (self.p / "pages/001.json").unlink(); self.assertIn("one leaf", self.run_("lint", "m", code=1))
 
     def test_every_layout_is_a_good_page(self):
         sys.path.insert(0, str(KIT)); import manga; self.assertIn("talk-5", self.run_("plan")); script = self.p / "script.md"; script.write_text("x", "utf-8")
@@ -77,7 +126,7 @@ class T(unittest.TestCase):
         sys.path.insert(0, str(KIT)); import manga; from unittest import mock; n = []
         def hang(*a, **k): n.append(1); raise subprocess.TimeoutExpired("x", 1)
         with mock.patch.object(manga.subprocess, "run", hang): self.assertRaises(manga.No, manga.chrome, "--version")
-        self.assertEqual(len(n), 2)
+        self.assertEqual(len(n), 3)
 
     def test_heads_are_found_and_go_old(self):
         sys.path.insert(0, str(KIT)); import film, manga, media; from PIL import ImageDraw; from unittest import mock
@@ -94,6 +143,15 @@ class T(unittest.TestCase):
         self.assertNotIn("another drawing", self.run_("page", "m", "001", code=0)); Image.new("RGB", (1200, 800)).save(self.p / "panels" / "001-a-v2.png"); self.assertIn("another drawing", self.run_("page", "m", "001", code=1))
         with mock.patch.object(film, "home", lambda p: self.p), mock.patch.object(media, "image", image):
             manga.heads("m", "001", "a", ["x", "y"]); self.assertEqual(q()["heads_art"], "panels/001-a-v2.png"); spots.clear(); self.assertEqual(manga.heads("m", "001", "a", ["x", "y"], True)[1], 1); page({**two, "faces": False}); self.assertEqual(manga.heads("m", "001")[1], 0)
+
+    def test_a_tall_panel_beside_a_stack(self):
+        sys.path.insert(0, str(KIT)); import manga; P = lambda i, **k: {"id": i, "picture": "rain", **k}
+        for way in ("ltr", "rtl"):
+            b = {"format": "page", "height": 2263, "width": 1600, "direction": way}; s = manga.shapes(b, {"rows": [{"h": 2, "panels": [P("a"), P("b", h=1), P("c", under=True, h=2), P("d", w=2)]}, {"panels": [P("e")]}]}); x = {q["id"]: v for q, v, _ in s}
+            self.assertEqual([q["id"] for q, *_ in s], list("abcde")); self.assertEqual(x["b"][0], x["c"][0]); self.assertEqual(x["b"][2], x["c"][2]); self.assertAlmostEqual(x["c"][3], 2 * x["b"][3], delta=2); self.assertAlmostEqual(x["c"][1] - x["b"][1] - x["b"][3], manga.ROW_GAP, delta=2)
+            self.assertAlmostEqual(x["c"][1] + x["c"][3], x["a"][1] + x["a"][3], delta=2); self.assertAlmostEqual(x["b"][1], x["a"][1], delta=1); self.assertEqual(x["a"][0] < x["b"][0], way == "ltr"); self.assertAlmostEqual(x["d"][2], 2 * x["a"][2], delta=2)
+        self.assertRaises(manga.No, manga.shapes, b, {"rows": [{"panels": [P("a", under=True)]}]}); self.assertRaises(manga.No, manga.shapes, b, {"rows": [{"panels": [P("a"), P("b", under=True, h=0)]}]})
+        self.run_("plan", "m", "009", "tall"); ps = json.loads((self.p / "pages/009.json").read_text("utf-8"))["rows"][0]["panels"]; self.assertEqual([(q.get("w"), q.get("h"), q.get("under")) for q in ps], [(2, None, None), (3, 1, None), (None, 1.2, True)]); self.assertIn("3(1 over 1.2)", self.run_("plan"))
 
     def test_shapes_that_cannot_be(self):
         row = lambda **k: self.js("pages/001.json", {"rows": [{"panels": [{"id": "a", "w": 1, "picture": "rain"}, {"id": "b", "w": k.pop("b", 1), "picture": "rain"}], **k}, {"panels": [{"id": "c", "picture": "a cup"}]}]})

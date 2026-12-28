@@ -6,7 +6,7 @@ steps: story, script
 when: you know what a scene must achieve but have no situation for it, or people only sit and talk
 gist: Break a ritual, make two people bargain over one object, let the place fight them, or bring in a third person; the talk then has something to do.
 words: scene idea, ritual, routine, object, prop, bargain, setting, place, stranger, sitting and talking, static, stuck
-see: writer/scene-turn, writer/subtext, writer/flow, designer/props-and-papers
+see: writer/scene-turn, writer/subtext, writer/flow, writer/comedy, writer/suspense, designer/props-and-papers
 ---
 ## Why
 A want alone gives an argument. A situation gives hands, eyes and camera something to follow, and it shows feelings that nobody states.
@@ -27,13 +27,20 @@ A want alone gives an argument. A situation gives hands, eyes and camera somethi
 
 **The silent act.** One person, one deed that reveals them, each move causing the next, no word.
 
+**The dangerous thing.** Something harmless in itself (a letter, a tiffin box, a pair of glasses) that would ruin one of them if opened, found or handed on. It lies in sight all the time.
+
+**The other day.** Everything as always, except one thing. Ask: why does the story begin today and not yesterday?
+
+**Place, chosen.** Active (a kitchen at noon, a queue): it interrupts. Still (a waiting room): silence weighs. Loaded (where it happened): nobody mentions it. Poverty, loneliness and pride are seen in the things, before anyone speaks: one cup, a half-read book, a dripping tap.
+
 ## Avoid
 - An object with a meaning only the writer knows: show first what it is worth to somebody.
-- All five in one scene. One leads, one may help.
+- All of them in one scene. One leads, one may help.
 
 ## Decide
 - Reel: broken ritual or silent act; both read without sound.
 - Long talk with facts: bargained object.
+- Funny wanted: `writer/comedy`. Fear wanted: `writer/suspense`.
 - Our clips: two or three people, one object, one place; the third person may be only a voice.
 
 ## Example
@@ -46,4 +53,5 @@ Every Friday four brothers play cards; the eldest deals. Tonight the youngest ha
 - With the sound off, do we see who wants what?
 
 ## Sources
-- Laura Harrington, Playwriting I, MIT OpenCourseWare 21M.604, https://ocw.mit.edu/courses/21m-604-playwriting-i-spring-2005/, assignments and handouts weeks 2 to 6: disrupted ritual with its questions, objects, setting, third character, silent action (read)
+- Laura Harrington, Playwriting I, MIT OpenCourseWare 21M.604, https://ocw.mit.edu/courses/21m-604-playwriting-i-spring-2005/, assignments and handouts weeks 2 to 6: disrupted ritual with its questions, objects, setting, third character, silent action, dangerous object, kinds of setting (read)
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 13: the place as a character (read)

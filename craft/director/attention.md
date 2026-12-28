@@ -6,7 +6,7 @@ steps: storyboard, make, review
 when: One view holds several people or things, or the viewer may look at the wrong place
 gist: In every moment one place in the picture wins the eye; hand it on with a turn, a step or a look before you reach for a cut.
 words: attention, focus, eye, where to look, depth, foreground, background, block and reveal, doorway, long take, composition, one shot
-see: director/blocking, director/groups, director/lens, director/tempo, editor/cut-point
+see: director/staging-recipes, director/blocking, director/groups, director/lens, director/tempo, editor/cut-point
 ---
 ## Why
 Film makers before 1920 held scenes for minutes in one fixed view and still told the viewer where to look in each second. A camera that stands while people talk needs this craft, or the view goes dead.
@@ -17,7 +17,9 @@ Film makers before 1920 held scenes for minutes in one fixed view and still told
 - COVER AND REVEAL: a body hides a door, a face, a letter until it matters; half a step shows it. Use a door, window or mirror as a frame inside the frame.
 - Prepare the far place early: show the door or telephone once before it counts, so a small soft shape is enough later.
 - Coming toward us makes a person more important, going away ends the part.
-- Give time: with two centres of interest the viewer needs a second or more to find both.
+- Give time: two centres of interest need a second or more to be found [ours].
+- Places of a picture, strong to weak: front middle, middle, front sides, back middle, back corners. Facing, height or movement beats place: a small still person in the exact back centre can win.
+- A sharp near thing loses to a moving soft far one.
 ## Avoid
 - People in a flat row like washing on a line, unless stiffness is the point.
 - Movement behind a talking face: it steals the line.

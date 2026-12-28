@@ -14,7 +14,7 @@ Two working directors describe the same shape: 60 to 90 parts of about 90 s to 2
 - Write the whole as one long story with ups and downs; then look for breaks, and strengthen those by a line or a look on set.
 - Break inside a scene: the sentence falls, the answer comes in the next part. No need to finish.
 - Start the next part on the reaction, not with a repeat.
-- Feeds show parts to strangers: on TikTok only about one view in ten came from a followed account. So each part must be clear alone within seconds: who wants what from whom, by act and picture, not by recap.
+- Feeds show parts to strangers: on TikTok only about one view in ten came from a followed account, and strangers' clips were even finished a little more often. So each part must be clear alone within seconds: who wants what from whom, by act and picture, not by recap.
 - Keep what returns the same in all parts: people, frame, title design, kind of opening, day of release. Plan only as many as can be kept up.
 - One change of power for each part: who is on top now?
 - Think of the wish that pulls through the whole; pay part of it every few parts.

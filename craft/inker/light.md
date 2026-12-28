@@ -14,12 +14,15 @@ Martin calls it the first act of inking a panel: every later choice of width fol
 ## Do
 - Write into the scene sheet: source, side, height, hard or soft, second light if any.
 - Light from above: thick or dark under upper lid, nose, upper lip, lower lip, jaw; the jaw heaviest.
+- Three-quarter face, same light: forehead thin, eye socket heavy, cheekbone thin above and heavy below, jaw extra heavy; the line under the lip never beats the one under the nose (Martin).
+- By street light turn the house too: heavy lines on the upper edges of ledges, shade in the upper wall.
 - From below: reverse all of it, less black in the nostrils: menace, fire, screen.
 - From behind: face in shade, rim of white: secrecy, farewell, entrance.
 - From the side: half the face, inner conflict.
 - Night in town: light comes from below, roofs black; windows lit in rows across, not in columns.
 - Simple shadow shapes: one edge, no fringe. Test: squint. Lines inside lie the way the light falls, open enough to see the wall through them (Maginnis).
 - Soft light from all sides throws no black shadow (Harper): grey day, pale shade.
+- Room: corners a little darker than the walls (Okazaki). Planes only a step apart still need two values (Shooter).
 - Second light only for highlights; line weight follows the first.
 - Shadow on the ground under each standing thing; reflection under things on a wet floor.
 
@@ -53,4 +56,4 @@ MISSING: a light field in book.json per scene.
 - Tatelab, light tells time and season (JA), https://tatelab.sorajima.jp/textbook/AdxNSail: hours, direction, warmth. read
 - Okazaki Tsuku, making art look less amateur (JA), https://note.com/okanote/n/nf6b85ebf50df: one source, dark corners of rooms. read
 - Maginnis, Pen Drawing (1903), https://www.gutenberg.org/ebooks/17502, chapter VI: direction of light decides the values, open shadows. read
-- Harper, Drawing for Modern Methods of Reproduction (1894), https://www.gutenberg.org/ebooks/60972, The making of a pen-drawing: diffuse light. read
+- Harper, Drawing for Modern Methods of Reproduction (1894), https://www.gutenberg.org/ebooks/60972, Styles and manner: a wall in strong diffuse light casts no great black shadow. read

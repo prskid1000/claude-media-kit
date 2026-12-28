@@ -18,6 +18,7 @@ Feeling is a by-product of trying to get something. Asked for "angrier", an acto
 - Give each person 3 to 5 tactics for the scene and a secret the others do not know.
 - Say WHAT must happen, leave open HOW, first; show the exact way only when it fails.
 - An arc within the scene: write size 1 to 5 per beat; the peak once.
+- First and last picture of a person in the film: set them side by side; the difference is the arc.
 - Vary the attempt: ask, joke, threaten, give up. Same want, new tactic.
 ## Avoid
 - Adjectives (sad, intense, emotional), "cinematic acting", tears as proof.
@@ -37,7 +38,7 @@ Not: "She is devastated." But: "She folds the shirt to finish before he returns;
 - `action`: verb in visible form, task, the moment it changes ("on the word 'home' the hands stop").
 - Voice first: a flat line gives a flat face. Use `say` for a sigh or laugh where it belongs.
 - Question for the critic: "does she try to hide it?" not "is she sad?".
-MISSING: performance takes compared side by side in the scene; a clip can only be picked alone.
+- Compare two takes IN the scene: copy edit.json to a second name, change the one clip to the other file from `takes/`, `film.py cut <project> <name>`; watch both.
 ## Checks
 - Is each person's want in this shot a verb aimed at someone?
 - Is the emotion word absent from the action text?

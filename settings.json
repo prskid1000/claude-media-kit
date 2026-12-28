@@ -35,7 +35,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Write|Edit|NotebookEdit|Read",
+        "matcher": "Bash|PowerShell|Write|Edit|NotebookEdit|Read|Grep",
         "hooks": [
           {
             "type": "command",
@@ -73,6 +73,17 @@
           {
             "type": "command",
             "command": "python -X utf8 D:/Media/.claude/kitlib/studio.py hook failed",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -X utf8 D:/Media/.claude/kitlib/studio.py hook agent-end",
             "timeout": 10
           }
         ]

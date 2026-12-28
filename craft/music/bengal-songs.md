@@ -6,7 +6,7 @@ steps: script, make, sound
 when: The story is set in Bengal and somebody sings, or a Bengali folk colour is wanted.
 gist: Choose the song by work, place, season and singer; many Bengali folk songs have no band at all, and a band makes them false.
 words: Bengali song, baul, bhatiali, bhawaia, kirtan, Rabindrasangeet, Tagore, folk, boat song, Tusu, jhumur, khol, dotara, ektara, Kolkata, village
-see: music/raga-and-tala, music/indian-film-songs, sound/indian-sound, rights/music
+see: music/tala, music/raga-and-tala, music/indian-film-songs, sound/indian-sound, rights/music
 ---
 ## Why
 "Bengali folk" is not one style. Each kind belongs to a task and a region. Chakravarty wrote in 1954 that studio accompaniment takes away what the open-air songs are. The wrong kind is heard at once in Bengal and by the owner.
@@ -22,8 +22,15 @@ see: music/raga-and-tala, music/indian-film-songs, sound/indian-sound, rights/mu
 | Jhumur | dry west, near the hills | quick, madal drum |
 | Tusu | west, last day of the month Poush | women's festival songs |
 | Wedding songs, twelve-month songs | women at home | voices only, or little |
-| Roof-beating song | building workers | work beat, a fiddle leads |
+| Roof-beating song | building workers | work beat, one man leads with a fiddler beside him, the row answers |
+| Gambhira | Malda, end of the year | jokes on the year's events, god as an old farmer |
+| Ulta Baul | parody | baul tune, comic words |
+| Kabi, Tarja | two poets on a stage | verse contest made on the spot, dhol, cymbals |
+| Painted scroll song | wandering singer with a cloth of pictures | sung story, he points picture by picture |
+| Watchman's song | platform in the field at night | one voice against wild animals and boredom |
+- Instruments: khol, dhol, madal, small cymbals; esraj and sarinda bowed; ektara, one string.
 - East or west, river or dry land, month and hour decide before taste does.
+- Story in twelve short songs, a month each (baromashi), is a ready form for a montage; ballads repeat one tune, and each line begins with the last words of the line before.
 - One singer without a band is also what our tools and our pictures do best: sung off screen, or seen far away.
 ### Songs of Tagore
 - Our reading gave little: he made new melodies from Bengali folk song, and wanted music to give the state of the soul rather than copy nature's noises.

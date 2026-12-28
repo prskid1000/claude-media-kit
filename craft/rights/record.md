@@ -12,7 +12,7 @@ Not legal advice. State: 28 December 2026.
 ## Why
 The US office (January 2025) is plain: a prompt, however long and often rewritten, gives an idea, not the expression; choosing one result from many is no authorship; the number of tries does not count. What counts is what a person made and what can be seen in the result.
 ## Do
-1. Put a human work in: own sketch, blocking, page layout or photo. If its lines are still visible in the result, that part can be ours. A photo that only received another style was refused.
+1. Put a human work in: own sketch, blocking, page layout or photo. If its lines are still visible in the result, that part can be ours: a drawn mask with roses, made real-looking by a tool, was registered for the drawn part (2023). A photo that only received another style was refused, since the photo could no longer be clearly seen in it.
 2. Make the human part big where it lasts: script, dialogue, staging, lettering, cut, colour, the choice AND order of many pictures and words. A comic made of AI pictures was protected as text plus arrangement; two or three things side by side are usually too little.
 3. Change results by hand where it matters, and keep before and after.
 4. Save with date: notes, script versions with who wrote what, sketches, input pictures, masks, cut versions.
@@ -31,8 +31,8 @@ The US office (January 2025) is plain: a prompt, however long and often rewritte
 | India | film and recording: author is the producer, who takes the initiative and responsibility (s. 2(d)(v), 2(uu)); computer-made text, tune, picture: who causes it to be made (s. 2(d)(vi)). Whether this fits AI is not settled |
 | Japan | an instruction that stays an idea gives nothing; content of the instructions, tries, choice and later changes are weighed together; mere effort does not count; parts changed by hand creatively are normally protected |
 | China | one court (Beijing 2023) protected a picture after more than 150 prompts |
-| Korea | only what people changed or arranged |
-Registration in India is not needed for protection, but the register counts as first proof (s. 48).
+| Korea | only what people changed or arranged; an AI-made film was reported registered in December 2023 for its human editing |
+Registration in India is not needed for protection, but the register counts as first proof (s. 48), and it gives a date from outside. One application a work: applicant, title, language, author, published or not, owners, consent papers; for an unpublished script a copy comes back stamped. Fee and form: look at copyright.gov.in on the day; it is the owner's step.
 ## With our tools
 Every take is kept; `care.py old` keeps earlier states; job log keeps prompts and inputs.
 MISSING: one file per production with the human part: who wrote, drew, changed, arranged, with file and date.
@@ -45,4 +45,5 @@ MISSING: one file per production with the human part: who wrote, drew, changed, 
 - [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 2, 17, 48 (read)
 - [Bunka-cho, Copyright Text Reiwa 8 (2026)](https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf), ch. 13, page on AI (read, Japanese)
 - [Duke, Intellectual Property, 2026 supplement](https://law.duke.edu/centers/cspd/2026supplement.pdf): Thaler, Allen (read)
-- [IPWatchdog, AI and copyright in 2026](https://ipwatchdog.com/2026/12/23/ai-and-copyright-in-2026-what-we-learned-and-whats-ahead/): logs as evidence (read)
+- [IPWatchdog, AI and copyright in 2026](https://ipwatchdog.com/2026/12/23/ai-and-copyright-in-2026-what-we-learned-and-whats-ahead/): logs as evidence (read by the first student; the page was closed to us in the second reading)
+- [A Hand Book of Copyright Law, Copyright Office India](https://copyright.gov.in/Documents/handbook.html): registration (read; fees there are old)

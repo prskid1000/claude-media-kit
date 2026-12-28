@@ -6,7 +6,7 @@ steps: design, edit, release
 when: You make the main title, credits, chapter or end titles.
 gist: The title is the first scene of the story, not a label: one idea, words big enough, starting and ending with something that happens.
 words: title sequence, opening, credits, main title, title card, typography, opening titles, end credits, chapter, lower third, fade in text
-see: designer/ideas, designer/type-choice, designer/indian-scripts, designer/type-readability, designer/logo, designer/flow, designer/order, animator/time-sheet
+see: designer/credits, designer/ideas, designer/type-choice, designer/period-type, designer/indian-scripts, designer/type-readability, designer/logo, designer/flow, designer/order, animator/time-sheet
 ---
 ## Do
 - Ask what the viewer must feel or know in advance. One symbol, one act, one place may say it. A title can also tell the time before the story.
@@ -16,6 +16,7 @@ see: designer/ideas, designer/type-choice, designer/indian-scripts, designer/typ
 - Tie the start to a sound or an act; do not start all on the beat.
 - Length as much as the idea carries. Read each name aloud slowly once: that is the least time. [ours]
 - Colour sparingly; one strong one for one moment.
+- Give perfect letters the picture's softness, grain and light, or they float on it. Large words tighter, small ones wider (not Hindi, Bengali).
 - Order and size of credits follow agreements: ask the producer for the list, copy it, let another read it.
 - End titles: same family of letters, calm, room for the music's end.
 ## Avoid
@@ -31,7 +32,7 @@ see: designer/ideas, designer/type-choice, designer/indian-scripts, designer/typ
 ## Example
 Story of a lift operator. Black, noise of a cable. A line of light opens from below: the gap of the lift door. In each floor gap we see one second of a life, and a name painted on the floor's edge. At floor seven no light. The title stands there. It lasts 24 seconds, and we already know the job, the house and that something is missing on seven.
 ## With our tools
-`titles` in edit.json, `words.py try` for one; letters behind a person: mask of the person as `overlays` or `layers`. Put sound first.
+`titles` in edit.json: `kind` title (middle), top, lower, credits; `at`, `to` in film seconds; `how` fade or none, credits also roll; `small` for a second line; `color`, `scale`, `font`. `words.py try 1344x768 title "..."` shows size and place on plain ground. Own drawn letters: PNG in `overlays` with `box`. Name lists and times: card credits.  letters behind a person: mask of the person as `overlays` or `layers`. Put sound first.
 MISSING: words fixed to a place in a moving shot; words passing behind a person without hand made masks.
 ## Checks
 - Say the idea in one sentence without "beautiful".

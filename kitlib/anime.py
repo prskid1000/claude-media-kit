@@ -3,6 +3,7 @@ Usage: python -X utf8 anime.py talk <face> --open <mouth open> [--half <half ope
        python -X utf8 anime.py blink <face> --blink <eyes closed> --seconds N [--out F]            someone who listens
        python -X utf8 anime.py cycle <A> <B> ... [--hold 3] --seconds N [--back] [--out F]         pictures in a loop, each for so many frames: a walk, a flame, hair in the wind. --back: there and back again
 Make the other mouths from the face itself: media.py image mask F --what mouth --grow 12 (a mouth that is one thin line: --size WxH --at x,y, the nose stays outside), then image inpaint F --mask M --text "the same mouth, wide open". Everything beside the mask stays the same to the pixel; a skin tone that came back a little different is put right here; and this script refuses pictures that differ elsewhere.
+Files: writes <out>.mp4 with <out>.txt (how it was made).
 Exit codes: 0 ok, 1 refused, 2 usage."""
 import random, sys, tempfile, time
 from pathlib import Path

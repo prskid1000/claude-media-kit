@@ -29,6 +29,21 @@ More cuts and a shaking camera do not make force. Hong Kong's action film makers
 - Chase: same speed and direction until something stops it. Straight toward the lens looks slow, across the picture fast.
 ## Example
 Bus stop, a thief. 1 his hand stops above the bag (rest). 2 the pull, across the picture, 0.4 s. 3 she is turned round by the strap, 0.8 s. 4 the strap holds; both stand still, looking (rest). 5 he runs, out right. 6 her hand, red from the strap; she has not let go.
+## Flow
+A worked clash, about 4 s:
+| # | View | s |
+|---|---|---|
+| 1 | A's eyes find B; still | 0.8 |
+| 2 | A's foot pushes off, to the right | 0.4 |
+| 3 | B's foot pushes off, to the left, same size | 0.4 |
+| 4 | both in the air, wide: the only map | 0.3 |
+| 5 | A's hit, no contact seen; sound | 0.2 |
+| 6 | B thrown back into the shelf | 0.5 |
+| 7 | B on the floor, jars still rolling | 0.6 |
+| 8 | A stands, one small gesture; silence | 1.0 |
+The loser's fall gets two views, the winner's landing none (view order after a film scene; seconds are ours).
+Many views in short time stay clear when: one person has a colour of their own, key things are alone in a close view, no more room is shown than needed, and each step ends in a rest. The first full view of the result may be the joke or the shock.
+Cheap set piece: small place, one rule (whoever makes a noise is lost), dark, a few things on a table; form instead of size.
 ## With our tools
 - Order 4 s for a part and cut 0.3 to 1 s out of it. `cuts` inside a take need at least 1 s each, so fast parts are separate takes, joined in edit.json.
 - Exact movement: `media.py video make --guide`. Impact, breath and cloth near and dry; silence between [ours].
@@ -37,6 +52,6 @@ Bus stop, a thief. 1 his hand stops above the bag (rest). 2 the pull, across the
 - Is there a rest around each blow? Is the effect longer than the blow?
 - Did the fight change something in the story?
 ## Sources
-- [Bordwell, Planet Hong Kong, 2nd ed. (2011)](https://www.davidbordwell.net/books/planethongkong.php): ch. 8 Motion Emotion: pause and burst with measured rests, views made for one movement, building from parts, feeling of a fight, result shown (read)
+- [Bordwell, Planet Hong Kong, 2nd ed. (2011)](https://www.davidbordwell.net/books/planethongkong.php): ch. 8 Motion Emotion: pause and burst with measured rests, views made for one movement, building from parts, feeling of a fight, result shown, the mid-air clash; essay on a crime director: small set pieces (read)
 - [US Army SS0550, Filming Controlled Action (1988)](https://archive.org/details/ss-0550-filming-controlled-action-edition-8): both lessons: direction, exits and entries, speed across and toward the lens (read)
 - [Milne, Motion Picture Directing (1922)](https://archive.org/details/motionpicturedir00miln): ch. 13: a chase must keep one speed (read)

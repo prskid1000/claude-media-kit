@@ -1,0 +1,8 @@
+{
+ "name": "calm",
+ "purpose": "Stops the crawling of still backgrounds in a clip: what does not move is averaged over neighbouring frames, what moves stays as it is",
+ "why_own": "Looked at on 28 Dec 2026 in ComfyUI 0.48 and our plugins: Video Deflicker evens brightness only, no node averages over time where nothing moves",
+ "nodes": ["KitCalm"],
+ "needs": [],
+ "origin": "own"
+}

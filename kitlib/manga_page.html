@@ -7,19 +7,20 @@
 svg{position:absolute;left:0;top:0}
 .t{position:absolute;text-align:center;line-height:1.28;color:#111;font-weight:600;font-family:@FONT@,'Nirmala UI','Comic Sans MS',sans-serif;text-wrap:balance}
 .sfx,.title{font-weight:900;line-height:1.05;white-space:nowrap;-webkit-text-stroke:10px #fff;paint-order:stroke fill}
-.light{color:#fff;-webkit-text-stroke-color:#111}.narration.dark{color:#fff}rt{font-size:.5em}
+.light{color:#fff;-webkit-text-stroke-color:#111}.dark{color:#fff}rt{font-size:.5em}
 </style>
 <div id="pg"></div><script type="application/json" id="d">@DATA@</script><script>
 onload = async () => {
 const D = JSON.parse(document.getElementById('d').textContent), pg = document.getElementById('pg'), W = @W@, H = @H@, bad = [], all = [], NS = 'http://www.w3.org/2000/svg';
 const hit = (a, b, m = 0) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m, mid = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const fold = r => D.fold && r[0] < W / 2 + D.fold && r[2] > W / 2 - D.fold;   // the binding of an open book eats the middle
 const layer = () => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', W); s.setAttribute('height', H); return s };
 const draw = (svg, d, o) => { const k = document.createElementNS(NS, 'path'); k.setAttribute('d', d); for (const [a, v] of Object.entries(o)) k.setAttribute(a, v); svg.append(k); return k };
 const inside = (q, X, Y) => { let on = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [a, b] = q[i], [c, d] = q[j]; if ((b > Y) != (d > Y) && X < (c - a) * (Y - b) / (d - b) + a) on = !on } return on };
 const rnd = s => () => { s = Math.imul(s ^ s >>> 15, 1 | s); s = s + Math.imul(s ^ s >>> 7, 61 | s) ^ s; return ((s ^ s >>> 14) >>> 0) / 4294967296 };   // the same page looks the same every time
 await document.fonts.ready;
 
-if (D.number != null) { const e = document.createElement('div'), left = (D.number % 2 == 0) != D.rtl; e.textContent = D.number; e.style.cssText = `position:absolute;bottom:14px;${left ? 'left' : 'right'}:60px;font:600 26px 'Segoe UI';color:${parseInt('@PAPER@'.slice(1, 3), 16) + 2 * parseInt('@PAPER@'.slice(3, 5), 16) + parseInt('@PAPER@'.slice(5, 7), 16) < 480 ? '#eee' : '#111'}`; pg.append(e) }   // on the outer side of an open book
+if (D.number != null) for (const no of D.fold ? [D.number, D.number + 1] : [D.number]) { const e = document.createElement('div'), left = D.fold ? (no == D.number) != D.rtl : (D.number % 2 == 0) != D.rtl; e.textContent = no; e.style.cssText = `position:absolute;bottom:14px;${left ? 'left' : 'right'}:60px;font:600 26px 'Segoe UI';color:${parseInt('@PAPER@'.slice(1, 3), 16) + 2 * parseInt('@PAPER@'.slice(3, 5), 16) + parseInt('@PAPER@'.slice(5, 7), 16) < 480 ? '#eee' : '#111'}`; pg.append(e) }   // on the outer side of an open book
 // ---- drawings, lines over them, borders
 const fx = layer(), lines = layer(), fronts = [];
 for (const [n, p] of D.panels.entries()) {
@@ -38,6 +39,7 @@ for (const [n, p] of D.panels.entries()) {
     } catch (_) { bad.push(`${p.id}: the art or its cut-out cannot be read`) }
   } else { const n = document.createElement('div'); n.className = 'no'; n.textContent = `${p.id} ${p.shot || ''}: ${p.picture}`; e.append(n) }
   if (s) for (const [k, b] of Object.entries(p.heads || {})) p.hd[k] = [x + s[0] + b[0] * s[2], y + s[1] + b[1] * s[3], x + s[0] + b[2] * s[2], y + s[1] + b[3] * s[3]];
+  if (D.fold && p.src) for (const [k, z] of Object.entries(p.hd)) if (fold(z)) bad.push(`${p.id}: the fold goes through the head of ${k}: move "focus", or draw the panel again with room in the middle`);
   const own = layer(), clip = document.createElementNS(NS, 'clipPath'), path = 'M' + p.poly.map(q => q.join(' ')).join('L') + 'Z', R = Math.hypot(w, h);
   clip.id = 'c' + n; draw(clip, path, {}); own.append(clip); own.style.zIndex = 2 * n + 2;
   const g = document.createElementNS(NS, 'g'); g.setAttribute('clip-path', `url(#c${n})`); own.append(g); const G = { append: k => g.append(k) };
@@ -80,7 +82,7 @@ for (const [n, p] of D.panels.entries()) {
     let tw = 0, th = 0, best = null;
     if (!fx) for (let m = q.size * 3; m <= w * .8; m += q.size / 2) { t.style.width = 'max-content'; t.style.maxWidth = m + 'px'; const r = t.getBoundingClientRect(), want = box ? 3 : 1.7, c = Math.abs(Math.log(r.width / r.height / want)) + (t.scrollWidth > r.width + 1 ? 9 : 0); if (!best || c < best[0]) best = [c, m] }
     if (best) t.style.maxWidth = best[1] + 'px'; ({ width: tw, height: th } = t.getBoundingClientRect());
-    const big = q.kind == 'shout' ? 1.2 : 1, a = fx ? tw / 2 : box ? tw / 2 + 16 : (tw * .66 + 8) * big, b = fx ? th / 2 : box ? th / 2 + 10 : (th * .72 + 8) * big, at = (cx, cy) => [cx - a, cy - b, cx + a, cy + b], c = q.at && [x + q.at[0] * w, y + q.at[1] * h];
+    const big = q.kind == 'shout' ? 1.2 : { jagged: 1.22, wavy: 1.12, double: 1.2 }[q.shape] || 1, flat = q.shape == 'square', a = fx ? tw / 2 : box ? tw / 2 + 16 : flat ? tw / 2 + 22 : (tw * .66 + 8) * big, b = fx ? th / 2 : box ? th / 2 + 10 : flat ? th / 2 + 18 : (th * .72 + 8) * big, at = (cx, cy) => [cx - a, cy - b, cx + a, cy + b], c = q.at && [x + q.at[0] * w, y + q.at[1] * h];
     if (c) fixed.push(at(...c)); return { t, box, fx, name, tw, th, a, b, at, c } });
   p.words.forEach((q, j) => {
     let { t, box, fx, name, tw, th, a, b, at, c } = made[j]; const joined = q.join && prev;
@@ -88,7 +90,7 @@ for (const [n, p] of D.panels.entries()) {
       let best = 1e9;
       for (let u = 0; u <= 14; u++) for (let v = 0; v <= 14; v++) {
         const cx = x + a + 14 + (w - 2 * a - 28) * u / 14, cy = y + b + 14 + (h - 2 * b - 28) * v / 14, r = at(cx, cy);
-        if (2 * a + 28 > w || 2 * b + 28 > h || r[0] < 20 || r[1] < 20 || r[2] > W - 20 || r[3] > H - 20 || !room(r) || heads.some(g => hit(r, g, 8)) || all.some(g => !(joined && g === prev.rec) && hit(r, g.r, 6)) || fixed.some(g => hit(r, g, 6))) continue;
+        if (2 * a + 28 > w || 2 * b + 28 > h || r[0] < 20 || r[1] < 20 || r[2] > W - 20 || r[3] > H - 20 || !room(r) || heads.some(g => hit(r, g, 8)) || all.some(g => !(joined && g === prev.rec) && hit(r, g.r, 6)) || fixed.some(g => hit(r, g, 6)) || fold(r)) continue;
         if (joined && hit(r, prev.rec.r, -Math.min(b, prev.b) * .5)) continue;
         if (last && cy < last[1] - 10) continue;
         const side = count > 1 ? j / (count - 1) : 0, wx = D.rtl ? 1 - side : side, g = p.hd[q.who];
@@ -103,6 +105,7 @@ for (const [n, p] of D.panels.entries()) {
     if (r[0] < 20 || r[1] < 20 || r[2] > W - 20 || r[3] > H - 20) bad.push(`${name}: leaves the page`);
     if (!fx) for (const [k, z] of Object.entries(p.hd)) if (hit(r, z)) bad.push(`${name}: covers the head of ${k}`);
     for (const z of all) if (hit(r, z.r) && !(joined && z === prev.rec)) bad.push(`${name}: lies over ${z.name}`);
+    if (fold(r)) bad.push(`${name}: lies in the fold between the two pages`);
     if (over.some(o => hit(r, o))) bad.push(`${name}: lies under a panel laid on top`);
     if (!fx && last && c[1] < last[1] - b) bad.push(`${name}: stands above the words that come before it`);
     if (!fx && !box && g && heads.some(z => z !== g && far(c, mid(z)) < far(c, mid(g)) * .8)) bad.push(`${name}: is nearer to another person than to ${q.who}`);
@@ -112,20 +115,25 @@ for (const [n, p] of D.panels.entries()) {
     let body = '', tail = '';
     if (box) body = `M${r[0]} ${r[1]}H${r[2]}V${r[3]}H${r[0]}Z`;
     else {
-      const N = q.kind == 'shout' ? 28 : 72, pt = [];
-      for (let i = 0; i < N; i++) { const o = 2 * Math.PI * i / N, k = q.kind == 'shout' ? (i % 2 ? .83 : 1) : q.kind == 'thought' ? 1 + .05 * Math.abs(Math.sin(o * 6)) : 1; pt.push(`${c[0] + a * k * Math.cos(o)} ${c[1] + b * k * Math.sin(o)}`) } body = 'M' + pt.join('L') + 'Z';
+      const N = q.shape == 'jagged' ? 44 : q.shape ? 144 : q.kind == 'shout' ? 28 : 72, z = rnd(n * 31 + j * 7 + 3), corners = [];
+      for (let i = 0; i < N; i++) { const o = 2 * Math.PI * i / N, k = q.shape == 'jagged' ? (i % 2 ? .86 + .03 * z() : .95 + .05 * z()) : q.shape == 'wavy' ? .96 + .04 * Math.sin(o * 11) : q.shape == 'square' ? 1 / Math.max(Math.abs(Math.cos(o)), Math.abs(Math.sin(o))) : q.shape ? 1 : q.kind == 'shout' ? (i % 2 ? .83 : 1) : q.kind == 'thought' ? 1 + .05 * Math.abs(Math.sin(o * 6)) : 1; corners.push([c[0] + a * k * Math.cos(o), c[1] + b * k * Math.sin(o)]) } body = 'M' + corners.map(q => q.join(' ')).join('L') + 'Z';
+      if (q.shape) { const R = document.createRange(), k = q.shape == 'double' ? .9 : 1, on = corners.map(([X, Y]) => [c[0] + (X - c[0]) * k, c[1] + (Y - c[1]) * k]); R.selectNodeContents(t);   // an uneven edge comes nearer to the words than an even one
+        if (!q.turn && [...R.getClientRects()].some(z => [[z.left - 8, z.top], [z.right + 8, z.top], [z.left - 8, z.bottom], [z.right + 8, z.bottom]].some(e => !inside(on, ...e)))) bad.push(`${name}: the words touch the edge of the bubble`) }
       if (joined) { const o = Math.atan2(c[1] - prev.c[1], c[0] - prev.c[0]), n = [-Math.sin(o) * 26, Math.cos(o) * 26]; tail = `M${prev.c[0] + n[0]} ${prev.c[1] + n[1]}L${c[0] + n[0]} ${c[1] + n[1]}L${c[0] - n[0]} ${c[1] - n[1]}L${prev.c[0] - n[0]} ${prev.c[1] - n[1]}Z` }   // a neck between two bubbles of one speaker
       else if (g && !q.off) {
         const m = [(g[0] + g[2]) / 2, g[1] + (g[3] - g[1]) * .75], o = Math.atan2((m[1] - c[1]) / b, (m[0] - c[0]) / a), e0 = [c[0] + a * Math.cos(o), c[1] + b * Math.sin(o)], len = far(e0, m), tipAt = z => [e0[0] + (m[0] - e0[0]) * z, e0[1] + (m[1] - e0[1]) * z];
         let z = Math.min(.55 * len, Math.max(130, .4 * len)) / len; while (z > .05 && hit([...tipAt(z), ...tipAt(z)], g, 6)) z -= .02; const tip = tipAt(z);
         if (q.kind == 'thought') tail = [.35, .75].map((k, i) => { const s = 11 - i * 4, X = e0[0] + (tip[0] - e0[0]) * k, Y = e0[1] + (tip[1] - e0[1]) * k; return `M${X - s} ${Y}a${s} ${s} 0 1 0 ${2 * s} 0a${s} ${s} 0 1 0 ${-2 * s} 0Z` }).join('');
-        else { const f = k => `${c[0] + a * .97 * Math.cos(o + k)} ${c[1] + b * .97 * Math.sin(o + k)}`; tail = `M${f(-.17)}L${tip[0]} ${tip[1]}L${f(.17)}Z` }
+        else { const f = k => `${c[0] + a * .97 * Math.cos(o + k)} ${c[1] + b * .97 * Math.sin(o + k)}`; const l = far(e0, tip), u = [(tip[0] - e0[0]) / (l || 1), (tip[1] - e0[1]) / (l || 1)], off = (k, s) => [e0[0] + u[0] * l * k - u[1] * l * s, e0[1] + u[1] * l * k + u[0] * l * s].join(' '), bend = (q.tail || {}).bend || 0;
+          tail = q.shape == 'jagged' && !bend ? `M${f(-.12)}L${off(.62, -.16)}L${off(.52, .06)}L${tip[0]} ${tip[1]}L${off(.42, .3)}L${off(.5, .1)}L${f(.12)}Z`   // a bolt: the voice comes out of a wire
+            : bend ? `M${f(-.17)}Q${off(.5, bend)} ${tip[0]} ${tip[1]}Q${off(.45, bend * .8)} ${f(.17)}Z` : `M${f(-.17)}L${tip[0]} ${tip[1]}L${f(.17)}Z` }
       }
     }
     const ink = { stroke: '#111', 'stroke-width': 8, 'stroke-linejoin': 'round' }, paper = q.dark ? '#111' : '#fff'; if (q.kind == 'whisper') ink['stroke-dasharray'] = '14 9';
     const under = joined ? prev.first : svg.childNodes.length, outline = [tail, body].filter(Boolean).map(d => draw(svg, d, { fill: paper, ...ink }));
     if (joined) outline.forEach(k => svg.insertBefore(k, svg.childNodes[under]));   // both outlines first, then both fills: one shape
     [tail, body].filter(Boolean).forEach(d => draw(svg, d, { fill: paper })); prev = { c, a, b, rec, first: under };
+    if (q.shape == 'double') draw(svg, body, { fill: 'none', stroke: q.dark ? '#fff' : '#111', 'stroke-width': 4, transform: `translate(${c[0]} ${c[1]}) scale(.92) translate(${-c[0]} ${-c[1]})` });
   });
 }
 const o = document.createElement('script'); o.type = 'text/plain'; o.id = 'report'; o.textContent = JSON.stringify({ faults: bad, words: all.map(z => z.r) }); document.body.append(o) }</script>

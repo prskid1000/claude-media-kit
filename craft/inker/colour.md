@@ -14,12 +14,13 @@ In a scroll colour does what the page's black and white design did: it says at o
 ## Do
 - Colour line for the episode: one small swatch row per scene, in order. Neighbouring scenes differ, the peak has the strongest or the emptiest.
 - Flats: each area closed, by exact value from the list; then one shade tint per base, hard edge. Hard-edged shade also reads better on a phone and repeats easily.
+- **Table of colours per light**, before the first panel [ours]: rows skin, hair, each garment; columns day, evening, lamp, night; in each cell base and shade as exact values. Make a column by one tint for all rows: base x tint / 255 for red, green and blue apart, then correct by eye once.
 - Test in grey: person and ground must part without colour. Safest way in: take a grey plan that works, colour one grey at the same darkness, then the next (Dow).
+- Warm light, cool shade, and the reverse: daylight beside a lamp turns the lamp's shadows blue and the day's shadows orange; a red fire greens them (Crane). Cool flat colours step back, warm ones come forward.
 - One cool or one warm key; one colour rules by area, one small strong spot among greyed neighbours lights the group.
 - Mix all from few colours: they hold together by themselves.
 - Hours: morning long soft shadows; noon nearly white, short and hard; evening warm and long; night cool ground with warm lamps. Seasons by light and plants.
 - Mood: less saturation behind for loss and threat, more for joy; the person keeps his colour. Slight softness behind for feeling; sharp when the place matters.
-- Take some of the ground's colour into the person's shade, so both share one air.
 - Leave out: koma first filled a panel green, then left half of it white, and the longing came.
 - Memory: paler or tinted, the same way every time.
 
@@ -30,6 +31,7 @@ In a scroll colour does what the page's black and white design did: it says at o
 - White gaps between line and flat: let the flat run about 2 px under the line.
 
 ## Decide
+- Copying a scheme that works: note number of hues, darks of each, strength, area, share of black, white and grey (Dow).
 - Looks wrong: it is hue, darkness or strength of one colour. Change one dial at a time, darkness first; then the area: the same colours clash in other amounts.
 - Looks muddy: raise the difference of value, reduce the number of colours.
 - Person is lost: change the ground, not the person.
@@ -40,7 +42,7 @@ Hospital scene: pale green-white, only her yellow raincoat keeps full colour. Sh
 
 ## With our tools
 Method for black and white pages with colour laid under kept lines: `research/manga.md`, "Colouring". Same colour list and light sentence in each prompt; `image match` to the scene's key panel afterwards; check the strip of all panels at thumbnail size.
-MISSING: palette per scene in the page file, checked against the finished panel.
+MISSING: palette or colour table in the page file, checked against the finished panel.
 
 ## Checks
 - Does the strip of the episode show each scene as one colour family?

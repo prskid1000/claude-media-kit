@@ -6,14 +6,15 @@ steps: design, make, review
 when: A face must be attractive and still have real skin, above all brown skin or two people of different depth.
 gist: Beauty comes from where one lamp stands and how it falls on this face, not from smoothing the skin.
 words: portrait, beauty light, attractive, pretty, handsome, skin, dark skin, brown skin, butterfly, rembrandt, glow, shiny, washed out, face light
-see: artist/lighting, artist/light-plan, artist/character-sheet, artist/face-hands, artist/tells
+see: artist/distinct-faces, artist/lighting, artist/light-plan, artist/character-sheet, artist/face-hands, artist/tells
 ---
 ## Do
 - Start with one lamp and look at the shadow of the nose. It falls down and to the side. No nose shadow means a flat face.
-- Glamour: one lamp straight in front, high, about 45 degrees down, face lifted a little. Small shadow under nose and cheekbones, slim face; suits many skin tones. A pale surface below softens it. It holds only while the person hardly moves.
-- Character with beauty: one lamp 45 degrees to the side, a little above the head. A small triangle of light stays on the shadow cheek, not wider than the eye, not longer than the nose. Lift the dark side only slightly.
+- Glamour: one lamp straight in front, high, about 45 degrees down, face lifted a little. Small shadow under nose and cheekbones, slim face; suits many skin tones. A pale surface under the chin, tilted up, softens it. Slightly darker than normal looks best. It holds only while the person hardly moves.
+- Character with beauty: one lamp 45 degrees to the side, a little above the head. A small triangle of light stays on the shadow cheek, not wider than the eye, not longer than the nose. Lift the dark side only slightly, by a pale surface about an arm and a half away; too much lift and the triangle is gone.
 - Talk: key on the side away from the camera (artist/lighting), large and near, so its edge is soft.
-- Brown and deep skin: set brightness by the middle of the skin, not by a white shirt. Large soft source, warm light thrown back from below or the side, no heavy black in the eye sockets. Brighter is not better: too much light washes the colour out.
+- Brown and deep skin: set brightness by the middle of the skin, not by a white shirt. Large soft source, warm light thrown back from below or the side, no heavy black in the eye sockets. Brighter is not better: too much light washes the colour out. In the dark cheek the eye, the lid and the edge of the jaw must still be seen.
+- Very fair skin washes out too: less light, a warmer lamp.
 - Shine cuts a face in pieces: move the lamp back or take off a little shine. Keep pores, fine hair and the change of colour at nose, lips and ears.
 - A small highlight in both eyes, from the lamp of the scene.
 - Dark hair needs a ground a little lighter, or light from the place behind.
@@ -38,7 +39,7 @@ Honest limit: we do not place lamps, we ask for them; refuse stills that come ba
 - Pores visible, shine only in small places?
 - Would a popular film cast and light this face so?
 ## Sources
-- Smith, Lighting for Digital Film (SUNY Milne, CC BY), https://milneopentextbooks.org/lighting-for-digital-film/ : skin tones (ch. 7), butterfly (10), Rembrandt and the students' faults (11), nose shadow (12), eye light and lamp colours (4 to 6) (read)
+- Smith, Lighting for Digital Film (SUNY Milne, CC BY), https://milneopentextbooks.org/lighting-for-digital-film/ : skin tones (ch. 7), butterfly (10; there it is slight underexposure that works), Rembrandt and the students' faults (11), nose shadow (12), eye light and lamp colours (4 to 6) (read)
 - Colour Theory (RMIT University, CC BY-NC), https://rmit.pressbooks.pub/colourtheory1/ : film long tuned to light skin; detail kept in dark skin (1.3) (read)
 - Speed, The Practice and Science of Drawing (1913), https://www.gutenberg.org/ebooks/14264 : shine breaks the form, beauty is particular (XIII, XVII) (read)
 - [ours] no paler skin; lamp nearer to the deeper skin; attractive people with real skin is the owner's rule

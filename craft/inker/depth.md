@@ -12,7 +12,7 @@ see: inker/blacks, inker/line-weight, mangaka/backgrounds
 A page has no focus and no parallax. Shooter ranks value steps as by far the strongest means of depth. Without steps a panel is an ink blot test.
 
 ## Do
-- Name the planes, usually three. Give each a value: black, grey, white in any order. Martin's plain start: near black, middle grey, far white; try the other orders too.
+- Name the planes, usually three. Give each a value: black, grey, white in any order. Martin's plain start: near black, middle grey, far white; try the other orders too. More planes are fine: light to dark, dark to light, or dark, light, darker (Shooter).
 - Lines: heavy near, medium, fine far.
 - Detail: most at the plane that matters; far away only shapes. Leaf patterns fade with distance.
 - Overlap: something in front cut by the frame (shoulder, branch, pan).

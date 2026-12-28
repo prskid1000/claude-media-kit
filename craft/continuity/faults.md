@@ -6,7 +6,7 @@ steps: review, storyboard, edit
 when: You look through shots or a cut for the usual mismatches and want to know where to look
 gist: Look for four kinds: place and side, time, looks of things, and performance; always across the real cut, place first.
 words: fault, mismatch, goof, beginner mistakes, where to look, hands, buttons, background, jumps, find mistakes, inconsistency
-see: continuity/triage, continuity/attention, continuity/state-sheet, continuity/light, continuity/screen-direction, continuity/action-match, continuity/flow
+see: continuity/seams, continuity/wounds, continuity/story-days, continuity/triage, continuity/attention, continuity/state-sheet, continuity/light, continuity/screen-direction, continuity/action-match, continuity/flow
 ---
 ## Decide
 | Look at | Typical fault | Cause | Cure |
@@ -19,6 +19,7 @@ see: continuity/triage, continuity/attention, continuity/state-sheet, continuity
 | LOOKS: clothes | button, collar, sleeve, stain gone | reference shows it differently | one approved picture, state written |
 | Food, drink | drunk from, never less | same | same |
 | Light | side turns with the camera; a match lights a hall | one light sentence for all views | side per view |
+| Skin | wound on the other side, healed or gone | not in the shot text | step picture per day |
 | Body | height between two people changes | singles made apart | two-shot as measure |
 | ACTING: mood | shouted, then calm | state without breath | write mood and pace |
 | Voice | other level, distance, room | recorded apart | same place, level |
@@ -33,7 +34,7 @@ Look at pairs of frames, never at one. Passes: 1 sides and places, 2 people, 3 t
 - Reporting what the script asks for: a mismatch on purpose is style, one by accident is a fault.
 - Dropping a vague "something is off". Most errors are first felt so; go back and find it.
 ## With our tools
-`look.py sheet` with `--from`, `--to` around the seam, `zoom` for hands, `same` for faces, `check` for sound and black. A frame sheet does not show quick jumps: use `close`.
+`look.py seams` for all real cuts (`continuity/seams`); before a cut exists `look.py sheet` with `--from`, `--to`; `zoom` for hands, `same` for faces, `check` for sound and black. A frame sheet does not show quick jumps: use `close`.
 ## Checks
 - Were all four passes made on every seam?
 - Were hands and background counted, not glanced at?

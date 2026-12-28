@@ -12,8 +12,9 @@ see: writer/want-need, writer/endings, critic/dullness
 Curators say most films they turn down are not bad but good and familiar. The idea decides that, long before the pictures.
 
 ## Do
-- Write the logline: **when** (event), **who** (with a contradiction), must **do what**, **although** (the thing that hurts just them).
+- Write the logline: **when** (event), **who** (with a contradiction), must **do what**, **although** (the thing that hurts just them). 25 to 50 words; a kind of person instead of a name ("a ferryman who cannot swim").
 - Add the argument: a sentence one can disagree with. "Friendship" is a subject. "A kind lie is still theft" is an argument.
+- Look for the irony: the worst possible opponent, helper or place for this very person (the judge is her father).
 - Pair idea and argument against each other: a person who searches must learn to let go.
 - Put the two main people silently in one room. Nothing tense before anyone speaks? The premise is weak.
 - Name the nearest known work, then the thing yours does that it does not.
@@ -25,6 +26,7 @@ Curators say most films they turn down are not bad but good and familiar. The id
 
 ## Decide
 - Three ideas are equal: take the one with the best picture that nobody has seen.
+- No people yet, only an event: list everyone it touches ("I am the widow", "I sold him the rope"). The one with most to lose by speaking is often the lead.
 - A gentle story without an opponent: possible, but it then needs a real turn of view (`writer/manga-chapter`, ten).
 - 30 s or less: a premise is one reversal. 15 minutes: one decision with a price.
 
@@ -43,4 +45,6 @@ Stronger: "On its last night a tea seller refuses to serve the friend who, he ha
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: acting sad is not drama; people with no events (read)
 - Craig Mazin, Scriptnotes 403 How to Write a Movie (transcript), https://johnaugust.com/2019/scriptnotes-ep-403-how-to-write-a-movie-transcript: central dramatic argument, ironic pairing (read)
 - OpenMicroDrama, How to Write a Micro Drama Script, https://openmicrodrama.com/guides/writing-a-micro-drama-script: the two-people-in-a-room test (read)
+- Tommy Jenkins, From Idea to Screen, https://ncstate.pressbooks.pub/screenwriting/, ch. 4: logline of 25 to 50 words, type not name, irony (read)
+- Nick Garcia, Playwriting (LibreTexts, CC BY), https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Playwriting_(Garcia): people found from the event (read)
 - Black List and Nicholl readers, Kinolime podcast 47 (transcript), https://blog.kinolime.com/articles/what-black-list-and-nicholl-readers-look-for-in-screenwriting-competitions-podcast: compelling lead, fascinating problem, originality (read)

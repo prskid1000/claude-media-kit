@@ -9,7 +9,7 @@ words: crop, reframe, vertical version, 9:16, square, 4:5, wide to upright, shap
 see: reels/captions-and-safe-area, reels/order, director/vertical, reels/faults
 ---
 ## Why
-A crop from 16:9 to 9:16 keeps less than a third of the width. What is thrown away is most often the second person, that is, the reaction. A machine that follows a face may follow the wrong one.
+A crop from 16:9 to 9:16 keeps less than a third of the width; from our takes of 1344x768 only 432 of 1344 points, which must be enlarged two and a half times and looks soft. A shot made upright keeps far more. What is thrown away is most often the second person, that is, the reaction. A machine that follows a face may follow the wrong one: it takes whoever is in front, and when that person walks out it drifts to the next.
 ## Do
 1. Finish the wide cut first. Copy it; never rework the original.
 2. Run through all shots upright with the safe box in view. Give each a mark: fits, reframe, does not fit.
@@ -33,7 +33,7 @@ A crop from 16:9 to 9:16 keeps less than a third of the width. What is thrown aw
 ## Example
 Wide: she at the left washes glasses, he at the right hides the key. Upright, first try: her back, his voice from nowhere. Better: his hand with the key (1.5 s), her hands stop in the water (2 s), her face (3 s) while he talks on.
 ## With our tools
-- `film.py shape <project> 9:16`, then correct `center` in the new file; `"fit"`; `cutting.py follow` for one person.
+- `film.py shape <project> 9:16 --what s03="woman in green"`: name by what only that person has. It refuses to overwrite an earlier copy, drops `caption_up` and own camera moves: set them again. Then correct `center` in the new file; `"fit"`; `cutting.py follow` for one person.
 - Its notes name shots with more than one person or two speakers; nothing measures who fell out: look at each. The frame may travel with somebody who walks while speaking: give that clip one fixed `center`, or split it.
 - `caption_up` for the upright copy.
 ## Checks

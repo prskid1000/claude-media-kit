@@ -8,14 +8,24 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
        lib.py approve <id> --by critic      the same without the owner, only when the setting approval.mode is crew, the rights answer is clear and the job log shows that every file was made here (a voice: designed)
        lib.py show <id>[@n] · list [word] · check · where <id>[@n] · impact <id>
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
-Exit codes: 0 ok, 1 refused or a problem, 2 usage."""
-import contextlib, hashlib, json, os, random, re, shutil, stat, sys, time
+Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
+Exit codes: 0 ok, 1 refused or a problem, 2 usage.
+Sections: L24-112 basics · L113-241 assets · L242-318 approval · L319-350 overview · L351-427 command line"""
+import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("MEDIA_ROOT", Path(__file__).resolve().parents[2]))
+WORK = ROOT / ".claude" / ".runtime" / "work"   # everything temporary, one named folder for each piece of work: care.py desk
 LIB, PROJECTS = ROOT / "library", ROOT / "projects"
 KINDS = {"character": ["face", "front", "side", "back"], "costume": ["front", "back"], "place": ["wide"], "prop": ["main"],
          "voice": ["sample"], "music": ["song"], "sound": ["sound"], "style": ["plate"], "graphic": ["main"]}   # files an approval needs
+
+
+# ---- basics: refusals, files, locks
+def trial():
+    """True only for the throwaway productions of ops.py: a folder ops-root-... that lies directly in the PC's folder for temporary files."""
+    r = PROJECTS.resolve().parent
+    return r.name.startswith("ops-root-") and r.parent == Path(tempfile.gettempdir()).resolve()
 
 
 class No(Exception):
@@ -100,6 +110,7 @@ def split(i):
     return m[1], m[2], int(m[3]) if m[3] else None
 
 
+# ---- assets: versions, drafts, data
 def home(i):
     k, n, _ = split(i)
     return LIB / f"{k}s" / n
@@ -228,6 +239,7 @@ def mask(t):
 NOT_YES = re.compile(r"\?|\b(no|not|nope|never|don'?t|dont|isn'?t|wait|later|but|if|unless|except|until|wrong|bad|change|redo|nahi|nahin|mat)\b", re.I)
 
 
+# ---- approval: words, rights, the yes
 def yes(said, what):
     """An approval is a plain yes. "Not yet, the face is wrong" once would have locked the asset."""
     if not said or not said.strip():
@@ -304,6 +316,7 @@ def approve(i, said, test=False, by=None):
     return v
 
 
+# ---- overview: lists, checks, use
 def assets():
     return [load(p)["id"] for p in sorted(LIB.glob("*/*/asset.json"))]
 
@@ -335,6 +348,7 @@ def where(i):
     return out
 
 
+# ---- command line: verbs
 def main(a):
     if len(a) < 1:
         print(__doc__)

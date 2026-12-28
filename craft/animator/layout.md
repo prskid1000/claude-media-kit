@@ -6,7 +6,7 @@ steps: storyboard, design, make
 when: You turn a board panel into the exact picture: figure, place, camera, layers.
 gist: Every figure and wall in a scene obeys one plan and one horizon; the master shot is finished first and the rest is measured against it.
 words: layout, perspective, horizon, eye level, camera height, floating figure, scale wrong, too big, plan, top-down, book, layers, master shot, genzu
-see: artist/lens-height, artist/place-sheet, animator/ekonte, animator/satsuei, animator/key-poses, artist/composition
+see: animator/measure, artist/lens-height, artist/place-sheet, animator/ekonte, animator/satsuei, animator/key-poses, artist/composition
 ---
 ## Why
 Layout says where everything is; the time sheet says when. Compositing cannot start without both. When one mind carries place and acting together, a scene has depth and unity; split into careless hands it loses it, and detail on top does not bring it back.
@@ -14,8 +14,8 @@ Layout says where everything is; the time sheet says when. Compositing cannot st
 Balance first, then space, then light: judge the panel as flat black shapes, with the size of the gaps and the form of the empty sky.
 1. Draw a plan from above: walls, table, light, each person, camera of each cut.
 2. Rough all cuts of the scene, then finish the master.
-3. Set the horizon first. On one floor it crosses all standing people of the same height at the same body point. Horizon at the chest here is at the chest of the one far behind too.
-4. Begin with the figure, never with the perspective lines. Copy her smaller into the depth, larger in front, into the corners: these copies give floor, walls, door and cup their size, and the vanishing points follow.
+3. Place what matters most first, usually the figure, never the perspective lines. Choose what is NOT in the frame.
+4. The figures give the horizon: on one floor it crosses all standing people of one height at the same body point. Copy her smaller into the depth, larger in front: these copies size floor, door and cup. Then the vanishing point nearest the middle; the far ones may stay a guess. Card measure.
 5. Copy the board's balance when you enlarge: head place, eyes, outline, energy. Change it only for a reason that helps its intent.
 6. Ask what lies outside the frame; draw a little of it, a shoulder, a cable, a shadow.
 7. Name the layers: what is in front of the figure (book), the figure, what is behind. Give each one room at the edges for moves and shakes.
@@ -26,10 +26,13 @@ Balance first, then space, then light: judge the panel as flat black shapes, wit
 ## Avoid
 - Wide, deep background behind a face drawn as if seen from far away. Compress the depth instead; a long-lens place sits better with drawn faces.
 - One perfect vanishing point for a whole street. Real places have many. Teachers disagree how loose it may be; camera height and size order matter more.
+- Two vanishing points close together: corners go sharp, the room looks strange.
 - Even dark lines to the horizon: they pull the far part forward.
 - Wide lens because the shot should be dramatic.
 ## Decide
 - Figure looks pasted: test horizon, then feet, then light, then line weight.
+- Tilted camera: construct it level, tilt the finished drawing.
+- Look up at a house: uprights straight or leaning together, both are right; choose once for the film, lean less than the ruler says.
 - Wrong perspective but right feeling: keep it if a viewer does not stumble. A great director put feeling above correct construction.
 ## With our tools
 Make the master as a place in the library, other angles by edit; keep figure, front object and back as separate files for `layers`. Pictures for a pan need spare width.
@@ -46,7 +49,7 @@ MISSING: a plan of the place stored once and read by every shot, with camera spo
 - Masuyama Ryoji, note on background lines and books (Japanese), https://note.com/masuyama56/n/nc49f0fd4b3de : background lines, book layer, margins (read)
 - Masuyama Ryoji, note on keeping the board's balance (Japanese), https://note.com/masuyama56/n/n7e4b8f485714 : keeping the board's balance (read)
 - JAniCA perspective course, history handout 2 (Japanese), https://www.janica.jp/course/perspective/history02_handout.pdf : horizon rule, figure as ruler, compressed depth (read)
-- JAniCA perspective course, basics 1 (Japanese), https://www.janica.jp/course/perspective/basic01_handout.pdf : many vanishing points, constant eye distance (read)
+- JAniCA perspective course, basics 1 and 5 (Japanese), https://www.janica.jp/course/perspective/basic01_handout.pdf : many vanishing points, constant eye distance; order plan, most important, horizon from figures, nearest point (read)
 - JAniCA perspective course, history handouts 3 and 4 (Japanese): character as ruler, camera height, line weight, empty space (read)
 - Sakuga Blog, The Layout Crisis, https://blog.sakugabooru.com/2022/08/05/the-layout-crisis-the-collapse-of-animes-traditional-immersion-and-the-attemps-to-build-it-anew/ : what is lost when layout is split (read)
 - Inoue Toshiyuki on Kimitachi (fullfrontal), https://fullfrontal.moe/inoue-kimi-tachi/ : feeling above correct perspective (read)

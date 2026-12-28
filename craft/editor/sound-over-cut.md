@@ -15,7 +15,7 @@ The ear notices a break faster than we admit, and generated clips each bring ano
 - J: next sound first. It pulls forward: a voice, steps, the next place.
 - L: old sound stays. It lets something sink in, or shows the listener.
 - Put the overlap in a pause or under a line end, not two voices at once, unless they fight.
-- Fades at each join that lie OVER the cut, begun some frames before it; places melt into each other more slowly (a guide uses 10 frames for a clip, 24 between two rooms). A sound that swells seems to go on, one that starts hard is noticed.
+- Fades at each join that lie OVER the cut, begun some frames before it; places melt into each other more slowly (a guide: 10 frames for a clip, begun 6 before the cut; 24 between two places, as an even crossing without a dip). A sound that swells seems to go on, one that starts hard is noticed.
 - No hole: every gap between lines holds the room. Take it clean from the unused ends of a take; long enough, or its repeat is heard.
 - Real sounds (step, chair) cross the cut whole.
 - Listen once with eyes closed.
@@ -35,6 +35,7 @@ Office, she closes the file; under it, very low, swings creak. She looks at the 
 - `early`: 0.4 takes sound from BEFORE `from`, so `from` must be at least 0.4 (times speed); `late` needs seconds after `to`. The kit shortens them silently when the take has no more: look at the result.
 - Bed: `{"file": ..., "at": ..., "loop_to": ..., "db": ..., "in": ..., "out": ..., "part": "effects"}`. Takes' own rooms: `db` down.
 - `duck` for music under speech.
+- `look.py seams <film>` measures 0.4 s on both sides of each cut and prints LISTEN where the level jumps. A jump you want (blow, joke): say so in `note`. No LISTEN is no proof: a room can change its colour at one level, so hear it.
 MISSING: a warning when `early` or `late` is cut short; one bed per scene laid by itself; own fade length for the clip sound at a cut.
 ## Checks
 - Eyes closed: is each scene one room?

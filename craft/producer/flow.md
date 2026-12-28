@@ -16,7 +16,7 @@ Division of work is what breaks a film apart. In anime houses one job, the produ
 3. Approve no take alone. A take is "ok for now" until it was seen between its neighbours.
 4. Make neighbours together: same place, same day, same light in one batch, drafts first.
 5. Lay the sound bed under the scene before finals; a continuous sound shows which cuts are wrong.
-6. Anime studios hand an animator a connected run of 10 to 15 cuts, a hard scene split smaller but still connected; never single cuts picked from everywhere.
+6. Anime studios hand an animator a connected run of 10 to 15 cuts, a hard scene split smaller but still connected; single cuts picked from everywhere break it [ours]. With us the connected run is one take: 4 to 14 s with several cuts inside (`cuts` in the shot file).
 7. Read all scene ends and scene starts in a row, without the middles. That is where the film falls apart first.
 8. After every repair watch from the scene before to the scene after.
 ## Flow
@@ -26,7 +26,7 @@ Ask at each border: what does the viewer carry over it? A question, a look, a mo
 - Song: listen from the last bar of one part into the next, never part by part.
 - Series: end of episode n and first minute of n+1 in one sitting.
 ## With our tools
-`film.py animatic` and `film.py cut` join drafts too: use them from the second finished draft on.
+`film.py animatic` and `film.py cut` join drafts too: use them from the second finished draft on. `look.py seams` shows each join as a row of pictures with the loudness on both sides; `film.py lint` finds a jump over the line.
 MISSING: a state "seen in the scene" per shot. `studio.py status` counts finished shots and so rewards single pieces.
 ## Checks
 - Was this scene watched in one piece at full speed after the last change?

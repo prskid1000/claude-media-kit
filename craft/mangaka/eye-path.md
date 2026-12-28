@@ -23,7 +23,7 @@ A teacher's order of pull (Manzemi, not a test): words in bubbles; words outside
 - Keep important lines off the binding side: Matsui saw a name overlooked there; a small line before it can fetch the eye.
 
 ## Avoid
-- A striking face or black shape just before the exit when it gives the end away: 13 of 22 readers in one tested spread jumped ahead to a tall wordless panel.
+- A striking face or black shape just before the exit when it gives the end away: 13 of 22 readers in one tested spread looked at its tall wordless last panel before they had read the panels leading to it.
 - Nearly aligned walls. In tests a plain grid was read in rows by about 91 to 94%; a full-height panel beside a stack turned most readers (91 of 145) down the stack; wider gaps and overlaps also broke the row.
 - All heads looking the same way off the page.
 

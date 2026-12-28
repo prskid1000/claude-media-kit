@@ -15,7 +15,7 @@ see: writer/reel-script, critic/dullness, critic/ai-tells-film
 4. The turn: at which second, foreseen or not?
 5. The end into the start: smooth, and does the start now mean more?
 6. Send test: to whom, with which words? "Look at this" needs a "this".
-7. Faces and text clear of the app's buttons (research/series.md section 6).
+7. Faces and text clear of the app's buttons (`reels/captions-and-safe-area`).
 8. Then tells, at half speed; people look at these closely and say it in the comments.
 
 ## Avoid

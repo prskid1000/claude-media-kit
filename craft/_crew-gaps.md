@@ -1,4 +1,4 @@
-# Crew gaps: real jobs against our 17 agents and the producer
+# Crew gaps: real jobs against our 18 agents and the producer
 
 State 28 December 2026. "Covered" = an agent does it and a card teaches it. "Thin" = somebody is named, but nobody does it well. "Nobody" = no one. "n/a" = no such work here, because nothing is filmed. Cards are in `work/craft/<role>/`; the names were compared with the folders of the other teams on that day.
 Lists used: [Follows, 118 film jobs](https://stephenfollows.com/p/who-does-what-on-a-film-set-118-film), [Renlogi, anime credits (Japanese)](https://lenlogi.com/posts/anime-credits-roles-guide), [Tombo Studio, manga assistants (Japanese)](https://www.tttombo.com/chishiki-manga-asisutanto.html), [ASMAC, music jobs](https://asmac.org/about/what-we-do/) (all read at least in part), and the crew table in `research/review.md`.

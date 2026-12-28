@@ -26,6 +26,12 @@ see: director/scene-question, director/one-action, director/blocking, director/a
 | Insert comes from nowhere | thing never seen before | show it in the view before | coverage |
 | Everything drifts | routine push-in | reason or `Static Shot` | camera-move |
 | They talk past each other | look without target or height | name target, side, height | line-and-eyelines |
+| Joke understood, no laugh | plan or cause not seen, wrong wait | one view, longer wait, hold the result | comedy |
+| Mass view after mass view | nobody's story in it | one person with an aim | crowds |
+| Child acts like an adult | asked for a feeling | one task with a thing | children-animals |
+| Person is suddenly elsewhere | the walk was left out | show them go, or an exit and entry | coverage |
+| Where are we? | only close views | show the place again | coverage |
+| Hole in the middle | two people far apart | closer, into depth, or fill it | groups |
 | Fight without force | one speed, no rests, no effect | pause, burst, pause | action-scene |
 | Scenes like separate films | each ends in rest | hook, hanging cause | transitions |
 | All explained | says equals means | give the body the opposite | subtext |

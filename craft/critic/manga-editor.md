@@ -6,7 +6,7 @@ steps: story, script, storyboard, review
 when: you judge a manga name, chapter or finished pages as an editor would
 gist: Read it once at a reader's speed and stop where you would stop; then ask what changed, whether you like the lead, and what each page wanted you to see.
 words: manga, name, storyboard, editor, page, panel, bubble, readable, chapter, one-shot, webtoon, reading order, boring
-see: mangaka/flow, writer/manga-chapter, writer/page-beats, critic/ai-tells-drawn
+see: mangaka/name-review, inker/value-plan, mangaka/flow, writer/manga-chapter, writer/page-beats, critic/ai-tells-drawn
 ---
 ## Do
 **First reading, at speed**, bubbles first, as readers do. Mark: stopped, went back, lost who speaks, skipped. Each mark is a fault, even if the panel is fine.
@@ -26,6 +26,7 @@ see: mangaka/flow, writer/manga-chapter, writer/page-beats, critic/ai-tells-draw
 - Turn: question before, answer after.
 - Words that could go. Same thing told twice.
 - Hands: do they act?
+- Refuse: a page without a leading panel, a scene without a panel that shows the place, faces that repeat one expression, an object that changes place unseen. Measure: a professional volume we counted, 24 pages, had about 5 panels a page (4 to 7), most with one clearly largest.
 
 **Layers of a dull part**: is the idea weak, the order wrong, or the staging? In this order. Do not redraw a weak idea.
 
@@ -57,4 +58,5 @@ see: mangaka/flow, writer/manga-chapter, writer/page-beats, critic/ai-tells-draw
 - Jump manga school 6, Yusei Matsui on defence (Japanese), https://jump-manga-school.hatenablog.com/entry/06: cost to the reader; the easier one wins the vote; fold; two jobs in one (read)
 - Jump manga school 8, three editors on battle manga (Japanese), https://jump-manga-school.hatenablog.com/entry/08: three layers of a stuck draft: idea, order, staging (read)
 - M2W, what manga editors look at (Japanese; a company that sells name review), https://m2w.ai/ja/blog/manga-editor-judgment-criteria: five questions (seller of a tool) (read)
+- Count: Shuho Sato, Give My Regards to Black Jack 1, by eye [ours]
 - Saito, Jump editor's blog 5, taking a one-shot apart (Japanese), https://www.shonenjump.com/p/sp/2019/saito_blog/blog/005.html: size of change is the substance (read)

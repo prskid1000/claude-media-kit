@@ -6,25 +6,26 @@ steps: storyboard, make, edit, review
 when: Something added must hold to a moving picture, or a shaking shot must stand.
 gist: Follow only what is nailed to the set; prove the track by steadying the shot with it, and give the camera its motion back at the end.
 words: tracking, track, stabilise, steady, planar, camera solve, matchmove, slides, drift, handheld, corner pin, parallax, jitter
-see: effects/screens-signs, effects/split-takes, effects/sky-place, effects/faults, effects/flow, animator/camera-moves
+see: effects/recipes, effects/screens-signs, effects/split-takes, effects/sky-place, effects/faults, effects/flow, animator/camera-moves
 ---
 ## Do
 - First ask whether the camera may stand. A still shot needs no track.
 - Choose the smallest means: one point = place only; two = also turn and size; a flat area = sign, wall, screen; the camera in depth = things standing at several distances.
 - Points: high contrast, sharp, on fixed things. Never people, leaves, water, reflections or things behind a window.
+- Many points on a hard shot: one near the main thing first, then in pairs, above and below the horizon, left and right of the middle.
 - Flat area: as large as possible, all in one stiff plane, start on the sharpest and least slanted frame, follow both ways.
 - Prove it: steady the shot by the track. The followed thing must stand while the rest moves.
 - Way of a composite: steady → repair or join → put the old motion back over all.
 - Point leaves the frame: take a new one while the old is still seen and blend from one to the other.
 - Many points: throw out the worst a few at a time, look at the error again.
 - Depth: guard out people, water and sky. Real parallax is needed. Set ground, zero point and size by a thing of known size.
-- Added things get the blur of the motion, then a little less than calculated.
+- Added things get the blur of the motion, then less than calculated: half to three quarters.
 ## Why
 Compare with the start frame: no drift, but small jumps. Compare with the frame before: smooth, but it wanders. So keep the start frame and renew it only when the look has changed much.
 ## Avoid
 - Steadying to perfect stillness: motion blur, breathing focus and bent verticals become visible.
 - Large zoom to hide the borders; use the smallest.
-- A turn on the spot solved as depth: it has none. Treat it as a flat, far picture.
+- A turn on the spot solved as depth: it has none. Treat it as a flat, far picture; 5 to 10 points are enough.
 ## Decide
 - Error in pixels at full size: under 0.5 good, up to 1 usable, above it do not build on it.
 - Slides only in part of the shot: cut before it.

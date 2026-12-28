@@ -12,7 +12,7 @@ see: critic/blind-test, critic/ai-tells-film, director/tells, sound/tells, right
 Each role repairs its own tells. Only the producer sees the tell of the whole: equal shots, equal finish, equal length, no cause between them, and a story nobody needed to tell.
 ## Do
 1. At the storyboard list each shot with a known tell. Change staging, shorten, cover, or cut it. Do not promise that the model will manage.
-2. Give out effort by what people really notice. In a German survey people named as reasons:
+2. Give out effort by what people really notice. In a German survey people named as reasons (several answers allowed; 47 % also named a label on the video):
 
 | Reason | Share | Our weak spot |
 |---|---|---|
@@ -43,6 +43,6 @@ MISSING: a mark "known tell" per shot in the shot file, so that the plan shows t
 - Is there at least one place where the film is uneven on purpose?
 - Did the peak scene go through a blind test?
 ## Sources
-- [Phosphene on the German Video Trends 2026 study](https://phosphene.cc/blog/ai-video-detection-cues-disappearing): shares, German survey of 3,174 people, answers of those who had met AI video (read; the study itself not opened)
-- [Synthetic Realities, 87 people judge 36 clips (arXiv 2611.01990)](https://arxiv.org/pdf/2611.01990): 87 people, 36 clips, 60 percent right on average (read)
+- [Phosphene on the German Video Trends 2026 study](https://phosphene.cc/blog/ai-video-detection-cues-disappearing): shares, German survey of 3,174 people; the article does not say who of them answered this question (read; the study itself not opened)
+- [Synthetic Realities, 87 people judge 36 clips (arXiv 2611.01990)](https://arxiv.org/pdf/2611.01990): 87 people, 36 clips, 60 percent right on average; one small test, clips from ComfyUI models of 2025 (read)
 - [ours] the tell of the whole, the list of what we cannot avoid

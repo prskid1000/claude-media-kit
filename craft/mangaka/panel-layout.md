@@ -6,12 +6,13 @@ steps: storyboard
 when: You choose the size, shape and place of panels on a page.
 gist: Size a panel by what it must make the reader feel or know, give one panel the lead, and leave only one possible reading order.
 words: layout, komawari, grid, size, big panel, small panel, tall panel, leaning, bleed, gutter, inset, reading order, confusing
-see: mangaka/eye-path, mangaka/rhythm, mangaka/double-spread, mangaka/time-and-silence
+see: mangaka/figures, mangaka/eye-path, mangaka/rhythm, mangaka/double-spread, mangaka/time-and-silence
 ---
 ## Why
 Size is weight and time: a large panel holds the reader, small ones hurry him. Shogakukan's example: a sea view that carries the mood must be big or it is skipped; one that only says "now at the sea" may be small.
 
 ## Do
+- Order of work: list the beats, choose the heavy one, give it its share, fit the rest, draw the reading line, set the gaps last.
 - One lead per page. On measured pages the largest panel takes about 35% of the panel area; for a key moment go clearly beyond it.
 - Mix shapes: wide 43% and tall 35% of published panels. Wide: place, calm, two people. Tall: a body, a fall, height, sudden release (Natsume). Near-square: a face, a thing.
 - Gaps: narrow inside a row, wide between rows. This tells "go on" and "row ends".

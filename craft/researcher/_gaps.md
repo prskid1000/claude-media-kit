@@ -1,19 +1,23 @@
 # Researcher: what the role must know in real productions, and where we stand
 
-| Topic | Had before | Card now | Still open |
-|---|---|---|---|
-| Order, when to start | "one question, cited answer" | order | /produce calls the researcher only for technique |
-| Asking well | input line | question |  |
-| Testing sources | "open the sources" | source-check | archive copy of pages |
-| Period | nothing | period |  |
-| India | nothing | india, bengal-home, city-work | a reader from the place; owned photo sets |
-| Places | nothing | place | block model for all angles |
-| Picture research | nothing | pictures | reference folder with rights |
-| Language, dialect | nothing | language | native listener; dialect coaches' pages closed |
-| Handing over | "answer first" | fact-sheet | world.md per production |
-| World that flows | nothing | flow, observe, city-work |  |
-| Models and tools | rules in agent file | tools | own hard test shots |
-| Interviews with people who did the work | nothing | interview | the owner must ask; nobody tried it yet |
-| Japan, other countries | nothing | general cards only | a card per country when a story needs it |
+| Topic | Card | Still open |
+|---|---|---|
+| Order, when to start | order | settled: /produce calls the researcher in step 2 |
+| Asking well, ending in time | question | |
+| A story's world, whole | world, fact-sheet | a world file per production with a check (see _kit) |
+| Testing sources | source-check | saved copies of pages |
+| Period | period, timeline | a decade sheet with prices for each story decade |
+| India in general | india, home-food | a reader from the place; our own photo sets |
+| West Bengal | bengal-home, bengal-houses, bengal-family | Muslim homes, north Bengal, tea gardens, men's side, police, hospital, market |
+| Mumbai | city-work, home-food | today; study is of 2007 |
+| Hindi speaking districts | world (questions and places to look), writer/hindi-dialogue, artist/indian-dress | **no source read on houses, work, food, prices.** First need when a story plays there |
+| Places | place | block model for all angles |
+| Picture research | pictures | reference folder with rights |
+| Language, dialect | language | native listener for Bengali and Hindi; nobody here can hear an accent |
+| World that flows | flow, observe | |
+| Models and tools | tools | our own hard test shots |
+| People who did the work | interview | the owner must ask; not tried yet |
+| Advisers: police, medicine, law, army | none | ask per story; two sources, one of them a manual or a person |
+| Japan, other countries | general cards only | a card per country when a story needs it |
 
-Agent runs on a smaller model (sonnet) with 'one question'; story research needs a stronger one [ours, proposal]. Not opened: DNA on dialect coaches, Wikipedia (429), several Indian museum archives (only seen in search results).
+Not opened: pages by dialect coaches, several Indian museum archives (only seen in search results).

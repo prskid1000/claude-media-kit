@@ -1,19 +1,24 @@
 """care: disk, leftovers and the kit's own files.
 Usage: python -X utf8 care.py disk            free space and what takes it
-       python -X utf8 care.py clean [--yes]   leftovers only (lists them; --yes deletes). Never projects, library, models, archive
+       python -X utf8 care.py clean [--yes]   leftovers only (lists them; --yes deletes). Never projects, library, models
+       python -X utf8 care.py desk <production|kit> <role> "<what for>"     the one place for trials, crops, masks, notes and scripts of a piece of work; prints the folder
+       python -X utf8 care.py tree [--index]     what lies where it does not belong; --index: every desk with purpose, size and age (also written to .runtime/work/INDEX.md)
        python -X utf8 care.py old <file in projects>    earlier states of a shot, page, script or cut, kept by themselves
        python -X utf8 care.py lint            the kit's files: scripts compile, JSON reads, named files and commands exist, sizes, secrets
+       python -X utf8 care.py spoil <script> <test> [<n>]      on copies: switches off each refusal of a script, one at a time, n at most (24), and runs that test file; what nobody notices has no test
        python -X utf8 care.py change          what is new in the kit since the last saved state: files, and the whole change as one file for the reader
        python -X utf8 care.py reviewed clean|"<fault; fault>" --by reader --state <what change printed>     the answer of a second reader who did not write the change
        python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when the reader found this exact state clean, and lint and tests pass. Uploads nothing
-Exit codes: 0 ok, 1 problems, 2 usage."""
+Files: reads the whole kit; writes .state/wip (snapshots), .state/reviews.jsonl, .runtime/work (desks, INDEX.md, kit/kit-change.diff), the kit's git.
+Exit codes: 0 ok, 1 problems, 2 usage.
+Sections: L31-68 disk · L69-103 snapshots · L104-229 lint · L230-256 spoil · L257-318 save · L319-361 desks · L362-406 command line"""
 import ast, builtins, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf   # noqa: E402
 import craft   # noqa: E402
-from lib import PROJECTS, ROOT, lines, load, locked   # noqa: E402
+from lib import No, PROJECTS, ROOT, WORK, lines, load, locked   # noqa: E402
 
 KIT = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude"))
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
@@ -23,6 +28,7 @@ LEFT = [(ROOT / ".comfyui" / "temp", 1), (ROOT / ".comfyui" / "output", 7), (ROO
 CAPS = {"CLAUDE.md": 3000, "ROUTER.md": 3200, "MAP.md": 5000, "agents": 2600, "skills": 3000}   # characters: what every session or agent carries
 
 
+# ---- disk: free space, leftovers
 def size(p):
     return sum(f.stat().st_size for f in p.rglob("*") if f.is_file() and not f.is_symlink()) if p.is_dir() else p.stat().st_size
 
@@ -60,6 +66,7 @@ def clean(yes):
 WIP = STATE / "wip"
 
 
+# ---- snapshots: earlier states of hand-written files
 def snapshot(every=600, keep=30):
     """At most every 10 minutes: the hand-written files of each production that changed since the last time."""
     mark, now = WIP / "last", time.time()
@@ -94,6 +101,7 @@ def old(f):
     return [x for d in sorted((WIP / r.parts[0]).glob("*-*"), reverse=True) if (x := d.joinpath(*r.parts[1:])).is_file()]
 
 
+# ---- lint: the kit's own files
 def undefined(src):
     """Names a script uses and never makes: a NameError that compiling does not show."""
     t = ast.parse(src)
@@ -119,6 +127,7 @@ def unmapped():
     m, media = (KIT / "MAP.md").read_text("utf-8"), (KIT / "kitlib/media.py").read_text("utf-8")
     want = {x["repo"].split("/")[1] if "files" in x else Path(x["file"]).stem for x in json.loads((KIT / "kitlib/models.json").read_text("utf-8"))} | set(re.findall(r'"([\w.-]+)\.safetensors"', media))
     want |= set(json.loads((KIT / "setup/stack.json").read_text("utf-8"))["repos"]) - {"ComfyUI"}
+    want |= {n for f in KIT.glob("comfy_nodes/*/plugin.json") for n in json.loads(f.read_text("utf-8")).get("nodes", [])}
     return [f"MAP.md: {x} is missing" for x in sorted(want) if x not in m]
 
 
@@ -137,7 +146,7 @@ def lint():
         if not (ast_doc := s.lstrip().startswith('"""')) or "Usage:" not in s[:3500] and n != "fetch.py":
             bad.append(f"{n}: no help text at the top" if not ast_doc else f"{n}: the help has no Usage")
     for p in KIT.rglob("*.json"):
-        if not {".state", ".git"} & set(p.parts):
+        if not {".state", ".git", ".runtime"} & set(p.parts):
             try:
                 json.loads(p.read_text("utf-8"))
             except ValueError as e:
@@ -158,17 +167,94 @@ def lint():
                 bad.append(f"{n}: {x} does not exist")
         if n.startswith(("agents/", "skills/")) and not re.match(r"---\nname: [a-z]+\ndescription: \"", s):
             bad.append(f"{n}: the head needs name and description")
+    known = {c["key"] for c in craft.cards()}
+    text = {n: p.read_text("utf-8") for n, p in scripts.items()}
+    for p in docs:
+        s, n = p.read_text("utf-8"), str(p.relative_to(KIT)).replace("\\", "/")
+        bad += [f"{n}: no card {x}" for x in sorted(set(re.findall(r"`((?:" + "|".join(sorted(agents | {"producer", "reels"})) + r")/[a-z0-9-]+)`", s))) if known and x not in known]
+        for x, rest in re.findall(r"`([a-z]+\.py)([^`]*)`", s):
+            bad += [f"{n}: {x} has no option {o}" for o in re.findall(r"(?<!\S)(--[a-z][a-z-]+)", rest) if x in text and o not in text[x]]
     if (KIT / "ROUTER.md").exists():
         bad += [f"ROUTER.md: no agent {x}" for x in re.findall(r"`([a-z]+)` agent", (KIT / "ROUTER.md").read_text("utf-8")) if x not in agents]
-    bad += unmapped()
+    bad += unmapped() + papers(scripts, verbs)
+    if (KIT / "comfy_nodes").is_dir():
+        sys.path.insert(0, str(KIT / "setup"))
+        import plugin   # late: only here
+        bad += [f"comfy_nodes: {x}" for n in plugin.names() for x in plugin.lint(n)]
+    import heads, ops   # late: they need nothing of care
+    bad += [f"operations: {x}" for x in ops.lint()]
+    bad += heads.lint()
     bad += [f"craft: {x}" for x in craft.lint()]
     key = re.compile(r"(hf_[A-Za-z0-9]{30,}|(?:(?<![A-Za-z0-9])|(?<=\\[nrt]))sk-[A-Za-z0-9-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)")
     for p in KIT.rglob("*"):
-        if p.suffix in (".py", ".md", ".json") and not {".state", ".git"} & set(p.parts) and key.search(p.read_text("utf-8", "replace")):
+        if p.suffix in (".py", ".md", ".json") and not {".state", ".git", ".runtime"} & set(p.parts) and key.search(p.read_text("utf-8", "replace")):
             bad.append(f"{p.relative_to(KIT)}: holds a key or password")
     return bad
 
 
+READS = 26000   # characters a role has read before it begins: CLAUDE, ROUTER, its own file, the crew skill, its order card
+
+
+def papers(scripts, verbs):
+    """All other texts: dead names, twins, what nobody points to, what a role must read before it starts."""
+    bad = []
+    rel = lambda p: p.relative_to(KIT).as_posix()
+    mds = [p for p in KIT.rglob("*.md") if not {".state", ".git", ".runtime", "node_modules"} & set(p.relative_to(KIT).parts)]
+    for p in (p for p in mds if p.name in ("README.md", "FEATURES.md") or p.parts[-3:-2] == ("craft",) and not p.name.startswith("_")):
+        t = "\n".join(l for l in p.read_text("utf-8").splitlines() if "MISSING" not in l)   # a wish names what is not there yet
+        for x, v in re.findall(r"`([a-z]+\.py) ([a-z]+(?:-[a-z]+)*)", t):
+            if x in scripts and v not in verbs.get(x, ()):
+                bad.append(f"{rel(p)}: {x} has no command {v}")
+        for link in re.findall(r"\]\((?!https?:|#|mailto:)([^)\s]+)\)", t):
+            if not (p.parent / link.split("#")[0]).exists():
+                bad.append(f"{rel(p)}: {link} does not exist")
+    whole = "\n".join(p.read_text("utf-8", "replace") for p in [*mds, *scripts.values()])
+    bad += [f"{rel(p)}: nobody points to it" for p in mds if p.parent.name == "research" and f"{p.parent.name}/{p.name}" not in whole and p.name not in whole]
+    for n, p in scripts.items():
+        if n not in verbs:   # does not even compile, said above
+            continue
+        seen = {}
+        for f in ast.parse(p.read_text("utf-8")).body:
+            if isinstance(f, (ast.FunctionDef, ast.ClassDef)):
+                if f.name in seen:
+                    bad.append(f"{n}: {f.name} is defined in line {seen[f.name]} and again in line {f.lineno}")
+                seen[f.name] = f.lineno
+    size_ = lambda *ps: sum(len(p.read_text("utf-8")) for p in ps if p.is_file())
+    for a in KIT.glob("agents/*.md"):
+        if (n := size_(KIT / "CLAUDE.md", KIT / "ROUTER.md", a, KIT / "skills" / "crew" / "SKILL.md", KIT / "craft" / a.stem / "order.md")) > READS:
+            bad.append(f"{rel(a)}: reads {n} characters before it begins, limit {READS}")
+    bad += [f"{rel(p)}: names of files are small letters, numbers and -" for d in ("kitlib", "agents", "research", "assets") for p in (KIT / d).glob("*.*") if not re.fullmatch(r"[a-z0-9_.-]+", p.name)]
+    return bad
+
+
+# ---- spoil: does a test notice when a refusal is gone?
+def spoil(script, test, most=24):
+    import concurrent.futures, tempfile
+    s, t = KIT / "kitlib" / script, KIT / "kitlib" / "tests" / f"test_{test}.py"
+    if not s.is_file() or not t.is_file():
+        raise RuntimeError(f"no {script} or no test_{test}.py")
+    text = s.read_text("utf-8")
+    ls = text.splitlines(keepends=True)
+    at = [n for n in ast.walk(ast.parse(text)) if isinstance(n, ast.Raise)]
+    at = sorted(at, key=lambda n: n.lineno)
+    at = [at[k * len(at) // most] for k in range(most)] if len(at) > most else at
+    def one(n):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+            shutil.copytree(KIT, Path(d) / "kit", ignore=shutil.ignore_patterns(".git", ".state", ".runtime", "__pycache__"))
+            head = ls[n.lineno - 1][:n.col_offset]   # the statement alone: "if x: raise" keeps its if
+            (Path(d) / "kit" / "kitlib" / script).write_text("".join([*ls[:n.lineno - 1], head + "pass\n", *ls[n.end_lineno:]]), "utf-8")
+            env = {k: v for k, v in os.environ.items() if not k.startswith("MEDIA_")}
+            try:
+                r = subprocess.run([sys.executable, "-X", "utf8", str(Path(d) / "kit" / "kitlib" / "tests" / t.name)], capture_output=True, timeout=240, env=env)
+            except subprocess.TimeoutExpired:
+                return None
+            return None if r.returncode else f"{script}:{n.lineno} {ls[n.lineno - 1].strip()[:110]}"
+    with concurrent.futures.ThreadPoolExecutor(4) as x:
+        missed = [m for m in x.map(one, at) if m]
+    return len(at), missed
+
+
+# ---- save: state, change, reader, commit
 def git(*a, ok=True):
     r = subprocess.run(["git", "-C", str(KIT), *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if ok and r.returncode:
@@ -186,7 +272,7 @@ def change():
     now = state()
     if not (s := git("diff", "--cached", "--stat")):
         return "nothing changed since the last saved state"
-    f = ROOT / "work" / "kit-change.diff"
+    f = WORK / "kit" / "kit-change.diff"
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(git("diff", "--cached") + "\n", "utf-8")
     return f"{s}\nthe whole change: {f}\nstate {now[:12]}: " + verdict(now)
@@ -218,17 +304,72 @@ def keep(*text):
     if (t := KIT / "kitlib" / "tests" / "all.sh").is_file():
         r = subprocess.run(["sh", t.as_posix()], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
-            raise RuntimeError("tests: " + r.stdout.strip()[-600:])
+            raise RuntimeError("tests: " + ("\n".join(x for x in r.stdout.splitlines() if not x.startswith("ok "))[:3000] or r.stderr[-600:]))
     if state() != now:
         raise RuntimeError("the kit changed while the tests ran")
     git("commit", "-q", *(x for t in text for x in ("-m", t)))
     return "saved " + git("log", "-1", "--format=%h %s")
 
 
+TOP = {".claude": "the kit; .state = its records, .runtime = everything temporary", ".comfyui": "engine, plugins, models", "library": "characters, places, props, voices for all productions", "projects": "one folder for each production"}
+ROOMS = {"design", "refs", "characters", "places", "props", "shots", "pages", "panels", "stills", "takes", "lines", "sound", "fonts", "faults", "measure", "out", "release", "work", "tools"}   # a production's folders
+SHELF = {".md", ".json", ".jsonl", ".txt", ".srt", ".abc"}   # loose files of a production: words and plans, never pictures or programs
+
+
+# ---- desks: a place for every file
+def desk(whose, role, what):
+    """One folder for each piece of work, with its purpose, so nobody has to guess later what may go."""
+    slug = "-".join(re.findall(r"[a-z0-9]+", what.lower())[:5])
+    if whose != "kit" and not (re.fullmatch(r"[\w-]+", whose) and (PROJECTS / whose).is_dir()):
+        raise No(f"desk <production or kit>: no production {whose}")
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", role) or not slug:
+        raise No("desk <production|kit> <role> \"<what for, in English>\"")
+    d = WORK / whose / f"{role}-{slug}"
+    d.mkdir(parents=True, exist_ok=True)
+    if not (d / "ABOUT.json").exists():
+        (d / "ABOUT.json").write_text(json.dumps({"for": what, "role": role, "of": whose, "on": time.strftime("%Y-%m-%d %H:%M")}, ensure_ascii=False) + "\n", "utf-8")
+    return d
+
+
+def desks():
+    """[(folder, purpose, GB, days since its last change)]"""
+    out = []
+    for d in sorted(x for g in (WORK.iterdir() if WORK.is_dir() else []) if g.is_dir() for x in g.iterdir() if x.is_dir()):
+        fs = [f.stat() for f in d.rglob("*") if f.is_file()]
+        a = d / "ABOUT.json"
+        out.append((d, load(a).get("for", "") if a.is_file() else "NOBODY SAID WHAT FOR", sum(s.st_size for s in fs) / 1e9, (time.time() - max([s.st_mtime for s in fs] or [d.stat().st_mtime])) / DAY))
+    return out
+
+
+def index():
+    t = "# Desks: temporary work, newest first\n\n| Folder | For | GB | Days old |\n|---|---|---|---|\n" + "".join(f"| {d.relative_to(WORK).as_posix()} | {w} | {g:.2f} | {n:.0f} |\n" for d, w, g, n in sorted(desks(), key=lambda x: x[3]))
+    if WORK.is_dir():
+        (WORK / "INDEX.md").write_text(t, "utf-8")
+    return t
+
+
+def tree():
+    """What lies where it does not belong."""
+    out = [f"{x.name}: not one of the folders of {ROOT.as_posix()} ({', '.join(TOP)})" for x in sorted(ROOT.iterdir()) if x.name not in TOP]
+    for p in sorted(d for d in PROJECTS.glob("*") if d.is_dir()):
+        out += [f"projects/{p.name}/{x.name}: " + ("no folder of a production: " + ", ".join(sorted(ROOMS)) if x.is_dir() else "loose file: pictures, sounds and scripts go into their folder") for x in sorted(p.iterdir()) if (x.name not in ROOMS if x.is_dir() else x.suffix not in SHELF)]
+    if WORK.is_dir():
+        out += [f".runtime/work/{x.name}: loose, care.py desk gives it a place" for x in sorted(WORK.iterdir()) if x.is_file() and x.name != "INDEX.md"]
+        out += [f"{d.relative_to(ROOT).as_posix()}: nobody said what for (ABOUT.json)" for d, w, _, _ in desks() if w.startswith("NOBODY") and d.parent.name != "study"]
+    return out
+
+
+# ---- command line: verbs
 def main(a):
-    if a == ["disk"]:
+    if len(a) == 4 and a[0] == "desk":
+        print(desk(*a[1:]).as_posix())
+    elif a in (["tree"], ["tree", "--index"]):
+        t = tree()
+        print(index() if len(a) == 2 else "\n".join(t) or "everything is in its place")
+        return 1 if t and len(a) == 1 else 0
+    elif a == ["disk"]:
         print(f"{free():.0f} GB free on {ROOT.drive or ROOT}")
-        for n in (".comfyui/models", ".comfyui/.venv", ".comfyui/output", ".comfyui/temp", "projects", "library", "work", "archive"):
+        for n in (".comfyui/models", ".comfyui/.venv", ".comfyui/output", ".comfyui/temp", "projects", "library", ".claude/.runtime/work"):
             if (ROOT / n).exists() and (s := size(ROOT / n)) > 1e8:
                 print(f"{s / 1e9:7.1f} GB  {n}")
     elif a and a[0] == "clean":
@@ -243,6 +384,14 @@ def main(a):
         except RuntimeError as e:
             print("NO:", e)
             return 1
+    elif a[:1] == ["spoil"] and len(a) in (3, 4):
+        try:
+            n, missed = spoil(a[1], a[2], int(a[3]) if len(a) == 4 else 24)
+        except RuntimeError as e:
+            print("NO:", e)
+            return 1
+        print(f"{n} refusals switched off, {n - len(missed)} noticed", *(f"NOBODY NOTICED {m}" for m in missed), sep="\n")
+        return 1 if missed else 0
     elif a == ["lint"]:
         bad = lint()
         print("\n".join(f"PROBLEM {b}" for b in bad) or "kit files OK")

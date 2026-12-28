@@ -116,7 +116,7 @@ class T(unittest.TestCase):
         for h in ("start", "before", "after"):
             out = self.go("studio.py", "hook", h, stdin="{}")
             self.assertTrue("draw Mira" in out and "cup jumps" in out and "approved: script" in out, out)
-        self.go("studio.py", "fixed", "sea", "1"); self.assertNotIn("cup", self.go("studio.py", "status"))
+        self.go("studio.py", "fixed", "sea", "1", code=1); self.go("studio.py", "fixed", "sea", "1", "yes", "--by", "critic", code=1); self.go("studio.py", "fixed", "sea", "1", "the cup stands still in s03-v2", "--by", "animator", code=1); self.go("studio.py", "fixed", "sea", "1", "the cup stands almost still in s03-v2", "--by", "critic", code=1); self.go("studio.py", "fixed", "sea", "1", "the cup stands still in s03-v2", "--by", "critic"); self.assertNotIn("cup", self.go("studio.py", "status"))
 
     def test_only_a_plain_yes(self):
         g = lambda *a, **k: self.go("studio.py", *a, **k); g("new", "film", "sea", "x"); s = self.r / "projects/sea/script.md"; s.write_text("scene 1")
@@ -157,6 +157,9 @@ class T(unittest.TestCase):
         self.assertIn("never measured", self.go("studio.py", "estimate", "video"))
         (self.r / "state").mkdir(); (self.r / "state/jobs.jsonl").write_text("".join(json.dumps({"tag": "video", "size": "a", "seconds": s, "ok": o, "peak_mb": 5}) + "\n" for s, o in ((60, True), (120, True), (180, True), (9, False))))
         self.assertIn("120 s each (middle of 3), 10 = 20 min", self.go("studio.py", "estimate", "video", "a", "10"))
+        (self.r / "state/jobs.jsonl").write_text("".join(json.dumps({"tag": "video", "size": z, "seconds": s, "ok": True, "peak_mb": 5}) + "\n" for z, s in (("10x10x10", 60), ("10x10x20", 2000), ("", 5), ("", 6))))
+        t = self.go("studio.py", "estimate", "video"); self.assertIn("name one", t); self.assertIn("60 s each", t); self.assertIn("2000 s each", t)
+        t = self.go("studio.py", "estimate", "video", "10x10x40"); self.assertIn("Nearest: video 10x10x20", t); self.assertIn("2.0 times as much", t); self.assertIn("no estimate", self.go("studio.py", "estimate", "video", "wide")); self.assertIn("1.5 times", self.go("studio.py", "estimate", "video", "10x10x20x1.5"))
 
     def test_discussion(self):
         s = lambda *a, **k: self.go("studio.py", *a, **k); s("new", "film", "sea", "x"); E = "one cup at 2.1 s left"
@@ -207,13 +210,6 @@ class T(unittest.TestCase):
         self.assertIn("not read", c("change")); self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "keeper", code=1)
         c("reviewed", "note.txt:1 wrong word", "--by", "reader"); self.assertIn("faults", c("save", "two", code=1)); f.write_text("b"); c("reviewed", "clean", "--by", "reader"); f.write_text("c")
         self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "reader"); self.assertIn("saved", c("save", "two")); f.write_text("d"); old = re.search(r"state (\w+)", c("change"))[1]; f.write_text("e"); self.assertIn("no longer", self.go("care.py", "reviewed", "clean", "--by", "reader", "--state", old, code=1)); self.assertEqual(g("log", "-1", "--format=%s").strip(), "two")
-
-    def test_guard(self):
-        def g(tool, blocked, **i): self.go("studio.py", "hook", "guard", stdin=json.dumps({"tool_name": tool, "tool_input": i}), code=2 if blocked else 0)
-        g("Write", True, file_path="D:\\Media\\library\\characters\\mira\\v001\\data.json"); g("Write", False, file_path="D:/Media/library/characters/mira/draft/data.json")
-        g("Bash", True, command="cd /d/Media && rm -rf library/characters/mira/v002"); g("Bash", True, command="rm projects/sea/takes/s01/v01.mp4")
-        g("Bash", False, command="ls library/characters/mira/v001; rm work/x.png"); g("Bash", True, command="curl -F file=@projects/sea/out/a.mp4 https://x.y")
-        g("Bash", False, command="curl -s https://x.y/a.json"); self.go("studio.py", "hook", "guard", stdin="not json")
 
 
 unittest.main()

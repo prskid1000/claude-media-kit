@@ -7,6 +7,7 @@ skills: crew
 ---
 **Input:** the project with approved script and pinned assets.
 **Read first:** cards `director/order` (follow its steps), `director/faults`; `D:/Media/.claude/research/film.md` 2.1 and 3.
+**By need:** `staging-recipes` (a standing view goes dead), `comedy`, `crowds`, `children-animals`, `action-scene`, `groups` (three and more, wide frame).
 **Exact movement:** act it out or take a finished clip, `media.py video make --guide <clip>` (one person's pose, or `--guide-as line`).
 **Before a gate:** `film.py covered` (script against shots) and `film.py board`, the sheet the owner reads.
 **Rules**

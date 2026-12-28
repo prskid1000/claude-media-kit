@@ -6,14 +6,14 @@ steps: make, review
 when: A close-up looks lifeless or too smooth, or you must write the seconds before and after a line
 gist: Thought comes before the line and stays after it: look, breath, small change, then the word.
 words: close-up, eyes, blink, breath, pause, stillness, thinking, before the line, lifeless, uncanny, stare, small movement, gaze
-see: director/performance, director/reaction, director/tells, editor/cut-point
+see: animator/face-feelings, director/performance, director/reaction, director/tells, editor/cut-point
 ---
 ## Why
 A camera near a face reads very small changes. What reveals a person often happens just before they speak or just after. Generated faces tend to begin with the word and end with it [ours].
 ## Do
 - Write the beat in four parts: takes it in; decides; speaks; lives on.
-- Eyes have a target. On film two people who talk hold each other's eyes almost all the time, far more than in life. So LOOKING AWAY IS AN EVENT: it reads as shame, doubt, a lie, no interest. Plan each break and know what it says.
-- Few blinks, each with a job: at the end of a phrase, with a turn of the eyes, as the answer to a blow. Many = fear or lie. None at all = menace, or not human: a whole close-up without one is a tell.
+- Eyes alone say little; brows and mouth carry the feeling, eyes say to whom. Eyes have a target. On film two people who talk hold each other's eyes almost all the time, far more than in life. So LOOKING AWAY IS AN EVENT: it reads as shame, doubt, a lie, no interest. Plan each break and know what it says.
+- Few blinks, each with a job: at the end of a phrase, hidden in a turn of the head or lowered eyes, as the answer to a blow. Many = weak, nervous, or a lie. In life 10 to 25 a minute, each about 1/3 s; trained film actors far fewer (34 in a two-minute scene of four men, where life would give about 160), and we read it as full attention. So some seconds without a blink are right; a dead eye without any tiny shift is the tell [ours].
 - One breath, one thought: breathe where a new thought begins, not in the middle of it. A long speech changes the speaker; its last point is the strongest.
 - Uneven timing: a word swallowed, an answer too quick, a breath that is not followed by a line.
 - Stillness against movement: one thing moves, the rest is quiet.
@@ -36,9 +36,9 @@ A camera near a face reads very small changes. What reveals a person often happe
 - Is there visible thought before the key line?
 - Does the face go on living after the last word?
 - Do the eyes have a nameable target in every second, and a meaning each time they leave the partner?
-- Is there at least one blink in a longer close-up, and does it fall on a thought?
+- Close-up over about 6 s: does the eye live (a shift, a blink on a thought)? [ours]
 ## Sources
-- [Bordwell, Poetics of Cinema (2008), ch. 11 Who Blinked First?](https://www.davidbordwell.net/books/poetics.php): in life listeners look about 75 percent and speakers 40 percent of the time, on film nearly always; a broken look is a statement; film actors blink seldom and with purpose (read)
+- [Bordwell, Poetics of Cinema (2008), ch. 11 Who Blinked First?](https://www.davidbordwell.net/books/poetics.php): in life listeners look about 75 percent and speakers 40 percent of the time, on film nearly always; a broken look is a statement; blink counts in life and in measured scenes; blinks hidden in movement (read)
 - [Garcia, Directing (2020)](https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Directing_%28Garcia%29): ch. 9.1 breath and thought, building a speech (read)
 - [Art of the Cut, Lee Percy ACE](https://www.provideocoalition.com/AOTC-PERCY-TMBU/): film actors give much by little; truth just before or after the words (read in part)
 - [FlashBoards, How to edit a dialogue scene](https://flashboards.yaroflasher.com/learn/editing/editing-dialogue-scenes/): blink, glance and breath as thought marks (after Murch) (read)

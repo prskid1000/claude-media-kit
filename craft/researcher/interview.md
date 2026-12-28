@@ -12,7 +12,7 @@ see: researcher/question, researcher/observe, researcher/source-check, rights/pe
 1. Learn first what anyone can look up. Never spend their time on it.
 2. Ask for a chat, and say openly who asks, what for, and what will be used. Agree what may be recorded, named, or stays between you. They may stop at any time.
 3. Write about 25 questions for an hour, in five groups, wide to narrow. Go where the answers lead, but come home with every group touched.
-4. Begin light and open: "Tell me about a morning at the stall." Yes-or-no questions only close a group.
+4. At most an hour, one question at a time. Begin light and open: "Tell me about a morning at the stall." Yes-or-no questions only close a group. Hard matter: first the fact in one sentence, then the question in one.
 5. Fix memory to a place: "Where were you when the mill closed?" Date, age and people come along by themselves.
 6. Bring a thing: old photo, tool, ticket. Or talk while they work; hands remember more than mouths.
 7. Pick up their word: "You said sweet. What made her sweet?"
@@ -32,6 +32,9 @@ What do we need from this person?
 | how it is done | the steps from start to end, and at each: "how do you know it is ready?" |
 | how it felt | one day, one meal, one quarrel |
 | what happened | sequence and place; then find a paper that agrees |
+| what became of it | how it is told in the family today, and by whom otherwise |
+### Paper to give before (read aloud if needed)
+Who we are and what it is for; why you; how long; what is recorded, where it is kept, who hears it; you may refuse, stop, or take back a part; no payment, or how much; whom to call. Then a yes or no for each line: I understood; I take part freely; recording; my words may be used; my name may stand; my voice; my picture; these parts not: ... Name, date, sign. A voice for cloning needs its own yes (`rights/people-voices`).
 ## Example
 To a retired signalman. Weak: "Was the work lonely?" Better: "The last train has gone. What do you do with your hands until the next?"
 (Ours.)

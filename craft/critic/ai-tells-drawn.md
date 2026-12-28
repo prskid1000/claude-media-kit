@@ -6,7 +6,7 @@ steps: design, make, review, release
 when: you hunt for what gives manga pages or drawn animation away as generated
 gist: Drawn work is given away by lines that mean nothing and faces that never change: every line should describe a form, every face be one odd reaction.
 words: AI manga, generated drawing, tells, same face, line quality, hatching, tone, hands, generic style, background, screentone
-see: critic/manga-editor, critic/anime-judge, critic/blind-test, mangaka/flow
+see: inker/value-plan, inker/tells, animator/tells, mangaka/tells, critic/manga-editor, critic/anime-judge, critic/blind-test, mangaka/flow
 ---
 ## Do
 | Where | Tell | Drawn by a person | Avoid by |
@@ -43,6 +43,7 @@ Method: page pair at reading size and speed; then upside down, for balance of bl
 
 ## Checks
 - Do sizes, views and finish clearly differ within each page?
+- Shrunk to a thumb, is there one leading black or white, and the strongest contrast on what matters (`inker/value-plan`)?
 - Does each face show a reaction only this person would have?
 - Do lines describe a form and end where it ends?
 - Are the counted details the same in all panels?

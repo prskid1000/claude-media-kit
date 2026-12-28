@@ -6,7 +6,7 @@ steps: review
 when: You review a reel, teaser or trailer, or find out why it does not hold.
 gist: Ask in order: is there a story, does frame one ask something, does each shot follow from the last, does sound join them; polish comes after.
 words: reel faults, boring reel, nobody watches, review, fix, beginner, checklist, weak hook, refuse, no story, diagnose
-see: reels/flow, reels/hook, reels/tells, reels/evidence, reels/cold-test
+see: reels/advert, reels/trailer-timeline, reels/flow, reels/hook, reels/tells, reels/evidence, reels/cold-test
 ---
 ## Do
 ### Faults
@@ -28,6 +28,8 @@ see: reels/flow, reels/hook, reels/tells, reels/evidence, reels/cold-test
 | End fizzles | explained, or a scene too many | stop earlier, hold the face | story-in-60 |
 | Loop bumps | bed cut, light differs | loop at story stage | loops |
 | Trailer is a digest | film order, all told | question, order by sums | trailer-structure |
+| Funny advert, brand forgotten | the thing is not needed by the story | its use turns the story | advert |
+| Trailer has no height | trouble too late, title too early | share out the length first | trailer-timeline |
 | Trailer tires | loud throughout, one song | sections, calm part, stops | trailer-sound |
 | Second trailer says the same | cut alone | a new quality, old shot in new sense | trailer-campaign |
 | Cropped film | wide shots made narrow | reframe, divide or replace | upright-version |
@@ -42,6 +44,6 @@ A failed step ends the review; do not polish behind it.
 ### Refuse when
 - No turn. Frame one without a subject. A cold viewer tells another story. All shots of nearly equal length without intent. Text or eyes outside the box. A trailer that promises what the film lacks.
 ## Avoid
-- Asking for quicker cuts as the cure for a dull reel: speed alone won nothing in the one test we have (evidence).
+- Asking for quicker cuts as the cure for a dull reel: beyond about one cut in 3 s speed won nothing in the one test we have, and that was talk to the viewer (studies).
 ## Sources
 - [Elevating: Advanced](https://www.derek-lieu.com/blog/2021/3/7/elevating-your-editing-advanced), [Baseline](https://www.derek-lieu.com/blog/2020/7/14/elevating-your-editing-baseline), [Good Transitions Make Great Trailers](https://www.derek-lieu.com/blog/2018/2/24/good-transitions-make-great-trailers), Derek Lieu (read). [Short Film Screenwriting, Dermer 2026](https://openbooks.fitchburgstate.edu/preproduction/) (screenplay, step outline): want, stakes, end. [No-Nonsense Filmmaking, Livingstone 2025](https://lmu.pressbooks.pub/filmmaking/) (Development, Continuity): cause, skip. [The Editor's Guide to DaVinci Resolve 20](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Editors-Guide.pdf) (lessons 1, 9): room, names, upright. [De Jonge 2019](http://arno.uvt.nl/show.cgi?fid=148018) (read): take-away test. Order of tests: [ours].

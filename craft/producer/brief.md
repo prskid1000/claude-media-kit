@@ -9,6 +9,7 @@ words: brief, instructions, handoff, tone, vision, delegate, prompt an agent, to
 see: producer/flow, producer/notes, producer/decisions, director/scene-question
 ---
 ## Do
+0. Everything the maker needs goes with it: storyboard, designs, breakdown row, order. Anime directors get it three days ahead, because reading a board well takes a day; an agent needs it complete, not early.
 1. One page for the whole production, given to every agent: what it is about in one sentence; the feeling at the end; three things it is; three things it is not; two released works close in tone and what exactly we take from them (pace, silence, light), not their look.
 2. Per scene: what the viewer knows before, what must have changed after, whose scene it is, what may never be lost.
 3. Material goes out before the talk. Then go through the script scene by scene with director, camera, editor and sound before the first picture. Showrunners hold this "tone meeting" for each episode, and are still surprised how differently one page is read.

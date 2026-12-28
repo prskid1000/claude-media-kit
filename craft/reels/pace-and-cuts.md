@@ -10,11 +10,11 @@ see: reels/flow, reels/trailer-structure, music/size-and-sync, reels/evidence
 ---
 ## Why
 Lieu likes to land actions on the beat rather than cuts, since cutting on each beat soon makes a pattern one can foresee. And: high energy all the time is felt as none.
-Nor is fast better: successful talking clips lie anywhere from one cut in 8 s to nearly one a second, most near one in 3 s, and in a test more speed did not add liking (evidence).
+Nor is fast better: successful talking clips lie anywhere from one cut in 8 s to nearly one a second, most near one in 3 s, and in a test liking rose up to about one cut in 3 s and no further, while very quick cutting undid the wish to watch on (studies).
 ## Do
 - List what is new in each shot: fact, feeling, view, distance. Nothing new: join it with its neighbour.
 - Plan a line of lengths, for example 5, 2, 2, 1, 7. The long one belongs to the turn.
-- Google's advice for phones: a strong start and several peaks with rest between, not one slow climb. Give a reel of 30 s or more two or three peaks, the last the highest.
+- Google's advice for phones: a strong start and several peaks with rest between, not one slow climb. Give a reel of 30 s or more two or three peaks, the last the highest [ours].
 - Put slow against fast: a held face after quick hands.
 - Cut in movement and let the movement go on.
 - On music: choose few beats that matter (first of a section). Let a door, a glance, a step fall there.
@@ -25,7 +25,7 @@ Nor is fast better: successful talking clips lie anywhere from one cut in 8 s to
 - `beats.py snap` on a scene with talk.
 ## Decide
 - Hectic: remove shots, do not lengthen all. Slow: cut into the action later, leave earlier.
-- Talking face without cuts is fine if thought is visible. Talk to the viewer: pauses taken out cleanly, or the voice starting before its picture; not both at high speed.
+- Talking face without cuts is fine if thought is visible. Talk to the viewer: pauses taken out cleanly, or the voice starting before its picture; not both at high speed. The clean cut was liked more, the voice over the cut kept people longer.
 - After a strong line leave a second: people need it to take it in, and nobody speaks without breath. Fill it with a look or a picture, not with the next line.
 ## Example
 Letter carrier, 24 s: 6 s one take up the stairs (steps give the beat); 1 s bell; 1 s eye at the spyhole; 1 s bell; 9 s the door stays shut and she talks through it; 6 s he sits down on the step.

@@ -19,3 +19,8 @@ Had = agent file and research/*.md on 28 Dec 2026. Cards are in this folder unle
 | Ideas, colour | nothing | ideas, colour | grey and colour-blind sheet |
 | List of things and clothes by scene; hair | nothing | breakdown, hair-makeup | states as data |
 | Print of a real book (paper, colour, trim) | nothing | print, manga-cover | print file with bleed and spine |
+| Print file, poster sizes, black, ink | nothing | print-file (second pass) | four-ink preview, PDF/X |
+| Letters and colours of past times | one line | period-type, period-colour (second pass) | India and Japan by decade: photographs, no free book found |
+| Japanese titles and signs | nothing | japanese-type (second pass) | upright setting in the kit; no Japanese rule book read |
+| Name lists, rolls, chapter cards | `titles` | credits (second pass) | - |
+| Food and plants in a scene | nothing | props-and-papers, points 10 and 11 | food by region: researcher |

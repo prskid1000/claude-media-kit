@@ -6,7 +6,7 @@ steps: design, make, review
 when: A picture looks wrong, cheap or generated and you want cause and cure.
 gist: First find out whether staging, light or detail is at fault; detail never cures staging or light.
 words: faults, mistakes, looks wrong, flat, boring, pasted, muddy, plastic, generic, too clean, busy, beginner, fix
-see: artist/composition, artist/groups, artist/lighting, artist/portrait-light, artist/face-hands, artist/light-plan, artist/lens-height, artist/figure-ground, artist/character-sheet, artist/background-detail, artist/tells, continuity/light
+see: artist/distinct-faces, artist/composition, artist/groups, artist/lighting, artist/portrait-light, artist/face-hands, artist/light-plan, artist/lens-height, artist/figure-ground, artist/character-sheet, artist/background-detail, artist/tells, continuity/light
 ---
 ## Do
 Looks like → cause → cure → card.
@@ -24,6 +24,7 @@ Looks like → cause → cure → card.
 - Other person each time → edited from the last result, not from the master → character-sheet
 - Orange lamp and blue night again → first idea of the model → colour from story and real lamps → colour-script
 - Detail everywhere → nothing chosen → join tones to three large shapes → composition
+- All handsome in the same way → no difference written down → two or three big differences per face, cast side by side → distinct-faces
 - Lined up like a group photo → all faces shown, equal gaps → one leads, others overlap and turn away → groups
 - Eye slips out → bright spot or second opening near the edge → one exit, weaker than the subject → composition
 - Loud and tiring → strong tones and strong colours together → let one of them rest → colour-script

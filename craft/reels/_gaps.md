@@ -1,16 +1,15 @@
-# reels: what is still open after the reading of 28 Dec 2026
-Read: Google's creative playbook and ABCD, Launch! (parts), Dermer on short films, No-Nonsense Filmmaking, Resolve Editor's Guide (promo, upright), Mobile Journalism 2.0, five research papers. List: courses/reels/CATALOG.md.
-
+# reels: what is still open after two readings, 28 Dec 2026
 | Topic | Card | Still open |
 |---|---|---|
 | Hook | hook | which kind works: nobody knows; adverts only |
-| Evidence | evidence | seconds curves for Reels and Shorts; sound on or off in feeds |
+| Evidence | evidence, studies | curves by the second for Reels and Shorts; share of views with sound; any test of loops or length on stories |
 | Micro story | story-in-60 | no free full textbook; shapes are ours |
 | Loop | loops | no teaching source |
-| Trailer | trailer-structure, trailer-sound, trailer-campaign | Japanese PV makers' own words; numbers end 2017, only American |
+| Trailer | trailer-structure, trailer-timeline, trailer-sound, trailer-campaign | Japanese PV makers' own words; figures end 2017, only American; shares are ours |
+| Advert | advert | sources old, American, or sellers of adverts; nothing on India |
 | Upright serial | vertical-serial | Chinese and Korean makers in their languages |
 | Sound | sound-for-reels | hearing on phones |
 | Test | cold-test | how well a machine viewer stands for people: not measured |
 | Being taken for real | tells | blind test |
-Left out: posting times, tags, account growth.
-Correction to research/series.md 6: "clear idea within 3 seconds" and "15 to 35 seconds" are habits of vendors, not findings.
+Left out: posting times, tags, account growth, buying of media, contracts with creators.
+Correction to research/series.md 6: "clear idea within about 3 seconds" and "15-35 seconds" are habits, not findings.

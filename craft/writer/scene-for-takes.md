@@ -9,7 +9,18 @@ words: shot list, clip, take, 5 seconds, 15 seconds, one action per shot, multi 
 see: writer/flow, writer/dialogue, director/flow
 ---
 ## Why
-Our tea film: 7 planned shots of 4 or 5 s, one action or one line in each, each action finished. In the later cut 7 of 10 shots last 3.5 to 5.5 s; in three real short films only 15 to 28% do [ours, measured by cut detection]. The even table was in the script before any clip was made. That is the "new animation every 5 seconds".
+Our tea film: 7 planned shots of 4 or 5 s, one action or one line in each, each action finished. Our cut of 37 s against five real films [ours, measured]:
+
+| | Ours | Real films |
+|---|---|---|
+| Shots of 3.5 to 5.5 s | 70% | 15 to 28% |
+| Three neighbours of like length (within 15%) | 38% | 0 to 2% |
+| Shots under 2 s / over 8 s | none / none | 8 to 32% / 8 to 38% |
+| Longest against shortest in a scene | 2.3 times | 3 to 51 times |
+| Shots moving from their first frames | none | 51 to 83% |
+| Cuts under a spoken line | none | up to half in talk drama |
+
+The even table was in the script before any clip was made. That is the "new animation every 5 seconds".
 
 ## Do
 1. Write the scene as prose: what happens without a stop, with speech in it.
@@ -47,4 +58,4 @@ Stretch A, 11 s, three cuts inside: Noor is already winding wool from Dida's han
 - Satyajit Ray interviewed by James Blue, Film Comment, https://www.filmcomment.com/article/interview-satyajit-ray/: speech and action together; choosing and cutting make it art (read)
 - David Mamet, memo to the writers of The Unit, https://nofilmschool.com/2010/10/david-mamet-drama-a-memo-the-unit-writers: write what they literally do (read)
 - OpenMicroDrama, How to Write a Micro Drama Script, https://openmicrodrama.com/guides/writing-a-micro-drama-script: write only what a video model can show; name the reaction (read)
-- Measurements: D:/Media/work/reference/_measure, 28 Dec 2026, credits included; ten shots of ours are few [ours]
+- Measurements [ours], 28 Dec 2026, automatic cut detection, credits included, dissolves missed: Sintel (176 shots), Spring (102), Tears of Steel (140), Morevna 3 (100), Pioneer One pilot (141), all free films. Scene lengths, movement and cuts under speech without Morevna. Ten shots of ours are few

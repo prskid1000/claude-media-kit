@@ -19,10 +19,11 @@ Not legal advice.
 7. Write file, source, licence, date for each thing that goes in.
 8. Saving a picture is already a copy. India frees private study, criticism and news; Japan frees own private use, and using a work inside while asking its owner for permission. Neither covers a finished film. Knowingly saving from a pirate site is unlawful in Japan even at home.
 9. Never remove a maker's mark or rights data from a file: an offence in India (s. 65B).
-10. No output of the H3 models may be used to train or improve another model. A LoRA from H3 pictures is not allowed.
+10. Your own words count too: a disguised description of a famous figure ("yellow electric mouse") brings the figure as surely as its name.
+11. No output of the H3 models may be used to train or improve another model. A LoRA from H3 pictures is not allowed.
 ## Avoid
 - "Just for a test": the test look becomes the design.
-- A LoRA from one living artist's works: Japan's office says this can aim at his expression, and the freedom to analyse data then ends.
+- A LoRA from one living artist's works: Japan's office says this may be judged as aiming at his expression, and the freedom to analyse data then does not cover it.
 - Prompting a negative with a character's name: the name is then in the log.
 - Fan art or game models as pose reference without a licence.
 ## Decide

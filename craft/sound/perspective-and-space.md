@@ -6,7 +6,7 @@ steps: sound, edit
 when: Voices or effects sound pasted on, all equally close, or the room does not match the picture.
 gist: Distance is dry against room, bright against dull, not only loud against quiet; follow the camera for effects, but move voices much less.
 words: perspective, distance, reverb, echo, room, far away, close-up sound, wide shot, pasted voice, dry voice, stereo, pan, space, acoustics
-see: sound/hearing, sound/room-tone-and-ambience, sound/point-of-view, sound/mix-and-loudness
+see: sound/rooms, sound/treated-voices, sound/point-of-view, sound/mix-and-loudness
 ---
 ## Why
 Hecker moves his microphone with the camera: far shot far, close-up close, and mixes a near with a distant one so that the sound melts into the scene. Swanscott's team recorded inside a turned-over tank to get a lifeboat. A sound without the space of its picture sticks out.
@@ -18,7 +18,8 @@ Hecker moves his microphone with the camera: far shot far, close-up close, and m
 - A door or wall between: dull it, then open it at the cut or the opening.
 - Use distance as story: the same mill heard blocks away, then at the gate (Thom).
 - Know the three signs of a room: **first echo** (late = big: 30 to 50 ms in a large hall, over 50 ms a separate echo), **length of the tail**, **colour** (carpet and curtain eat the top, tile and concrete give it back). A tiled bath has a long tail but an early first echo: never the same setting as a church.
-- Tail lengths: furnished living room 0.4 to 0.5 s, classroom 0.6 to 0.9, theatre 1.1 to 1.4, concert hall about 2, cathedral over 5.
+- Values for tails, walls and our settings: rooms.
+- **Person off screen or turned away:** top down first, then level, then a little more room. A small shift to the side helps if the place is clear [the kit has no side control].
 - Twice as far is 6 dB less, in the open. In a room the share of echo tells distance better than level does.
 - Let the picture be narrow and the sound wide: most modern scenes show a piece and let us hear the whole place.
 ## Avoid

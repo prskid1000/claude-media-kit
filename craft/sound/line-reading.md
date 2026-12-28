@@ -17,6 +17,8 @@ Flat speech is not bad sound but missing choice: same pitch, speed and weight fo
 - **Turn at the thought.** Two thoughts in one line get two pitches and mostly two speeds: "I can't recall where I put it." (slow) "Oh, I gave it to Mary." (quick)
 - **Pause for a reason:** before the word to make us wait, after it to let it sink in. Commas and full stops do not decide it.
 - **End of the line.** Falling: certain, closed. Rising: doubt, politeness, question. The same "he's all right" is praise or a warning.
+- **Hold up to the end.** The last word is as awake as the first; lines that sag at the end sound read.
+- **Clear, not careful.** Word ends are there ("fifth", "and"), but joints stay hidden: each syllable polished is a caricature. Slurring is a choice for one person, not an accident.
 - Emotion sets the basic speed: anger and joy run, grief and dignity walk. The best moment breaks its own rule once.
 ## Avoid
 - Weight on each word, or on "and", "of", "is". A pause before something trivial: it becomes comic.
@@ -36,5 +38,5 @@ Flat speech is not bad sound but missing choice: same pitch, speed and weight fo
 - Do pitch and speed change where the thought changes?
 - Do three lines in a row end on different tunes?
 ## Sources
-- [The Art of Public Speaking, Esenwein and Carnegie, 1915](https://www.gutenberg.org/ebooks/16317), chapters II to VII (read in full): monotony, emphasis, pitch, pace, pause, inflection, Mrs Siddons. A book for speakers: for the screen take its rules smaller.
+- [The Art of Public Speaking, Esenwein and Carnegie, 1915](https://www.gutenberg.org/ebooks/16317), chapters II to VIII and XIV (read in full): monotony, emphasis, pitch, pace, pause, inflection, Mrs Siddons, holding the thought, distinctness. A book for speakers: for the screen take its rules smaller.
 - What works on the voice maker is [ours], to be tested in Hindi and Bengali, where stress lies less on single words.

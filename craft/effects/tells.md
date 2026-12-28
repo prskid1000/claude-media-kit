@@ -6,7 +6,7 @@ steps: edit, review, release
 when: You check a finished clip or film for signs that a machine made it.
 gist: Look at the seams of time: things that change when nobody touches them, clips that start and end, and grain that stands still.
 words: AI video, tells, morphing, flicker, warping, seams, generated, real or AI, melting, distinguish, too smooth, physics, uncanny, artifacts
-see: effects/faults, effects/grain-lens, effects/edges, animator/tells, artist/tells, effects/flow
+see: effects/recipes, effects/faults, effects/grain-lens, effects/edges, animator/tells, artist/tells, effects/flow
 ---
 ## Do
 What a professional sees → cure. Last word: can we avoid it today?
@@ -21,7 +21,7 @@ Matter
 - Effect does nothing to its place: rain without splash, fire without light → cards. Yes, with work.
 - Hands pass through things → close-up of the grip from another still. Partly.
 Picture
-- No grain or frozen grain, waxy after upscale → grain-lens. Yes.
+- No moving grain at all (our clips hardly have any), or frozen grain, waxy after upscale → grain-lens. Yes.
 - Black tone and sharpness jump from clip to clip → flow, `match_to`, whole-film `look`. Yes.
 - Edge around a person of a new place → edges. Partly.
 - Lamp trembles in brightness without cause → measure, choose other take. Mostly.

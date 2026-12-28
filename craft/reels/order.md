@@ -6,13 +6,14 @@ steps: story, script, storyboard, edit, review
 when: You start a reel, short, teaser or trailer and need the sequence of steps.
 gist: Write one thought, the end and the first frame before anything else, prove it as a silent sketch, then make it, cut long to short, and test it on someone cold.
 words: reel order, short workflow, steps, plan a reel, where to start, vertical video, checklist, teaser, trailer plan, shorts, brief
-see: reels/story-in-60, reels/hook, reels/trailer-structure, reels/faults, reels/cold-test
+see: reels/advert, reels/trailer-timeline, reels/story-in-60, reels/hook, reels/trailer-structure, reels/faults, reels/cold-test
 ---
 ## Decide
 ### The kind first
 - **Own small story**, 15 to 60 s: story-in-60.
 - **Part of a serial**: vertical-serial.
 - **Trailer or teaser** for a longer work: trailer-structure; more than one: trailer-campaign.
+- **Advert** for a thing or a cause: advert.
 - **Upright copy of a film or scene**: upright-version. A moment only if it stands without the film; else it is a trailer.
 ### The brief, five lines
 For whom; what they feel now and shall feel after; the one thought; where it is shown (shape, length, sound); what may not be told or shown. All later choices are held against it. Platform and shape come before the script, not after the cut.
@@ -28,7 +29,7 @@ For whom; what they feel now and shall feel after; the one thought; where it is 
 8. For the public: two openings on one body. (evidence)
 ### Trailer
 1. Brief; name what the work does best and what stays secret.
-2. Lists of lines and of pictures. Lines first, ordered as short summaries: the spine. (trailer-structure)
+2. Lists of lines and of pictures. Lines first, ordered as short summaries: the spine. (trailer-structure) Then share out the seconds. (trailer-timeline)
 3. Music in sections with stops. (trailer-sound)
 4. Pictures over the lines and between them; the rise; title.
 5. Rough, then fine. Keep each version: copy the edit file before a large change.

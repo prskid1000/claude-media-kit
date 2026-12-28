@@ -14,11 +14,12 @@ In a talk nothing moves, so beginners swing the camera. The reader then works ou
 ## Do
 - First a view with both and the thing between them. Then keep each on his side.
 - Give the talk an end that differs from its start: one gets, loses or hides something. Mark the line where it turns; it gets the largest panel or the only close face.
-- Two people need not face each other: turn heads in steps (Manzemi practises 15 degrees at a time), set one higher, one seated, back to back.
+- Two people need not face each other: turn heads in steps (Manzemi counts the choices so: 90 degrees, 75, 60 and on), set one higher, one seated, back to back.
 - Heights and distance speak: the higher one leads; a wide view with a gap between them shows two hearts apart; a side view of both sets them against each other.
 - Let the listener have the picture while the other speaks.
 - Something to do: peel, fold, pour. Walking talk: feet, back, a stop at the heavy line.
-- A pause: the window, the clock, a curtain, the cup that no longer steams.
+- A pause: the window, the clock, a curtain, the cup that no longer steams. A wide view between a line and its answer does the same.
+- More framings that hold the room: over the shoulder; one large in front, the other small behind; feet only; hands that deny the words. Slightly from below gives a face confidence or threat, from above fear, a slight tilt unease: for the turning line only.
 - Small talk: several turns in one panel; the heavy line alone.
 
 ## Avoid
@@ -27,7 +28,7 @@ In a talk nothing moves, so beginners swing the camera. The reader then works ou
 - Speech that could be given by anybody, or tells what both know.
 
 ## Decide
-- Which part of the face for the close panel? The part that carries it: mouth for a word held back, ear for hearing, eye for deciding.
+- Which part of the face for the close panel? The part that carries it: mouth for a word held back or shame, narrowed eye for thinking, a red ear for embarrassment.
 - Speaker or listener? The one who changes.
 - Page is full: cut lines before panels. Known facts go first.
 - Scroll: everyday talk is the exception to one panel a screen: two or three small ones with narrow gaps; the serious line stands in the middle with white around it.

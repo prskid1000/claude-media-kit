@@ -14,5 +14,7 @@ Had = agent file and research/*.md on 28 Dec 2026. Cards are in this folder unle
 | Figure and ground | nothing | figure-ground | - |
 | Detail and people behind | nothing | background-detail | distant people stay weak |
 | Tells | nothing | tells | fixed crops for hands, eyes, letters |
-| Anatomy, drapery, drawing by hand | nothing | parts in animator/key-poses | no card |
+| Attractive, distinct faces; body and age | nothing | distinct-faces, body-form, face-hands | no free course on faces of today's India found |
+| Drapery | nothing | folds by cause in indian-dress, path of the cloth in saree-cloth | full draping lessons, dhoti, turban tying |
+| Indian dress by region, cloth, decade | nothing | indian-dress, saree-cloth, indian-period | one weak source; photos needed each time |
 | Indian light, streets and rooms from real references | nothing | only method in designer/production-design | needs reference study for each story |

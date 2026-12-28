@@ -13,7 +13,7 @@ Not legal advice.
 Rights faults creep in between steps. The design was cleared, then a new back view brought a stripe pattern of a known brand; the song was cleared for a private film, then the clip went online.
 ## Do
 1. Write each answer with four things: file and version, use (private, public, earning), countries, date.
-2. New version = short second look at what changed only.
+2. New version = short second look at what changed only. New face, costume, logo, title, melody, voice, model or place of showing: always. Colour correction alone: no.
 3. New use = new answer. Private to public is the big step, because licences, labels and people's rights change together.
 4. Carry conditions along the whole way: a model that must be named, a photo that may only be used inside, a consent with an end date. Put the condition beside the asset, not into a report nobody opens.
 5. A paper ends: years, places and media stand in it. New places, new medium, new season: look into the paper first (`rights/permissions`).
@@ -25,8 +25,8 @@ Episode 6 gets a masked helper. The sketch is fine alone. Beside the red coat of
 ## By format
 Manga: clear the cover again; title lettering and pose are new there. Song: a new mix is the same song, new words are not.
 ## With our tools
-`lib.py` stores the answer per version; `lib.py where` finds the productions that use it.
-MISSING: use, countries and end date are not fields of the rights answer.
+`lib.py rights` keeps the answer for the exact files: change a file or the words and `lib.py approve` asks for a new one. `lib.py where` finds the productions that use an asset; `lib.py impact` what a new version touches.
+MISSING: use, countries and end date are not fields of the rights answer; write them into `--why`.
 ## Checks
 - Does the answer name the version that is in the final cut?
 - Was the whole look (title, poster, hero) judged as one sum?

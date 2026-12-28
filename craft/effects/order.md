@@ -6,7 +6,7 @@ steps: make, edit, review
 when: You get a picture or clip to change, or a scene with rain, fire, smoke or added things.
 gist: Watch the shot in its cut, change as little as possible, then work in a fixed order: motion, mask, clean, light, place, tones, edges, grain, neighbours.
 words: order, workflow, vfx, compositing steps, retouch, clean up, where to start, process, checklist
-see: effects/invisible, effects/tracking, effects/edges, effects/split-takes, effects/screens-signs, effects/sky-place, effects/rain, effects/fire, effects/smoke, effects/water, effects/sit-in, effects/light-maths, effects/grain-lens, effects/flow, effects/faults, effects/tells
+see: effects/recipes, effects/elements, effects/invisible, effects/tracking, effects/edges, effects/split-takes, effects/screens-signs, effects/sky-place, effects/rain, effects/fire, effects/smoke, effects/water, effects/sit-in, effects/light-maths, effects/grain-lens, effects/flow, effects/faults, effects/tells
 ---
 ## Do
 1. Watch the scene with sound. Is an effect needed, or only a cut, crop or sound? → invisible
@@ -19,7 +19,7 @@ see: effects/invisible, effects/tracking, effects/edges, effects/split-takes, ef
 8. Build from far to near: sky and distance (sky-place), place, thing, person, what passes in front.
 9. Rough, no colour work: place, size, speed. Show it now.
 10. Turn the light of the whole shot to the new weather, people guarded; then the ground → rain
-11. Moving element last of the layers → rain, fire, smoke, water
+11. Moving element last of the layers → elements, rain, fire, smoke, water
 12. Fit: black, white, middle, colour, contact → sit-in. Blend rules → light-maths
 13. Edge colour and light over the edge → edges. Motion blur, softness, grain → grain-lens
 14. 20 to 30% less, compare. Then both neighbours in the cut → flow, tells
@@ -30,12 +30,13 @@ Each step stands on the one before. A sky chosen after the grade needs a new gra
 - Upscaling before the shot is passed.
 - One mask, one key or one correction that shall do everything. Several small ones are the normal way.
 - Working from an already changed file: go back to the source.
+- One change of light, colour and place at once: split it, so each part can be taken back alone.
 ## Decide
 - Fault is in the still too: repair the still, make the clip again.
 - Seen only by stepping, once: leave it.
 - 3 tries without gain: change the content of the shot with the director.
 ## With our tools
-`media.py image mask|inpaint|blend`, `video mask|edit|apart|extend|steady|shake`; `layers`, `overlays`, `look` in edit.json. `look.py check`, side by side.
+`media.py image mask|inpaint|blend`, `video mask|edit|apart|extend|steady|shake`; `layers`, `overlays`, `look` in edit.json. `look.py check`, side by side. What the kit has no command for: recipes (blend, light wrap, join, numbers) and elements (rain, snow, haze).
 ## Checks
 - Watched in its scene before and after?
 - Unchanged part measured as unchanged?

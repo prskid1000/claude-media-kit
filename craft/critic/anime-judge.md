@@ -17,7 +17,7 @@ see: critic/ai-tells-drawn, writer/anime-script, critic/flow, critic/acting
 6. **Background and figure**: painted and drawn, with separate depth. Camera slides across layers, not through a melting room.
 7. **Mouth**: simple shapes that stop when speech stops.
 8. **Voice**: pictures lead, voice and sound carry the holds.
-9. **Scene**: `critic/flow`; and across scenes, do like rooms follow each other?
+9. **Scene**: `critic/flow` (a changed pose, moving hair or background counts as "already moving"); lengths differ widely: one anime-style short, 100 shots, middle 3.8 s, from 0.3 to 32 s; and across scenes, do like rooms follow each other?
 
 ## Avoid
 - Punishing stillness as such: check `freezedetect` flags with the storyboard before calling them faults.
@@ -34,7 +34,7 @@ see: critic/ai-tells-drawn, writer/anime-script, critic/flow, critic/acting
 
 ## With our tools
 - `every` in edit.json sets animation on twos; `layers` gives depth; `anime.py talk`, `blink`, `cycle` for held faces.
-- MISSING: a drawn Japanese reference that we may lawfully keep, for `critic/compare-real`.
+- MISSING: a drawn Japanese reference that we may lawfully keep. Nearest: Morevna Episode 3 (CC BY-SA, anime style, Russian studio, morevnaproject.org).
 
 ## Checks
 - Is there one moment that moves better than all others?
@@ -45,4 +45,4 @@ see: critic/ai-tells-drawn, writer/anime-script, critic/flow, critic/acting
 ## Sources
 - Tatsuo Sato (anime director and writer), 脚本の書き方, https://note.com/seitenhyohyo/n/nd2d3f83c331f: scene cards, watching like rooms in a row; the board, not the script, gives the closeness (read)
 - Jump manga school 5, Riichiro Inagaki (Japanese), https://jump-manga-school.hatenablog.com/entry/05: reaction is the interest, not the event (read)
-- Items 2 to 8: [ours], resting on the timing sources in research/anime.md; no separate Japanese source on judging animation was read for this card
+- Items 2 to 9: [ours]; no Japanese source on judging animation was read for this card. Lengths: measured on Morevna 3

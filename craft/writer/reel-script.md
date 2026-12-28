@@ -6,10 +6,11 @@ steps: story, script
 when: you write a single reel or short of 10 to 60 seconds that is not an episode
 gist: One idea, one reversal: frame one shows the oddity, the middle makes us guess wrong, the last frame changes the first.
 words: reel, short, shorts, hook, loop, first frame, scroll, vertical, 30 seconds, viral, caption, muted
-see: writer/episode-two-minutes, writer/endings, critic/reel-judge
+see: writer/episode-two-minutes, writer/endings, writer/comedy, reels/hook, reels/story-in-60, critic/reel-judge
 ---
 ## Do
 - Write the last frame, then the first, then the shortest road between.
+- Outline first, without speech: each place one to three plain sentences, act and what blocks it. A place that blocks nothing goes.
 - Frame one holds the contradiction in the picture: a man irons a wet fish.
 - Middle: a wrong guess is offered and strengthened. Two or three beats, each worse or stranger.
 - End: the reason, a new meaning, or a turn against the expected. Best when it makes the start worth seeing again.
@@ -45,4 +46,5 @@ see: writer/episode-two-minutes, writer/endings, critic/reel-judge
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: hook in five seconds, opaque is not intriguing (read)
 - OpenMicroDrama, How to Write a Micro Drama Script, https://openmicrodrama.com/guides/writing-a-micro-drama-script: an image that needs no context; many watch muted (read)
 - Alexander Mackendrick, Slogans for the Screenwriter's Wall, https://thestickingplace.com/alexander-mackendrick/slogans-for-the-screenwriters-wall/: comedy: neater, shorter, faster, best in a wide shot (read)
+- R. A. Dermer, Short Film Screenwriting and Pre-Production Planning, https://openbooks.fitchburgstate.edu/preproduction/, chapter on the step outline: act against block, no speech yet (read)
 - Structure and example: [ours]

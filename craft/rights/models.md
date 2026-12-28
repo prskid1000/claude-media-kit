@@ -18,11 +18,11 @@ Not legal advice. State: 28 December 2026.
 ## Decide
 | Tool | What we found |
 |---|---|
-| MiniMax H3 (text of 2 Aug 2026) | results may not be used or shown in EU, UK, USA, South Korea (V.4); public results need a clear notice that a machine made them; "MiniMax H3" shown on commercial products; own permission above 20 million dollars a year; the maker claims nothing in results and gives no promise for them |
-| H3-Image (10 Nov 2026) | same kind and regions, the prompt helper model too; permission above 1 million dollars a year or when offering a service |
-| Both | permission ends on the day you sue anybody by claiming that a result infringes your right (VI.3) |
+| MiniMax H3 (text of 2 Aug 2026) | results may not be used or shown in EU, UK, USA, South Korea (V.4); public results need a clear notice that a machine made them; "MiniMax H3" shown on the surface of commercial products that use the model (whether a film counts is unclear: put it into the credits); no copying of a person without consent, no false content to harm or to sway elections; own permission above 20 million dollars a year; the maker claims nothing in results and gives no promise for them |
+| H3-Image (10 Nov 2026) | same kind and regions, the prompt helper model too; permission when all yearly income of you and your firms passes 1 million dollars, or when offering a service; asked at platform.minimax.io/console/license |
+| Both | permission ends on the day you sue anybody by claiming that the model or a result infringes your right (VI.3); you answer for claims of others against the maker; the maker may change the forbidden uses: read exhibit A again |
 | YuE2 (16 Sept 2026) | the maker's GitHub text lets private creators publish, sell and license songs, also for clients; no fee, credit welcome; no deceiving imitation; companies need a licence. The copy at Hugging Face shows only non-commercial: keep the GitHub text with date |
-| OmniVoice | weights non-commercial (they come from non-commercial speech data), code free; no cloning without permission. Its sound part has its own licence |
+| OmniVoice | weights non-commercial (they come from non-commercial speech data), code free; no cloning without permission. Its sound part has its own licence. Whether the limit reaches each sound file is unsettled: treat as "do not earn" |
 | RMBG-2.0 | non-commercial; paid licence for business. BiRefNet (MIT) does the same job without this limit |
 | Stable Audio 3 | results are yours as far as law allows; commercial use needs registration; ends above 1 million dollars a year |
 | SAM 3.1 | wide permission, no military use |

@@ -15,9 +15,11 @@ Taste and feasibility are two questions. In one film school the script is approv
 2. Put on one page, before the day of decision: seconds, shots, new designs, speaking shots, hard things, hours from `studio.py estimate`, free disk space, spare time.
 3. Prove each hard thing with a test at draft size. "The model should be able to" is not a proof.
 4. List what must come from the owner: money, consent, private pictures. Ask now, all at once.
-5. If it is too big: cut places first, then people, then shots. Cut whole scenes before thinning each one.
+5. If it is too big: cut places first, then people, then shots. Cut whole scenes before thinning each one [ours]. A useful frame for a first talking film, from a school: 6 to 8 minutes, three people, three places at most.
+   Look at what the last film of this length really used (`render.py tries`), not at what it planned.
 6. Write the way out: what will we do if the hardest shot fails after its tries?
-7. Say yes, no, or yes after this change. "Let us start and see" is a no.
+7. Write the trip wire: at which overrun somebody else takes the decision. A guarantor of real films may take over a production that runs over without good reason; ours: a fresh `critic` decides stop, cut or go on when a scene has used one and a half times its hours [ours].
+8. Say yes, no, or yes after this change. "Let us start and see" is a no.
 ## Decide
 | Finding | Answer |
 |---|---|
@@ -40,7 +42,7 @@ MISSING: one command that turns a shot list into total hours with the usual shar
 - Is the plan B for the worst shot written down?
 - Would we still say yes if everything took half again as long?
 ## Sources
-- [The Business of Film, Open University](https://www.open.edu/openlearn/history-the-arts/film/the-business-film/altformat-printable): week 2, stages where a project may be dropped; week 6, completion guarantee (read)
-- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, two separate approvals, file handed in ahead, what happens when it is not affordable (read)
+- [The Business of Film, Open University](https://www.open.edu/openlearn/history-the-arts/film/the-business-film/altformat-printable): week 2, stages where a project may be dropped; week 6, completion guarantee, taking over a film that overran (read)
+- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, limits of the second film, two separate approvals, file handed in ahead, what happens when it is not affordable (read)
 - [Blender Studio, Announcing Pet Projects](https://studio.blender.org/blog/announcing-pet-projects-a-new-open-movie/): scope chosen small, few technical challenges (read)
 - [ours] table and one-new-method rule

@@ -14,7 +14,8 @@ Some watch without sound; how many is not known (evidence). Captions also help t
 - Meta asks in its guide for ads to leave free 14% at the top, 35% at the bottom, 6% at the sides. The shared box for all apps (x 120 to 888, y 288 to 1248 of 1080 x 1920) is in research/series.md 6. These are ad margins: stricter than needed for normal posts, but safe.
 - Compose for it at the storyboard: eyes at the upper third of the box, hands within it, empty floor below.
 - Captions: the script's words, at the voice's time, in groups of sense. "He did | not call" is wrong, "He did not call" right.
-- A machine's text is a draft: correct names, then split and time each group again.
+- A machine's text is a draft: correct names, then split and time each group again. Never break a name over two groups; move the border between groups to the breath, often by up to a second.
+- Burned words cannot be switched off; a file beside the film can, and carries other languages. For a feed burn them; keep the file as well (`film.py cut` writes it, `film.py subs` translates).
 - A soft half-clear box behind plain captions if the picture changes from light to dark. One style for the whole reel.
 - One place for the whole reel. Same size, two colours at most.
 - Show important sounds as a word if the story hangs on them: [bell], in another style than speech (slanted or capitals).

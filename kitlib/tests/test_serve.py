@@ -17,9 +17,10 @@ class T(unittest.TestCase):
         def act(name, **to):
             def go(*a, **k): self.did.append(name); self.__dict__.update(to); return True
             return go
+        (r / ".ready").touch()   # set up, and its own line for the card: the real one may be at work
         P = [mock.patch.multiple(serve, STATE=s, SESSIONS=r / "claude", MARKS=s / "sessions", DASH=s / "dash.json", FREED=s / "freed", OFF=s / "engine.off", dash_up=lambda: self.dash, working=lambda: self.work,
                                  dash_start=act("dash on", dash=True), dash_stop=act("dash off", dash=False), schtasks=mock.Mock(side_effect=AssertionError("no real task"))),
-             mock.patch.multiple(engine, STATE=s, OFF=s / "engine.off", up=lambda: self.comfy, start=act("comfy on", comfy=True), free=act("free"), ours=lambda: "77" if self.comfy else ""),
+             mock.patch.multiple(engine, STATE=s, LINE=s, BASE=r, OFF=s / "engine.off", up=lambda: self.comfy, start=act("comfy on", comfy=True), free=act("free"), ours=lambda: "77" if self.comfy else ""),
              mock.patch.object(render, "STATE", s), mock.patch.object(serve.conf, "get", lambda k: self.set[k]), mock.patch.dict(os.environ, {"CLAUDE_PID": ""})]
         self.real_stop = engine.stop; P.append(mock.patch.object(engine, "stop", act("comfy off", comfy=False)))
         for p in P: p.start(); self.addCleanup(p.stop)
@@ -82,7 +83,7 @@ class T(unittest.TestCase):
         self.assertIn("in use", (self.s / "serve.json").read_text())
         self.assertIn("no luck", t.getvalue()); self.assertEqual(len(told), 2); self.assertIn("FAILED", (self.s / "logs/serve.log").read_text())
         (self.s / "engine.off").unlink()
-        with mock.patch.object(engine, "BASE", self.r): self.assertIn("not set up", self.tick()[0][0]); self.assertEqual(self.did, [])
+        with mock.patch.object(engine, "BASE", self.s): self.assertIn("not set up", self.tick()[0][0]); self.assertEqual(self.did, [])
 
     def test_nothing_starts_during_setup_or_without_the_task(self):
         from lib import locked

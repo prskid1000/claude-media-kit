@@ -270,7 +270,7 @@ class T(unittest.TestCase):
         for f in ("w_1.mp4", "v_1.mp4"): (d / "output/kit" / f).write_text(f)
         out = {str(n): {"images": [{"filename": f, "subfolder": "kit", "type": "output"}]} for n, f in enumerate(("w_1.mp4", "v_1.mp4"))}
         call = lambda path, data=None, timeout=30: {"prompt_id": "p"} if path == "/prompt" else {"p": {"status": {"status_str": "success"}, "outputs": out}}
-        with mock.patch.multiple(en, BASE=d, call=call, start=lambda *a: None, gpu=lambda *a: contextlib.nullcontext(), fill=lambda g: g, Watch=lambda: mock.Mock(peak=1), record=lambda *a, **k: log.append(k["made"]) or "j"):
+        with mock.patch.multiple(en, BASE=d, LINE=d, call=call, start=lambda *a: None, gpu=lambda *a: contextlib.nullcontext(), fill=lambda g: g, Watch=lambda: mock.Mock(peak=1), record=lambda *a, **k: log.append(k["made"]) or "j"):
             g = {"1": {"class_type": "S", "inputs": {"filename_prefix": "kit/w"}}, "2": {"class_type": "S", "inputs": {"filename_prefix": ["1", 0]}}}; r = en.run(g, out=d / "p", limit=9); self.assertRegex(g["1"]["inputs"]["filename_prefix"], r"^kit/w_\w{8}$"); self.assertEqual(g["2"]["inputs"]["filename_prefix"], ["1", 0]); (d / "output/kit/v_1.mp4").write_text("v"); out.pop("0"); en.run({}, final=[str(d / "k1"), str(d / "k2")], limit=9); self.assertEqual([Path(x).name for x in log[1]], ["k1", "k2", "v_1.mp4"])
         self.assertEqual([(f.name, f.read_text()) for f in r["files"]], [("p.mp4", "v_1.mp4"), ("p-guide.mp4", "w_1.mp4")]); self.assertTrue(log[0][0].endswith("p.mp4"))
 

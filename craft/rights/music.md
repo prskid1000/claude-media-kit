@@ -6,7 +6,7 @@ steps: script, sound, release
 when: A song, melody, lyric, sample or sound goes into a work
 gist: A recorded song holds several rights: words, tune, singer, recording; each needs its own yes, and a free licence may still forbid film use.
 words: music rights, sync, master, lyrics, melody, sample, cover, folk song, raga, plagiarism, sound alike, cue sheet, bollywood song, creative commons
-see: rights/models, rights/labels, rights/permissions, rights/people-voices, music/order
+see: rights/old-works, rights/models, rights/labels, rights/permissions, rights/people-voices, music/order
 ---
 Not legal advice. State: 28 December 2026.
 ## Do
@@ -21,28 +21,30 @@ Not legal advice. State: 28 December 2026.
 ## Avoid
 - "Under eight seconds is allowed": no such rule.
 - Somebody hums a hit in the film: the song is used then.
+- "It was only at a wedding": India frees playing music at a real wedding or rite (s. 52(1)(za)), not putting that music into a film.
 - A generated singer who is taken for a living one.
 ## Decide
 | Case | Answer |
 |---|---|
 | song by YuE2, own words | possible for private creators: publish, sell, license (maker's GitHub text, 16 Sept 2026); label; check hook |
 | track under Creative Commons, put under pictures | counts as a changed work. BY: yes with credit. ND: no. NC: nothing that earns. SA: the film falls under the same licence |
-| our own cover of a song (India) | recording only, not film: five calendar years after the first recording, notice, royalty in advance for 50,000 copies, words and tune unchanged, no picture or name of the first singer or film; must say it is a cover |
-| old poem with new tune | India: free 60 years after the end of the year of death. First printed after his death: 60 years from that printing. Japan: 70. Other places differ |
+| our own cover of a song (India) | recording only, not film: from five full calendar years after the year of the first recording, notice and covers sent before, royalty in advance for at least 50,000 copies a year, words and tune unchanged, no picture or name of the first singer or film; must say it is a cover |
+| old poem with new tune, or an old poet's own tune (Tagore) | words, tune, printed notation, recording: four answers, each by country: `rights/old-works` |
 | changing an old poet's lines | name him, do not twist the sense: in India his heirs can object |
 | hit song in a private birthday film | stays private |
+| sound recording of anybody, also an old one | its own right: `rights/old-works` |
 | temp music in a rough cut | out before anyone outside sees it |
 ## With our tools
-`rights/models` for the music models. MISSING: comparing a melody with known songs; nobody here hears, so a likeness can pass. MISSING: a cue list from `edit.json`.
+`rights/models` for the music models. MISSING: comparing a melody with known songs; nobody here hears, so a likeness can pass. MISSING: a cue list from `edit.json`: write it by hand from its `sounds`.
+Cue line: `1:12-1:58 | "Title" | words | tune | singer or model | recording from | licence and date | credit`.
 ## Checks
 - Are words, tune, singer and recording answered for each older piece?
 - Has a person with ears named what the hook reminds of?
 - Is each track's licence read for film use, not only for listening?
 ## Sources
 - [A Hand Book of Copyright Law, Copyright Office India](https://copyright.gov.in/Documents/handbook.html), parts on musical works, recordings, infringement (read in full; older than 2012)
-- [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 22, 24, 31C, 38A, 57 (read)
+- [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 31C, 38A, 52(1)(za), 57 (read)
 - [WIPO, Rights, Camera, Action! (2022)](https://www.wipo.int/publications/en/details.jsp?id=4611), ch. 3, music (read)
 - [YuE2 model licence, GitHub](https://raw.githubusercontent.com/multimodal-art-projection/YuE/main/MODEL_LICENSE): private creators; the Creative Commons text in it, section 1a: music timed to pictures (read)
-- [Bunka-cho, Copyright Text Reiwa 8 (2026)](https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf), terms of protection (read, Japanese)
 - [Duke, Intellectual Property casebook, 6th ed. (2024)](https://web.law.duke.edu/cspd/casebook/), ch. 12: small copying, likeness for the lay ear (read)
 - [ours] looking for the oldest printed version of a folk song

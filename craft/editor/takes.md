@@ -11,7 +11,7 @@ see: editor/priorities, editor/order, director/micro-acting, editor/dialogue
 ## Why
 The first look at a take is the only one with a viewer's eyes. And a take that fails as a whole can hold the best second of the scene.
 ## Do
-- Watch without stopping; write time and what you FELT, only then what is wrong.
+- The longest or widest take first, whole, to learn the scene. Then each: watch without stopping; write time and what you FELT, only then what is wrong.
 - Mark: a true look, a silent second, a good breath, a useful movement, an entry, an exit.
 - Look at the seconds before the line and after it.
 - Lay the best moment for each beat; then check that they belong to one curve: same pressure, same tiredness, same knowledge.

@@ -16,25 +16,25 @@ Width is the only light and weight a pure line has. Martin changes the light on 
 - Outer contour thicker than inner detail; near thicker than far.
 - Within one stroke: in and out. Pressure goes where weight, bend or overlap is: under the jaw, armpit, sole on the floor, crease.
 - Kinds: a flowing line, thickest in the middle: cloth, women, soft. A stroke that grows to its end: hard, lean, tense. Even line: cool, designed, needs strong shapes.
-- Keep to classes: two or three widths, all lines of a class alike. Not five under the left arm and nine under the right.
+- Keep to classes: two or three widths, all lines of a class alike, for instance 3, 5 and 9 px on a 1600 page [ours].
 - Join: small ink pools where lines meet; leave gaps where light eats the edge.
 - Speed by kind: hair, action, long curves in one quick go. Contours of walls, things and designed shapes slowly and evenly; there Dow and Maginnis draw with a deliberate drag, and a slight waver gives life. What is bad is hesitation, not slowness.
 - Break the contour in sun and on rough things, often at the lit edge; keep it closed in flat, designed pictures.
 - Direction speaks: lying waves rest, uprights lift, angles act, hanging curves mourn (Crane).
 - Machine things by ruler; old houses, trees and cloth by free hand.
-- Pens in Japanese practice: G-pen for people, round pen for backgrounds, even pen for borders.
+- Pens in Japanese practice: G-pen for people, round pen for backgrounds, even pen for borders; or one pen and only pressure (Shogakukan).
 
 ## Avoid
 - Thick and thin at random, or taper on every stroke: whips of hair everywhere.
 - Same line round a cloud, a face and a table.
-- Heavy lines alone: a few delicate grey ones beside them make them strong (Maginnis).
-- Too strong smoothing: stiff. Okazaki uses more for long lines and things, less for faces.
+- Heavy lines alone: a few delicate ones beside them make them strong (Maginnis).
+- Too strong smoothing: stiff. More for long lines and things, less for faces (Okazaki).
 
 ## Decide
 - Even line or varied? Hergé's even line lives on composition and colour. In black and white without colour choose varied line, unless blacks do the work.
 - Williams likes bold strokes and fine lines side by side; Colletta was praised for a perfectly even line. Taste differs, control does not.
 - Figure sinks into the ground: outer line up one class, ground down one; then, on a busy ground, a white rim round the person (Shogakukan).
-- Contour between light shape and dark ground: put its width on the dark side, so the shape is not eaten (Crane).
+- Contour on the edge of a shape: light shape on dark, the line lies outside it; dark shape on light, inside. So the shape keeps its size (Crane).
 
 ## Example
 A hand with a cup, light from the window left: back of the hand a hair line, broken once; below the palm a full line, thickest where it touches the table; cup rim thin, its right wall medium, the shadow under the foot solid.

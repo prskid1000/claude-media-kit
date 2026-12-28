@@ -14,6 +14,7 @@ see: artist/composition, artist/sequence-stills, artist/figure-ground, artist/in
 - More: a few act, many rest. Some are seen from the back, from the side, in shadow or cut by the frame. Not everybody gets a face.
 - One person set apart weighs as much as a whole group. Use the gap.
 - Something in the depth answers the front: a face in the door, a lit window.
+- Keep one figure or thing in reserve, seen second: it holds the look after the first glance.
 - In a loud group the one calm person rules the picture.
 - Decide first: a place with people in it, or people with a place behind. Then the people must belong there by clothes, task and size.
 - Weight of the body tells: upright and even is formal, at rest; a slight shift of hip and head is natural life; head and hips one way with the trunk the other is grace; the strong bend is for dance and fight.

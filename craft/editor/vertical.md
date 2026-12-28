@@ -6,7 +6,7 @@ steps: edit
 when: You cut a reel, a short or an episode for phones
 gist: Open inside the event, let every cut bring news, and end on a turn, not on a goodbye.
 words: reel, short, vertical, 9:16, hook, retention, pace, tiktok, scroll, first seconds, phone, loop, fast cuts
-see: reels/evidence, director/vertical, editor/rhythm, editor/cut-point, editor/sound-over-cut
+see: reels/upright-version, reels/evidence, reels/pace-and-cuts, director/vertical, editor/rhythm, editor/cut-point, editor/sound-over-cut
 ---
 ## Why
 The viewer decides with the thumb. What holds is an open question, not the number of cuts; still, waiting and repetition are punished at once.
@@ -26,7 +26,7 @@ The viewer decides with the thumb. What holds is an open question, not the numbe
 - Cut or hold? Hold while the face is changing.
 - How often? No rate is proved. One maker says platforms want a cut every 4 to 5 s; successful talking clips in a study ran from one in 8 s to nearly one a second, and faster was not better (`reels/evidence`).
 - From a wide film: go through every shot with the upright frame laid over it and mark: fits, move the frame, make new. Letters and logos are placed anew. A frame that slides from one person to another only when nobody speaks; else two shots.
-- An automatic frame follows whoever is in front: name the person, look at the whole clip.
+- An automatic frame follows whoever is in front: name the person, look at the whole clip. All steps: `reels/upright-version`.
 - From a film scene: take the turn, then only what must be known for it.
 ## Example
 0 s a hand tears a ticket in two. 1 s his face: relief. 3 s voice, off: "Say you lost it." 5 s the second hand, a child's, holding the other ticket. The rest answers: who stays?

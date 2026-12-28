@@ -17,13 +17,14 @@ Readers may miss everything on a page except faces (Martin). A stroke half a mil
 - Upper lid heavy, lower lid light or open. Nose: shade below or a hint, seldom the bridge. Mouth: strongest at the corners and in the parting line.
 - Small shapes (nostril, pupil): outline, then fill, not in one dab.
 - Children, young women: round, few lines. Age: two or three folds that belong to this person, not a net.
-- Far face: dots and strokes, or nothing. Reduce by size on purpose.
+- Far face or small figure: find the details that would not survive, drop them or turn them into plain shapes; thin line on the lit side, thicker on the other.
 - Compare with the pencil at every step: same look?
 
 **Hair**
 - One mass first: outline and direction, then 3 to 5 large locks, then a few single hairs at the end.
 - Shine is the paper left white between strokes with thin ends, following the round of the head.
-- Dark hair: join the blacks and take care of the white shapes; they make the form.
+- Dark hair: take care of the white shapes; they make the form. Joined blacks look sleek or wet, dry brush soft and frizzy, feathering styled (Martin).
+- Woman's face: same rules, rounder and fewer; weight on the upper lid and under the lower lip already reads as make-up (Martin).
 - Light hair: long, flowing lines, denser at neck and parting.
 
 **Hands**

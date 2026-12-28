@@ -6,7 +6,7 @@ steps: storyboard, edit, review
 when: All details match and the scene still does not feel like one continuous event
 gist: Matching is not flowing: check at every seam that time, action, sound, energy and attention go on.
 words: flow, continuous, matches but choppy, seam, energy, restart, time gap, does not flow, one scene, joined clips
-see: director/flow, editor/flow, continuity/action-match, continuity/light, continuity/triage
+see: director/flow, editor/flow, continuity/seams, continuity/action-match, continuity/light, continuity/triage
 ---
 ## Why
 Breaks of action count far more for "something new begins" than breaks of place. So a list of clothes and cups can be perfect while each clip starts a new event. A viewer who must work out how two shots belong together looks at the editing, not at the people.
@@ -33,7 +33,7 @@ S4 she runs in, out of breath: "He's gone." S5 the brother, calm, in a clean pos
 ## With our tools
 - On paper: extend `before` and `after` by energy and what the hands are doing: `"after": {"mira": "standing, out of breath, letter in left hand, looking at the door"}`; the next `before` must say the same.
 - In the cut: play from 3 s before to 3 s after each seam, with sound. An agent sees only sheets and measured sound: say plainly that movement was judged from frames.
-`look.py seams <film>`: each cut as a row of four pictures (half a second before, last, first, half a second after) with the loudness on both sides.
+`look.py seams <film>`: each cut as a row of four pictures (half a second before, last, first, half a second after) with the loudness on both sides. How to read it: `continuity/seams`.
 MISSING: energy and look as checked fields.
 ## Checks
 - Does every seam have a plus at action, look or sound?

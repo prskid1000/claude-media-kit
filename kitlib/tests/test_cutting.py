@@ -86,7 +86,7 @@ class T(unittest.TestCase):
         import colorsys
         c = {"file": "orange.mp4", "from": 0, "to": 1}; hue = lambda **k: colorsys.rgb_to_hsv(*(pictures(self.make(self.edit(c, **k)))[10].mean((0, 1)) / 255))
         a = hue(); self.assertTrue(all(abs(hue(look=l)[0] - a[0]) < 0.03 for l in ("warm", "faded", "soft", {"glow": 1}, {"warmth": 0.3})), a)   # once an orange shirt went grey, once all went purple
-        v = pictures(self.make(self.edit(c, look={"warmth": 0.1})))[10]; self.assertLess(v.std((0, 1)).max(), 6); self.assertLess(hue(look="noir")[1], 0.1)
+        v = pictures(self.make(self.edit(c, look={"warmth": 0.1})))[10]; self.assertLess(v.std((0, 1)).max(), 6); self.assertLess(hue(look="noir")[1], 0.1); self.assertEqual(cutting.grade({"color": 0, "vignette": 0.5})[-1], "hue=s=0"); self.assertEqual(len(cutting.grade({"color": 0})), 1)
 
     def test_colours_move_to_the_master(self):
         e = self.edit({"file": "orange.mp4", "from": 0, "to": 1, "shot": "a"}, {"file": "red.mp4", "from": 0, "to": 1, "shot": "b"}, {"file": "red.mp4", "from": 1, "to": 2, "shot": "c", "match": False}, match_to="a")

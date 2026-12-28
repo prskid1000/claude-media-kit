@@ -6,7 +6,7 @@ steps: script, storyboard, sound
 when: You decide which sounds a scene gets, or a scene has many sounds and none matters.
 gist: Pick one sound that carries the scene, show its source once, then let it return and change with the story.
 words: sound effects, which sounds, key sound, motif, sound design, too many effects, hyperreal, exaggerate, story sound, leitmotif, signature sound
-see: sound/density, sound/foley, sound/point-of-view, music/themes
+see: sound/material-and-meaning, sound/density, sound/foley, music/themes
 ---
 ## Why
 Any sound has limited appeal by itself; one that changes in answer to the story gains power each time (Thom). A viewer knows a hidden source only if the picture has shown it once, clearly. After that a very low sound under talk is enough.
@@ -19,6 +19,7 @@ Any sound has limited appeal by itself; one that changes in answer to the story 
 - **First hearing decides the meaning.** Close picture, the other sounds sink, the sound stands almost alone. In The Player a rattle is tied so to a threatening postcard; half a film later we learn that it is a snake.
 - Give what the picture does not show: weight, heat, danger, age. A sound that only repeats the visible adds nothing; one that fits in no way is noise. The value lies between.
 - For a thing that does not exist ask how it would sound if it did, and build it in layers: at rest, moving, touching.
+- Let two sounds become one at a cut when the story joins two things: in The Right Stuff a horse's neigh runs into a jet engine starting, and the machine seems alive.
 - Take a known type and bend it. Each punch in Raging Bull was built anew from many parts.
 ## Avoid
 - Worn signs as they are: bell for death, dripping for a cellar, train horn for loneliness, thunder at the villain.
@@ -39,4 +40,4 @@ A bicycle bell. Scene 1: a boy rings it twice, close. Scene 3: two rings outside
 - Does it come back changed?
 ## Sources
 - [Designing a Movie for Sound, Randy Thom, 1999, university course copy](https://people.willamette.edu/~gorr/classes/ids252/lectures/DesigningSoundRandyThom.pdf) (read): establish by picture, change over time, distance. [Jason Swanscott on Foley, Edinburgh Napier University](https://blogs.napier.ac.uk/sounddesign/2026/06/22/foley-sound-performance/) (read in part): perceptual truth, enchanted object. [Interview with sound effects artist Nishimura, Gundam The Origin, Japanese](https://www.gundam-the-origin.net/special/interview39.html) (read): ornaments, leaving out.
-- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapters 4 and 5 (read in full): added value, invented objects, first hearing, worn signs. In Apocalypse Now the helicopter, its key sound, is present for only about a twelfth of the film.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapters 4, 5 (read in full) and 15 (read in part): added value, invented objects, first hearing, worn signs, neigh and engine. In Apocalypse Now the helicopter, its key sound, makes up only about 8 % and is gone in the second half.

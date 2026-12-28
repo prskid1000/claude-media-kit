@@ -18,8 +18,9 @@ Not legal advice.
 |---|---|
 | India, film | art that stands for good in a public place; other art only as background or passing detail (s. 52(1)(u)) |
 | India, drawing or manga | buildings, sculpture and craft works in public places (s. 52(1)(s), (t)); a wall painting is not named, so invent it |
-| Japan | a small thing caught by chance, minor in the picture and fairly used, also online (art. 30-2); outdoor art and buildings, but not for selling copies of the art (art. 46) |
+| Japan | a small thing caught along when photographing, filming or recording, minor in the picture and fairly used, also online (art. 30-2); art and buildings standing outdoors for good, in drawings too, but not copies of the art for sale (art. 46): no poster or postcard of it |
    These rules speak of things that were there. We choose what is drawn: a poster put into our set was no accident. A US court: an art poster seen for 27 seconds in nine short shots behind the actors was not too little.
+   Clothes: no real uniform or fan dress with its emblem and colours; an invented cut is free.
    A real brand name may be spoken or seen when the story truly speaks of that thing, no more than needed, and nobody can think the maker stands behind us (US rule); our default stays the invented brand.
 5. Buildings: fine as a place; care with modern landmarks as main picture, light shows, and trade marks.
 6. Letters in other scripts: have them read. Generated Bengali or Hindi signs are often nonsense or, worse, a real name.

@@ -6,7 +6,7 @@ steps: design, edit
 when: Shots match and you choose the mood of colour, or the film looks like a filter
 gist: One look for the story, laid over matched shots, gentle enough that skin still looks alive.
 words: grade, look, film look, mood, teal orange, filter, grain, palette, flat, cinematic, warm, cold, skin, lut
-see: editor/colour-match, director/transitions, editor/tells
+see: editor/colour-match, editor/colour-numbers, director/transitions, editor/tells
 ---
 ## Why
 Colour tells time, warmth, danger, distance before anyone thinks. But if the viewer sees "a look", they see the maker. Faces are what they check first.
@@ -23,6 +23,8 @@ Colour tells time, warmth, danger, distance before anyone thinks. But if the vie
 ## Avoid
 - Orange faces against blue as a default. "Cinematic" as an aim.
 - One dictionary of colours: red is not always danger; meaning grows by use in this film.
+- Strong contrast early: what is crushed to black or burnt does not come back. Contrast last.
+- Skin much stronger in colour than all around it.
 - Smoothing skin until pores and lines go: plastic. Every complexion pushed to one tone; the skin line on a scope is a guide only.
 - False colours of skin, sky or grass without a reason in the story: everybody knows these.
 ## Decide

@@ -13,7 +13,9 @@ skills: crew
 - No artist, band or song title in a prompt. Describe the sound. No borrowed tune; the hook goes to `rights`.
 - A returning character or place gets one theme, kept as an asset. List its versions before the first cue; no two returns alike. Everyone playing at once: one time in a film.
 - Song: title and hook first, every line clear at one hearing, same stresses in all verses, each verse leads into the chorus.
-- Raga, tala, Bengali song: `raga-and-tala`, `bengal-songs`. Kind by place and work; some have no band.
+- Chords for a feeling: `harmony-recipes`. Register and balance: `instrument-colours`. Known kind of scene: `scene-recipes`; tension grows softer and quicker, not louder.
+- Tune: easy octave, one peak on an open vowel, breath written as rests, notes = syllables: `melody`.
+- Raga, tala, Bengali song: `raga-table`, `tala`, `raga-and-tala`, `bengal-songs`. Kind by place and work; some have no band.
 - Under speech: no singing, few thin parts, chords move in the pauses. Music 6 to 10 dB below the voice, `duck` 3 to 4 at most.
 - Exact length: `beats.py fit`, never a cut in the middle of a bar. Tell the editor the tempo: `beats.py find` (bars are right for songs in four only).
 - Scores are cheap, takes are not: several `song score`, correct the ABC, then `song make --abc`.

@@ -32,6 +32,7 @@ Handshake: palms melt at 1.3 s. Use 0.4 to 1.1, cut to the older man's face, the
 The blind test: put 3 of ours among 6 real clips of the same kind, equal size and loudness; an agent or person who does not know says which are made, and WHERE they saw it. Fix what they name. Real clips only for this test; never into the film.
 MISSING: this test as a command; a report of sharpness and grain per clip.
 Probably not avoidable yet: long unbroken acting in close-up with speech; crowds; matching gesture from two angles.
+Order: `look.py seams`, blind test, then `film.py verdict` by a fresh `critic`; in `--unseen` stands what nobody could judge.
 ## Checks
 - Is each clip cut before its first break?
 - Do lengths, rooms and sharpness not betray clip borders?

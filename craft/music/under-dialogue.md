@@ -13,6 +13,8 @@ Music that competes is simply turned down in the mix; music that leaves room sta
 ## Do
 - Choose where the voices lie, then place music under or over them: low held strings, or a thin high line.
 - Held does not mean thick: one or two notes, no steady four-part chords, no long double bass notes, no drum roll.
+- Harp and plucked strings, soft, leave most room under a sung line; under speech keep them for the pauses.
+- One solo instrument beside the voice, not two.
 - Slow harmony: change the chord while nobody speaks.
 - Big answers of the music go into the pauses.
 - Move in pauses, hold in lines.
@@ -31,7 +33,7 @@ Music that competes is simply turned down in the mix; music that leaves room sta
 Doctor explains a scan. Cello, one low note. On "but" it moves half a tone. He goes on. She looks at the window: a second cello, two seconds. He says her name: both stop.
 ## With our tools
 - Lay the music 6 to 10 dB under the speech for the whole talk with `db`; coming down over about a second: until there is a level line, two overlapping `sounds` entries with `in` and `out`. On top `"duck": -3` to -4. If words are still lost, the piece is wrong.
-- Thin a finished take: `audio stems`, leave out drums and voice. `audio eq --mid -4`.
+- Thin a finished take: `audio stems`, leave out drums and voice. `audio eq --mid -4`; Fairlight's guide thins around 400 Hz, wide, by 5 to 10 dB.
 - Whisper over the mix against the script.
 - MISSING: music level curves by hand; dip depth differing by line.
 ## Checks

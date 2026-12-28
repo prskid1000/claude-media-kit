@@ -26,7 +26,7 @@ Each panel is a beat. Natsume reads rows of same-sized panels as a steady pulse 
 - Three dots in a bubble in place of a drawn pause.
 - "Later..." boxes when light or clothes could tell it.
 - A silent page before the reader knows what to think about: silence needs a loaded question.
-- All means at once: one kind of pause a scene, or it drags (Tatelab).
+- All means at once: too many devices in a work drag (Tatelab). One kind of pause a scene is a good limit [ours].
 - Words over the silent picture "to be safe".
 
 ## Decide

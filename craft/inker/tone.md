@@ -14,7 +14,7 @@ Tone is the third colour of the page. Too much of it makes all grey and hard to 
 ## Do
 - Lines and blacks must work without tone. Then ask of each tone: which thing or which light does it name?
 - Few steps, clearly apart: about six from black to white are enough, printing flattens finer ones (Harper). Same thing, same step through the book.
-- Skin: white, one light shadow. 60 lines at 10% is common for shade on people (Miwa, Clip Studio).
+- Skin: white, one light shadow. 60 lines at 10% is common for shade on people (Miwa, Clip Studio). Miwa also tones faces, 40 lines in a close-up and 60 elsewhere; ours stay freer because our dots are coarser [ours].
 - Two dot sizes at most: coarse for near, large, for effect; fine for the rest. Miwa's base is 40 and 60 lines, Egaco 30 near and 60 far.
 - Soft run of tone for sky, dusk, inner states; sand or cross-hatch patterns seldom, for a special surface or unease.
 - Scrape: cut light out of tone (rim of hair, breath, speed). It takes the pasted look away. Keep the edge clean on hard things, frayed on soft ones: short hatching strokes, not a soft brush, which makes dots of grey.
@@ -23,7 +23,7 @@ Tone is the third colour of the page. Too much of it makes all grey and hard to 
 
 ## Avoid
 - Tone on tone with another line count or angle: false patterns. Same count, same angle, only another density, dots shifted so that they do not lie half on each other.
-- Soft grey under dots: dots of dots in print.
+- Soft grey under dots, or grey and dots mixed in one print page: dots of dots.
 - Dots in eyes and small faces.
 - Tone to fill an empty panel.
 
@@ -33,12 +33,12 @@ Tone is the third colour of the page. Too much of it makes all grey and hard to 
 - Reader on a screen: smooth grey instead of dots (`inker/print-and-screen`).
 
 ## Example
-School roof, noon. White uniform shirts, no tone. Hair black. Sky: soft run, dark at the top, scraped for one cloud. Shadow of the water tank: flat 30% across floor and both boys, one hard edge. Four decisions, done.
+School roof, noon. White uniform shirts, no tone. Hair black. Sky: soft run, dark at the top, scraped for one cloud. Shadow of the water tank: flat 40% across floor and both boys, one hard edge. Four decisions, done.
 
 ## With our tools
-book.json `tone`: `dot` in page pixels, `steps`, `angle`. Lines per inch = width / inches / dot: 1600 / 7.17 / 7 = 32 lines at our B5 width, thus the coarse "near" size for everything, small faces too. For 60 lines take `dot` 3.7 with `scale` 2; try 40 lines with 5.6.
-`steps`: 5 gives 20% jumps, and a 10% grey turns white (measured): for light skin shade set `steps` 10, and still use only five or six greys in the drawing. Measured on flat greys of 20, 40 and 60%, the dots give the wanted darkness.
-Close view of our test page: dots over finished hatching on wool, wood and face; in the wide panel they fill the eyes. Cure now: ask the picture model for "clean line, solid black, flat light grey, no hatching", or leave `tone` out where hatching carries the panel.
+book.json `tone`: `dot` in page pixels, `steps`, `angle`. Lines per inch = width / inches / dot: 1600 / 7.17 / 7 = 32 lines at our B5 width, thus the coarse "near" size for everything, small faces too. For 60 lines take `dot` 3.7 with `scale` 3; try 40 lines with 5.6. More sizes: `inker/page-numbers`.
+`steps` 5 gives 20% jumps: a 10% grey turns white, 30% becomes 40 (measured). For light skin shade set `steps` 10, and still paint only five or six greys.
+Close view of our test page: dots over finished hatching on wool, wood and face; in the wide panel they fill the eyes. Cure now: ask the picture model for "clean lines, solid blacks, flat light grey, smooth plain surfaces", or leave `tone` out where hatching carries the panel.
 MISSING, in order: dots only where a tone mask says so (faces and hatched areas free); dot size per panel or plane; scraped edges and soft runs.
 
 ## Checks
@@ -54,4 +54,4 @@ MISSING, in order: dots only where a tone mask says so (faces and hatched areas 
 - Nanairodo printers on moire (JA), https://note.com/nanairodo/n/nf68979f058e9: causes of false patterns. read
 - Okazaki Tsuku, making art look less amateur (JA), https://note.com/okanote/n/nf6b85ebf50df: other patterns, scraping. read
 - Harper, Drawing for Modern Methods of Reproduction (1894), https://www.gutenberg.org/ebooks/60972, Wash drawings: six tones, half-tone flattens. read
-- Clip Studio, series on manga tone (JA), https://tips.clip-studio.com/ja-jp/articles/564 (basics), https://tips.clip-studio.com/ja-jp/articles/1339 (from colour): 10% skin, scraping, colour to black and white. read
+- Clip Studio, series on manga tone (JA), https://tips.clip-studio.com/ja-jp/articles/1019 (60 lines, 10% skin, same count and angle), https://tips.clip-studio.com/ja-jp/articles/1339 (from colour; skin shade kept at 30% strength). read through a tool

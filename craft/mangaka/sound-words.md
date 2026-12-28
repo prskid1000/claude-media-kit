@@ -21,6 +21,7 @@ In manga sound words stand between picture and speech (Natsume). They give time 
 - Black letters are heavy, white ones light. Must-read words belong in bubbles; drawn words may be skipped by a hurried reader.
 - Two jobs, two looks (Tatelab): information (a knock, a phone) must be legible and stand in time order at its source; effect (a crash) may be broken and cut by the edge.
 - Heavy: across the width, lying flat, it stops the eye. Light: thin, slanted, white around it. Colour as the effect it belongs to.
+- Blast: from the middle outward, in perspective. Rain or crowd: scattered small, still flowing down.
 - One hand for the whole book, few forms [ours].
 
 ## Avoid

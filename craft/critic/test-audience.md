@@ -6,7 +6,7 @@ steps: edit, review, release
 when: real people will watch a cut or read pages and you want answers you can use, not politeness
 gist: Watch them before you ask them: note where they move, laugh or reach for the phone, then few open questions, alone and in writing, before anybody talks.
 words: test screening, preview, audience, viewers, focus group, survey, questionnaire, feedback, friends, table read, interview, reaction
-see: critic/dullness, critic/blind-spots, critic/refusal-notes, critic/blind-test
+see: reels/cold-test, producer/test-screening, critic/dullness, critic/blind-spots, critic/refusal-notes, critic/blind-test
 ---
 ## Why
 An agent critic cannot say whether people were bored. Three strangers can. But asked wrongly they are kind, guess what you want, or repeat the loudest one.
@@ -29,6 +29,7 @@ An agent critic cannot say whether people were bored. Three strangers can. But a
 - Defending or explaining: if it needs that, it was not on the screen.
 - Long forms: people begin to tick anything.
 - Only scales. "7 of 10" repairs nothing; a number needs its why.
+- "How good is it?" to five people as a measure: too few for numbers, enough for places.
 - Percentages from a handful of people. Say "3 of 5".
 - Telling them it is generated before they answered, unless that is the question. Afterwards, tell them.
 
@@ -51,6 +52,6 @@ Five watch a 40 s scene. Two look away near 0:22; four retell it without the key
 - Has each finding a place and a number of persons?
 
 ## Sources
-- Research Methods Handbook (GO-GN, CC BY 4.0), https://open.library.okstate.edu/gognresearchmethods/: chapters Surveys and Questionnaires (pilot, short forms, polite answers), Interviews and Focus Groups (checking back), Observation, Experimental Research (two groups)
+- Research Methods Handbook (GO-GN, CC BY 4.0), https://open.library.okstate.edu/gognresearchmethods/: chapters Surveys and Questionnaires (pilot, short forms, random answers to long ones), Interviews and Focus Groups (checking back, watching the unspoken), Observation, Experimental Research (comparing groups)
 - Candace Rose, FADE IN, https://una.pressbooks.pub/fade-in/: ch. 15 taking feedback without defending, ch. 16 table read
-- The five questions, the timing and the numbers: [ours]; no book on film test screenings could be had
+- The five questions, timing, numbers, kind answers, helping the quiet ones: [ours]; no book on film test screenings could be had. A second method: `reels/cold-test`

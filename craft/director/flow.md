@@ -17,7 +17,7 @@ Fix for the WHOLE scene before any shot: place and doors, light and its directio
 3. SOUND: a line, step, kettle or street runs on.
 4. QUESTION: here asked, there answered or refused.
 5. MOVEMENT: same direction and speed, of person or camera.
-6. PLACE ON SCREEN: the new point of interest is where the eye already is.
+6. PLACE ON SCREEN: the new point of interest is where the eye already is. Exception: the same person at the same spot and size in both views jumps; move them in the frame or cut on a cue.
 Cut a moment after a movement has begun, never with the same action done twice.
 Aim for two carriers at each cut; vary them [ours].
 ## Avoid
@@ -56,3 +56,4 @@ MISSING: `over` for the cut between two shot files; lint asks for it only inside
 - [Smith and Martin-Portugues Santacreu, Match-Action (2016 preprint)](https://eprints.bbk.ac.uk/id/eprint/14904/1/CutDetect_MediaPsych_timjsmith_unblind_preprint.pdf): movement plus sound across the cut hides it; without sound the effect vanished (read in part: discussion)
 - [Murch, Rule of Six, excerpt on a UC Berkeley course page](https://blogs.ischool.berkeley.edu/i290-viznarr-s12/the-rule-of-six-walter-murch/): place on screen of the viewer's interest as a criterion of a cut (read)
 - [Bordwell, Intensified continuity revisited (2007)](https://www.davidbordwell.net/blog/2007/05/27/intensified-continuity-revisited/): long two-shots and gradual rise toward close views (read)
+- [Smith, An Attentional Theory of Continuity Editing (2006)](https://era.ed.ac.uk/handle/1842/1076): ch. 6.4: same person at the same spot is the worst jump (read by continuity)

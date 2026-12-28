@@ -6,8 +6,10 @@ Usage: python -X utf8 setup.py questions                what this PC has and lac
        python -X utf8 setup.py save-patch <name> <title>   turn your edits in a repo into the next patch file
        python -X utf8 setup.py update [<name>] [--to <tag|commit>] [--dry]   newest version, patches on again, tested; anything fails: put back
        python -X utf8 setup.py test                     start ComfyUI once and run one small real job
-Models: kitlib/fetch.py. Pins: stack.json (written only after a passed test). Packages: requirements.lock.
-Exit codes: 0 ok, 1 problem, 2 usage, 3 GPU busy."""
+Our own plugins: plugin.py. Models: kitlib/fetch.py. Pins: stack.json (written only after a passed test). Packages: requirements.lock.
+Files: writes .comfyui/, setup/patches, setup/stack.json, one Windows task (serve.py).
+Exit codes: 0 ok, 1 problem, 2 usage, 3 GPU busy.
+Sections: L72-157 patches · L158-206 install · L207-256 new PC · L257-492 upkeep"""
 import contextlib, hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
@@ -153,7 +155,7 @@ def save_patch(name, title):
     return f
 
 
-# ---- install
+# ---- install: repos, packages, patches
 def clone(name, r):
     d = folder(name)
     if not (d / ".git").exists():
@@ -192,17 +194,9 @@ def install():
     for n, r in s["repos"].items():
         clone(n, r)
         print(f"{n}: {r['commit'][:9]}, {put_on(n) if not is_on(n) else len(patches(n))} patches")
-    link_own()
     if missing():
         print("installing packages (large on a new PC)")
         packages()
-
-
-def link_own():
-    """Our own small plugin lives in the kit; ComfyUI sees it through a folder junction."""
-    src, dst = KIT / "comfy_nodes", BASE / "custom_nodes" / "media-kit"
-    if src.exists() and not dst.exists():
-        sh("cmd", "/c", "mklink", "/J", dst, src)
 
 
 def missing():
@@ -210,7 +204,7 @@ def missing():
     return sorted(norm(LOCK.read_text("utf-8")) - norm(freeze())) if PY.exists() else ["all packages"]
 
 
-# ---- a new PC
+# ---- new PC: facts and questions
 def facts():
     """[(ok, text)]: what the kit needs. Reads only."""
     import care, ctypes
@@ -260,7 +254,7 @@ def questions():
         print(f"- {k} (now {str(conf.get(k)).lower()}): {q}")
 
 
-# ---- check, test, update
+# ---- upkeep: check, test, update
 def check():
     bad = []
     s = stack()
@@ -280,11 +274,38 @@ def check():
     m = missing()
     if m:
         bad.append(f"packages: {len(m)} differ from the lock: {', '.join(m[:5])}")
+    import plugin   # late: it needs this file
+    there = plugin.installed()
+    bad += [f"custom_nodes/{d.name} is not a clean copy of a plugin of ours" for d in (BASE / "custom_nodes").glob("kit-*") if not d.name.endswith(".disabled") and d.name[4:] not in there]
+    print(f"own plugins: {', '.join(n + ('' if n in there else ' (not in ComfyUI yet)') for n in plugin.names()) or 'none'}")
     print(f"packages {len(LOCK.read_text('utf-8').split())} pinned, {len(m)} differ")
     print(*(f"PROBLEM {b}" for b in bad), sep="\n") if bad else print("ALL GOOD")
     if not bad:   # a later fault is a repair, not a new PC
         READY.write_text(time.strftime("%Y-%m-%dT%H:%M:%S"))
     return not bad
+
+
+def ours():
+    """{node: names of the inputs our scripts give it}, read from the scripts themselves."""
+    import ast
+    out = {}
+    for f in sorted((KIT / "kitlib").glob("*.py")):
+        for n in ast.walk(ast.parse(f.read_text("utf-8"))):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "add" and n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str) and n.args[0].value[:1].isupper() and not n.args[0].value.startswith("Kit"):   # ours: setup/plugin.py checks them
+                out.setdefault(n.args[0].value, set()).update(k.arg for k in n.keywords if k.arg)
+    return out
+
+
+def record():
+    """What the running ComfyUI says about the nodes we use, for kitlib/tests: made up answers go on passing when a node changes."""
+    import urllib.request
+    with urllib.request.urlopen("http://127.0.0.1:8199/object_info", timeout=60) as r:
+        o = json.load(r)
+    if gone := [n for n in ours() if n not in o]:
+        raise Problem(f"ComfyUI no longer has: {', '.join(gone)}")
+    f = KIT / "kitlib" / "tests" / "recorded.json"
+    f.write_text(json.dumps({n: {k: sorted(o[n]["input"].get(k) or {}) for k in ("required", "optional")} for n in sorted(ours())}, indent=0) + "\n", "utf-8", newline="\n")
+    return len(ours())
 
 
 def test():
@@ -296,11 +317,15 @@ def test():
     failed = re.findall(r"IMPORT FAILED\)?:?\s*(\S.*)", log)
     if r.returncode or failed:
         raise Problem("start test: " + ("; ".join(failed) or log[-700:]))
+    import plugin
+    for n in plugin.installed():   # an update of ComfyUI must not break our own nodes
+        plugin.test(n)
     with quiet(200):
         pass
     out = engine.run(wait=200, graph={"1": {"class_type": "EmptyImage", "inputs": {"width": 512, "height": 512, "batch_size": 1, "color": 0x3366AA}},
                       "2": {"class_type": "RMBG", "inputs": {"image": ["1", 0], "model": "RMBG-2.0"}},
                       "3": {"class_type": "PreviewImage", "inputs": {"images": ["2", 0]}}}, tag="setup.test")
+    record()
     print(f"test passed: start and one GPU job, {time.time() - t:.0f} s (job {out['seconds']} s)")
 
 

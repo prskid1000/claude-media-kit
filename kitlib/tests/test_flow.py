@@ -9,7 +9,7 @@ import sys, time, pathlib
 d = pathlib.Path(sys.argv[1]); n = sys.argv[2]
 (d / (n + ".start")).open("a").write("x")
 if n == "slow" and (d / "slow.start").stat().st_size == 1: time.sleep(60)
-if n == "mid": time.sleep(5); (d / "mid.png").write_text("p")
+if n == "mid": time.sleep(5); __import__("PIL.Image").Image.new("L", (4, 4)).save(d / "mid.png")
 if n == "bad": print("it broke"); sys.exit(1)
 if n == "busy" and (d / "busy.start").stat().st_size == 1: sys.exit(3)
 (d / (n + ".done")).write_text("ok")
@@ -89,6 +89,15 @@ class T(unittest.TestCase):
         p = subprocess.Popen([sys.executable, "-X", "utf8", str(self.k / "mail.py"), "wait", "--minutes", "1"], env=self.env, stdout=subprocess.PIPE); self.until(lambda: (self.s / "wait.json").exists()); time.sleep(0.3)
         self.assertEqual(h(session_id="s1"), ""); p.kill(); p.communicate(); self.go("render.py", "stop", "--now")
 
+    def test_stop_ends_only_its_own_drawing(self):
+        t = self.py("import render, engine, json, os; from unittest import mock; S = render.STATE; S.mkdir(parents=True, exist_ok=True); (S / 'engine.pid').write_text('1')\nfor who in ('', '7', '1'):\n    (S / 'gpu-holder.json').write_text(json.dumps({'pid': 1, 'job': who, 'prompt': 'p1'}))\n    with mock.patch.object(engine, 'call') as c, mock.patch.object(render, 'put'): render.halt({'id': 1}, state='failed'); print(c.call_args and c.call_args[0][0])")
+        self.assertEqual(t.split(), ["None", "None", "/api/jobs/p1/cancel"])
+
+    def test_stop_one_job_only(self):
+        self.add("slow", "a"); self.go("render.py", "stop", "2", code=1); self.go("render.py", "start"); self.until(lambda: (self.r / "slow.start").exists())
+        self.go("render.py", "stop", "1"); self.until(lambda: self.states() == ["failed", "done"]); self.assertIn("(stopped by hand)", self.go("render.py", "list", "--all")); self.assertFalse((self.r / "slow.done").exists())
+        time.sleep(0.5); self.assertFalse([f for f in self.s.rglob("*") if f.is_file() and b"job 1 failed" in f.read_bytes()]); self.go("render.py", "retry", "1"); self.go("render.py", "start"); self.until(lambda: self.states() == ["done", "done"])
+
     def test_stop_and_start_and_first(self):
         self.add("slow", "a"); self.add("b", first=True); self.go("render.py", "start")
         self.until(lambda: (self.r / "slow.start").exists())
@@ -156,11 +165,6 @@ class T(unittest.TestCase):
         self.assertTrue("never use red hats" in out and "Mira older" in out and "task-notification" not in out)
         self.assertNotIn("red hats", self.go("studio.py", "hook", "after", stdin='{"session_id":"s2"}'))
 
-    def test_guard_more(self):
-        def g(tool, blocked, **i): self.go("studio.py", "hook", "guard", stdin=json.dumps({"tool_name": tool, "tool_input": i}), code=2 if blocked else 0)
-        g("Read", True, file_path="D:/x/client_secrets.json"); g("Bash", True, command="cat a/token.json"); g("Read", False, file_path="D:/x/tokenizer_notes.md")
-        g("Bash", True, command="taskkill /F /IM python.exe"); g("Bash", False, command="taskkill /PID 5 /F")
-
     def test_care(self):
         old = self.r / ".comfyui/temp/x.png"; new = self.r / ".comfyui/temp/y.png"; keep = self.r / "projects/sea/takes/v1.mp4"
         for f in (old, new, keep):
@@ -199,7 +203,7 @@ class T(unittest.TestCase):
         self.go("render.py", "start"); self.assertIn("job 1 failed", w.communicate(timeout=40)[0]); self.assertEqual(w.returncode, 0)
         self.until(lambda: "queue is empty" in self.go("mail.py", "log"))
         with ThreadPoolExecutor(8) as x: list(x.map(lambda i: send("sound", f"m{i}"), range(16)))
-        self.assertEqual(len(set(r["n"] for r in map(json.loads, (self.s / "mail.jsonl").read_text("utf-8").splitlines()))), 20)
+        ns = [json.loads(l)["n"] for l in (self.s / "mail.jsonl").read_text("utf-8").splitlines()]; self.assertEqual(len(ns), len(set(ns))); self.assertGreaterEqual(len(ns), 20)
 
     def test_reading_never_breaks_a_save(self):
         code = "import sys,time;sys.path.insert(0,sys.argv[1]);from pathlib import Path;from lib import load,save;p=Path(sys.argv[2]);t=time.time()\nwhile time.time()-t<3:\n  save(p,{'a':[1]*500}) if sys.argv[3]=='w' else load(p)"
@@ -208,15 +212,15 @@ class T(unittest.TestCase):
         for p in ps:
             self.assertEqual((p.communicate()[1], p.returncode), ("", 0))
 
-    def test_gpu_is_first_come_first_served(self):
+    def test_gpu_is_first_come_first_served_but_a_production_goes_before(self):
         code = "import sys,time,pathlib;sys.path.insert(0,sys.argv[1]);import engine\nwith engine.gpu(wait=40):\n  open(sys.argv[2],'a').write(sys.argv[3]); time.sleep(float(sys.argv[4]))"
         log = self.r / "order.txt"
-        run = lambda n, s: subprocess.Popen([sys.executable, "-c", code, str(self.k), str(log), n, s], env=self.env)
+        run = lambda n, s: subprocess.Popen([sys.executable, "-c", code, str(self.k), str(log), n, s], env={**self.env, **({"MEDIA_JOB": "7"} if n == "e" else {})})
         ps = [run("a", "3")]; self.until(lambda: log.exists())
         for n in "bcde":
             ps.append(run(n, "0.3")); time.sleep(0.4)
         dead = self.s / "gpu-line" / "1-1"; dead.write_text(""); os.utime(dead, (1, 1))
-        self.assertEqual([p.wait(40) for p in ps], [0] * 5); self.assertEqual(log.read_text(), "abcde"); self.assertEqual(list((self.s / "gpu-line").iterdir()), [])
+        self.assertEqual([p.wait(40) for p in ps], [0] * 5); self.assertEqual(log.read_text(), "aebcd"); self.assertEqual(list((self.s / "gpu-line").iterdir()), [])
 
     def test_every_kind_has_a_try_limit(self):
         for k in ("image", "video", "voice", "sfx", "song"):

@@ -17,6 +17,7 @@ see: producer/schedule, producer/retakes, producer/peak-first, producer/green-li
 6. Look at results in the queue's pauses: ten bad takes from one bad still is the classic loss.
 7. The approved plan is never rewritten. After each scene write hours used, hours still needed, and over or under against the first plan. A plan changed to fit always looks healthy. Hours moved from a green scene are a line in that report.
 8. The reserve belongs to surprises, not to wishes. Who takes from it says for what.
+9. Look bigger than the hours: sound that tells of a world outside the frame, music, one colour world for each place, one real-looking signature place seen well. These cost minutes, new places cost days.
 ## Decide
 - Still not right after its limit: change the picture's plan.
 - Clip has a fault its still already had: stop, repair the still.
@@ -27,16 +28,17 @@ see: producer/schedule, producer/retakes, producer/peak-first, producer/green-li
 - Finals while the neighbour is still a draft: the final then has to be redone to fit.
 - Running heavy jobs on battery power; our log saw jobs about five times slower.
 ## Example
-Film of 60 shots, estimate 12 hours for one take each. Plan 26 hours: peak 8, others 12, repairs 4, reserve 2. After scene 3 the repairs are gone: two walking shots eat them. They become one shot from behind, waist up, and the plan holds.
+Film of 60 shots, estimate 12 hours for one take each. Plan 26 hours: peak 8, others 11.5, repairs 4, reserve 2.5. After scene 3 the repairs are gone: two walking shots eat them. They become one shot from behind, waist up, and the plan holds.
 ## With our tools
 `render.py add ... --why` for a second try, `render.py tries`, `tune.py best`, limits per kind in the kit's PLAN.
-MISSING: a fixed plan of hours per scene the queue can warn about. Today only tries per shot are counted.
+`film.py plan` keeps its first estimate for the whole film; `render.py tries <name>` shows it beside the minutes used.
+MISSING: the same per scene, and a warning from the queue.
 ## Checks
 - Does every scene have an hour number and a weight?
 - Are drafts of the whole scene joined before its first final?
 - Does each repeated try say what is different?
 ## Sources
-- [The Business of Film, Open University](https://www.open.edu/openlearn/history-the-arts/film/the-business-film/altformat-printable): week 5, locked budget, cost report over and under, 10 percent contingency (read)
+- [The Business of Film, Open University](https://www.open.edu/openlearn/history-the-arts/film/the-business-film/altformat-printable): week 5, locked budget, cost report over and under, 10 percent contingency, a film that looks bigger than it cost (read)
 - [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, 10 percent reserve; if not affordable change script, time and budget (read)
 - [CGWire, How to manage dailies](https://blog.cg-wire.com/manage-dailies/): worst and most urgent shots first (read)
 - [ours] the split except the reserve, the example, the battery finding

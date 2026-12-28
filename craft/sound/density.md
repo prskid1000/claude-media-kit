@@ -24,6 +24,7 @@ Later research explains it: we follow streams, not files, and two tasks for the 
 - Reading five as a target. A quiet scene may live on two.
 ## Decide
 - Muddy: remove the layer nearest in kind to the leader. Thin: first look whether body sounds are missing, not music.
+- In doubt who wins between effect and music: let the scene choose, then tame the loser. The same quarrel at sea with waves alone is serious, with music alone almost funny.
 - Too even: take one layer away for some seconds.
 ## Example
 Market chase: feet of the runner (sync), breath, crowd bed, drum. A cart falls: crowd out for one second, crash, then breath alone, then all but the drum.
@@ -36,4 +37,4 @@ Market chase: feet of the runner (sync), breath, crowd bed, drum. A cart falls: 
 - Does density change inside the scene?
 ## Sources
 - [Five layers, no more: on Walter Murch's Dense Clarity](https://www.qasdeer.com/en/journal/murch-five-layers-mix) (read; Murch's own essay on transom.org gave an empty page, so his rule is second-hand here): layers, conditions, history, and the warning against misuse. [Interview with sound effects artist Nishimura, Gundam The Origin, Japanese](https://www.gundam-the-origin.net/special/interview39.html) (read): nearest ship only, too many sounds make all unclear.
-- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapter 8 (read in full): attention, streams, level as a weak divider. [MIT 21M.380 Recording Techniques, Hollerweger, 2016](https://ocw.mit.edu/courses/21m-380-music-and-technology-recording-techniques-and-audio-production-fall-2016/), session 4 (read in full): grouping, masking.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapter 8 (read in full): attention, streams, level as a weak divider. [MIT 21M.380 Recording Techniques, Hollerweger, 2016](https://ocw.mit.edu/courses/21m-380-music-and-technology-recording-techniques-and-audio-production-fall-2016/), session 4 (read in full): grouping, masking. [Fairlight Audio Guide to DaVinci Resolve 20, Plummer](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Fairlight-Audio-Post.pdf), chapter 9: waves or music.

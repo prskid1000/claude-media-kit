@@ -6,7 +6,7 @@ steps: edit, review
 when: A cut feels wrong and you want the cause and the cheapest cure
 gist: Find whether sound, picture or length causes it; then trim, sound, order and another face before a new take.
 words: fault, wrong cut, jump, choppy, fix, repair, bad edit, drags, beginner mistakes, diagnose, mismatch
-see: editor/flow, editor/rhythm, editor/dialogue, editor/match-on-action, editor/sound-over-cut, editor/colour-match, editor/crosscut, director/faults
+see: editor/flow, editor/rhythm, editor/dialogue, editor/match-on-action, editor/sound-over-cut, editor/colour-match, editor/crosscut, editor/colour-numbers, director/faults
 ---
 ## Decide
 | Seen or heard | Cause | Cure in this order | Card |
@@ -29,8 +29,10 @@ see: editor/flow, editor/rhythm, editor/dialogue, editor/match-on-action, editor
 | Music does it all | scene does not work | mute it, repair, then add | order |
 | Pretty row, no aim | no start and end state | choose a measure | montage |
 | Dissolves all over | hiding | straight cut plus sound | flow |
+| Lips slip in a song | clip moved, `from` not | `from` anew from song time | song-cut |
+| Trailer tells the film | scenes in film order | one question, lines first | trailer-cut |
 ## Do
-Isolate: same cut without sound; same sound with black picture; three trims. Whichever changes the feeling shows the cause. When one join is right and the next is now wrong, slip the clip between them: other seconds of the take, same length.
+Find the places: `look.py seams <film>` (rows of 4 pictures, LISTEN where the level jumps), `look.py close` on one. Then isolate: same cut without sound; same sound with black picture; three trims. Whichever changes the feeling shows the cause. When one join is right and the next is now wrong, slip the clip between them: other seconds of the take, same length.
 ## Avoid
 - Curing a dull scene by effects or speed.
 - Repairing a mismatch that nobody sees because of what happens in the story.
@@ -39,10 +41,9 @@ Isolate: same cut without sound; same sound with black picture; three trims. Whi
 - Was the cheap cure tried and seen?
 - Is the fault gone when the scene is played from 20 s before?
 ## Sources
-- Roberts, The Editor's Guide to DaVinci Resolve 20, lesson 2 (roll, slip), 3 (dialogue, change of place, small mismatch) (read)
+- Roberts, The Editor's Guide to DaVinci Resolve 20, lesson 2 (roll, slip), 3 (dialogue, change of place) (read)
 - Fissoun, The Colorist Guide to DaVinci Resolve 20, lesson 2, 7 (read)
 - [Bordwell, Christopher Nolan: A Labyrinth of Linkages, ch. 1](https://www.davidbordwell.net/books/nolan.php): the choppy talk of one remake beside its original (read)
 - [Movie Making Manual, Scene Editing](https://en.wikibooks.org/wiki/Movie_Making_Manual): tennis, rolls (read)
-- [Pacing House, J cut and L cut](https://pacinghouse.com/guides/j-cut-and-l-cut/): lead too long, missing handles (read)
 - [映像制作用語辞典, アクションつなぎ](https://www.filmsterms.com/terminology-index/actiontsunagi): overlap too great, jump too large (read)
 - [ours] order of cures, isolation test

@@ -11,12 +11,15 @@ see: animator/key-poses, animator/timing, animator/walk, animator/action-cut, ef
 ## Do
 - Before drawing name three things: how heavy, how hard, what is the ground made of. The motion must answer all three.
 - Falling flat thing: small and light tips over quickly; large tips slowly, may bend, lands with a bang. On a smooth table the foot of it slips back halfway down and the whole slides on after landing; on rubber nothing slips and nothing sounds.
+- An in-between is a drawing with its own idea, not half the way: ask what the thing does just now.
+- Cloth shaken out: think of a lump of air that runs under it to the edge; the cloth follows and falls late.
+- Glass breaks and stays low; milk spreads as a flat film; a stone in water sends up a ring, then a column.
 - Dropped hard thing: no drawing is needed between entering the picture and touching the ground. On a hard floor it leaves at once, hangs at the top of the jump, then ends in small quick claps. On a bed: one dent and rest.
 - Rolling coin: slows, tilts, draws a circle that narrows, rattles and stops.
-- Lifting and hitting: the tool leads, the body follows. A heavy head is swung up on a circle and not pushed; at the top it nearly falls by itself, the hands only steer and grip tight just before the hit. Then a new grip, a backward swing, up again.
+- Lifting and hitting: the tool leads, the body follows. A heavy head is swung up on a circle and not pushed; at the top it nearly falls by itself, the hands only steer and grip tight just before the hit. Then a new grip, a backward swing, up again. Six keys: swinging up, top, coming down on its circle, contact, new grip, back swing.
 - Throw: the free shoulder pulls back first, the body bends like a bow, then elbow, hand, fingertips, one after another.
 - Jump: crouch, stretched body, bend, landing with deep knees and arms still behind, rise. Swinging on a bar: catch it early, fold at the lowest point to win speed.
-- Swing with a person: head and body behind the rope, sink, push the feet; at the far end the weight goes to the other side. The rope never changes its length.
+- Swing with a person: head and body behind the rope, sink, push the feet; at the far end the weight goes to the other side. The rope never changes its length. Four keys: head behind the rope; head far back, feet forward, low; body before the rope; sunk low on the way back.
 - Bend in the road: a bicycle leans inwards, more with speed, almost not when slow; rear wheel runs inside the front one. A careful car takes the same inner line; a fast one throws its tail out, leans outwards, steers against it.
 ## Avoid
 - One speed from start to end of a fall.

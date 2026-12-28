@@ -6,31 +6,34 @@ steps: review
 when: A change of the kit is ready and you are the second reader
 gist: First ask whether the change should exist and does its aim, then the risky callers, then every line, then the tests; end with one clear verdict.
 words: code review, order, steps, second reader, check change, diff, review workflow, kit code, scripts, start
-see: reader/look-for, reader/repair-review, reader/instructions, reader/python-traps, reader/tests, reader/risk, reader/flow, reader/verdict, reader/faults
+see: reader/look-for, reader/repair-review, reader/instructions, reader/python-traps, reader/tests, reader/bad-inputs, reader/risk, reader/delete, reader/bypass, reader/flow, reader/verdict, reader/faults
 ---
 ## Do
 1. Aim in one or two sentences: what and why. Unclear = send it back. Should this exist at all? Each line must be kept alive for ever.
 2. `care.py change`: names, lines, state. Which kind is it? See Decide. Several kinds at once = ask for parts.
 3. `care.py lint` and the tests first: a person does not look for what a machine finds. Red = back, unread.
 4. Main place first. Is the design wrong, say it now and stop; the details would be wasted.
-5. Who calls this? Search each changed function, field, word and file name in scripts, agents, skills. Read the whole function around the change: `reader/look-for`, `reader/flow`.
-6. Each line that people wrote. What you cannot follow, the next agent cannot either.
-7. Touches deleting, approvals, privacy, outside data: `reader/risk`. Python: `reader/python-traps`.
-8. Tests: `reader/tests`. Then one bad input on a throwaway copy.
-9. Instructions: `reader/instructions`.
-10. Verdict, all faults at once, with what you tried and did not check: `reader/verdict`.
-11. After the repair read the new state whole. Does the description still fit?
+5. History: `git log --oneline -- <file>` in the kit. A file repaired often will need it again; read it harder.
+6. Who calls this? Search each changed function, field, word and file name in scripts, agents, skills. Read the whole function around the change: `reader/look-for`, `reader/flow`.
+7. Each line that people wrote. What you cannot follow, the next agent cannot either.
+8. Deletes or overwrites: `reader/delete`. A lock or approval: `reader/bypass`. Privacy, outside data: `reader/risk`. Python: `reader/python-traps`.
+9. Tests: `reader/tests`. Then two bad inputs on a throwaway copy: `reader/bad-inputs`.
+10. Instructions: `reader/instructions`.
+11. Verdict, all faults at once, with what you tried and did not check: `reader/verdict`.
+12. After the repair read the new state whole: a repair is a change like any other and often brings its own fault. Hard changes here took 3 to 6 rounds. Does the description still fit?
 ## Decide
 | Kind | Read above all |
 |---|---|
 | repair | `reader/repair-review`; only the repair and its test, nothing else |
 | new command | is it needed, help text, refusal, a real use in the same change |
 | clean-up | nothing may behave differently; an edited old test is a warning |
-| setting, model list, patch | try it with the real file: such lines break more than code does |
+| setting, model list, patch | try it with the real file: one wrong value stops everything, and no test reads it |
 | taking back | is the old state complete, also data written since |
-| emergency | does it stop the harm? Pass quickly, then read it in full afterwards |
+| emergency | must be small. Try one thing at once: does it really stop the harm? Pass, then read it in full the same day |
 
-Size: about 100 lines are easy, 200 good, 1000 too many. The same lines over many files count as more; a deleted file or machine output as less.
+Size: about 100 lines are easy, 200 good, 1000 too many. The same lines over many files count as more; a deleted file counts about one line, machine output little.
+Pace: 250 lines an hour is a fair plan for careful reading; twice as fast means you skim. After an hour, pause or split.
+No emergency: somebody waits, the day ends, much work went into it, a wished date. Emergency: work or data is being harmed now.
 ## Avoid
 - The writer's explanation of the code before the code; it makes you see what he meant.
 - Testing on real productions, queue or models.
@@ -45,6 +48,8 @@ MISSING: the change file has no list of callers; you must search for them.
 - Did you name parts you did not read?
 ## Sources
 - [Google, Engineering Practices](https://google.github.io/eng-practices/): Navigating a CL, Looking for, Small CLs, Emergencies: order, size, main place first (read in full)
-- [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch09.html), ch. 9 and 14: kinds of change, code as a burden, machines first, settings as main cause of big failures (read)
+- [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch09.html), ch. 9 and 14: kinds of change, code as a burden, machines first, settings as first cause of large outages (read)
+- [Zeller, Where the Bugs are](https://www.debuggingbook.org/html/ChangeCounter.html): often repaired files (read)
+- [OWASP Code Review Guide 2.0](https://owasp.org/www-project-code-review-guide/), 6: 250 lines an hour for planning (read)
 - [SmartBear, Best practices for peer code review](https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/): at most about 60 minutes at a time (read; advice of a toolmaker)
-- [ours] step 1 before the writer's explanation; no repair by the reader
+- [ours] number of rounds; step 1 before the writer's explanation; no repair by the reader

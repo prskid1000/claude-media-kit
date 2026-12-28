@@ -6,7 +6,7 @@ steps: storyboard, review
 when: All pages feel the same, everything is loud, or a big scene has no force.
 gist: Loud needs quiet before it: plan a chapter as a line of loud and quiet spreads and let size, density, black and words change with it.
 words: pace, pacing, rhythm, loud, quiet, monotone, tempo, contrast, tension, breathing, impact, weak climax, kankyu
-see: mangaka/page-turn, mangaka/time-and-silence, mangaka/panel-layout, writer/flow
+see: mangaka/page-turn, mangaka/figures, mangaka/time-and-silence, mangaka/panel-layout, writer/flow
 ---
 ## Why
 Readers do not feel size, they feel change of size. Matsui keeps to one or two hard, spectacular views a chapter; the rest is front view, close-up, front view, on purpose, so the brain rests before the peak. Oima lets even panels tire the reader slightly, then opens. Natsume calls it compression and release and holds it for the very source of manga's pull.
@@ -31,13 +31,14 @@ Readers do not feel size, they feel change of size. Matsui keeps to one or two h
 - Fight tires: insert one still panel without effect lines; Egaco: the empty panels make the fast ones fast.
 
 - Truth comes out: several small panels, then one of two or three screens or a full page (Tatelab).
-- Fear: small panels at long, equal distances, darkness, only sounds. Here evenness is the tool.
+- Fear in a scroll: small panels at long, equal distances, darkness, only sounds. Here evenness is the tool.
 
 ## Example
 Chapter of 16: shop morning 2, talk 2, a stranger 3, he pays with an old coin 1 (silent page), turn, her father's face on the coin 5, she drops the change 2, runs after him 4 4, empty street 1.
 
 ## By format
 Webtoon: distance is the knob, see `mangaka/webtoon-scroll`; editors there most often correct the big panels, and warn that too many hurt the pace (only a summary seen).
+Phone pages with 3 or 4 large panels each: the key panel no longer stands out. Keep some pages denser.
 
 ## With our tools
 The role note forbids the same layout on facing pages. As a law this is wrong: evenness is a tool when a peak follows. `lint` counts panels and words per page, not the line over the chapter.

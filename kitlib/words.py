@@ -4,7 +4,10 @@ Usage: python -X utf8 words.py times <recording> "<its words>" [--language hi]  
        python -X utf8 words.py cover <picture> "<title>" [--small "<line below>"] [--size 1280x720] [--place middle|top|low] [--color #ffffff] [--font F] [--out F.png]     cover or thumbnail; beside it a small view, as a phone shows it
        python -X utf8 words.py lyrics <project> <song> "<its words>"|@file [--pictures a.png,b.png] [--size 1344x768] [--title "<name>"]     lyric video: writes lyrics.json, the pictures change where a line begins; then film.py cut <project> lyrics
 Styles for captions: plain (whole sentence), pop (a few words, the spoken one coloured), one (one big word at a time), sing (the line fills with colour as it is sung)
-film.py cut uses this for "captions" and "titles" in edit.json: python -X utf8 cutting.py. Exit codes: 0 ok, 1 refused, 2 usage."""
+film.py cut uses this for "captions" and "titles" in edit.json: python -X utf8 cutting.py.
+Files: writes <recording>.words.json, pictures and .srt under the given name.
+Exit codes: 0 ok, 1 refused, 2 usage.
+Sections: L23-77 basics · L78-251 times · L252-365 set · L366-412 cover · L413-458 command line"""
 import difflib, json, os, re, sys, tempfile
 from pathlib import Path
 
@@ -17,6 +20,7 @@ FONTS = {"hi": "Nirmala UI", "ja": "Yu Gothic UI", "ko": "Malgun Gothic"}   # wh
 SAFE = {"tall": (0.111, 0.178, 0.15, 0.35), "wide": (0.05, 0.05, 0.05, 0.08)}   # left, right, top, bottom: beyond it lie the app's buttons, x 120-888 and y 288-1248 of 1080x1920
 
 
+# ---- basics: colours, clock, lengths
 def safe(w, h):
     return SAFE["tall" if h > w else "wide"]
 
@@ -71,6 +75,7 @@ def two(text, wide=LINE):
     return None if " " in text or len(text) > 2 * wide else text[:wide] + "\n" + text[wide:]
 
 
+# ---- times: words on a recording
 def signs(ws, wide=16):
     """The same for Japanese and Chinese: no spaces, a sign as wide as two Latin letters. A Latin word stays whole, and no line begins with a full stop or a closing bracket."""
     size, out, part = lambda ts: sum(1 if ord(c) > 0x2e7f else 0.5 for t in ts for c in t[2]), [], []
@@ -244,6 +249,7 @@ def lyrics(p, song, text, pics=(), size="1344x768", title=None):
     return h / "lyrics.json", sec, "" if e["titles"] or not title else "no title: the singing starts too early"
 
 
+# ---- set: captions, titles, credits
 def groups(ws, most, letters):
     """A few words that are read at one glance; a new group after a pause or a full stop."""
     out, sung = [], any("\u200b" in w[2] for w in ws)   # a song's own lines stay whole, over a held breath too
@@ -357,6 +363,7 @@ def sheet(w, h, said, titles=(), captions="plain", up=None, hue="#ffd400", face=
             + "\n".join(st) + "\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n" + "\n".join(ev) + "\n")
 
 
+# ---- cover: posters and burning in
 def cover(pic, title, out, size, small=None, place="low", hue="#ffffff", face=None):
     """A picture with a large title and a soft shade under it. Returns the cover and a view 200 pixels wide."""
     import cutting
@@ -403,6 +410,7 @@ def burn(f):
     return f"ass='{n}':shaping=complex"
 
 
+# ---- command line: verbs
 def main(a):
     import media
     val = lambda k: a[a.index(k) + 1] if k in a[:-1] else None

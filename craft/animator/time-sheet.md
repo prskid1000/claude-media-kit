@@ -33,6 +33,7 @@ Cut of 72 frames. Voice 13-50. Mouth 13-50, shut 28-33. Body A hold 1-24, turn 2
 - Keep the sheet as short lines in the shot's notes; times of a line from the recording (`film.py` line `at`).
 - `anime.py talk` and `cycle` are your mouth and loop columns; `layers` in edit.json the cel order; `move` the camera.
 - In the words for an H3 take, give the order: "for the first second only the eyes; then he turns quickly and stays". H3 follows order better than frame numbers. [ours, test it]
+- One column as a clip today: write each picture as often as its hold asks in `anime.py cycle` (card timing); each column its own file under `layers`.
 MISSING: a sheet file read by the kit: drawing, first frame, last frame, per layer, plus camera, rendered to a clip.
 ## Checks
 - Do at least two things start at different times?

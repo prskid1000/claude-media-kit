@@ -17,6 +17,7 @@ Every recording colours a voice differently, and the ear notices the change from
 4. Look for the fault, using the table. Exaggerate it by 10 dB to find it, then cut only 2 to 3 dB.
 5. Lift last, wide and small: 1 to 3 dB around 3 to 5 kHz for clearness. If s sounds begin to bite, move lower.
 6. Light compression if soft words drown while loud ones jump out. Copy the setting to all tracks of that person.
+7. After each step bring the level back to where it was, then compare. Louder always seems better.
 ## Decide
 | Heard as | Look around |
 |---|---|
@@ -31,6 +32,13 @@ Every recording colours a voice differently, and the ear notices the change from
 
 - Close-up: a touch more presence. Off screen or turned away: dull the top, then lower the level.
 - Two lines of one person differ: match the worse to the better, by tone, level and room, in that order.
+### Compression, if a tool for it is at hand
+- First sure that it is needed: does the level jump *inside* a line? Between lines a plain gain is better.
+- Find the point: ratio 4 to 1, release 0.1 s, lower the threshold until only the loud words are caught. Then make it gentle: ratio 1.5 to 2, release 0.15 to 0.25 s, attack some 10 ms or more, so that consonants stay.
+- Hold down 2 to 4 dB at most [ours]; make up the lost level by gain.
+- Ear or meter shows breathing background: release too short, threshold too low.
+### Body of the voice
+Base pitch: men about 80 to 160 Hz, women 165 to 255, children 250 to 300. Warmth lies at 100 to 500 Hz: a low cut that suits a woman can hollow out a man.
 ## Avoid
 - Big lifts. A made voice with a watery top gets worse by lifting it: dull it a little or make it again [ours].
 - The same setting for two people. Denoising until the voice has no air.
@@ -39,11 +47,11 @@ Her line at the door sounds as near as the one at the table. Top down 5 dB, leve
 ## With our tools
 - `media.py audio eq F --low N --mid N --high N` has three broad bands: enough for body, box and top, not for a narrow fault. Keep the numbers in the character's voice asset and use them for every line.
 - `media.py audio through --what far|wall`, `denoise` only on real recordings.
-- MISSING: low cut, compressor, and a match of one line's tone to another.
+- MISSING: low cut, compressor, and a match of one line's tone to another. Until then: even out words with `audio trim`, `gain`, `join`.
 ## Checks
 - Do two lines of the same person, played in a row, sound like one place and one mouth?
 - Is every change 3 dB or less, or is there a reason?
 - Are the words right in a Whisper pass with music and bed under them?
 ## Sources
-- [Fairlight Audio Guide to DaVinci Resolve 20, Plummer](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Fairlight-Audio-Post.pdf), chapter 2 (tracks for each person, breaths) and chapter 9 (compression, frequency list, sweep, off-screen voice) (read in full).
+- [Fairlight Audio Guide to DaVinci Resolve 20, Plummer](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Fairlight-Audio-Post.pdf), chapter 2 (tracks for each person, breaths) and chapter 9 (compression, frequency list, sweep, off-screen voice) (read in full). [MIT 21M.380 Recording Techniques, Hollerweger, 2016](https://ocw.mit.edu/courses/21m-380-music-and-technology-recording-techniques-and-audio-production-fall-2016/), sessions 8 and 10 (read in full): level after EQ, way to set a compressor.
 - The example and the note on made voices are [ours].

@@ -29,6 +29,11 @@ see: sound/flow, sound/tells, sound/order
 | Cold strangeness without reason | too much echo, or silence as peace | drier; friendly sounds | silence |
 | Inside-the-head moment seems broken | no normal hearing before it | show the place first | point-of-view |
 | Wrong country | generic bed | own list of place sounds | indian-sound |
+| Phone or radio line not understood | dirt on the only copy | clean line under the treated one | treated-voices |
+| Bath sounds like a church | tail right, first echo and colour wrong | read size and walls off the picture | rooms |
+| Effect is "a sound", no thing | order without material and movement | five questions | material-and-meaning |
+| Line dies at the end | the next thought came too early | hold the thought | line-reading |
+| Join inside a line heard | cut in a vowel | cut on a consonant | dialogue-editing |
 | Click, dip or repeat | hard edge, wrong fade, loop | fades, equal power, overlap | clean-joins |
 | Machine-like steps or drops | even spacing | vary time, level, pitch | tells |
 | Hit felt late | off by a frame or more | place to 0.03 s | foley |
@@ -37,7 +42,7 @@ see: sound/flow, sound/tells, sound/order
 ## Checks
 ### How to see them without ears
 1. List starts and ends of all sounds beside the cut times. More than half of the starts within 1 s after a cut: refuse.
-2. `look.py sheet` on the sound: flat band = dead bed; holes to the floor = missing tone; equal blobs = quiz talk.
+2. `look.py seams` on the film: level before and after each cut. `look.py sheet` on the sound: flat band = dead bed; holes to the floor = missing tone; equal blobs = quiz talk.
 3. Mute speech by reading `effects` from `film.py deliver`: does it tell where we are and who moves?
 4. Whisper on the final mix for words. Loudness of the speech track against the whole: over 5 LU apart, refuse.
 5. Two lines of one person after each other: compare level and tone.

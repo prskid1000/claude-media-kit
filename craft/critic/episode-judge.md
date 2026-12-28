@@ -10,9 +10,10 @@ see: writer/episode-two-minutes, critic/dullness, critic/flow
 ---
 ## Do
 1. Watch the end of the last episode, then this one, then stop. **Next?** Say honestly yes or no before you argue.
-2. **Stranger test**: watch with no knowledge. Within the first tenth: who wants what?
+2. **Stranger test**: watch with no knowledge. Within 10 s of a two-minute episode a question, within the first tenth: who wants what? From episode 2 on clear without a recap longer than 8 s.
 3. **One point**: write what this episode is about in one line. Compare with the plan only afterwards.
 4. **What has changed between people** since the last one? Plot moved but nobody did: filler.
+   The episode turns once, and its last question is a new one.
 5. **Threads**: opened, touched, answered. An answer must cost or open something.
 6. **Kinds of end** over the last three: reveal, reversal, deadline, interruption. All alike: refuse this one.
 7. **Honest hook?** A danger that is nothing in the next first second costs trust.
@@ -46,4 +47,4 @@ see: writer/episode-two-minutes, critic/dullness, critic/flow
 - Chi Odogwu, How to Write a Vertical Drama Script, https://verticalwriters.com/articles/how-to-write-a-vertical-drama-script/: the end is what producers judge first; weak ends (read)
 - Black List and Nicholl readers, Kinolime podcast 47 (transcript), https://blog.kinolime.com/articles/what-black-list-and-nicholl-readers-look-for-in-screenwriting-competitions-podcast: promise of the beginning kept and turned (read)
 - Saito, Jump editor's blog 9, serials (Japanese), https://www.shonenjump.com/p/sp/2019/saito_blog/blog/009.html: a lead who acts, people built to clash (read)
-- Stranger test and three in a row: [ours]
+- Stranger test, 10 s, 8 s and three in a row: [ours]

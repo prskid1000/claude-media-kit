@@ -6,14 +6,14 @@ steps: design, storyboard, make
 when: You start the pictures of a production and need to know what to draw first.
 gist: Decide light and colour for the whole sequence in tiny pictures before any sheet or still is finished.
 words: order, workflow, where to start, concept art, first picture, steps, pre-production, look development, process
-see: artist/colour-script, artist/light-plan, artist/character-sheet, artist/portrait-light, artist/place-sheet, artist/sequence-stills, artist/tells
+see: artist/distinct-faces, artist/body-form, artist/colour-script, artist/light-plan, artist/character-sheet, artist/portrait-light, artist/place-sheet, artist/sequence-stills, artist/tells
 ---
 ## Do
-1. Read the whole story. For each scene: place, hour, weather, who, what changes inside. In India also district, work, feast or normal day (indian-dress, researcher/india).
+1. Read the whole story. For each scene: place, hour, weather, who, what changes inside. In India also district, work, feast or normal day (indian-dress, indian-period, researcher/india).
 2. Visit the place on paper: plan from above with sizes, windows, lamps, doors, where the sun stands through the day, and the side behind the camera (place-sheet).
 3. Paint three or four key moments very small, then a row for all scenes: large flat tones, a leading colour, one thing kept back (colour-script).
 4. Light plan for each scene: sources by wall, ratio of lit to shadow side, what stays dark (light-plan, lighting).
-5. People: black shapes side by side, then what differs in each face, then master, then sheets (character-sheet). Costume and history come from the designer.
+5. People: black shapes side by side, then what differs in each face (distinct-faces), build and carriage (body-form), then master, then sheets (character-sheet). Costume and history come from the designer.
 6. One master picture for each place, wide, people in it at the right size (lens-height).
 7. Look test: the person in the place, in the light of the hardest scene and in the light of the most beautiful one (portrait-light). Fix the style here.
 8. Rights check on the first good picture.

@@ -6,7 +6,7 @@ steps: story, script, storyboard
 when: you write an anime episode, short or opening, or turn a manga into one
 gist: Write from a distance in short plain facts that set the storyboarder's mind going; plan the pictures worth drawing first, then the talk around them.
 words: anime, script, kyakuhon, konte, storyboard, episode, held frame, key moment, voice, 24 minutes, adaptation
-see: writer/scene-turn, writer/manga-chapter, writer/dialogue
+see: writer/scene-turn, writer/manga-chapter, writer/dialogue, writer/adaptation, writer/long-story
 ---
 ## Do
 - Put every scene on a card: picture worth seeing, what we learn of the person, wished lines. Lay out, move, remove.

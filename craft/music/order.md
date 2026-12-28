@@ -6,7 +6,7 @@ steps: script, sound, edit, review
 when: You start the music of a film, episode, reel or song and need the sequence of steps.
 gist: Ask first what the scenes lack without music, then fix home, theme, size and exits on paper, and only then write a prompt.
 words: music order, workflow, score steps, where to start, cue list, brief, plan, song steps, checklist, takes, deliver
-see: music/spotting, music/flow, music/faults, music/song-writing, music/song-form, music/harmony, music/orchestration, sound/order
+see: music/scene-recipes, music/melody, music/instrument-colours, music/spotting, music/flow, music/faults, music/song-writing, music/song-form, music/harmony, music/orchestration, sound/order
 ---
 ## Why
 The common mistake is to generate a nice piece and lay it under a scene. A score is a set of decisions about when, for whom and until where; notes come after. Each step below ends in something written that the next one needs.
@@ -15,9 +15,9 @@ The common mistake is to generate a nice piece and lay it under a scene. A score
 | Step | Leaves behind | Card |
 |---|---|---|
 | 1. Watch the cut with voices and effects, no music. What is missing? | list of scenes that need nothing | when-no-music |
-| 2. Spot with the director | in, out, reason, listener, turn, ban | spotting |
+| 2. Spot with the director | in, out, reason, listener, turn, ban | spotting, scene-recipes |
 | 3. One theme, tested on one instrument; list its versions before any cue | motif in ABC, table of its returns | themes |
-| 4. Fix the family: keys, tempo and its half and double, one main colour, one colour saved | half a page | flow, harmony, orchestration |
+| 4. Fix the family: keys, tempo and its half and double, one main colour, one colour saved | half a page | flow, harmony-recipes, instrument-colours |
 | 5. Each cue: entry, exit, number of players | cue sheet complete | cue-in-and-out, size-and-sync |
 | 6. Brief without names of artists; three takes; then change the brief, not only the seed | picked take, seed | tells |
 | 7. Length and place: `beats.py fit`, entry so that the turn meets the turn | cue in the cut | size-and-sync |
@@ -29,13 +29,13 @@ The common mistake is to generate a nice piece and lay it under a scene. A score
 |---|---|---|
 | 1. Who sings to whom, where, why now; what differs after it | one sentence each | song-writing, indian-film-songs |
 | 2. Title and hook; chorus grows from them | the line people sing | song-writing |
-| 3. Form, bars, seconds; where the home chord arrives | section table | song-form, harmony |
+| 3. Form, bars, seconds; where the home chord arrives | section table | song-form, harmony, harmony-recipes |
 | 4. All words, spoken aloud in rhythm; joins into the chorus | final words, approved | song-writing |
-| 5. Scores only (cheap); choose and correct by hand | one ABC | harmony |
+| 5. Scores only (cheap); choose and correct by hand | one ABC | melody, harmony-recipes |
 | 6. Takes: choose by the voice in the hook | picked take | song-production |
 | 7. Mix only what is wrong; then leave a night; then one listening from start to end | master | song-production |
 | 8. Blind beside released songs, then `rights` | who heard it | tells |
-Raga, Indian rhythm or Bengali song: raga-and-tala, bengal-songs before step 3. Opening: openings.
+Raga, Indian rhythm or Bengali song: raga-and-tala, raga-table, tala, bengal-songs before step 3. Opening: openings.
 ## By format
 ### Series and anime
 Instead of cue by cue, build a small stock with variants: anime-score.

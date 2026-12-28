@@ -6,7 +6,7 @@ steps: storyboard, make, review
 when: Faces are blank, all alike or overdone, or a feeling does not come across.
 gist: Draw what the person tries to do or hide, in eyes, hands and posture together; a face that only names the emotion is a sign, not acting.
 words: expression, emotion, face, eyes, hands, gesture, posture, stiff, blank, same face, overacting, manpu, feelings, performance
-see: mangaka/camera, mangaka/time-and-silence, mangaka/consistency, inker/faces-and-hair
+see: animator/face-feelings, mangaka/camera, mangaka/time-and-silence, mangaka/consistency, inker/faces-and-hair
 ---
 ## Why
 Urasawa puts acting above all else in manga, and the eyes first. Between joy and anger lie hundreds of feelings without a name; a face that everybody can label at once stays on the surface. He watches actors, asks "why do I feel this?", and looks at the position of brow, lid and mouth.

@@ -6,7 +6,7 @@ steps: script
 when: characters say exactly what they feel, or a line explains facts for the audience
 gist: Feelings and facts both arrive sideways: people fight about the cup, not the marriage; a fact comes only after we want it, once, and with a purpose.
 words: on the nose, unsaid, hidden meaning, exposition, explaining, as you know, backstory, narration, info dump, melodrama, silence, setup
-see: writer/dialogue, writer/scene-turn, critic/acting
+see: writer/dialogue, writer/scene-turn, writer/narration, writer/suspense, critic/acting
 ---
 ## Why
 A spoken feeling leaves the viewer nothing to do and the face nothing to play. A fact nobody asked for is a lecture.
@@ -45,12 +45,14 @@ Fact: the ferry stops for good tonight. A boy counts out the fare; the ferryman 
 - Is there a line both speakers already know?
 - Did we want each fact before we got it, and get it once?
 - With the sound off, is more than half still clear?
+- Replace all names by "a man", "a woman": are who, where, when and their relation still clear within the first minute?
 
 ## Sources
 - Laura Harrington, Playwriting I, MIT OpenCourseWare 21M.604, https://ocw.mit.edu/courses/21m-604-playwriting-i-spring-2005/, week 4, high and low context: behaviour instead of explanation, negotiate the problem, newcomer (read)
 - Peter D. Marshall, notes on Judith Weston's Directing Actors, https://filmdirectingcoach.substack.com/p/take-3-my-notes-on-directing-actors-77d: subtext, verbs instead of feelings (read)
 - Chinmoy Guha on Ray's dialogue (Bengali; reports Ray's 1963 essay), https://robbar.in/mixed-bag/a-series-about-satyajits-dialogue-writing-in-films/: Ray: much in few words, a hint is better still (read)
 - Alexander Mackendrick, Slogans for the Screenwriter's Wall, https://thestickingplace.com/alexander-mackendrick/slogans-for-the-screenwriters-wall/: exposition bores outside present tension; 60 to 80 percent clear in a foreign language; coincidence (read)
+- George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. VI: the test without names (read, quoted scenes skipped)
 - David Mamet, memo to the writers of The Unit, https://nofilmschool.com/2010/10/david-mamet-drama-a-memo-the-unit-writers: do not write information (read)
 - Jump manga school 8, three editors on battle manga (Japanese), https://jump-manga-school.hatenablog.com/entry/08: telling works when interest runs ahead; one act for person and world (read)
 - M2W, what manga editors look at (Japanese; a company that sells name review), https://m2w.ai/ja/blog/manga-editor-judgment-criteria: the same information twice slows the pace (read)

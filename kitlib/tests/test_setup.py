@@ -45,6 +45,13 @@ class T(unittest.TestCase):
         g(self.up, "commit", "-qam", "two")
         return g(self.up, "rev-parse", "HEAD")
 
+    def test_our_nodes_and_inputs_exist(self):
+        """kitlib/tests/recorded.json: the answer of the real ComfyUI, written by setup.py test."""
+        import setup
+        real = json.loads((Path(__file__).with_name("recorded.json")).read_text("utf-8")); mine = setup.ours(); self.assertGreater(len(mine), 50)
+        for n, ks in mine.items():
+            self.assertIn(n, real, "setup.py test records it"); self.assertEqual(ks - {*real[n]["required"], *real[n]["optional"]}, set(), n)
+
     def test_edits_become_patches_and_go_on_again(self):
         self.edit(b"line3\n", b"THREE\n")
         (self.f.parent / "new.py").write_bytes(b"x\n")
@@ -131,6 +138,22 @@ class T(unittest.TestCase):
             def held(wait=0): did.append("held"); yield; did.append("free")
             with mock.patch.object(e, "gpu", held), self.s.quiet(): did.append("touched")
             self.assertEqual(did, ["held", "stop", "touched", "free"])
+
+
+class Fetch(unittest.TestCase):
+    def test_help_never_starts_a_download(self):
+        r = subprocess.run([sys.executable, "-X", "utf8", str(Path(__file__).resolve().parents[1] / "fetch.py"), "--help"], capture_output=True, text=True, encoding="utf-8", timeout=20)
+        self.assertEqual(r.returncode, 2); self.assertIn("fetch.py status", r.stdout)
+
+    def test_a_model_goes_only_by_name_and_word(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import fetch, lib; from unittest import mock
+        with tempfile.TemporaryDirectory() as t:
+            m, f = Path(t) / "models", Path(t) / "models" / "vae" / "old.safetensors"; f.parent.mkdir(parents=True); f.write_text("x"); log = Path(t) / "owner.jsonl"
+            say = lambda s: log.write_text(json.dumps({"by": "owner", "text": s}) + "\n", "utf-8")
+            with mock.patch.object(fetch, "MODELS", m), mock.patch.dict(os.environ, {"MEDIA_STATE": t}):
+                for told, said in (("never delete old.safetensors", "never delete old.safetensors"), ("never delete old.safetensors", "delete old.safetensors"), ("yes delete the big one", "yes delete the big one"), *((x, x) for x in ("delete new.safetensors and keep old.safetensors", "yes delete old.safetensors.bak")), ("keep old.safetensors, please", "keep old.safetensors, please"), ("yes delete older.safetensors", "yes delete older.safetensors"), ("yes delete very-old.safetensors", "yes delete very-old.safetensors"), ("yes delete old.safetensors", "the"), ("", "yes delete old.safetensors")):
+                    say(told); self.assertRaises(lib.No, fetch.remove, "vae/old.safetensors", said); self.assertTrue(f.is_file())
+                say("yes delete old.safetensors please"); self.assertRaises(lib.No, fetch.remove, "../owner.jsonl", "yes delete old.safetensors"); fetch.remove("vae/old.safetensors", "yes delete old.safetensors"); self.assertFalse(f.exists())
 
 
 unittest.main()

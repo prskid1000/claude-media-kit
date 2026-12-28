@@ -30,10 +30,11 @@ see: keeper/flow, continuity/order, rights/flow, artist/order
 ## Avoid
 - Copying an asset into a project and changing it there. Then two truths exist.
 - Mixed versions inside a scene.
+- Two new versions waiting for approval at once: nobody knows which one the next change starts from.
 ## By format
 Series: change at an episode's border or with a story reason. Manga: change of a face between volumes, not between chapters.
 ## With our tools
-`lib.py new`, `put`, `approve`, `impact`, `where`, `check`; `series.py check` finds different versions.
+`lib.py new`, `put`, `approve`, `impact`, `where`, `check`. Approved files are closed for writing and carry their sums; `put` into a draft replaces the earlier file and `drop` deletes, both without a way back: copy aside what you may want again. `series.py check` finds different versions.
 MISSING: states of a character (wet, hurt, older) as named children of one asset.
 ## Checks
 - Is there a reason and a name for the yes?

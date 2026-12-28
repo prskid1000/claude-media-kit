@@ -6,7 +6,7 @@ steps: script, storyboard, sound, review
 when: You start the sound of any film, episode or reel and need the sequence of steps.
 gist: Plan in the script, voices before pictures, sounds against the final cut in the order speech, place, body, story sounds, music; then balance, loudness, separate tracks, and a full check.
 words: sound order, workflow, where to start, sound plan, sound pass, steps, spotting, sound list, checklist, deliver, stems
-see: sound/flow, sound/faults, sound/tells, music/spotting
+see: sound/flow, sound/faults, sound/listening-sheet, music/spotting
 ---
 ## Why
 Sound added to a finished cut can only follow it. A scene gives sound a part when the script leaves someone time to listen, a source is shown once in close-up, and the talk is not wall to wall (Thom). In the mix the order matters too: what comes first sets the measure for the rest.
@@ -22,19 +22,19 @@ Sound added to a finished cut can only follow it. A scene gives sound a part whe
 7. **Place.** One bed for each place, longer than the scene.
 8. **Body.** Movement and cloth, steps, touched things (foley).
 9. **Story sounds.** The few to be noticed, exact in time.
-10. **Space.** One room for all in it (perspective-and-space).
+10. **Space.** One room for all in it (rooms, perspective-and-space); phones, doors, thoughts (treated-voices).
 11. **Music** last, against the finished sound (music/spotting).
 ### Mix and hand over
 12. **Thin out** the busiest five seconds (density).
-13. **Balance:** inside a track, between tracks, between groups; speech first (mix-and-loudness). Then loudness, with one gain.
+13. **Balance:** inside a track, between tracks, between groups; speech first (mix-and-loudness). Then loudness, with one gain (loudness-by-platform).
 14. **Tracks:** full mix, speech alone, music and effects without speech.
-15. **Play each file through** from first to last second, then judge the joined scene: flow, faults, tells.
+15. **Play each file through** from first to last second, then judge the joined scene: flow, faults, tells. Ask the owner's ears with a listening-sheet.
 ## Decide
 - A new sound that is hard to make: listen to a real one, write what it consists of, choose the way (made, layered, recorded), make it, compare with the real one, go back.
 - Short reel: steps 1, 3, 6, 9, 11, 13, 15. Action without talk: story sounds before place.
 - No time: leave out sounds, not steps 6, 13 and 15.
 ## With our tools
-Voices `media.py voice`, effects `media.py sfx make`, room `media.py audio through`, placing in `sounds` of edit.json, `cutting.py check`, build `film.py cut`, tracks `film.py deliver`, words `look.py check --script`.
+Joins `look.py seams`. Voices `media.py voice`, effects `media.py sfx make`, room `media.py audio through`, placing in `sounds` of edit.json, `cutting.py check`, build `film.py cut`, tracks `film.py deliver`, words `look.py check --script`.
 ## Checks
 - Does every scene have its four sound lines before clips are ordered?
 - Was the picture final before the exact sounds were laid?

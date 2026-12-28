@@ -17,9 +17,10 @@ see: keeper/versions, producer/tracking, reader/flow
 6. Change shared things between scenes, never inside one. A face that gets better in shot 7 of 12 is a fault.
 7. Every step can be stopped: after a crash the state on disk is enough.
 8. Each result names what made it: job, seed, model, version of the kit. Without that it is a find, not a result.
-9. Hand over with a short file: done, doing, next, blocked, and the good versions.
+9. A step may run twice without harm: it sees what is done and goes on. If it cannot tell, it skips and says so.
+10. Hand over with a short file: done, doing, next, blocked, and the good versions.
 ## Why
-In one studio's own report the late change of assets broke finished shots, names typed by hand went wrong, and methods that worked for a few shots failed at more than about fifty. Our films reach that number.
+In one studio's own report a late change of an asset broke shots linked to it, names typed by hand went wrong, and the way of working was very hard to carry beyond fifty shots. Our films reach that number.
 ## Example
 New costume button in the middle of episode 2. `lib.py impact` names eleven shots. Six show the button small: stay. Two close: make again. Three not made yet: new version. The scene border is after shot 8, so the change starts there and a line in the script explains it: he sews it on.
 ## Avoid
@@ -38,5 +39,5 @@ MISSING: version of kit, ComfyUI and model in that log; a border "from this scen
 - [Blender Studio, Pipeline proposal 2019](https://studio.blender.org/tools/archive/pipeline-proposal-2019/introduction): faults of a studio's own pipeline (read)
 - [IDA, DIY Digital Preservation (Linda Tadic, 2025)](https://www.documentary.org/sites/default/files/2025-09/DIY%20Digital%20Preservation%20Tips%20for%20Independent%20Producers%20.pdf): keep what is needed to finish again: project files, stems, clean pictures (read)
 - [Blender Studio Pipeline](https://studio.blender.org/tools/), Workflow; Design principles; Asset publishing; Editorial: the cut as measure, results apart, check before publishing
-- Site Reliability Engineering (Google, 2017), ch. 8: each output names its build; ch. 14: handover
+- Site Reliability Engineering (Google, 2017), ch. 8: each output names its build; ch. 14: handover; ch. 24: steps that may run twice
 - [ours] example, border rule

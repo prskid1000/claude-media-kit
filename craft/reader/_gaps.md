@@ -1,14 +1,12 @@
-# Reader: what the role must know in real productions, and where we stand
+# Reader: where we stand
 
-| Topic | Had before | Card now | Still open |
-|---|---|---|---|
-| Order | steps in agent file | order | list of callers in the change file |
-| Whole chain | "other callers" | flow | end-to-end test on a dummy production |
-| What to look for | five lines | look-for |  |
-| Tests | one line | tests | run that takes repairs out |
-| Irreversible acts | one line | risk | list of locks with tests |
-| Answer | format in care.py | verdict |  |
-| Usual misses | nothing | faults | "found later" list |
-| Learning from people's reviews | none | not written | no data of our own yet |
-
-Sources: four pages of Google's guide and SmartBear. The study behind review by large teams (ICSE 2013) could not be opened.
+| Topic | Card | Still open (details in `_kit.md`) |
+|---|---|---|
+| Order, whole chain | order, flow | list of callers; one test for the whole road |
+| What to look for, Python | look-for, python-traps | lint for silent Python |
+| Inputs that break | bad-inputs | grows with each new review |
+| Tests | tests | command that spoils lines |
+| Deleting | delete | one helper with the border inside |
+| Locks | bypass, risk | records of trust are open to writing |
+| Repairs, instructions | repair-review, instructions | nothing |
+| Answer, usual misses | verdict, faults | "tried", "not checked" and "found later" in the record |

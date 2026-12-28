@@ -6,7 +6,7 @@ steps: all
 when: You start a scene and need the steps from script to finished takes
 gist: Plan the scene as one event first, then its positions, then its cuts, and only then single shots and takes.
 words: order, steps, workflow, how to start, plan a scene, shot list, checklist, process, prep, where to begin
-see: director/scene-question, director/blocking, director/attention, director/groups, director/tempo, director/coverage, director/flow, director/one-action, director/action-scene, director/faults, director/tells
+see: director/staging-recipes, director/scene-question, director/blocking, director/attention, director/groups, director/tempo, director/coverage, director/flow, director/one-action, director/action-scene, director/faults, director/tells
 ---
 ## Do
 UNDERSTAND
@@ -14,7 +14,7 @@ UNDERSTAND
 2. Each person: want, 3 to 5 tactics, secret, what they know now (`performance`, `subtext`).
 3. HEAR it: the lines spoken in order, before any picture. A talk that is dull to hear goes back to the writer.
 STAGE
-4. Floor plan: doors, light, furniture, people with distances; move them at the beats (`blocking`, `groups`; `action-scene`).
+4. Floor plan: doors, light, furniture, people with distances; move them at the beats (`blocking`, `staging-recipes`, `groups`; special: `action-scene`, `comedy`, `crowds`, `children-animals`).
 5. Whose scene, what is withheld (`point-of-view`). The line, and a target for each look (`line-and-eyelines`).
 6. Play it in your head in ONE standing view: where is the eye in each second (`attention`)? Only what this view cannot give becomes another view.
 CUT

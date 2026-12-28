@@ -1,0 +1,5 @@
+[
+ {"name": "picture", "do": ["image", "make", "--text", "A brass oil lamp on a wooden window sill at dusk, rain on the glass behind it, warm light on an open book beside it, photograph, 50 mm lens", "--aspect", "16:9", "--seed", "11"]},
+ {"name": "clip", "do": ["video", "make", "--text", "Static medium shot, 35 mm lens. An old fisherman in a blue wool sweater mends a net on a wooden pier at dawn, his hands work slowly, gulls in the distance. Soft waves, a creaking rope.", "--seconds", "5", "--size", "864x480", "--seed", "11"]},
+ {"name": "sound", "do": ["sfx", "make", "--text", "a heavy wooden door closes slowly, its iron latch falls into place", "--seconds", "5", "--seed", "11"]}
+]

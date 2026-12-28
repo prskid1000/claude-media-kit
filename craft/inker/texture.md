@@ -6,7 +6,7 @@ steps: make, review
 when: Materials look alike, or detail is too much or meaningless.
 gist: Give each material its own mark, only at its edges and shadow side, and stop as soon as the hand could feel it.
 words: texture, material, wood, metal, cloth, brick, detail, hatching, cross-hatching, over-rendered, noise, feathering, dirty
-see: inker/tone, inker/tells, inker/faces-and-hair, mangaka/backgrounds
+see: inker/hatching, inker/tone, inker/tells, inker/faces-and-hair, mangaka/backgrounds
 ---
 ## Why
 Texture is information for the hand. Used on everything it becomes noise and hides weak drawing; Martin: rendering a figure with few lines is the harder skill.
@@ -16,9 +16,9 @@ Texture is information for the hand. Used on everything it becomes noise and hid
 - Where: along the edge between light and dark, on the shadow side, at one spot of attention. The rest stays white, the reader fills in.
 - Bricks: only the shadow sides, only some; free hand.
 - Old: dented corners, broken lines. New: ruler.
-- Feathering: strokes start thick in the black and thin out into light, bent round the form.
-- Shadows from one layer of open, near parallel lines, stopped sharply at the edge; a little darker there. Twenty strokes, not forty: air between lines keeps it clear (Maginnis).
-- Cross-hatching seldom: deep quiet shade, a ground behind small lights. Layers of different length and slant. Equal lengths and right angles look mechanical, almost parallel layers shimmer.
+- Strokes for shade, feathering, crossing, and a recipe per material: `inker/hatching`. Twenty strokes, not forty: air keeps a shadow clear (Maginnis).
+- A rough thing next to a smooth one makes both tell; put the worked surface where it meets the plain one.
+- Set the mark by the size at which it is seen: far masonry gets only its main lines, loosely.
 - Trees as balls with light and shade first, leaves irregular, fewer with distance.
 - Stars, stones, rain: groups, gaps, sizes; never spread evenly.
 
@@ -49,7 +49,7 @@ MISSING: brush textures by code (dry brush, splatter) placed by mask.
 - Can each scratch be explained?
 
 ## Sources
-- Gary Martin, The Art of Comic Book Inking, text rewritten by Anina Bennett, on her own site, https://timetunnel.bigredhair.com/work/writing_samples/InkingBook.pdf: marks for materials, feathering, hatching, bricks, trees, stars, less is more. read
+- Gary Martin, The Art of Comic Book Inking, text rewritten by Anina Bennett, on her own site, https://timetunnel.bigredhair.com/work/writing_samples/InkingBook.pdf: marks for materials, bricks, trees, stars, less is more. read
 - Miyoshino Tomo, why generated 4-panel manga look generated (JA), https://note.com/miyoshino_tomo/n/ne37f9fe5e1b4: over-finish as a sign. read
 - Creative Idea Note, digest of the Jump-ryu technique series (JA), https://ideanotes.jp/art6/: brick, wood and metal by different touch. read
 - Charles Merritt Houghton, A Working Inker's Field Guide, https://cmerritthoughton.substack.com/p/art-a-working-inkers-field-guide: detail as contrast. read

@@ -20,6 +20,9 @@ see: animator/face-feelings, animator/eyes, animator/key-poses, animator/talking
 - One gesture for a whole thought. The act comes before the word, the word only confirms it.
 - Strength shows in the shoulders, which feeling in the face. Both feet even: shy or respectful; weight back: he thinks; weight forward: he wants.
 - Fright and sudden joy make a person recoil; speaking to someone brings him forward.
+- Head leaning to the other person: liking; away: doubt or pride. Lowered and towards: respect; lowered and away: he plans something.
+- Elbows out: power; in: fear or modesty. A quick jerk of the head forward threatens, backward it is a weak man's threat. A finger threatens less than a still body and a fixed eye.
+- The smile lasts a moment after the partner has gone. Where it stops is the truth.
 - Large parts move slowly, small ones fast. A violent mood stays in the upper body, the step stays calm.
 ## Avoid
 - Smile for happy, tears for sad, fists for angry.
@@ -29,6 +32,7 @@ see: animator/face-feelings, animator/eyes, animator/key-poses, animator/talking
 - Both arms doing the same, or head and arm going the same way.
 ## Decide
 - Strong feeling, quiet person: hold still, one hand betrays it.
+- Brow and eye tell apart what a word cannot: brow low + eye narrow = he struggles for a thought; low + wide = firm; level + narrow = tired, hurt; high + narrow = scorn; high + wide = astonished.
 - Loud feeling: big drawing, short, then a stop.
 - Face not possible: show the back, the hands, or what he looks at.
 - The scene is about the listener: stay on the listener, the voice comes from outside.
@@ -47,5 +51,5 @@ Honest limit: H3 tends to start all parts at once and to return to neutral; use 
 - Inoue Toshiyuki interview 4 (style.fm, Japanese), http://www.style.fm/log/01_talk/inoue04.html : unaware against meant gestures (read)
 - Billy Mpetha, Character animation notes (Gobelins workshop), https://billympetha.co.uk/animator-articles/character-animation-notes : subtext, readable thought in each pause, true feeling in the breakdown, simplest act (read)
 - Inoue Toshiyuki on Kimitachi (fullfrontal), https://fullfrontal.moe/inoue-kimi-tachi/ : acting is decided at the key stage (read)
-- Delaumosne, The Delsarte System, Part Second, Gesture: act before word, hold and change the face, shoulders, weight on the legs, opposition, speed by mass. Stage teaching of its time: use small (read)
+- Delaumosne, The Delsarte System, Part Second, Gesture: act before word, hold and change the face, shoulders, weight on the legs, opposition, speed by mass, head and elbows, table of brow and eye; Part Third: the lasting smile. Stage teaching of its time: use small (read)
 - Ed Hooks, Blink patterns, https://edhooks.substack.com/p/mental-indexing-and-blink-patterns : viewers follow thought, feeling comes from it (read)

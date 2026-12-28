@@ -16,6 +16,7 @@ A list of shots does not show holes. Lines beside the text do: read across any w
 - Begin and end the mark exactly where the usable seconds begin and end, not where planned.
 - At each planned cut both columns must be marked: that is the overlap.
 - Mark the turn; it needs its best view and a listener.
+- Put a small tick at both ends and the shot number on top, the same number as in the shot list.
 - Mark actions as well as words: sits, takes, leaves.
 ## Avoid
 - Counting a line as covered because its shot exists, when the mouth fails or the look goes wrong there.

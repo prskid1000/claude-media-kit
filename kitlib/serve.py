@@ -4,7 +4,9 @@ Usage: python -X utf8 serve.py status                what is open, what is up, t
        python -X utf8 serve.py install | uninstall   the Windows task, for this user, without a window; without it nothing starts by itself
 A media session: Claude Code opened in D:/Media, or one that started a media job. Settings (conf.py): server.auto, server.free.
 Never stopped: a running job, a queue at work, a ComfyUI this kit did not start. engine.py stop keeps ComfyUI off until the next session or job.
-Exit codes: 0 ok, 1 failed, 2 usage."""
+Files: .state/: serve.json, sessions/, dash.json, engine.pid; one Windows task.
+Exit codes: 0 ok, 1 failed, 2 usage.
+Sections: L26-75 sessions · L76-109 page · L110-169 rules · L170-186 engine · L187-249 task · L250-298 command line"""
 import json, os, subprocess, sys, time, urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -21,6 +23,7 @@ OFF = engine.OFF
 PORT, TASK, EVERY = 8210, "claude-media-kit", 5
 
 
+# ---- sessions: who is working
 def read(f):
     try:
         d = json.loads(f.read_text("utf-8"))
@@ -70,6 +73,7 @@ def working():
     return "ComfyUI's own page has jobs" if q.get("queue_running") or q.get("queue_pending") else ""
 
 
+# ---- page: up, stop, start
 def dash_up():
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/", timeout=5) as r:
@@ -103,6 +107,7 @@ def dash_old():
     return bool(at) and any(f.stat().st_mtime > at for f in HERE.glob("*.py"))
 
 
+# ---- rules: what goes on and off
 def idle(now=None):
     """Minutes since the last job or start of ComfyUI, None when its memory was given back since."""
     last = max((f.stat().st_mtime for f in (STATE / "jobs.jsonl", STATE / "engine.pid") if f.exists()), default=0)
@@ -162,6 +167,7 @@ def alone(fn):
         return None
 
 
+# ---- engine: start, stop, free
 def comfy_start():
     return alone(lambda: engine.start(holder=True))   # a tick has the lock "setup"
 
@@ -178,6 +184,7 @@ def comfy_free():
     return alone(go)
 
 
+# ---- task: the Windows task
 def task_xml():
     con = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "conhost.exe"   # --headless: no window flashes up
     start = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(time.time() + 60))
@@ -240,6 +247,7 @@ def note(words):
         f.write_text("\n".join([*old, time.strftime("%d %b %H:%M ") + "; ".join(words)]) + "\n", "utf-8")
 
 
+# ---- command line: verbs
 def main(a):
     if a == ["status"]:
         s, last = sessions(), read(STATE / "serve.json")

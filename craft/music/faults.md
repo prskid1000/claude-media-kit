@@ -6,7 +6,7 @@ steps: review, sound
 when: Music in a cut or a song is wrong and you need the cause.
 gist: Most music faults are faults of place and exit, not of notes: first mute, then move, then thin, and only then make a new piece.
 words: music faults, wrong music, too loud, boring, generic, does not fit, repeats, abrupt, diagnose, beginner, review, fix
-see: music/flow, music/tells, music/order, music/harmony, music/song-form
+see: music/flow, music/tells, music/order, music/scene-recipes, music/melody, music/harmony, music/song-form
 ---
 ## Do
 ### Faults of a score
@@ -19,7 +19,8 @@ see: music/flow, music/tells, music/order, music/harmony, music/song-form
 | Nothing is remembered | no theme, or a theme of steps only | motif with one leap | themes |
 | Theme returns and bores | same recording each time | list of versions | themes |
 | The climax is not larger | everything was already loud | full force once in the film | size-and-sync |
-| Memory scene falls out of the film | new piece for the flashback | same cue, other loudness | spotting |
+| Memory scene falls out of the film | new piece for the flashback | same cue, whispered | scene-recipes |
+| Suspense does not hold | it only gets louder | softer and quicker, then silence | scene-recipes |
 | Ends like a switched-off radio | file cut | bar line, tail, open end | cue-in-and-out |
 | Pompous kitchen talk | size of music against close picture | fewer players | size-and-sync |
 | Words lost | thick held layers or a tune in the voice's range | thin, move in pauses, lower | under-dialogue |
@@ -38,7 +39,8 @@ see: music/flow, music/tells, music/order, music/harmony, music/song-form
 | Shapeless | borders with one mark or none | two marks at each | song-form |
 | Muddy | several low parts, much echo | one low part, cut lows elsewhere | song-production |
 | Song stops the film | nothing changes in it | situation sheet | indian-film-songs |
-| Indian colour rings false | scale instead of raga; band under a lone song | five things; kind by place | raga-and-tala, bengal-songs |
+| Voice strained or breathless | tune sits too high, closed vowel on top, no rests | lower the score, open vowel, write rests | melody |
+| Indian colour rings false | scale instead of raga; band under a lone song; drum in the wrong cycle | five things; kind by place | raga-and-tala, tala, bengal-songs |
 ### Order of repair
 Mute, move the entry, move the exit, thin out by stems, other take, other brief. In that order: the first four cost no GPU.
 ## Checks

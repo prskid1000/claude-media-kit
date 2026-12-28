@@ -18,6 +18,7 @@ Plans always slip. When time runs out, what is done last suffers. If the big sce
 5. Hard work goes in the first third of the time. Look at the first joined result with outside eyes before places and designs are closed. Never two red scenes in a row: put a green one between, so something is always finished.
 6. Keep one free day in five to seven; the last one for missed shots.
 7. When late, thin out green scenes: fewer shots, longer holds. Never the peak.
+   Red for us [ours]: long talking close-up, hands passing a thing, two people touching, walking feet, crowds, rain on faces. For a camera crew talk is the easy green scene; for us it is not.
 ## Avoid
 - Script order. It feels natural and leaves the ending for the tired hours.
 - Starting with the establishing shot because it is pretty.

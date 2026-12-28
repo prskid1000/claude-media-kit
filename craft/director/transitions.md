@@ -16,6 +16,7 @@ Four kinds, by what touches what:
 - sound to picture: "nobody goes there now" / the place, full of people;
 - picture to sound: a clock at two / a shout;
 - picture to picture: lid closes / door opens.
+Music may start in the feeling of A and arrive in that of B.
 Also: leave a cause hanging (an appointment, a promise, a deadline), so that scene C is already expected.
 Write both sides of the join in the script.
 ## Avoid

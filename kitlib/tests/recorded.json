@@ -1,0 +1,812 @@
+{
+"AdjustBrightness": {
+"required": [
+"factor",
+"images"
+],
+"optional": []
+},
+"AdjustContrast": {
+"required": [
+"factor",
+"images"
+],
+"optional": []
+},
+"AudioSeparation": {
+"required": [
+"audio"
+],
+"optional": [
+"chunk_fade_shape",
+"chunk_length",
+"chunk_overlap"
+]
+},
+"BasicGuider": {
+"required": [
+"conditioning",
+"model"
+],
+"optional": []
+},
+"BasicScheduler": {
+"required": [
+"denoise",
+"model",
+"scheduler",
+"steps"
+],
+"optional": []
+},
+"BlockSparseAttention": {
+"required": [
+"dense_blocks",
+"end_percent",
+"extra_tokens",
+"min_tokens",
+"model",
+"selection",
+"sink_conditioning",
+"start_percent",
+"verbose"
+],
+"optional": []
+},
+"CLIPLoader": {
+"required": [
+"clip_name",
+"type"
+],
+"optional": [
+"device"
+]
+},
+"CLIPTextEncode": {
+"required": [
+"clip",
+"text"
+],
+"optional": []
+},
+"Canny": {
+"required": [
+"high_threshold",
+"image",
+"low_threshold"
+],
+"optional": []
+},
+"CheckpointLoaderSimple": {
+"required": [
+"ckpt_name"
+],
+"optional": []
+},
+"ConditioningZeroOut": {
+"required": [
+"conditioning"
+],
+"optional": []
+},
+"CreateVideo": {
+"required": [
+"fps",
+"images"
+],
+"optional": [
+"audio",
+"bit_depth",
+"chroma_subsampling",
+"codec",
+"color_space"
+]
+},
+"DA3Inference": {
+"required": [
+"da3_model",
+"image",
+"mode",
+"resize_method",
+"resolution"
+],
+"optional": []
+},
+"DA3Render": {
+"required": [
+"da3_geometry",
+"output"
+],
+"optional": []
+},
+"EmptyImage": {
+"required": [
+"batch_size",
+"color",
+"height",
+"width"
+],
+"optional": []
+},
+"EmptyLatentAudio": {
+"required": [
+"batch_size",
+"seconds"
+],
+"optional": []
+},
+"EmptyYuE2LatentAudio": {
+"required": [
+"batch_size",
+"seconds"
+],
+"optional": []
+},
+"FeatherMask": {
+"required": [
+"bottom",
+"left",
+"mask",
+"right",
+"top"
+],
+"optional": []
+},
+"FrameInterpolate": {
+"required": [
+"images",
+"interp_model",
+"multiplier"
+],
+"optional": []
+},
+"FrameInterpolationModelLoader": {
+"required": [
+"model_name"
+],
+"optional": []
+},
+"GetVideoComponents": {
+"required": [
+"video"
+],
+"optional": []
+},
+"GrowMask": {
+"required": [
+"expand",
+"mask",
+"tapered_corners"
+],
+"optional": []
+},
+"ImageBlend": {
+"required": [
+"blend_factor",
+"blend_mode",
+"image1",
+"image2"
+],
+"optional": []
+},
+"ImageBlur": {
+"required": [
+"blur_radius",
+"image",
+"sigma"
+],
+"optional": []
+},
+"ImageCompositeMasked": {
+"required": [
+"destination",
+"resize_source",
+"source",
+"x",
+"y"
+],
+"optional": [
+"mask"
+]
+},
+"ImageCrop": {
+"required": [
+"height",
+"image",
+"width",
+"x",
+"y"
+],
+"optional": []
+},
+"ImageFlip": {
+"required": [
+"flip_method",
+"image"
+],
+"optional": []
+},
+"ImageRotate": {
+"required": [
+"image",
+"rotation"
+],
+"optional": []
+},
+"ImageScale": {
+"required": [
+"crop",
+"height",
+"image",
+"upscale_method",
+"width"
+],
+"optional": []
+},
+"ImageScaleBy": {
+"required": [
+"image",
+"scale_by",
+"upscale_method"
+],
+"optional": []
+},
+"ImageSharpen": {
+"required": [
+"alpha",
+"image",
+"sharpen_radius",
+"sigma"
+],
+"optional": []
+},
+"ImageStitch": {
+"required": [
+"direction",
+"image1",
+"match_image_size",
+"spacing_color",
+"spacing_width"
+],
+"optional": [
+"image2"
+]
+},
+"ImageToMask": {
+"required": [
+"channel",
+"image"
+],
+"optional": []
+},
+"JoinImageWithAlpha": {
+"required": [
+"alpha",
+"image"
+],
+"optional": []
+},
+"KSampler": {
+"required": [
+"cfg",
+"denoise",
+"latent_image",
+"model",
+"negative",
+"positive",
+"sampler_name",
+"scheduler",
+"seed",
+"steps"
+],
+"optional": []
+},
+"KSamplerSelect": {
+"required": [
+"sampler_name"
+],
+"optional": []
+},
+"LoadAudio": {
+"required": [
+"audio"
+],
+"optional": []
+},
+"LoadDA3Model": {
+"required": [
+"model_name",
+"weight_dtype"
+],
+"optional": []
+},
+"LoadImage": {
+"required": [
+"image"
+],
+"optional": []
+},
+"LoadVideo": {
+"required": [
+"file"
+],
+"optional": []
+},
+"MaskComposite": {
+"required": [
+"destination",
+"operation",
+"source",
+"x",
+"y"
+],
+"optional": []
+},
+"MaskToImage": {
+"required": [
+"mask"
+],
+"optional": []
+},
+"MiniMaxH3AddGuide": {
+"required": [
+"frame_idx",
+"latent",
+"positive"
+],
+"optional": [
+"audio",
+"audio_vae",
+"image",
+"vae"
+]
+},
+"MiniMaxH3FunControlNetApply": {
+"required": [
+"end_percent",
+"model",
+"model_patch",
+"start_percent",
+"strength",
+"vae"
+],
+"optional": [
+"control_video",
+"mask",
+"source_video"
+]
+},
+"MiniMaxH3ImageConditioning": {
+"required": [
+"clip",
+"height",
+"prompt",
+"width"
+],
+"optional": [
+"images",
+"vae"
+]
+},
+"MiniMaxH3ReferenceToVideo": {
+"required": [
+"clip",
+"height",
+"length",
+"prompt",
+"ref_image_size",
+"width"
+],
+"optional": [
+"audio_vae",
+"ref_audios",
+"ref_images",
+"ref_video_audios",
+"ref_videos",
+"vae"
+]
+},
+"MiniMaxH3SigmaShift": {
+"required": [
+"model",
+"shift_audio",
+"shift_video"
+],
+"optional": []
+},
+"ModelAttentionBackend": {
+"required": [
+"attention",
+"model"
+],
+"optional": []
+},
+"ModelPatchLoader": {
+"required": [
+"name"
+],
+"optional": []
+},
+"OmniVoiceLongformTTS": {
+"required": [
+"attention",
+"class_temperature",
+"denoise",
+"device",
+"dtype",
+"duration",
+"guidance_scale",
+"instruct",
+"keep_model_loaded",
+"layer_penalty_factor",
+"model",
+"position_temperature",
+"postprocess_output",
+"preprocess_prompt",
+"ref_text",
+"seed",
+"speed",
+"steps",
+"t_shift",
+"text",
+"words_per_chunk"
+],
+"optional": [
+"ref_audio",
+"whisper_model"
+]
+},
+"OmniVoiceMultiSpeakerTTS": {
+"required": [
+"attention",
+"class_temperature",
+"denoise",
+"device",
+"dtype",
+"guidance_scale",
+"keep_model_loaded",
+"layer_penalty_factor",
+"model",
+"num_speakers",
+"pause_between_speakers",
+"position_temperature",
+"postprocess_output",
+"preprocess_prompt",
+"seed",
+"speed",
+"steps",
+"t_shift",
+"text"
+],
+"optional": []
+},
+"OmniVoiceVoiceCloneTTS": {
+"required": [
+"attention",
+"class_temperature",
+"denoise",
+"device",
+"dtype",
+"duration",
+"guidance_scale",
+"instruct",
+"keep_model_loaded",
+"layer_penalty_factor",
+"model",
+"position_temperature",
+"postprocess_output",
+"preprocess_prompt",
+"ref_audio",
+"ref_text",
+"seed",
+"speed",
+"steps",
+"t_shift",
+"text"
+],
+"optional": [
+"whisper_model"
+]
+},
+"OmniVoiceVoiceDesignTTS": {
+"required": [
+"attention",
+"class_temperature",
+"denoise",
+"device",
+"dtype",
+"duration",
+"guidance_scale",
+"keep_model_loaded",
+"layer_penalty_factor",
+"model",
+"position_temperature",
+"postprocess_output",
+"seed",
+"speed",
+"steps",
+"t_shift",
+"text",
+"voice_instruct"
+],
+"optional": []
+},
+"PreviewAny": {
+"required": [
+"source"
+],
+"optional": []
+},
+"PrimitiveString": {
+"required": [
+"value"
+],
+"optional": []
+},
+"RMBG": {
+"required": [
+"image",
+"model"
+],
+"optional": [
+"background",
+"background_color",
+"invert_output",
+"mask_blur",
+"mask_offset",
+"process_res",
+"refine_foreground",
+"sensitivity",
+"unload_model"
+]
+},
+"RandomNoise": {
+"required": [
+"noise_seed"
+],
+"optional": []
+},
+"SAM3_Detect": {
+"required": [
+"image",
+"individual_masks",
+"model",
+"refine_iterations",
+"threshold"
+],
+"optional": [
+"bboxes",
+"conditioning",
+"negative_coords",
+"positive_coords"
+]
+},
+"SAM3_TrackToMask": {
+"required": [
+"object_indices",
+"track_data"
+],
+"optional": []
+},
+"SAM3_VideoTrack": {
+"required": [
+"detect_interval",
+"detection_threshold",
+"images",
+"max_objects",
+"model"
+],
+"optional": [
+"conditioning",
+"initial_mask"
+]
+},
+"SDPoseDrawKeypoints": {
+"required": [
+"draw_body",
+"draw_face",
+"draw_feet",
+"draw_hands",
+"draw_head",
+"face_point_size",
+"keypoints",
+"score_threshold",
+"stick_width"
+],
+"optional": []
+},
+"SDPoseKeypointExtractor": {
+"required": [
+"batch_size",
+"image",
+"model",
+"vae"
+],
+"optional": [
+"bboxes"
+]
+},
+"SamplerCustomAdvanced": {
+"required": [
+"guider",
+"latent_image",
+"noise",
+"sampler",
+"sigmas"
+],
+"optional": []
+},
+"SaveAudio": {
+"required": [
+"audio",
+"filename_prefix"
+],
+"optional": []
+},
+"SaveImage": {
+"required": [
+"filename_prefix",
+"images"
+],
+"optional": []
+},
+"SaveVideo": {
+"required": [
+"filename_prefix",
+"format",
+"video"
+],
+"optional": [
+"codec"
+]
+},
+"SeedVR2Conditioning": {
+"required": [
+"model",
+"vae_conditioning"
+],
+"optional": []
+},
+"SeedVR2PostProcessing": {
+"required": [
+"color_correction_method",
+"images",
+"original_resized_images"
+],
+"optional": []
+},
+"SeedVR2Preprocess": {
+"required": [
+"resized_images"
+],
+"optional": []
+},
+"SeedVR2TemporalChunk": {
+"required": [
+"chunking_mode",
+"latent",
+"temporal_overlap"
+],
+"optional": []
+},
+"SeedVR2TemporalMerge": {
+"required": [
+"latents",
+"temporal_overlap"
+],
+"optional": []
+},
+"SetLatentNoiseMask": {
+"required": [
+"mask",
+"samples"
+],
+"optional": []
+},
+"SolidMask": {
+"required": [
+"height",
+"value",
+"width"
+],
+"optional": []
+},
+"StringConcatenate": {
+"required": [
+"delimiter",
+"string_a",
+"string_b"
+],
+"optional": []
+},
+"UNETLoader": {
+"required": [
+"unet_name",
+"weight_dtype"
+],
+"optional": []
+},
+"VAEDecode": {
+"required": [
+"samples",
+"vae"
+],
+"optional": []
+},
+"VAEDecodeAudio": {
+"required": [
+"samples",
+"vae"
+],
+"optional": []
+},
+"VAEDecodeTiled": {
+"required": [
+"overlap",
+"samples",
+"temporal_overlap",
+"temporal_size",
+"tile_size",
+"vae"
+],
+"optional": []
+},
+"VAEEncodeAudio": {
+"required": [
+"audio",
+"vae"
+],
+"optional": []
+},
+"VAEEncodeTiled": {
+"required": [
+"overlap",
+"pixels",
+"temporal_overlap",
+"temporal_size",
+"tile_size",
+"vae"
+],
+"optional": []
+},
+"VAELoader": {
+"required": [
+"vae_name"
+],
+"optional": []
+},
+"YuE2GenerateABC": {
+"required": [
+"clip",
+"lyrics",
+"max_abc_tokens",
+"mode",
+"penalty_window",
+"repetition_penalty",
+"seed",
+"style",
+"temperature",
+"top_k",
+"top_p"
+],
+"optional": []
+},
+"YuE2GenerateMusic": {
+"required": [
+"abc",
+"clip",
+"lyrics",
+"max_duration",
+"mode",
+"repetition_penalty",
+"seed",
+"style",
+"temperature",
+"top_k",
+"top_p"
+],
+"optional": [
+"cfg_scale"
+]
+}
+}

@@ -1,10 +1,14 @@
 """render: the queue for slow jobs. Survives a restart, a crash or a closed session: a cut job simply runs again.
-Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--extra] [--why "<cause -> change>"] -- <script.py> <arguments>     script: media.py or another kit script
-       render.py start [--owner-said "<words>"]     work through the queue in the background; after the owner's stop or a crash only with their word · stop [--now]   after this job, or at once
+Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after <job>] [--extra] [--why "<cause -> change>"] -- <script.py> <arguments>     script: media.py or another kit script
+       render.py start [--owner-said "<words>"]     work through the queue in the background; after the owner's stop or a crash only with their word · stop [--now]   after this job, or at once · stop <id>   only this running job, the others go on
        render.py tries [project]     how many shots were right at the first try, and why the others were not
+       render.py wait <id> [<id> ...] [--minutes 9]     ends when none of them waits or runs any more: for an agent, instead of sleep and looking again
        render.py list [--all] · retry <id>|failed · drop <id> · log <id>
-States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others. Exit codes: 0 ok, 1 refused, 2 usage."""
-import json, os, subprocess, sys, time
+States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
+Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
+Exit codes: 0 ok, 1 refused, 2 usage.
+Sections: L26-96 queue · L97-174 add · L175-280 recover · L281-305 power · L306-425 work · L426-521 command line"""
+import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -15,9 +19,11 @@ HERE = Path(__file__).resolve().parent
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 Q = STATE / "queue"
 STOP, WORKER = Q / "STOP", Q / "worker.json"
+BY_HAND = "stopped by hand"
 HIDE = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 
+# ---- queue: jobs and worker
 def alive(w):
     """The process number and its start time must both fit: numbers are used again."""
     return bool(w) and born(w["pid"]) == w["born"]
@@ -88,21 +94,34 @@ def coming():
 MAKES = ("make", "edit", "extend", "set", "inpaint", "clone", "design")   # what counts as a try; a painted-over part once went past the owner's limit unseen
 
 
-def add(argv, project="", shot="", first=False, extra=False, why="", step=""):
+# ---- add: checked, no double, tries limited
+def add(argv, project="", shot="", first=False, extra=False, why="", step="", after=0):
     """step: a final after a good draft is a new step, no second try."""
     s = (HERE / argv[0]).resolve() if argv else HERE
     if s.parent != HERE or s.suffix != ".py" or not s.is_file() or s.name == "render.py":
         raise No("the job must be a kit script: render.py add -- media.py ...")
     if x := stopped(project):
         raise No(f"the owner stopped {x}: studio.py go, only on their word")
+    if after and not any(j["id"] == after for j in jobs()):
+        raise No(f"--after {after}: no such job")
+    if project and not extra and (most := conf.get("limits.hours")) and (h := sum(j.get("seconds", 0) for j in jobs() if j["project"] == project) / 3600) >= most:
+        raise No(f"{project} has used {h:.1f} GPU hours, the owner's limit is {most:g}: ask them (studio.py ask) whether it goes on, or what may be left out")
     care.snapshot()
     kind = argv[1] if s.name == "media.py" and len(argv) > 2 and argv[2] in MAKES else ""
     if kind:
         import media   # late: heavy
         if bad := media.ready(argv[1:], coming()) + media.loose(argv[1:]):
             raise No("; ".join(bad))
+    cmd = [s.name, *argv[1:]]
+    out = lambda c, d: str(Path(d, c[c.index("--out") + 1]).resolve()).lower() if "--out" in c[:-1] else ""
     with locked("queue"):
+        if twin := next((j for j in jobs() if j["state"] in ("waiting", "running") and (j["cmd"] == cmd and j["cwd"] == os.getcwd() and not (project and shot) or out(cmd, os.getcwd()) and out(j["cmd"], j["cwd"]) == out(cmd, os.getcwd()))), None):
+            raise No(f"job {twin['id']} ({twin['state']}) makes this already: render.py wait {twin['id']}, or give another --out")
         old = [j for j in jobs() if project and shot and kind and j["project"] == project and j["shot"] == shot and j["cmd"][:2] == ["media.py", kind] and j["cmd"][2] in MAKES]
+        broke = [j for j in old if j["state"] == "failed"]   # a crash is no try of the shot: nothing was there to judge
+        old = [j for j in old if j["state"] != "failed"]
+        if len(broke) >= 3 and not extra:
+            raise No(f"{project} {shot}: {len(broke)} jobs broke off by themselves, the machine or the call is wrong, not the picture: render.py log {broke[-1]['id']}, then keeper")
         again = [j for j in old if j.get("step", "") == step]
         if old and not extra:
             n = len(again if kind == "voice" and step.startswith("line ") else [j for j in old if not j.get("step", "").startswith("line ")])   # each spoken line of a take has its own tries
@@ -111,7 +130,7 @@ def add(argv, project="", shot="", first=False, extra=False, why="", step=""):
         if again and len(why.split()) < 4:
             raise No(f"{project} {shot}: try {len(again) + 1}. The same again gives the same: --why \"<what was wrong -> what is different now>\"")
         n = max([0, *(j["id"] for j in jobs())]) + 1
-        put({"id": n, "state": "waiting", "first": first, "project": project, "shot": shot, "cmd": [s.name, *argv[1:]], "cwd": os.getcwd(), "tries": 0, "step": step, "session": os.environ.get("CLAUDE_CODE_SESSION_ID", ""), "cause": why, "added": time.strftime("%Y-%m-%dT%H:%M:%S")})
+        put({"id": n, "state": "waiting", "first": first, "project": project, "shot": shot, "cmd": cmd, "cwd": os.getcwd(), "tries": 0, "step": step, **({"after": after} if after else {}), "session": os.environ.get("CLAUDE_CODE_SESSION_ID", ""), "cause": why, "added": time.strftime("%Y-%m-%dT%H:%M:%S")})
     if again:
         learn.signal("retry", why, f"{s.name} {kind} {argv[2]}", run=project)
         o = [c for c in again[-1]["cmd"]]
@@ -153,12 +172,39 @@ def tries(project=""):
     return "\n".join(out)
 
 
+# ---- recover: after a crash or restart
+def whole(f):
+    """It opens, to the end of its head at least: a power cut leaves empty and half files under the right name."""
+    try:
+        if f.suffix == ".png":
+            from PIL import Image
+            with Image.open(f) as im:
+                im.load()
+            return True
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)], capture_output=True, text=True, timeout=30, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return not r.returncode and float(r.stdout.strip() or 0) > 0
+    except (OSError, ValueError, SyntaxError, subprocess.SubprocessError):
+        return False
+
+
+def finished(j):
+    """Its file is there, written after the job began. a.new.mp4 is only half of a.mp4."""
+    c = j["cmd"]
+    o = Path(j["cwd"], c[c.index("--out") + 1]) if "--out" in c[:-1] else None
+    if c[1:2] == ["song"]:   # made louder and shorter after it is written: a cut there looks finished
+        return False
+    return bool(o and j.get("started") and any(whole(f) and f.suffix in (".png", ".mp4", ".wav", ".flac", ".mp3") and f.name == o.name + f.suffix and f.stat().st_mtime >= j["started"] for f in o.parent.glob(o.name + ".*")))
+
+
 def recover():
     """Jobs that were running when their worker died wait again; three deaths = failed, so one job cannot crash the PC for ever."""
     for j in jobs():
         if j["state"] == "running":
-            j["state"] = "failed" if j["tries"] >= 3 else "waiting"
-            j["why"] = "cut off (restart or crash)"
+            if finished(j):
+                j.pop("child", None)
+                j.update(state="done", why="its file was finished before the cut")
+            else:
+                j.update(state="failed" if j["tries"] >= 3 else "waiting", why="cut off (restart or crash)")
             put(j)
 
 
@@ -168,9 +214,7 @@ def adopt():
         if j["state"] == "running" and alive(j.get("child")):
             while alive(j["child"]):
                 time.sleep(1)
-            c = j["cmd"]
-            o = Path(j["cwd"], c[c.index("--out") + 1]) if "--out" in c[:-1] else None
-            if o and any(f.suffix in (".png", ".mp4", ".wav", ".flac", ".mp3") and f.stat().st_mtime >= j.get("started", 0) for f in o.parent.glob(o.name + ".*") if f.name == o.name + f.suffix):   # a.new.mp4 is only half of a.mp4
+            if finished(j):
                 with locked("queue"):
                     j = get(j["id"])
                     j.pop("child", None)
@@ -190,11 +234,51 @@ def gone():
     return ""
 
 
+def orphans():
+    """A job whose --after failed cannot come right by waiting."""
+    by = {j["id"]: j["state"] for j in jobs()}
+    for j in jobs():
+        if j["state"] == "waiting" and by.get(j.get("after")) == "failed":
+            j.update(state="failed", why=f"job {j['after']} before it failed", ended=time.time())
+            put(j)
+            mail.event(f"job {j['id']} ({j['shot'] or ' '.join(j['cmd'][:3])}) was not started: job {j['after']} before it failed", j["project"])
+
+
+def crowd():
+    """MB of graphics memory in the hands of other programs, None when nobody can say."""
+    try:
+        import urllib.request
+        with urllib.request.urlopen("http://127.0.0.1:8199/system_stats", timeout=3) as r:
+            d = json.load(r)["devices"][0]
+        return round((d["vram_total"] - d["vram_free"] - d["torch_vram_total"]) / 1e6)
+    except (OSError, ValueError, KeyError, IndexError):
+        return None
+
+
 def next_job():
-    w = [j for j in jobs() if j["state"] == "waiting" and not stopped(j["project"])]
-    return min(w, key=lambda j: (not j["first"], j["id"]), default=None)
+    """In order, but like jobs one after the other: a clip after another kind of job took twice as long (28 Dec 2026: 466 s for 228 s), because the models are loaded again. At most 6 places are jumped, and nobody waits longer than 40 minutes for it."""
+    by = {j["id"]: j["state"] for j in jobs()}
+    w = [j for j in jobs() if j["state"] == "waiting" and not stopped(j["project"]) and by.get(j.get("after"), "done") == "done"]
+    top = min(w, key=lambda j: (not j["first"], j["id"]), default=None)
+    kind = lambda j: j["cmd"][:3]
+    ran = max((j for j in jobs() if j["state"] == "done"), key=lambda j: j.get("ended", 0), default=None)
+    if not top or top["first"] or not ran or top["cmd"][0] != "media.py" or time.time() - ran.get("ended", 0) > 900 or kind(top) == kind(ran):
+        return top
+    old = lambda j: time.time() - time.mktime(time.strptime(j["added"], "%Y-%m-%dT%H:%M:%S")) if j.get("added") else 0
+    if old(top) > 2400:
+        return top
+    return min((j for j in sorted(w, key=lambda j: j["id"])[:7] if j["cmd"][0] == "media.py" and kind(j) == kind(ran) and not needs(j, w)), key=lambda j: j["id"], default=top)
 
 
+def needs(j, w):
+    """A file that an earlier waiting job still has to make."""
+    outs = [str(Path(k["cwd"], k["cmd"][k["cmd"].index("--out") + 1]).resolve()).lower() for k in w if k["id"] < j["id"] and "--out" in k["cmd"][:-1]]
+    own = j["cmd"].index("--out") + 1 if "--out" in j["cmd"][:-1] else -1
+    mine = [str(Path(j["cwd"], c.lstrip("@")).resolve()).lower() for i, c in enumerate(j["cmd"][3:], 3) if i != own and re.search(r"\.\w{2,5}$", c)]
+    return any(m.startswith(o) for o in outs for m in mine)
+
+
+# ---- power: battery
 def power():
     """(battery percent, plugged in), None without a battery. MEDIA_BATTERY="12 1" for tests."""
     if t := os.environ.get("MEDIA_BATTERY"):
@@ -219,6 +303,7 @@ def weak(waiting=False):
     return bool(p) and p[0] < (max(conf.get("power.resume"), low() + 5) if waiting else low())
 
 
+# ---- work: one worker
 def work():
     with locked("queue"):
         if alive(worker()):
@@ -229,6 +314,7 @@ def work():
         with locked("queue"):
             recover()
         while not STOP.exists():
+            orphans()
             if care.free() < care.STOP:
                 mail.event(f"the queue stopped: only {care.free():.0f} GB free on the disk. care.py disk, ask the owner what may go, then render.py start")
                 return
@@ -249,10 +335,11 @@ def work():
                     mail.event(f"render queue is empty: {sum(x['state'] == 'done' for x in js)} done, {sum(x['state'] == 'failed' for x in js)} failed in all")
                     WORKER.unlink(missing_ok=True)   # inside the lock: a job added now starts a new worker
                     return
+                j.pop("why", None)   # of an earlier stop
                 j.update(state="running", tries=j["tries"] + 1, started=time.time())
                 put(j)
             with (Q / f"{j['id']:05d}.log").open("ab") as h:
-                p = subprocess.Popen([sys.executable, "-X", "utf8", str(HERE / j["cmd"][0]), *j["cmd"][1:]], cwd=j["cwd"], stdout=h, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=HIDE, env={**os.environ, "MEDIA_PROJECT": j["project"]})
+                p = subprocess.Popen([sys.executable, "-X", "utf8", str(HERE / j["cmd"][0]), *j["cmd"][1:]], cwd=j["cwd"], stdout=h, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=HIDE, env={**os.environ, "MEDIA_PROJECT": j["project"], "MEDIA_JOB": str(j["id"])})
                 with locked("queue"):
                     if get(j["id"])["state"] == "running":
                         j["child"] = {"pid": p.pid, "born": born(p.pid)}
@@ -262,6 +349,7 @@ def work():
                 code = p.wait()
             with locked("queue"):
                 j = get(j["id"])
+                j["ended"] = time.time()
                 j["seconds"] = round(time.time() - j.pop("started", time.time()), 1)
                 j.pop("child", None)
                 if code == 3:   # someone uses the GPU: no fault of the job
@@ -269,11 +357,11 @@ def work():
                 elif j["state"] == "running":
                     j.update(state="done" if code == 0 else "failed", code=code)
                 put(j)
-            if j["state"] == "failed":
+            if j["state"] == "failed" and j.get("why") != BY_HAND:
                 t = (Q / f"{j['id']:05d}.log").read_text("utf-8", "replace").strip().splitlines()[-1:] or ["no output"]
                 if not t[0].startswith(("NO:", "FAILED:")):   # those were noted by the script itself
                     learn.signal("failure", t[0], learn.verb(j["cmd"]), who="queue", run=j["project"])
-                mail.event(f"job {j['id']} failed ({j['shot'] or ' '.join(j['cmd'][:3])}): render.py log {j['id']}", j["project"])
+                mail.event(f"job {j['id']} failed ({j['shot'] or ' '.join(j['cmd'][:3])}): {t[0][:250]} | render.py log {j['id']}", j["project"])
             if code == 3:
                 time.sleep(5)
     finally:
@@ -296,6 +384,33 @@ def start(said=""):
     return "started"
 
 
+def halt(j, **to):
+    """End a running job and its drawing. Inside the lock."""
+    import engine
+    try:
+        h = json.loads((STATE / "gpu-holder.json").read_text("utf-8"))
+        draws = h.get("prompt") if h.get("job") == str(j["id"]) else None
+    except (OSError, ValueError, AttributeError):
+        draws = None   # somebody else has the graphics card, or nobody
+    if alive(j.get("child")):
+        subprocess.run(["taskkill", "/PID", str(j["child"]["pid"]), "/T", "/F"], capture_output=True)
+    j.update(to)
+    put(j)
+    try:   # ComfyUI is its own program: it would go on drawing for nobody
+        if draws and (STATE / "engine.pid").exists():   # only the one this queue started: a test once cut two real jobs
+            engine.cancel(draws)
+    except (OSError, engine.EngineError):
+        pass
+
+
+def stop_one(i):
+    with locked("queue"):
+        j = get(i)
+        if j["state"] != "running":
+            raise No(f"job {i} is {j['state']}, not running" + (": drop it" if j["state"] == "waiting" else ""))
+        halt(j, state="failed", why=BY_HAND)
+
+
 def stop(now=False, owner=False):
     """The owner's stop holds until their word; an agent's own stop (kit update) does not."""
     Q.mkdir(parents=True, exist_ok=True)
@@ -305,18 +420,10 @@ def stop(now=False, owner=False):
         with locked("queue"):
             for j in jobs():
                 if j["state"] == "running":
-                    if alive(j.get("child")):
-                        subprocess.run(["taskkill", "/PID", str(j["child"]["pid"]), "/T", "/F"], capture_output=True)
-                    j.update(state="waiting", why="stopped by hand", tries=j["tries"] - 1)
-                    put(j)
-                    try:   # ComfyUI is its own program: it would go on drawing for nobody
-                        import engine
-                        if (STATE / "engine.pid").exists():   # only the one this queue started: a test once cut two real jobs
-                            engine.call("/interrupt", {})
-                    except (OSError, engine.EngineError):
-                        pass
+                    halt(j, state="waiting", why=BY_HAND, tries=j["tries"] - 1)
 
 
+# ---- command line: lists and verbs
 def show(everything=False):
     js = jobs()
     n = {s: sum(j["state"] == s for j in js) for s in ("waiting", "running", "done", "failed")}
@@ -344,12 +451,16 @@ def main(a):
         val = lambda k: o[o.index(k) + 1] if k in o[:-1] else ""
         if "--extra" in o and not val("--owner-said"):
             raise No("--extra needs --owner-said \"<their words>\"")
-        print("job", add(argv, val("--project"), val("--shot"), "--first" in o, "--extra" in o, val("--why")))
+        print("job", add(argv, val("--project"), val("--shot"), "--first" in o, "--extra" in o, val("--why"), after=int(val("--after") or 0)))
         if conf.get("queue.autostart") and not STOP.exists() and not cut():
             print(start())
     elif v == "start":
         print(start(r[r.index("--owner-said") + 1] if "--owner-said" in r[:-1] else ""))
     elif v == "stop":
+        if r and r[0].isdigit():
+            stop_one(r[0])
+            print(f"job {r[0]} stopped, the queue goes on; retry {r[0]} starts it again")
+            return
         stop("--now" in r)
         print("stopped" if "--now" in r else "stops after this job")
     elif v == "tries":
@@ -363,15 +474,36 @@ def main(a):
                     j.update(state="waiting", tries=0)
                     j.pop("why", None)
                     put(j)
+                    ids = {j["id"]}
+                    for k in jobs():   # what only waited for it comes back with it
+                        if k["state"] == "failed" and k.get("after") in ids and k.get("why") == f"job {k['after']} before it failed":
+                            k.update(state="waiting", tries=0)
+                            k.pop("why")
+                            put(k)
+                            ids.add(k["id"])
     elif v == "drop" and r:
         with locked("queue"):
             if get(r[0])["state"] == "running":
                 raise No("it is running: stop --now first")
+            if (get(r[0])["state"] != "done") and (w := [j["id"] for j in jobs() if j.get("after") == int(r[0]) and j["state"] == "waiting"]):
+                raise No(f"jobs {w} wait for what it makes: drop them first")
             (Q / f"{int(r[0]):05d}.json").unlink()
     elif v == "log" and r:
         get(r[0])
         p = Q / f"{int(r[0]):05d}.log"
         print("\n".join(p.read_text("utf-8", "replace").splitlines()[-15:]) if p.exists() else "no output yet")
+    elif v == "wait" and r:
+        end = time.time() + float(r[r.index("--minutes") + 1] if "--minutes" in r[:-1] else 9) * 60
+        ids = [x for k, x in enumerate(r) if x != "--minutes" and (not k or r[k - 1] != "--minutes")]
+        while any(get(i)["state"] in ("waiting", "running") for i in ids) and time.time() < end:
+            if STOP.exists() or stopped() or not alive(worker()):
+                time.sleep(2)   # a worker may just be starting
+                if not alive(worker()):
+                    raise No("the queue is not running: render.py start, or the producer")
+            time.sleep(1)
+        js = [get(i) for i in ids]
+        print("\n".join(f"{j['id']} {j['state']} {j['project']} {j['shot']}" + (f": {j['cmd'][j['cmd'].index('--out') + 1]}" if j["state"] == "done" and "--out" in j["cmd"][:-1] else f": render.py log {j['id']}" if j["state"] == "failed" else "") for j in js))
+        return 0 if all(j["state"] == "done" for j in js) else 1
     elif v == "work":
         work()
     else:

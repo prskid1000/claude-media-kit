@@ -20,6 +20,7 @@ Join:
 - Flesh turns away softly. The sharpest edges belong to small unimportant things near the face: collar, chain, loose hair.
 - Same darkest tone. In haze nobody has pure black.
 - Light of the place on the person: floor colour from below, sky from above, lamp on one side.
+- Soft old way: ground a little darker than the lit side and a little lighter than the shadow side; or ground darker than the shadow side, so that both melt. A shadow growing toward the feet gives weight.
 - Contact shadow; something overlaps the person: table edge, steam, passing shoulder.
 - Lines at the edge of a drawn figure take a bit of the colour behind.
 - Same sharpness and grain. One focus for the whole picture.
@@ -48,5 +49,5 @@ Look at the still small and in grey (`look.py board` makes it small; MISSING: a 
 - Ishiguro on colour design (Real Sound, Japanese), https://realsound.jp/movie/2024/05/post-1670331.html : character colours set from the background, variants for light (read)
 - James Gurney, Shape Welding, http://gurneyjourney.blogspot.com/2007/10/shape-welding.html : join values to shapes (read)
 - Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : floating means missing contact; black tones, edges, atmosphere (read)
-- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638 : sharp against the ground in one part, merged in others; relieved all round looks inlaid (X); air (XVII) (read)
+- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638 : sharp against the ground in one part, merged in others; relieved all round looks inlaid (X); relief against the ground (XII); air (XVII) (read)
 - Speed, The Practice and Science of Drawing (1913), https://www.gutenberg.org/ebooks/14264 : soft flesh, sharp accents, lost and found edges (XIII) (read)

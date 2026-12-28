@@ -20,6 +20,9 @@ There is no room to explain, and none to earn a big feeling slowly. Vertical dir
 - Two people at most who matter, one place, one time.
 - Words: what is not visible. 2.5 words a second is our budget for speech (research/film.md); a 30 s reel thus holds under 60, better 30 [ours].
 - Leave a second after the turn for the face. That is the reel.
+- Shares to begin with: first quarter person, want and what upsets it; half for rising trouble, with a reversal in its middle; last quarter height and result. In 40 s: trouble by 10 s, reversal near 20 s, height near 30 s.
+- Outline: one entry a beat: place and time, then one to three sentences of what is seen, no dialogue.
+- A narrator saves time and is therefore common in shorts; it soon feels cheap. Only as a person of the story, who says what we cannot see.
 ### Shapes that hold [ours]
 - **Reveal**: we read it wrongly, one thing corrects us. **Escalation**: three tries, the last answers differently. **Exchange**: two people want one thing. **Confession**: talk about A, meaning B. **Result first**.
 ## Avoid
@@ -41,4 +44,4 @@ There is no room to explain, and none to earn a big feeling slowly. Vertical dir
 - Is there a face after the turn?
 - Silent: still understood?
 ## Sources
-- [Vertical micro-dramas: director Sabrina Poon and actress Nicole Lee, fzine](https://www.fzine.com/culture/vertical-micro-dramas-are-trending-social-media-what-are-they-and-what-goes-producing-them) (read): what survives the format. [Short Film Screenwriting, Dermer 2026](https://openbooks.fitchburgstate.edu/preproduction/) (chapters on screenplay, hero's journey, step outline, characters): want, act, block, stakes, small event, end on the result, what to hold back. The shapes, word counts and beat numbers are [ours].
+- [Vertical micro-dramas: director Sabrina Poon and actress Nicole Lee, fzine](https://www.fzine.com/culture/vertical-micro-dramas-are-trending-social-media-what-are-they-and-what-goes-producing-them) (read): what survives the format. [Short Film Screenwriting, Dermer 2026](https://openbooks.fitchburgstate.edu/preproduction/) (chapters on screenplay, hero's journey, step outline, characters): want, act, block, stakes, small event, end on the result, what to hold back, narrator, act shares. The shapes, word counts and beat numbers are [ours].

@@ -6,7 +6,7 @@ steps: design, make, review
 when: A title, poster, cover, costume or prop looks amateur or generated.
 gist: Most design faults are a missing decision: say what the one idea is, then remove all that does not serve it.
 words: faults, amateur, looks cheap, template, stock, cluttered, unreadable, too clean, costume, fake sign, gibberish letters, beginner
-see: designer/breakdown, designer/ideas, designer/layout, designer/type-choice, designer/lettering, designer/colour, designer/indian-scripts, designer/hair-makeup, designer/print, designer/type-readability, designer/poster, designer/film-titles, designer/costume, designer/ageing, designer/props-and-papers, designer/logo, designer/manga-cover, designer/tells
+see: designer/period-type, designer/period-colour, designer/japanese-type, designer/print-file, designer/credits, designer/breakdown, designer/ideas, designer/layout, designer/type-choice, designer/lettering, designer/colour, designer/indian-scripts, designer/hair-makeup, designer/print, designer/type-readability, designer/poster, designer/film-titles, designer/costume, designer/ageing, designer/props-and-papers, designer/logo, designer/manga-cover, designer/tells
 ---
 ## Do
 Looks like → cause → cure → card.
@@ -23,8 +23,11 @@ Looks like → cause → cure → card.
 - Hindi or Bengali with a stroke below, torn top line → poor font, letter spacing → other font, no spacing → indian-scripts
 - Colours scream or die → chosen alone, all strong → greys first, one strong → colour
 - Print dull, title cut at the spine → screen colours, printer not asked → print
+- Print blurred, white letters filled, glow missing → few pixels, mixed black, see-through layer → print-file
+- Old scene looks like today → computer letters, clean loud colours → period-type, period-colour
+- Japanese looks foreign → Chinese font, slanted, level brackets in a column → japanese-type
 - Effects on letters: glow, bevel, metal → letters weak → better form, flat → logo
-- Credits like a slide show → same place, same length, dead ground → work words into moving picture → film-titles
+- Credits like a slide show → same place, same length, dead ground → work words into moving picture → film-titles, credits
 - Letter whole again, same shirt on three days → no table by scene → breakdown
 - Everybody fresh from the salon → no story day for hair and skin → hair-makeup
 - Clothes like a shop window → new, ironed, fitting → size, wash, repair → costume, ageing

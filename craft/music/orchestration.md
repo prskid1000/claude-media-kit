@@ -6,7 +6,7 @@ steps: make, sound
 when: You name the instruments of a cue or song, or a piece sounds thick, grey or loud without effect.
 gist: One tune in front, one support behind, in another colour and register; hold one colour back for the moment that needs it.
 words: instruments, arrangement, orchestra, strings, woodwind, brass, percussion, crescendo, thick, muddy, colour, timbre, solo, doubling, register, layers
-see: music/size-and-sync, music/song-production, music/under-dialogue, music/themes
+see: music/instrument-colours, music/size-and-sync, music/song-production, music/under-dialogue, music/themes
 ---
 ## Why
 Rimsky-Korsakov: scoring is part of the idea, not paint on it. We cannot write parts for forty players, but we can order who plays, how many, how high, and who is silent.
@@ -27,9 +27,10 @@ Rimsky-Korsakov: scoring is part of the idea, not paint on it. We cannot write p
 | suspicion, a thought unsaid | clarinet alone, low | cartoon spy |
 | grief | oboe or clarinet alone | the default of every sad film |
 | calls, power, gloom | brass | tender phrases turn sickly in it |
-| distance, warmth | horn, soft | |
-| danger | low roll, tremble | tires the ear within a minute |
-The table is custom of about 1900 to 1920, not nature. Take the colour from the story first (themes); use the table to know what a listener expects, then decide to meet it or not.
+| poetry, evening | horn, soft | |
+| distance | brass with mutes, soft | loud it crackles |
+| danger | low roll, tremble | tires the ear soon |
+The table is custom of about 1900 to 1920, not nature. Registers, balance and Indian instruments: instrument-colours. Take the colour from the story first (themes); use the table to know what a listener expects, then decide to meet it or not.
 - The full band is tiring and works for a short time. A group that rested for a while sounds new.
 ## Avoid
 - All playing from start to end. A start or an end at middling loudness: enter very soft or very clear.

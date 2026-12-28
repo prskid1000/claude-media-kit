@@ -1,7 +1,10 @@
-"""Download the models in models.json: resumable, sha256-checked, one at a time.
-fetch.py            download what is missing
-fetch.py status     show progress only"""
-import hashlib, json, shutil, subprocess, sys, time, urllib.request
+"""fetch: download the models in models.json: resumable, sha256-checked, one at a time.
+Usage: python -X utf8 fetch.py            download what is missing
+       python -X utf8 fetch.py status     show progress only
+       python -X utf8 fetch.py remove <file> --owner-said "<their words>"     a model file that is in no list any more
+Files: reads models.json; writes .comfyui/models, .part while a file is not whole.
+Exit codes: 0 ok, 1 a file failed or another download runs, 2 usage."""
+import hashlib, json, re, shutil, subprocess, sys, time, urllib.request
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MODELS = HERE.parents[1] / ".comfyui" / "models"
@@ -45,8 +48,29 @@ def fetch(i):
         print("BAD CHECKSUM, kept as .bad:", d.name, flush=True); p.replace(p.with_suffix(".bad")); return False
     p.replace(d); print("OK", d.name, flush=True); return True
 
+def remove(name, said):
+    """Only a file nobody needs, only with the owner's own words."""
+    from lib import No, heard, yes
+    p = (MODELS / name).resolve()
+    if MODELS.resolve() not in p.parents or not p.is_file():
+        raise No(f"no file {name} in {MODELS}: give its path from there, diffusion_models/x.safetensors")
+    if p in {dest(i).resolve() for i in ITEMS}:
+        raise No(f"{p.name} is in models.json: a command needs it")
+    yes(said, f"deleting {p.name}")
+    if not heard(said, whole=True) or not re.search(r"(?<![\w.-])" + re.escape(p.name) + r"(?![\w-]|\.\w)", said, re.I) or re.search(r"\b(keep|except|rakho|rakhna)\b", said, re.I) or not re.search(r"\b(delete|remove|erase|hatao|hata do|mita do)\b", said, re.I):
+        raise No(f"no message of the owner here says delete {p.name}: ask them; the answer needs that word and the file's whole name")
+    p.unlink()
+    return p
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["status"]: status()
+    elif len(sys.argv) == 5 and sys.argv[1] == "remove" and sys.argv[3] == "--owner-said":
+        from lib import No
+        try: print("deleted", remove(sys.argv[2], sys.argv[4]))
+        except No as e: print("REFUSED:", e); sys.exit(1)
+    elif sys.argv[1:]:   # "--help" once started the real run
+        print(__doc__)
+        sys.exit(2)
     else:
         bad = []
         from lib import No, locked

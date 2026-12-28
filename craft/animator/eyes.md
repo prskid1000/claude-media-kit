@@ -15,7 +15,7 @@ see: animator/face-feelings, animator/acting, animator/key-poses, animator/talki
 - Place blinks at: a thought finished, a look moved to another thing, a lie told, a shock taken in. A person who is fixed on something hardly blinks; a nervous one blinks in clusters.
 - Brows and lower lids change with the lids. A blink of the lid alone in a stiff face looks like a shutter.
 - Highlights sit where the scene's lamp is, on the same side for all people in the cut, and stay in place when the iris turns.
-- Lost in thought: brow smooth, both eyes nearly parallel, as if at something far, lower lids slightly up. Wide eyes belong to the first moment of a shock; then they calm.
+- Lost in thought: brow smooth, lower lids a little up and wrinkled, the eyes rest on nothing, not on something far: the two lines of sight even part by a hair. If the head sinks, the eyes stay level. Wide eyes belong to the first moment of a shock; then they calm.
 - Take the highlight out for shock, exhaustion or shadow, as a decision.
 - Talkers on film hold each other's eyes; each look away is an event (`director/micro-acting`).
 ## Avoid

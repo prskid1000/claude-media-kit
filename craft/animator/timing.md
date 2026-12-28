@@ -19,6 +19,8 @@ Film runs 24 frames a second. A drawing kept for 1, 2 or 3 frames is on ones, tw
 - Give a joke or a shock a pause before it, not after it only.
 - A new picture needs a rest at its start: the people stand a moment, the viewer finds his way, then somebody acts. In a scene that already runs, give this rest once, at the new place, not in each cut.
 - When one has finished his gesture, wait before the other begins. Two people never act at the same time without a reason.
+- Turn of a head from side view to front: one drawing between when quick, three when smooth. A gesture out and back needs only three drawings, used again on the way home.
+- First picture of a new place: 2 to 3 s before anything important happens.
 - Text in the picture stands as long as somebody needs to read it aloud.
 ## Avoid
 - `every: 2` or `3` over all clips as a cure for the generated look. The evenness stays; it only stutters. This corrects the stress on cadence in research/anime.md.
@@ -33,7 +35,8 @@ Film runs 24 frames a second. A drawing kept for 1, 2 or 3 frames is on ones, tw
 She hears the door. Frames 1 to 14 hold. The eyes jump in 2 frames. 6 frames nothing. The head turns in four drawings on twos, hair arrives 4 frames later. Hold 40 frames, one blink. The motion fills less than a second of a three second cut. [ours, numbers are an example, not a norm]
 ## With our tools
 `every` in edit.json steps the drawing of a clip while its `move` stays smooth. In a cut of `layers` the whole picture is stepped, moves included. A hold: use a still of the last frame as its own clip with `move: still`.
-MISSING: an exposure list per cut (frames 1-14 drawing A, 15-16 B ...) so holds, ones and threes can be mixed inside one clip. `anime.py cycle` gives each picture the same time and refuses the first one a second time.
+Mixed holds in one clip (tested): `anime.py cycle` with `--hold 1` to 3 and a picture written as often as it shall stand: `cycle A B B B B C C B --hold 3 --seconds 1` holds A 3 frames, B 12, C 6, B 3. Only the first picture may not come again; start with one that is needed once. `--seconds` = all entries x hold / 24, else the row starts again.
+MISSING: a sheet with frame numbers instead of repeated names.
 ## Checks
 - Does the cut have at least one true stop, with only a small part alive?
 - Are fast and slow moves clearly different in speed?
@@ -42,5 +45,5 @@ MISSING: an exposure list per cut (frames 1-14 drawing A, 15-16 B ...) so holds,
 ## Sources
 - Inoue Toshiyuki interview 4 (style.fm, Japanese), http://www.style.fm/log/01_talk/inoue04.html : full threes, density and control; limited is not the same as threes (read)
 - Inoue Toshiyuki interview 3 (style.fm, Japanese), https://www.style.fm/log/01_talk/inoue03.html : mechanical in-betweens cannot give human motion (read)
-- Lutz, Animated Cartoons (1920), chapters III and X: still opening, pause between two actors, waiting as comedy, one drawing between for fast, three and more for slow (read)
+- Lutz, Animated Cartoons (1920), chapters III, VIII and X: still opening, pause between two actors, waiting as comedy, one drawing between for fast, three and more for slow, head turn, text read aloud; his film ran 16 frames a second with two frames a drawing, so 3 frames a drawing is his speed at 24 (read)
 - Watanabe Hideo, paper on limited animation (J-STAGE, Japanese), https://www.jstage.jst.go.jp/article/jjas/17/1/17_25/_pdf : open with a move, then hold; slow moves cost most (read)

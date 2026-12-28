@@ -6,11 +6,11 @@ steps: all
 when: You start drawn animation for a scene and need to know what comes before what.
 gist: Finish the rough of the whole scene before any finished drawing, pass place and movement together, and retake first what takes longest.
 words: workflow, pipeline, order of work, where to start, steps, process, genga, douga, konte, planning a scene, rough first, retake, layout check
-see: animator/ekonte, animator/layout, animator/key-poses, animator/time-sheet, animator/satsuei, animator/spend-drawings, animator/flow, animator/acting, animator/talking, animator/loops, animator/faults
+see: animator/ekonte, animator/layout, animator/key-poses, animator/time-sheet, animator/satsuei, animator/spend-drawings, animator/flow, animator/acting, animator/talking, animator/loops, animator/retakes, animator/faults, animator/measure, animator/comedy
 ---
 ## Do
 1. Read the whole board, not your cut only. Before and after decide pose, side and speed. Card ekonte.
-2. List for each scene: cuts, seconds, place, hour and lamp, persons, clothes, things. Every later question is answered from this list.
+2. List for each scene: cuts, seconds, place, hour and lamp, persons, clothes, things. Mark cuts from the same camera and pictures used again. Every later question is answered from this list. Card retakes has the columns.
 3. Cut film of timed stills (`film.py animatic`). Repair here: seconds now, an hour later.
 4. Choose which two or three cuts really move. Card spend-drawings.
 5. Links: what each cut comes in with and goes out with. Card flow.
@@ -21,9 +21,9 @@ see: animator/ekonte, animator/layout, animator/key-poses, animator/time-sheet, 
 10. Look at timing alone, before colour and effects are judged.
 11. Raw composite, then light and air. Card satsuei.
 12. Put each cut into the film at once, watch it with its neighbours, trim. The cut decides the length; then correct the sheet.
-13. One screening, one list: cut, fault, who repairs. Slowest work goes first. Card faults. Repaired cuts are in the film before the final sounds are laid.
+13. One screening, one list: cut, fault, who repairs. Slowest work goes first. Cards retakes, faults. Repaired cuts are in the film before the final sounds are laid.
 ## Why
-Studios spend three of about eleven working weeks on layout and rough poses alone, as long as on the clean drawings. We made ten finished clips first and met the scene only at the end.
+One studio plan: layout and rough poses 3 weeks, clean keys 3, then in-betweens, paint, background, compositing, retakes 1 each; 13 in all with reserve. As long on the rough as on the clean drawings. We made ten finished clips first and met the scene only at the end.
 ## Decide
 - The rough film is dull: change the board, not the drawings.
 - One cut fails three times: change its content (listener, detail, place) and keep the scene.

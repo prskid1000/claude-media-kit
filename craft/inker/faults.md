@@ -34,11 +34,16 @@ How it looks -> cause -> cure -> card. Go from the top; stop at the first that f
 - Speed without speed -> slow, even lines, stiff pose -> pose, uneven bundles -> `inker/effect-lines`
 - All stuff looks like the same stuff -> one hatching for all -> one mark each -> `inker/texture`
 - White thing turned grey -> detail all over it -> suggest at one corner -> `inker/texture`
+- Feathering looks like a row of stripes -> thick ends square on the edge -> let them melt into the black, bend them -> `inker/hatching`
+- Tree is a solid lump -> no holes near the rim -> open some -> `inker/hatching`
 - Shadow is a dead patch -> strokes too close -> half as many, or solid black -> `inker/texture`
 
 **Dots and output**
 - Dirty face -> hatching or dots where a plain shade would do -> remove, one shadow shape -> `inker/tone`
 - Skin shade vanished -> tone steps too coarse -> `steps` 10 -> `inker/tone`
+- Patchy or wavy flat grey, never resized -> fine dots at `scale` 1 -> `scale` 3 -> `inker/page-numbers`
+- Printed tone lighter or darker than the file -> soft dots cut to two levels -> proof strip, `scale` 3 -> `inker/page-numbers`
+- Hatched area darker after `page` -> coarse dots over strokes -> finer `dot` or plain grey -> `inker/hatching`
 - Waves in the grey -> dots scaled, layered or over grey -> tone again from the grey master -> `inker/print-and-screen`
 - Lines break or clog -> too thin, too close for the size -> thicker, fewer -> `inker/print-and-screen`
 - Lines pale on the phone -> under 3 px on a 1600 page -> one class thicker -> `inker/print-and-screen`

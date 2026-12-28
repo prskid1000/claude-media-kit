@@ -17,11 +17,14 @@ Overlap is what makes a hidden cut possible: if each clip begins where the last 
 - A silent listening take for each person who is told something.
 - CUT-IN (part of what we saw) needs the thing visible in the view before; CUTAWAY (something else) needs it known or expected.
 - One insert that belongs to the story: the thing they avoid.
+- WIDE tells where, MEDIUM who and what, CLOSE the peak. From a whole room straight to a face confuses: go over the medium. Backwards (close, medium, wide) is a rare effect: gun, fallen lamp, then the room.
+- SHOW THE PLACE AGAIN after three or four close views, when someone moves or comes, when a new thing counts, and at the end. Ways: draw back; draw back with the person who walks; the view from the other side.
+- JOIN TWO PLACES: out of the picture, then into the next one = near; several exits and entries = far. Or one view that shows both.
+- A person who changes place between two views must be seen going: order that view.
 - Overlap: repeat the end of the action or line in the next view, same hand, same thing, same word; 1 to 2 s is our number [ours].
 ## Avoid
 - Every actor from every angle. It costs hours and shows that nobody decided.
 - One view per script sentence.
-- Leaving the room unexplained: after several close views, a move or a new person, show again who is where.
 - An insert that only repeats what the wide already showed.
 ## Decide
 - A strong two-shot holds the scene: stay, and save singles for the turn.
@@ -38,7 +41,7 @@ MISSING: several views of one performance in sync. Two separate takes never have
 - Is there a listening view for the most important line?
 - Does each planned cut have overlapping action or sound?
 ## Sources
-- [US Army SS0550, Filming Controlled Action (1988)](https://archive.org/details/ss-0550-filming-controlled-action-edition-8): both lessons: master and closer views with repeated action, cut-in and cutaway, showing the place again (read)
+- [US Army SS0550, Filming Controlled Action (1988)](https://archive.org/details/ss-0550-filming-controlled-action-edition-8): both lessons: wide, medium, close and back, repeated action, cut-in and cutaway, when to show the place again, joining places (read)
 - [Livingstone, No-Nonsense Filmmaking (LMU, 2025)](https://lmu.pressbooks.pub/filmmaking/): Continuity, Montage: shoot for the edit; the master need not be the widest view, only hold all action (read)
 - [DGA Quarterly, interview Dan Attias (2018)](https://www.dga.org/craft/dgaq/issues/1803-summer-2018/dga-interview-dan-attias): storytellers know how it will cut and do not cover everything; every shot specific (read in part)
 - [Bordwell, Intensified continuity revisited (2007)](https://www.davidbordwell.net/blog/2007/05/27/intensified-continuity-revisited/): two shots can hold what a remake cuts into 41; close views saved for the clash (read)

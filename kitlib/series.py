@@ -10,7 +10,10 @@ Usage: python -X utf8 series.py new <series> "<title>" [--again "Previously"]   
        python -X utf8 series.py recap <series> <episode> [--seconds 24]      writes recap.json there: picked shots of older episodes for the threads this one goes on with; then film.py cut <episode> recap
        python -X utf8 series.py teaser <series> <episode> [--seconds 15]     writes teaser.json from this episode's picked shots, never one marked "spoiler": true
        python -X utf8 series.py join <series> <episode>          recap + intro + episode + end card -> out/<episode>-full-vN.mp4. series.json "intro", "outro": files
-In shots/*.json: "thread": [1] the threads a shot serves, "spoiler": true. Exit codes: 0 ok, 1 refused or a fault, 2 usage."""
+In shots/*.json: "thread": [1] the threads a shot serves, "spoiler": true.
+Files: projects/<series>/: series.json; writes its episodes' project.json and cuts, out/.
+Exit codes: 0 ok, 1 refused or a fault, 2 usage.
+Sections: L25-71 series · L72-135 facts · L136-212 arc · L213-286 parts · L287-331 join · L332-385 command line"""
 import json, re, sys
 from pathlib import Path
 
@@ -19,6 +22,7 @@ import cutting, media   # noqa: E402
 from lib import No, PROJECTS, load, locked, save, talk   # noqa: E402
 
 
+# ---- series: file, order, new
 def file(s):
     f = PROJECTS / s / "series.json"
     if not f.is_file():
@@ -65,6 +69,7 @@ def add(s, ep, season, point):
     return edit(s, fn)
 
 
+# ---- facts: what later episodes obey, open threads
 def truth(d, ep=None):
     """{(who, which): fact} at the start of an episode: everything the ones before it said. Without an episode: at the end of all."""
     n = place(d, ep) if ep else len(d["episodes"])
@@ -128,6 +133,7 @@ def arc(s, ep, who, text):
     edit(s, fn)
 
 
+# ---- arc: board, shots, checks
 def board(d):
     out = [d["title"]]
     for i, e in enumerate(d["episodes"], 1):
@@ -204,6 +210,7 @@ def picked(ep):
     return out
 
 
+# ---- parts: recap, teaser, whole season
 def write(ep, name, clips, titles, **k):
     f = PROJECTS / ep / f"{name}.json"
     if f.exists():
@@ -277,6 +284,7 @@ def whole(f):
     return int(min(float(v["video"].get("duration") or 1e9), v["seconds"]) * cutting.R + 0.01) / cutting.R
 
 
+# ---- join: the finished season
 def judged(f):
     """What the check found when this part was cut: joined parts are not judged again."""
     x = f.with_name(f.name + ".cut.json")
@@ -321,6 +329,7 @@ def join(s, ep):
     return out, "".join(x + "\n" for x in notes) + t, parts
 
 
+# ---- command line: verbs
 def main(a):
     keys = ("--season", "--point", "--why", "--seconds", "--again")
     val = lambda k: a[a.index(k) + 1] if k in a[:-1] else None

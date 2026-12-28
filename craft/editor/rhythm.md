@@ -18,6 +18,7 @@ Rhythm is made of timing, pace and the way movements follow each other, to build
 - Time for a picture is what it takes to read it: a smile at once; a full room, a letter, a new place longer.
 - Come back to a known view with a small difference: people are at home and see the change.
 - Compare neighbours: a long shot is long only after short ones.
+- Try it quicker AND longer, and see both, before you choose.
 - Test: beat the cuts on the table without the picture. Is it a clock?
 ## Avoid
 - "Faster" as cure for dull. Many cuts can still feel slow, when each reaction has to wait for its own shot.
@@ -27,18 +28,20 @@ Rhythm is made of timing, pace and the way movements follow each other, to build
 - Drags: is there a question? If not, cut the beat, not the frames.
 - Slow can be tight: if we know what may happen, waiting is tension.
 - Rushes: give one look back its full time.
+- Choppy: one remake averages under 2 s a shot, its original 5.4; one talk of 70 s has 39 shots, 24 of the 34 faces alone in the picture. Cure: fewer views, two people in one, a take that runs on.
 - Numbers: Bordwell found typical Hollywood averages of 8 to 11 s (1930 to 1960) and 3 to 6 s (around 2000), and scenes of equal length with averages of 82 and 4 s. So there is no right number, only a chosen one.
 ## Example
 Search for a lost ring. 3, 2, 2, 1, 1, 1 s: drawers, coat, sink. Then 9 s: she sits on the floor, the ring is on the hand of her daughter in the door. Nobody says anything.
 ## With our tools
-`cutting.py check` prints the start of each clip: read the lengths as a row. `beats.py snap` only for songs and reels; in a talk scene it kills the acting.
-MISSING: a line of clip lengths per scene with a warning at four alike (named in `research/film.md`, not built as far as the help shows).
+`cutting.py check` prints start and length of each clip: read them as a row; add by hand the `cuts` inside a take, which it does not list. `look.py seams` shows if the pictures beside a cut differ enough to deserve it. `beats.py snap` only for songs and reels; in a talk scene it kills the acting.
+A connected take of 4 to 14 s with `cuts` inside keeps one breath of acting: do not chop it to look busy.
+MISSING: a warning at four lengths alike.
 ## Checks
 - Are there no four neighbouring clips of nearly equal length without a reason?
 - Is there one hold and one rush in the film that people remember?
 - Does the pattern change at the turn?
 ## Sources
-- [Bordwell, Christopher Nolan: A Labyrinth of Linkages, ch. 1](https://www.davidbordwell.net/books/nolan.php): a remake with under 2 s a shot whose talk is choppy, beside the original at 5.4 s; fillers; repeated views (read)
+- [Bordwell, Christopher Nolan: A Labyrinth of Linkages, ch. 1](https://www.davidbordwell.net/books/nolan.php): fillers; repeated views; the two talks (read)
 - [Sharman, Moving Pictures, ch. 6](https://uark.pressbooks.pub/movingpictures/): how long a picture takes to read (read)
 - [Pearlman, Editing and Cognition Beyond Continuity (2017)](https://womenfilmeditors.princeton.edu/wp-content/uploads/2019/10/Editing_and_Cognition_Beyond_Continuity_Pearlman.pdf): rhythm as time, energy, movement, shaped for tension and release; competent continuity can still lack it (read in part)
 - [Bordwell, Intensified Continuity, Film Quarterly 55/3 (2002)](https://cinecdoque.wordpress.com/wp-content/uploads/2015/03/bordwell-intensified-continuity.pdf): average shot lengths by decade (read in part)

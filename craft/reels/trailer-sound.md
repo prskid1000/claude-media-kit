@@ -6,11 +6,11 @@ steps: edit, sound
 when: You build the music, stops, rises and line rhythm of a trailer or teaser.
 gist: Build the trailer by ear first: music in sections, lines in its gaps, and a stop where the picture or word must land.
 words: stopdown, stop down, riser, hit, braam, music bed, trailer music, accent, transition, silence before title, boom, dialogue trailer
-see: reels/trailer-structure, sound/silence, music/size-and-sync, music/song-production
+see: reels/trailer-structure, reels/trailer-timeline, sound/silence, music/size-and-sync, music/song-production
 ---
 ## Why
 Lieu: remove the pictures and you would still hear a good trailer's sections; remove the sound and they are hard to find. A new editor lays one song and cuts pictures to it; the skilled one shapes the music to the story.
-In 288 American trailers the music changed about nine times in 138 s; award films fewest. A change of music often marks where the release starts. So one song from end to end is the exception, and it needs a reason.
+In 288 American trailers the music changed about nine times in 138 s, once in about 15 s; prize films least. "Change" counts another song, a break, or the same song at another strength: so not nine songs, but seldom one even bed. Changes were linked with the start of the release, not clearly with the other parts. One song is fine if it is taken apart and changes strength.
 ## Do
 - **Stop**: a line sets up or asks; the music breaks off on a strong beat, or rings out in its echo; one effect or picture answers; a dry line; next piece starts.
 - **Accent**: a small sound or picture after a line, as punctuation. Without it lines run together.
@@ -34,7 +34,7 @@ Drip, every 1.5 s. Line. Drip into a glass (accent). Second glass, other pitch: 
 - MISSING: mute and level points on one music entry.
 ## Checks
 - Pictures off: are the parts heard? (Read the entries: is there a change at each act?)
-- At most two or three stops? [ours]
+- At most two or three stops in a minute or more, one in 30 s? [ours]
 - Does each stop answer a line?
 - Is every word clear?
 ## Sources

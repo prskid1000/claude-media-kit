@@ -6,7 +6,7 @@ steps: storyboard, make, edit, review
 when: You repair, remove, extend or add things the viewer must never think of.
 gist: The best effect is not noticed: give it ordinary reality, put it off the middle, and remove a third of what you are proud of.
 words: invisible effects, clean up, remove object, set extension, retouch, paint out, seamless, fix, background, crowd, subtle, too much
-see: effects/screens-signs, effects/tracking, effects/sit-in, effects/edges, artist/background-detail, effects/order, effects/tells
+see: effects/recipes, effects/screens-signs, effects/tracking, effects/sit-in, effects/edges, artist/background-detail, effects/order, effects/tells
 ---
 ## Do
 - Ask what the eye does here. It looks at the face, at motion, at what is new. Put repairs elsewhere, joins under movement or a passing thing.
@@ -34,7 +34,7 @@ see: effects/screens-signs, effects/tracking, effects/sit-in, effects/edges, art
 A generated yard is too neat. We remove a second door that led nowhere, put the first one's shadow a little deeper, hang a cable with a slack bend, set a bucket under the pipe and move a wall joint by hand out of the line. Nobody will praise it. They will only believe that someone lives there.
 ## With our tools
 `media.py image inpaint|outpaint` on the still; `video edit` with words for the change only; measured difference outside the mask; crop in edit.json.
-MISSING: paint once on one frame and carry it through the clip with camera motion.
+Standing camera: take a frame, clean it, lay only the cleaned place back over the whole clip: recipes 2, with grain. MISSING: the same with a moving camera.
 ## Checks
 - Did a new viewer mention the effect? (then refuse)
 - Are shadow and reflection of the removed thing gone?

@@ -6,15 +6,15 @@ steps: story, script, edit
 when: You choose or judge the first seconds of a reel or trailer.
 gist: Frame one is already the scene: a person in trouble or an odd fact that raises one question; then give a second step before second seven.
 words: hook, opening, first seconds, first frame, scroll, skip, swipe, cold open, attention, start, thumb stopping, intro
-see: reels/evidence, reels/loops, reels/captions-and-safe-area, reels/trailer-structure
+see: reels/evidence, reels/studies, reels/loops, reels/captions-and-safe-area, reels/trailer-structure
 ---
 ## Why
-On one feed that was measured, the most usual moment to swipe is 1.2 to 1.3 s; those viewers have seen hardly more than the first picture. The hold at 7 s went with reach more closely than the hold at 3 s. What kind of opening works best is not known (evidence).
+On one feed that was measured, the most usual moment to swipe is 1.2 to 1.3 s; those viewers have seen hardly more than the first picture. The hold at 7 s went with reach more closely than the hold at 3 s. The risk of losing a viewer is highest in the first second and falls with every second held (studies). What kind of opening works best is not known (evidence).
 ## Do
-- Begin late: in the act, in the sentence, with the thing already broken. In a test for a chewing gum, the actor who already chewed did better than the one who first put it in his mouth (one advert, brand memory).
+- Begin late: in the act, in the sentence, with the thing already broken. In a test for a chewing gum, the actor who already chewed did better than the one who first put it in his mouth (one advert, by 5%, awareness of the brand).
 - The main person's problem is there at once; no life before it.
 - One question, readable from picture alone: who is that, what is in it, will it fall?
-- Prefer a person, near, with a readable face (in adverts this went with better memory). Large subject, clear shape, motion from the first frame.
+- Prefer a person, near, with a readable face (in adverts this went with more attention; better memory was not shown). Large subject, clear shape, motion from the first frame.
 - Second step at 3 to 7 s: the question grows or half an answer comes.
 - Promise only what the reel keeps. The end must answer this very question.
 - Voice from the first frame, or a sound that needs a cause.

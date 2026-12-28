@@ -25,15 +25,18 @@ Each take carries the voice and the room. If the room changes at a cut, the ear 
 ## Avoid
 - One rain loop at one level for a whole film. Denoising to nothing: aim for an even background, not an absent one.
 - Crickets at every night by habit: seven of ten night scenes in the counted films have them. A night without them reads as threatening.
+- Any single call in a loop, and above all high thin ones: they pull the ear off the words.
 - Bird, dog or siren as wallpaper. Wrong season, wrong country.
 ## Decide
 - Two sounds of the place fight: keep the one that is only there. Many files disagree: tone of the noisier shot under all.
 - Editors disagree on one bed under everything; some warn that it raises the noise. Use it wherever our clean voices bring no room of their own.
+- What the counted films use: town = horn and traffic wash; office = telephone; bar = voices behind and dishes; countryside = birds; coast = surf and gulls; prison = metal gate; night = crickets, far dog. Good for a first draft, then replace one of the two by something only *this* place has.
 ## Example
 Night kitchen: fridge tone all through; a scooter far off at the first silence; the fridge clicks off just before she speaks, and only then do we notice it had been there.
 ## With our tools
 - `media.py sfx make` for tone, life and each event separately; measure levels, they differ by 20 dB (lesson 20). `media.py audio eq` for colour.
 - `loop_to` repeats a file with a hard seam: listen there, or lay two copies that overlap with `in` and `out` of 1 to 2 s.
+- Joins: `look.py seams F` prints the level on both sides of each cut; more than 3 dB apart inside one place [ours]: look there.
 - MISSING: bed maker that joins loops with a cross-fade and takes tone out of the pauses of a take.
 ## Checks
 - Is there no moment without any sound that was not planned as silence?

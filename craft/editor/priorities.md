@@ -24,7 +24,7 @@ Ask in this order (Murch): 1 true to the emotion; 2 moves the story on; 3 right 
 ## Example
 Take 1: her cup is in the right place, she only says goodbye. Take 3: cup gone, but she nearly stays. Use 3; start it on her eyes, after the table has left the frame.
 ## With our tools
-`cutting.py` crop (`center`, `move` with zoom) may hide an edge fault; `film.py pick` is on clips, so tell the critic when the scene needs a take that failed a small question.
+In `edit.json` `center` or a `move` with zoom may hide an edge fault; a wider take hides a mismatch too, but costs closeness; `film.py pick` is on clips, so tell the critic when the scene needs a take that failed a small question.
 ## Checks
 - Is there a cut that is right but feels nothing, which another take would solve?
 - Was each kept mismatch kept knowingly, and noted?

@@ -6,7 +6,7 @@ steps: script, sound
 when: you write, translate or check Hindi lines for speech or dubbing
 gist: Write what a mouth in that town says, not translated English: drop words, use तो, ही, ना and paired verbs, and make तू, तुम, आप mean something.
 words: Hindi, Hindustani, Hinglish, tu tum aap, spoken Hindi, bookish, translated, dub, dialect, register, natural
-see: writer/dialogue, writer/subtext
+see: writer/dialogue, writer/subtext, writer/dub-lines
 ---
 ## Do
 - Think the line in Hindi from the situation. Never translate word by word.
@@ -19,7 +19,7 @@ see: writer/dialogue, writer/subtext
 - **Other times.** Ancient setting: a tint of Sanskrit words; Mughal: a tint of Persian and Urdu; court and street speak differently. A tint only: today's viewer must follow at once.
 - **Dialect as a memory**: rhythm, a saying, a form of address inside plain Khari Boli. Full Bhojpuri or Awadhi loses most Hindi viewers.
 - Half sentences, a pet word (तकिया कलाम), a हूँ, a slip to another subject. A question may stay without answer.
-- Place: Lucknow, Delhi, Patna and Mumbai do not speak alike. Choose a town; keep to a few sure features. Doubtful dialect: use plain Hindustani.
+- Place: Lucknow, Delhi, Patna and Mumbai do not speak alike. Choose a town; keep to a few sure features. Doubtful dialect: use plain Hindustani. A lower middle class home says things straight; rich city people go round them.
 - Verbs agree with who speaks: करता / करती. Check each line against the speaker.
 
 ## Avoid
@@ -53,5 +53,5 @@ Spoken, father shelling peas: "दवा?" / "मटर मीठी है इ�
 - Varun Grover interview, https://www.platform-mag.com/film/varun-grover.html: a month of talk with people of the town before writing (read)
 - Chinmoy Guha on Ray's dialogue (Bengali; reports Ray's 1963 essay), https://robbar.in/mixed-bag/a-series-about-satyajits-dialogue-writing-in-films/: the same thing is said differently by state and class (read)
 - IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107962, unit 10: over-theatrical, period and dialect speech, the common tongue of Hindi film (read)
-- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 14: speech in serials, broken talk, no stage language (read)
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 14: speech in serials, class decides how direct speech is, broken talk, no stage language (read)
 - Leaving out words, paired verbs, order, table and example: [ours], not yet read by a native dialogue writer

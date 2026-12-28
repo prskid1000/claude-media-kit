@@ -6,7 +6,7 @@ steps: make, review
 when: A drawn cut or scene looks wrong and you need the cause and the cure fast.
 gist: Name the fault, find its cause in the table, cure the cause; a new seed cures none of these.
 words: faults, mistakes, wrong, beginner, looks cheap, AI look, floating, sliding, mushy, off model, dead, stiff, fix, retake, why does it look bad
-see: animator/timing, animator/key-poses, animator/acting, animator/eyes, animator/talking, animator/action-cut, animator/camera-moves, animator/layout, animator/satsuei, animator/tells, animator/walk, animator/loops, animator/weight, animator/face-feelings
+see: animator/timing, animator/key-poses, animator/acting, animator/eyes, animator/talking, animator/action-cut, animator/camera-moves, animator/layout, animator/satsuei, animator/tells, animator/walk, animator/loops, animator/weight, animator/face-feelings, animator/crying-shame, animator/retakes, animator/comedy
 ---
 ## Do
 Looks like → cause → cure → card.
@@ -19,6 +19,8 @@ Looks like → cause → cure → card.
 - Each cut restarts → action begins and ends inside the cut → open inside the action → flow, action-cut
 - Doll eyes → iris fixed to the head, blink like a clock → eye leads, blink with a thought → eyes
 - Smile or fear looks false → one part of the face acts alone → brows, lids, mouth in the same strength → face-feelings
+- Crying or shame looks acted → tears without the muscles, red cheeks on an upright head → build it up in its order → crying-shame
+- Joke falls flat → no wait before or after, too much at once → comedy
 - Face acts, body dead → only the face was described → shoulders, breath, hands → acting
 - Mouth flaps → regular open and shut → sheet by the voice → talking
 - Camera creeps in every cut → move as a cure for a dull still → one move per idea → camera-moves
@@ -32,7 +34,7 @@ Looks like → cause → cure → card.
 Order of cure:
 1. Does the cut do what was asked? If not, send it back; do not polish.
 2. Pose and place. 3. Timing. 4. Face, line, colour. 5. Light and effects.
-In a review decide at once who repairs it, ask what is unclear on the spot, write cut, second, fault, cure. Drawing repairs start first because they take longest.
+Who repairs, in which round, with which list: card retakes.
 ## Avoid
 - Curing motion faults with blur, grain or a faster cut before the pose is right.
 - Two changes in one try: you will not learn which one helped.

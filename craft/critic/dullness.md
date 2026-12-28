@@ -6,7 +6,7 @@ steps: story, script, storyboard, edit, review
 when: a work has no visible fault but may be boring, or you must prove that it holds a viewer
 gist: Boredom is a fault with a time stamp: at each point write the question in the viewer's head; where there is none, or it is the old one, refuse.
 words: dull, boring, bored, flat, slow, nothing happens, no tension, pull, interest, attention, engaging, drags, pace
-see: critic/verdict, writer/scene-turn, writer/flow, critic/compare-real
+see: critic/bar, critic/verdict, writer/scene-turn, writer/flow, critic/compare-real
 ---
 ## Why
 A reader put it well: disappointment is easy to explain, flatness is not. So a critic who only lists faults finds none in a flat film. Turn it round: a film must show its pull, else it fails.
@@ -24,10 +24,12 @@ A reader put it well: disappointment is easy to explain, flatness is not. So a c
 
 **Refuse as dull when one is true** [ours, limits to be tuned]:
 - two dead steps in a row, or a quarter of all steps dead
-- no question within the first two steps
+- no question within the first two steps; by a tenth of the running time, 60 s at most, nobody wants something against a resistance
 - after one viewing you cannot name three moments, with their second, and what each does to a viewer
 - you foresaw the end at half time
 - a scene can be taken out and nothing is missed
+
+**Stop test** at a quarter, half and three quarters: without looking further, say in one sentence why you go on. No sentence: that is the place.
 
 **Join the steps.** Between two steps say "therefore" or "but". Only "and then" fits: the chain is broken there, even if each step is fine.
 
@@ -62,5 +64,6 @@ Our tea film, plan of 30 s. 0-4 he serves tea: no question. 4-9 "from tomorrow c
 - Alexander Mackendrick, Slogans for the Screenwriter's Wall, https://thestickingplace.com/alexander-mackendrick/slogans-for-the-screenwriters-wall/: drama is expectation mingled with uncertainty; tension often grips too late (read)
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: nothing happens; more fun to make than to watch (read)
 - Elegant IFF, Making Your Short Film Too Long, https://elegantiff.com/2026/12/12/what-not-to-do-in-filmmaking-4-making-your-short-film-too-long/: let fresh viewers watch and note where they shift in the seat (read)
+- Four measured films: first conflict or question at 0:24 of 10 min, 0:42 of 12 min, about 0:50 of 7 min, 0:40 of 32 min [ours, measured]
 - Graig Uhlin, Introduction to Film & TV (CC BY), https://open.library.okstate.edu/introfilmtv/, part I Narrative: therefore/but, how much the viewer knows (read)
 - Our plan: script of the tea film, version 4

@@ -6,12 +6,12 @@ steps: design, make, release
 when: You start design work: things in the scene, costume, titles, logo, poster or cover.
 gist: List what the story needs, find the idea in words and hand sketches, get it approved in black and white; type, colour and finish come after.
 words: order, workflow, design process, brief, where to start, sketches, proposals, steps, graphic design
-see: designer/breakdown, designer/production-design, designer/costume, designer/hair-makeup, designer/props-and-papers, designer/ideas, designer/layout, designer/type-choice, designer/lettering, designer/indian-scripts, designer/colour, designer/film-titles, designer/logo, designer/poster, designer/manga-cover, designer/print, designer/type-readability, designer/flow
+see: designer/breakdown, designer/production-design, designer/costume, designer/hair-makeup, designer/props-and-papers, designer/ideas, designer/layout, designer/type-choice, designer/lettering, designer/indian-scripts, designer/colour, designer/period-type, designer/period-colour, designer/japanese-type, designer/film-titles, designer/credits, designer/logo, designer/poster, designer/manga-cover, designer/print, designer/print-file, designer/type-readability, designer/flow
 ---
 ## Do
 A. The world of the story, before any still
 1. Read once for the story, once with a pencil. Table of things and clothes by scene, with kind and state: breakdown.
-2. Research real things; one sentence on what each place does to its people; plan from above: production-design.
+2. Research real things (past: period-type, period-colour); one sentence on what each place does to its people; plan from above: production-design.
 3. People: clothes, then hair and face, all of them in one row: costume, hair-makeup.
 4. What is read or handled close: props-and-papers, first of all things. Then wear: ageing. Then hold the whole against the scenes: flow.
 5. Give the artist words, references, states and the plan. Compare the list again when the storyboard is final.
@@ -20,8 +20,8 @@ B. Titles, logo, poster, cover
 7. Take the finished story in once; write what remains the next day.
 8. Many thumbnails by hand, wide and deep: ideas. Then the card of the thing: film-titles, logo, poster, manga-cover.
 9. Three roughs in black, grey and white, each another idea. Eye path: layout. The owner or critic chooses here.
-10. Typeface with the real words: type-choice; drawn letters: lettering; Hindi, Bengali: indian-scripts.
-11. Colour: colour. If it will be printed, ask the printer now, not at the end: print.
+10. Typeface with the real words: type-choice; drawn letters: lettering; Hindi, Bengali: indian-scripts; Japanese: japanese-type.
+11. Colour: colour. If it will be printed, ask the printer now, not at the end: print; the file: print-file.
 12. Picture made for the chosen empty space, then finish.
 13. Test: smallest size, grey, brightest frame, beside others: type-readability, tells.
 14. Versions: wide, upright, square, one colour, dark ground.

@@ -6,7 +6,7 @@ steps: script, make
 when: You lay out a song or cue in sections and phrases, or a song has no shape.
 gist: Pick the form by what the story needs: a tale takes equal verses, a wish takes a bridge and a return, a claim takes a chorus.
 words: song form, verse, chorus, prechorus, bridge, refrain, AABA, strophic, sections, bars, phrase, rhythm, tempo, half time, groove, intro, outro
-see: music/song-writing, music/harmony, music/song-production, music/openings
+see: music/melody, music/tala, music/song-writing, music/harmony, music/song-production, music/openings
 ---
 ## Decide
 ### The form
@@ -18,7 +18,8 @@ see: music/song-writing, music/harmony, music/song-production, music/openings
 - **Refrain** is a line inside the verse. **Chorus** is its own section with the same words, fuller playing, second voices, higher tune.
 - **Prechorus**: gains energy and ends open. Leave it out when verse and chorus differ enough.
 - **Bridge**: once, late, away from home, in place of a verse.
-- **Intro** is made from the song's own material. The end closes by repeating, thinning, or a new last thought.
+- **Climb**: a prechorus of one line only. **Postchorus**: a short hook after the chorus, often with hardly any words.
+- **Intro** is made from the song's own material. The end closes by repeating, thinning, a late rise, or by finishing at last a section that stayed open before.
 ### The phrase
 - Four bars, one line of words, one breath: the usual size. A section is 8 to 24 bars.
 - Four shapes: same and varied (a a'); two alike and an answer (a a b, the blues); **statement, repeat, departure, close**: the third part breaks into shorter bits, chords move faster, then it lands. The last is the safest plan for a tune that goes somewhere.
@@ -26,8 +27,16 @@ see: music/song-writing, music/harmony, music/song-production, music/openings
 - Snare or clap on 2 and 4 is the part that must hold; the bass drum may move, except on one.
 - Early notes, half a beat before their place, make the voice sound like speech. All words on the beat sound like a children's rhyme.
 - Same tempo, snare at half speed: wide, worn, or afraid. At double speed: driven. This changes a section without changing the BPM.
-- 3+3+2 is the pull under very much dance music; every beat equal is the club.
-- Three to a bar: snare on 3 or none.
+- Make a stiff line talk: halve its first note, so all that follows comes early.
+
+| Pattern | Bass drum | Snare |
+|---|---|---|
+| rock, pop | 1, 3 | 2, 4 |
+| club | every beat | 2, 4 |
+| half time | 1 | 3 |
+| double time | twice as many | every off-beat |
+| dembow | every beat | last two hits of 3+3+2 |
+| waltz | 1 | 3, or none |
 ## Do
 1. One sentence: what does the listener know at the end of each section that he did not before?
 2. Table: section, bars, words, shape of phrase, what marks its start (fill, higher voice, new part, a hole).
@@ -48,6 +57,6 @@ Reel, 38 s, 96 BPM, 15 bars of 4. Two bars: a pressure cooker as the beat. Verse
 - Can you name two marks at each border?
 - Does the sum of the bars give the ordered seconds?
 ## Sources
-- [Open Music Theory v2](https://viva.pressbooks.pub/openmusictheory/) (chapters read): Rhythm and meter, Drumbeats, Melody and phrasing, Introduction to form, AABA and strophic, Verse-chorus. CC BY-SA 4.0.
+- [Open Music Theory v2](https://viva.pressbooks.pub/openmusictheory/) (chapters read): Rhythm and meter, Drumbeats, Melody and phrasing, Introduction to form, AABA and strophic, Verse-chorus. Drum table simplified. CC BY-SA 4.0.
 - [Writing the Popular Song, Wickes, 1916](https://archive.org/details/writingpopularso00wick): V, verse short and chorus longer.
 - "Good for" in the first table, and two marks at each border, are [ours].

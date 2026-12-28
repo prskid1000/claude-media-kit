@@ -6,7 +6,7 @@ steps: edit, sound
 when: Music feels too large or small for the picture, or you decide what it should hit.
 gist: Near and inside asks for small music, wide and outside allows large; hit few events, and leave the blow itself to the effect.
 words: big music, epic, too large, small, orchestration, hit point, sync, mickey mousing, accent, beat, downbeat, action scene, close-up
-see: music/orchestration, music/under-dialogue, music/cue-in-and-out, reels/pace-and-cuts
+see: music/scene-recipes, music/orchestration, music/under-dialogue, music/cue-in-and-out, reels/pace-and-cuts
 ---
 ## Why
 McMahon's general rule from film practice: more distance from the person bears more music; a close hand or an inside scene with talk needs less. Loud music on a close shot is pulled down by the mixer anyway.

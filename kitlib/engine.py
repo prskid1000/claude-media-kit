@@ -2,13 +2,16 @@
 Usage: python -X utf8 engine.py start | stop | status | free | nodes <word> | node <Class> | run <graph.json> [--out <folder>]
 In code: from engine import run; r = run(graph, out="folder/name", tag="image.make", size="1024x1024")
 Graph = ComfyUI API format {id: {class_type, inputs}}. Local files: use put(path) for the name a Load node wants.
-Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU busy."""
-import contextlib, hashlib, json, os, shutil, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, uuid
+Files: writes .state/jobs.jsonl, made.jsonl (sums of what the kit made), engine.pid, preview.jpg and .json (the picture as it forms, for the page); the results go to the caller's folder.
+Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU busy.
+Sections: L25-56 door · L57-160 server · L161-424 run · L425-441 record · L442-493 command line"""
+import base64, contextlib, hashlib, json, os, re, shutil, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, uuid, zlib
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
-BASE = KIT.parent / ".comfyui"
+BASE = Path(os.environ.get("MEDIA_COMFY", KIT.parent / ".comfyui"))
 STATE = KIT / ".state"
+LINE = s if os.environ.get("MEDIA_COMFY") and not os.environ.get("MEDIA_PORT") and (s := BASE.parent / ".claude" / ".state").is_dir() else STATE   # a working copy of the kit stands in the same line for the graphics card
 OFF = STATE / "engine.off"   # stopped by hand: serve.py leaves it off until the next session or job
 PORT = int(os.environ.get("MEDIA_PORT", 8199))
 URL = f"http://127.0.0.1:{PORT}"
@@ -19,6 +22,7 @@ FLAGS = ["--listen", "127.0.0.1", "--port", str(PORT), "--disable-auto-launch", 
 _INFO = {}   # node class -> its description
 
 
+# ---- door: calls and errors
 class EngineError(Exception):
     pass
 
@@ -50,6 +54,7 @@ def explain(text):
     return "\n".join(out[:10])
 
 
+# ---- server: start, stop, free
 def up():
     try:
         call("/system_stats", timeout=3)
@@ -153,6 +158,7 @@ def free():
     call("/free", {"unload_models": True, "free_memory": True})
 
 
+# ---- run: one GPU job at a time
 def ahead(line, name):
     """Is someone alive waiting longer than this ticket? Stale tickets go."""
     found = False
@@ -170,11 +176,11 @@ def gpu(wait=0):
     """One GPU job at a time over all processes. The lock goes when its owner dies."""
     import msvcrt
     STATE.mkdir(parents=True, exist_ok=True)
-    h = open(STATE / "gpu.lock", "a+")
+    h = open(LINE / "gpu.lock", "a+")
     t = time.time()
-    line = STATE / "gpu-line"   # first come, first served: each waiting process keeps its ticket fresh, a dead one's goes stale
+    line = LINE / "gpu-line"   # first come, first served: each waiting process keeps its ticket fresh, a dead one's goes stale
     line.mkdir(exist_ok=True)
-    mine = line / f"{time.time_ns()}-{os.getpid()}"
+    mine = line / f"{'0-' if os.environ.get('MEDIA_JOB') else ''}{time.time_ns()}-{os.getpid()}"   # a production's job from the queue goes before a test or a loose command; between two of them one of the others gets its turn
     while True:
         try:
             mine.touch()
@@ -190,12 +196,22 @@ def gpu(wait=0):
                 h.close()
                 raise Busy("another job is using the GPU") from None
             time.sleep(1)
+    who = LINE / "gpu-holder.json"
     try:
+        with contextlib.suppress(OSError):   # so that render.py stop ends only the drawing of its own job
+            who.write_text(json.dumps({"pid": os.getpid(), "job": os.environ.get("MEDIA_JOB", "")}), "utf-8")
         yield
     finally:
+        with contextlib.suppress(OSError):
+            who.unlink(missing_ok=True)
         h.seek(0)
         msvcrt.locking(h.fileno(), msvcrt.LK_UNLCK, 1)
         h.close()
+
+
+def cancel(pid):
+    """End this one drawing, running or waiting. Never /interrupt: that stops whatever runs, also somebody else's take."""
+    call(f"/api/jobs/{pid}/cancel", {})
 
 
 def put(path):
@@ -228,6 +244,50 @@ class Watch(threading.Thread):
                 self.peak = max(self.peak, int(s.stdout.split()[0]))
 
 
+class Look(threading.Thread):
+    """The picture as it forms: ComfyUI's own rough previews over its websocket, the newest in .state/preview.jpg, its step in preview.json.
+    Only for the H3 models: ComfyUI has colour factors for their latents (latent_formats.MiniMaxH3Video); it shows a clip's first frame.
+    Only looks on: whatever goes wrong in here ends the look, never the job."""
+    def __init__(self, cid, tag, size):
+        super().__init__(daemon=True)
+        self.about, self.end, self.s, self.b = {"tag": tag, "size": size, "pid": os.getpid()}, threading.Event(), None, b""
+        with contextlib.suppress(Exception):
+            s = socket.create_connection(("127.0.0.1", PORT), timeout=1)
+            s.sendall(f"GET /ws?clientId={cid} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
+            while b"\r\n\r\n" not in self.b and len(self.b) < 9999 and (x := s.recv(4096)):
+                self.b += x
+            head, _, self.b = self.b.partition(b"\r\n\r\n")
+            self.s = s if b" 101 " in head.split(b"\r\n")[0] else s.close()
+
+    def read(self, n):
+        while len(self.b) < n:
+            if self.end.is_set():
+                raise EOFError
+            with contextlib.suppress(TimeoutError):
+                x = self.s.recv(1 << 16)
+                if not x:
+                    raise EOFError
+                self.b += x
+        x, self.b = self.b[:n], self.b[n:]
+        return x
+
+    def run(self):
+        with contextlib.suppress(Exception), self.s:
+            step = [0, 0]
+            while True:
+                a, n = self.read(2)
+                x = self.read(int.from_bytes(self.read(2 if n == 126 else 8)) if n > 125 else n)
+                if a == 0x81 and (m := json.loads(x)).get("type") == "progress":
+                    step = [m["data"]["value"], m["data"]["max"]]
+                elif a == 0x82 and x[:4] == b"\0\0\0\1" and x[8:10] == b"\xff\xd8":   # a preview, and it is a JPEG
+                    with contextlib.suppress(OSError):   # the page reads it this moment: the next step comes
+                        for name, b in (("preview.jpg", x[8:]), ("preview.json", json.dumps({**self.about, "step": step[0], "of": step[1], "at": time.time(), "sum": zlib.crc32(x[8:])}).encode())):
+                            (STATE / f"{name}.part").write_bytes(b)
+                            os.replace(STATE / f"{name}.part", STATE / name)
+                elif a == 0x88:
+                    return
+
+
 def fill(graph):
     """Give every node the defaults a person would get in the ComfyUI page: many plugins fail without their optional settings."""
     for n in graph.values():
@@ -256,6 +316,30 @@ def fill(graph):
 WAIT = 0   # seconds to wait for a busy GPU when the caller names none
 
 
+def ours_in(graph):
+    """Nodes of our own plugins (comfy_nodes, names begin with Kit): tested and copied into ComfyUI when a job first needs them. Called with the GPU lock held, so no job of ours is cut."""
+    kinds = {n["class_type"] for n in graph.values() if n["class_type"].startswith("Kit")}
+    if not kinds:
+        return
+    sys.path.insert(0, str(KIT / "setup"))
+    import plugin   # late: setup needs the engine
+    names = plugin.need(kinds)
+    if lost := kinds - {c for n in names for c in plugin.card(n)["nodes"]}:
+        raise EngineError(f"no plugin of ours has {', '.join(sorted(lost))}: setup/plugin.py list")
+    if not up():
+        return
+    pid = STATE / "engine.pid"
+    fresh = pid.exists() and pid.stat().st_mtime > max((plugin.place(n) / plugin.MARK).stat().st_mtime for n in names)
+    if fresh and all(call("/object_info/" + c).get(c) for c in kinds):
+        return
+    q = call("/queue")
+    if q["queue_running"] or q["queue_pending"]:
+        raise EngineError("ComfyUI must start again to know our plugin, but its page is working on something: try again when that has ended")
+    if not stop(False):
+        raise EngineError("ComfyUI must start again to know our plugin, but the kit did not start this one: close it, then try again")
+    _INFO.clear()
+
+
 def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **facts):
     """Run a graph. out = target path without suffix (files copied there as out.ext, out-2.ext, a drawing saved as kit/w as out-guide.ext) or None (left in ComfyUI's output).
     final: the file (or list of files) the caller makes from the result; the log names it too, so a verdict on it finds this job.
@@ -266,8 +350,14 @@ def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **f
     import learn
     late = learn.slow(tag, size)
     with gpu(wait or WAIT):
+        try:
+            ours_in(graph)
+        except EngineError:
+            raise
+        except Exception as e:   # setup's Problem, a damaged manifest
+            raise EngineError(f"our own plugin: {e}") from None
         start(180, False, 15)   # short: this job holds the graphics card, and setup's own test waits for that
-        w = Watch()
+        w, cid, look = Watch(), uuid.uuid4().hex, None
         w.start()
         t = time.time()
         try:
@@ -275,7 +365,13 @@ def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **f
             for n in graph.values():   # a name of its own each run: an unchanged part is not made again, and its old file, long moved away, would be named
                 if isinstance(n["inputs"].get("filename_prefix"), str):
                     n["inputs"]["filename_prefix"] += "_" + uuid.uuid4().hex[:8]
-            pid = call("/prompt", {"prompt": graph, "client_id": uuid.uuid4().hex})["prompt_id"]
+            if os.environ.get("MEDIA_LOOK") != "0" and any(re.search(r"_h3_|fasth3", str(n["inputs"].get("unet_name"))) for n in graph.values()):
+                look = Look(cid, tag, size)
+                look = look if look.s else None
+                look and look.start()
+            pid = call("/prompt", {"prompt": graph, "client_id": cid, **({"extra_data": {"preview_method": "latent2rgb"}} if look else {})})["prompt_id"]
+            with contextlib.suppress(OSError):
+                (LINE / "gpu-holder.json").write_text(json.dumps({"pid": os.getpid(), "job": os.environ.get("MEDIA_JOB", ""), "prompt": pid}), "utf-8")
             while True:
                 h = call(f"/history/{pid}").get(pid)
                 if h:
@@ -285,17 +381,18 @@ def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **f
                     mail.event(f"{tag} {size} runs {(time.time() - t) / 60:.0f} min, nine of ten needed {late / 1.8 / 60:.0f}: another program on the graphics card, or a hang")
                     late = None
                 if time.time() - t > limit:
-                    call("/interrupt", {})
+                    cancel(pid)
                     raise EngineError(f"stopped after {limit} s")
                 time.sleep(0.5)
         except BaseException as e:
             if isinstance(e, (KeyboardInterrupt, OSError)):
-                with contextlib.suppress(Exception):
-                    call("/interrupt", {})
+                with contextlib.suppress(Exception):   # no pid yet: nothing was handed over
+                    cancel(pid)
             record(tag, size, time.time() - t, w.peak, False, error=str(e)[:300], **facts)
             raise
         finally:
             w.end.set()
+            look and look.end.set()
     sec = round(time.time() - t, 1)
     st = h.get("status") or {}
     if st.get("status_str") != "success":
@@ -325,6 +422,7 @@ def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **f
     return {"job": job, "files": files, "texts": texts, "seconds": sec, "peak_mb": w.peak}
 
 
+# ---- record: time, memory, sealed files
 def record(tag, size, sec, peak, ok, **more):
     """One line per job: what later estimates and lessons are learned from."""
     STATE.mkdir(parents=True, exist_ok=True)
@@ -341,6 +439,7 @@ def seal(job, files):
         h.write(json.dumps({"job": job, "sha": [hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in files if Path(f).is_file()]}) + "\n")
 
 
+# ---- command line: verbs
 def main(a):
     if not a or a[0] not in ("start", "stop", "status", "free", "nodes", "node", "run"):
         print(__doc__)

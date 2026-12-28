@@ -1,0 +1,130 @@
+# Works the crew studied, December 2026
+What each role read and what it is good for: `<role>/_sources.md`. This is the plain list, role | title | link.
+
+- editor | The Editor's Guide to DaVinci Resolve 20 (Blackmagic) | https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Editors-Guide.pdf
+- editor | The Colorist Guide to DaVinci Resolve 20 (Blackmagic) | https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Colorist-Guide.pdf
+- editor | Pearlman, Shirley Clarke (OAPEN): NOT downloaded, the site refused (403) | https://library.oapen.org/handle/20.500.12657/100355
+- editor | Video Production Basics DIY Guide (Univ. of Saskatchewan, on Indiana Pressbooks, CC BY-NC-SA) | https://iu.pressbooks.pub/videoproduction/
+- effects | The Visual Effects Guide to DaVinci Resolve 20 (Blackmagic) | https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Fusion-Visual-Effects.pdf
+- effects | Advanced Visual Effects in DaVinci Resolve 20 (Blackmagic) | https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Advanced-Visual-Effects.pdf
+- effects | Natron user guide (CC BY-SA 4.0) | https://natron.readthedocs.io/
+- effects | Blender Manual, HTML pages: tracking, fluid, keying, compositing (CC BY-SA 4.0) | https://docs.blender.org/manual/en/latest/
+- rights | WIPO Rights, Camera, Action! 2nd ed. (CC BY 4.0) | https://www.wipo.int/edocs/pubdocs/en/wipo-pub-869-22-en-rights-camera-action-intellectual-property-rights-and-the-filmmaking-process.pdf
+- rights | Copyright Office India, A Hand Book of Copyright Law | https://copyright.gov.in/Documents/handbook.html
+- rights | Indian Copyright Act 1957 and consolidated IT Rules 2021 (law texts) | https://indiacode.gov.in , https://www.meity.gov.in
+- rights | US Copyright Office, Copyright and AI, Part 1 and Part 2 (public domain) | https://www.copyright.gov/ai/
+- rights | Bunka-cho, Chosakuken Text Reiwa 8 (Japanese) | https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf
+- rights | Boyle/Jenkins, Intellectual Property: Law & the Information Society + 2026 supplement (CC BY-NC-SA) | https://web.law.duke.edu/cspd/casebook/
+- researcher | Hunter, Story-Based Inquiry (UNESCO, CC BY-SA 3.0 IGO) | https://unesdoc.unesco.org/ark:/48223/pf0000396955
+- researcher | Verification Handbook (EJC, CC BY-NC-ND) | https://verificationhandbook.com/
+- researcher | Ethnography Made Easy (CUNY, CC BY-NC-SA) | https://academicworks.cuny.edu/nc_oers/37/
+- researcher | Roncaglia, Feeding the City (Open Book, CC BY-ND) | https://archive.org/details/Feeding_the_City
+- researcher | Lamb, Being Single in India (Luminos; licence to check first) | https://luminosoa.org/books/m/10.1525/luminos.137
+- researcher | Reid and Sanders, Documentary Making for Digital Humanists (Open Book, CC BY-NC) | https://zenodo.org/records/19849081
+- continuity | Feuillette, Le métier de scripte (Les Scriptes Associés) | https://www.lesscriptesassocies.org/IMG/pdf/me_moire_le_me_tier_de_scripte.pdf
+- continuity | Smith, An Attentional Theory of Continuity Editing (Edinburgh PhD) | https://era.ed.ac.uk/handle/1842/1076
+- continuity | Reich, Exploring Movie Construction and Production (CC BY-NC-SA 4.0) | https://milnepublishing.geneseo.edu/exploring-movie-construction-and-production/
+- reader | Google Engineering Practices: code review guide (CC BY 3.0) | https://github.com/google/eng-practices
+- reader | Software Engineering at Google, ch. 8-14 (CC BY-NC-ND 4.0) | https://abseil.io/resources/swe-book
+- reader | The Debugging Book, notebooks (CC BY-NC-SA 4.0) | https://github.com/uds-se/debuggingbook
+- reader | The Fuzzing Book: mutation analysis, coverage (CC BY-NC-SA 4.0) | https://github.com/uds-se/fuzzingbook
+- reader | OpenSSF Secure Coding Guide for Python (CC BY 4.0) | https://github.com/ossf/wg-best-practices-os-developers
+- reader | Federal Plain Language Guidelines (public domain) | https://github.com/GSA/plainlanguage.gov
+- reader | OWASP Code Review Guide 2.0 (CC BY-SA) | https://owasp.org/www-project-code-review-guide/
+- artist | Lighting for Digital Film (Smith, SUNY, CC BY) | https://milneopentextbooks.org/lighting-for-digital-film/
+- artist | Poore, Pictorial Composition (public domain) | https://www.gutenberg.org/ebooks/26638
+- artist | Speed, Practice and Science of Drawing (public domain) | https://www.gutenberg.org/ebooks/14264
+- artist | Vanderpoel, The Human Figure (public domain) | https://archive.org/details/the-human-figure-by-john-h.-vanderpoel-1911-edition
+- artist | Basics of Saree Draping, participant handbook (BWSSC, CC BY-SA) | https://www.bwssc.in/
+- artist | Tagore, Some Notes on Indian Artistic Anatomy (public domain) | https://archive.org/details/cu31924020549725
+- artist | Learning Digital Photography (CC BY-NC-SA) | https://open.umn.edu/opentextbooks/textbooks/1809
+- artist | Drawing Perspectives 2, Art-005B (Lemoore College) | https://lemoorecollege.edu/oer/documents/2024-drawing-perspectives-art-005b-oer-textbook.pdf
+- producer | TVアニメシリーズ制作における制作進行のマニュアル / A Manual for TV Anime Series Production Assistants (AJA) | https://aja.gr.jp/download/tv-anime_seisakushinko_manual
+- producer | The Business of Film (Open University, OpenLearn) | https://www.open.edu/openlearn/mod/oucontent/view.php?id=101323
+- producer | Short Film Screenwriting and Pre-Production Planning (Dermer, Fitchburg State) | https://openbooks.fitchburgstate.edu/preproduction/
+- producer | NZFC Short Film Festival and Marketing Guide 2025 + Know How page | https://www.nzfilm.co.nz/assets/resources/NZFC-SHORT-FILM-FESTIVAL-MARKETING-GUIDE-2025.pdf
+- producer | UGA MFA Film production handbook v10 | https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf
+- producer | No-Nonsense Filmmaking (Livingstone, LMU Pressbooks) | https://lmu.pressbooks.pub/filmmaking/
+- designer | Crafting Theatrical Magic, B. Stanton (CC BY-NC-SA 4.0) | https://pressbooks.cuny.edu/craftingtheatricalmagic/
+- designer | Theatrical Worlds, C. Mitchell ed. (CC BY-NC-ND) | https://open.umn.edu/opentextbooks/textbooks/242
+- designer | Graphic Design and Print Production Fundamentals (CC BY 4.0) | https://ecampusontario.pressbooks.pub/graphicdesign/
+- designer | Colour Theory: Understanding and Working with Colour, RMIT (CC BY-NC 4.0) | https://rmit.pressbooks.pub/colourtheory1/
+- designer | Google Fonts Knowledge: introducing, choosing, using type, readability (CC BY-SA) | https://github.com/google/fonts/tree/main/cc-by-sa/knowledge
+- designer | Letters and Lettering, F. C. Brown, 1921 (public domain) | https://www.gutenberg.org/ebooks/20590
+- designer | W3C/r12a Devanagari and Bengali layout and orthography notes | https://www.w3.org/International/ilreq/devanagari/ , https://r12a.github.io/scripts/
+- writer | Rose, FADE IN: A Guide to Screenwriting Basics (CC BY-NC-SA 4.0) | https://una.pressbooks.pub/fade-in/
+- writer | Jenkins, From Idea to Screen (CC BY-NC-ND 4.0) | https://ncstate.pressbooks.pub/screenwriting/
+- writer | IGNOU BHDS-185 Television Lekhan, Hindi, blocks 1-4 (official free download, all rights reserved) | https://egyankosh.ac.in/handle/123456789/107961 (also 107962, 107966, 107967)
+- writer | Baker, Dramatic Technique, 1919 (public domain) | https://www.gutenberg.org/ebooks/36580
+- writer | MIT OCW 21M.604 Playwriting I (CC BY-NC-SA) | https://ocw.mit.edu/courses/21m-604-playwriting-i-spring-2005/
+- writer | Garcia, Playwriting (LibreTexts; licence checked on its page) | https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Playwriting_(Garcia)
+- writer | Kishida Kunio, essays on writing drama and spoken words, Japanese (public domain in Japan, Aozora) | https://www.aozora.gr.jp/index_pages/person1154.html
+- sound | Fairlight Audio Post guide, DaVinci Resolve 20 (Blackmagic) | https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Fairlight-Audio-Post.pdf
+- sound | Flückiger, Sound Design: Die virtuelle Klangwelt des Films (OAPEN, CC BY-NC-ND) | https://library.oapen.org/handle/20.500.12657/76523
+- sound | MIT 21M.380 Recording Techniques and Audio Production, Fall 2016 (CC BY-NC-SA) | https://ocw.mit.edu/courses/21m-380-music-and-technology-recording-techniques-and-audio-production-fall-2016/
+- sound | MIT 21M.380 Sound Design, Spring 2016 (CC BY-NC-SA) | https://ocw.mit.edu/courses/21m-380-music-and-technology-sound-design-spring-2016/
+- sound | EBU Tech 3343 Guidelines for production to R 128 | https://tech.ebu.ch/docs/tech/tech3343.pdf
+- sound | Esenwein & Carnegie, The Art of Public Speaking (public domain, Gutenberg 16317) | https://www.gutenberg.org/ebooks/16317
+- effects | Cinematic Color, VES white paper (Selan) | https://cinematiccolor.org/
+- effects | Fluid Simulation, SIGGRAPH 2007 course notes (Bridson, Mueller-Fischer) | https://www.cs.ubc.ca/~rbridson/fluidsimulation/fluids_notes.pdf
+- keeper | Digital Preservation Handbook, 2nd ed. (DPC, OGL v3.0) | https://www.dpconline.org/handbook
+- keeper | Creating and Archiving Born Digital Video I-IV (FADGI, US government) | https://www.digitizationguidelines.gov/guidelines/video_bornDigital.html
+- keeper | Blender Studio pipeline documentation (CC BY 4.0) | https://studio.blender.org/tools/
+- keeper | ComfyUI official documentation (GPL-3.0) | https://github.com/Comfy-Org/docs
+- keeper | Pro Git, 2nd ed. (CC BY-NC-SA 3.0) | https://git-scm.com/book/en/v2
+- keeper | Site Reliability Engineering (Google/O'Reilly, CC BY-NC-ND 4.0) | https://sre.google/sre-book/table-of-contents/
+- critic | Sharman, Moving Pictures (CC BY-NC-SA 4.0) | https://uark.pressbooks.pub/movingpictures/
+- critic | Uhlin, Introduction to Film & TV (CC BY 4.0) | https://open.library.okstate.edu/introfilmtv/
+- critic | MIT OCW 21L.011 The Film Experience, notes, outlines, transcripts (CC BY-NC-SA 4.0) | https://ocw.mit.edu/courses/21l-011-the-film-experience-fall-2013/
+- critic | How to Study Comics & Graphic Novels (CC BY / BY-NC-ND) | https://zenodo.org/records/10594664
+- critic | Mikulic, A History of Hollywood Test Screenings (CC BY 4.0) | https://scholarship.claremont.edu/cgu_etd/1115/
+- critic | Kamali et al., How to Distinguish AI-Generated Images (arXiv) + studies on how people spot AI video and voice | https://arxiv.org/abs/2406.08651
+- editor | Introduction to Film (Ohio State Pressbooks, CC BY-NC) | https://ohiostate.pressbooks.pub/introfilm/
+- editor | Film Appreciation, ch. 5 Editing (CUNY copy, CC BY): NOT downloaded, captcha | https://mcf4000oer2023.commons.gc.cuny.edu/editing/
+- editor | Reich, Exploring Movie Construction and Production (Open SUNY, CC BY-NC-SA) | https://milnepublishing.geneseo.edu/exploring-movie-construction-and-production/
+- reels | Al Jazeera Media Institute, Mobile Journalism 2.0 (official free guide, all rights reserved) | https://institute.aljazeera.net/en/publications
+- reels | Launch! Advertising and Promotion in Real Time (CC BY-NC-SA) | https://saylordotorg.github.io/text_launch-advertising-and-promotion-in-real-time/
+- reels | Google/YouTube: ABCD playbook, Shorts ABCDs, Playbook for Creative Advertising (official free) | https://www.thinkwithgoogle.com/
+- reels | Trailer research: de Jonge thesis (Tilburg), Wichert 2025 (CC BY) | http://arno.uvt.nl/show.cgi?fid=148018
+- mangaka | まんが家養成講座 (Shogakukan, 16 lessons) | https://shincomi.shogakukan.co.jp/training/
+- mangaka | Webマンガ講座 (Manzemi) | https://manzemi.net/lesson
+- mangaka | ジャンプの漫画学校 lecture notes 1-8 (Shueisha) | https://jump-manga-school.hatenablog.com/
+- animator | Animated Cartoons (E. G. Lutz, 1920) | https://www.gutenberg.org/ebooks/73455
+- animator | アニメーターの課題集 (AJA, 2021) | https://aja.gr.jp/jigyou/ikusei/workbook
+- animator | 制作進行のマニュアル (AJA, 2020; anime production manual) | https://aja.gr.jp/jigyou/ikusei
+- animator | JAniCA perspective and layout course handouts | https://www.janica.jp/course/perspective/
+- director | Bordwell, On the History of Film Style, 2nd ed. (free PDF on the author's site) | https://www.davidbordwell.net/books/onthehistory.php
+- director | Bordwell, Planet Hong Kong, 2nd ed. (free PDF on the author's site) | https://www.davidbordwell.net/books/planethongkong.php
+- director | Bordwell, Poetics of Cinema: free chapters CinemaScope, Who Blinked First | https://www.davidbordwell.net/books/poetics.php
+- director | Milne, Motion Picture Directing, 1922 (public domain) | https://archive.org/details/motionpicturedir00miln
+- director | US Army SS0550 Filming Controlled Action (public domain) | https://archive.org/details/ss-0550-filming-controlled-action-edition-8
+- director | US Army SS0547 Field Television Production (public domain) | https://archive.org/details/ss-0547-field-television-production-edition-6
+- inker | Harper, A Practical Hand-book of Drawing for Modern Methods of Reproduction, 1894 (public domain) | https://www.gutenberg.org/ebooks/60972
+- inker | Maginnis, Pen Drawing: An Illustrated Treatise, 1903 (public domain) | https://www.gutenberg.org/ebooks/17502
+- inker | Dow, Composition (line, notan, colour), 1913 (public domain) | https://www.gutenberg.org/ebooks/45410
+- inker | Krita Manual, pages on colour, comics, inking, tone (GFDL 1.3+) | https://docs.krita.org/en/
+- inker | Crane, Line and Form, 1900 (public domain) | https://www.gutenberg.org/ebooks/25290
+- music | Open Music Theory v2 (CC BY-SA 4.0) | https://viva.pressbooks.pub/openmusictheory/
+- music | Lang & West, Musical Accompaniment of Moving Pictures, 1920 (PD) | https://archive.org/details/musicalaccompani00lang
+- music | Rimsky-Korsakov, Principles of Orchestration (PD, Gutenberg 33900) | https://www.gutenberg.org/ebooks/33900
+- music | Popley, The Music of India, 1921 (PD) | https://archive.org/details/musicofindia00popl_0
+- music | Tait, The Home Music Studio (CC BY-NC) | https://www.pedalpointsound.com/home-music-studio-ebook.html
+- music | NIOS Hindustani Music 242, theory book (official free) | https://nios.ac.in/online-course-material/secondary-courses/hindustani-music.aspx
+- music | Wickes, Writing the Popular Song, 1916 (PD) | https://archive.org/details/writingpopularso00wick
+- director | Garcia, Directing (LibreTexts, CC BY 4.0) | https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Directing_(Garcia)
+- reels | Dermer ch. 1, 3-5 and appendix A, B (only the pages the producer did not take) | https://openbooks.fitchburgstate.edu/preproduction/
+- animator | Darwin, The Expression of the Emotions in Man and Animals (1872, public domain) | https://www.gutenberg.org/ebooks/1227
+- animator | Delaumosne and others, Delsarte System of Oratory (public domain) | https://www.gutenberg.org/ebooks/12200
+- inker | Graphic Design and Print Production Fundamentals, whole PDF (CC BY 4.0; designer's web copy lacks chapters 4-6, the site refused) | https://archive.org/details/GraphicDesignAndPrintProductionFundamentals
+- mangaka | タテ読みの教科書 (Tatelab, SORAJIMA webtoon course) | https://tatelab.sorajima.jp/textbook
+- artist | Appreciation of Traditional Indian Costumes, SFDA1101 (Sathyabama Institute, course notes) | https://sist.sathyabama.ac.in/sist_coursematerial/uploads/SFDA1101.pdf
+- continuity | US Army SS0550 Filming Controlled Action: text only, director's folder was empty at 14:49; director can read it here | https://archive.org/details/ss-0550-filming-controlled-action-edition-8
+- editor | Bordwell and Thompson, Christopher Nolan: A Labyrinth of Linkages, 2nd ed. (free PDF on the author's site) | https://www.davidbordwell.net/books/nolan.php
+- editor | Movie Making Manual, editing pages (Wikibooks, CC BY-SA) | https://en.wikibooks.org/wiki/Movie_Making_Manual
+- editor | Frame.io Workflow Guide, editorial and colour pages (official free) | https://workflow.frame.io/guide
+- music | Chakravarty, The folk music of Bengal, Sangeet Natak Akademi bulletin 1954 (article, free on indianculture.gov.in) | https://archive.org/details/dli.ministry.13089
+- critic | UIL Young Filmmakers handbook 2026-27 with judging rubrics (official free) | https://www.uiltexas.org/film
+- critic | Research Methods Handbook, GO-GN (CC BY 4.0) | https://open.library.okstate.edu/gognresearchmethods/
+- critic | Alphaville 14 dossier on film festival juries (articles; licence to check) | https://www.alphavillejournal.com/Issue14/Dossier.pdf
+- mangaka | Storey, Theory and Practice of Perspective, 1910 (public domain) | https://www.gutenberg.org/ebooks/20165
+- director | No-Nonsense Filmmaking: chapters Cinematic Space, The Shot, The Edit, Light only (producer has the rest) | https://lmu.pressbooks.pub/filmmaking/

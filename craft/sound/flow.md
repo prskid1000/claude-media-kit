@@ -30,7 +30,8 @@ Two people, six shots. Rain bed 0 to 31 s. Shot 1 wide: his steps begin. Shot 2 
 - A recorded line sits in `sounds` with its own `"at"`, free of the clips. J-cut on a speaking face: the line stands in the take at `line.at`; to enter 0.4 s into the line set the clip's `from` to `line.at` + 0.4 and the sound's `at` to cut time - 0.4. Lips then still fit.
 - L-cut: let the clip end while the line runs; the next clip shows the listener with closed lips.
 - A take's own sound: `early` and `late` in the clip, if the take has spare time there.
-- Several cuts in one H3 take keep one sound space (research/film.md 3), when film.py allows it again.
+- Several cuts in one take (`cuts` in the shot, one scene of 4 to 14 s) keep one sound space by themselves: the first choice for talk. Joins are then needed only between takes.
+- `look.py seams F`: half a second on both sides of every cut, with the level there. A jump of more than 3 dB, or silence on one side, inside a scene [ours]: mend.
 - MISSING: a check that lists, for each cut, which sounds run across it, and refuses a scene where most cuts have none.
 ## Checks
 - At each cut inside a scene, does at least one sound besides the bed run across, or is there a reason?

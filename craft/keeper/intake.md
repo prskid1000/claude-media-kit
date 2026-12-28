@@ -18,6 +18,7 @@ see: keeper/naming, keeper/integrity, rights/clearance-file, rights/models, keep
 7. Private data inside the file (place, device, name)? Keep it in the original, strip it from the working file.
 8. Now name it, make the sum, `lib.py put`. Then the waiting folder may be cleared by the one who made it.
 9. Say no early. What has no use, no origin or no permission costs care for years.
+10. Many files: write a list (name, size, sum, from where) and keep it with them. It shows later what is missing.
 ## Decide
 | Case | Do |
 |---|---|

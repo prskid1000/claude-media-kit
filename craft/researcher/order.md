@@ -6,7 +6,7 @@ steps: story, script, design, storyboard
 when: A question must be answered before a decision, or a script needs its world checked
 gist: Start before the script, answer the question behind the question, and deliver things the crew can use, not a pile of links.
 words: order, steps, workflow, research, start, brief, how to research, desk, question, plan, sources, fact finding
-see: researcher/question, researcher/source-check, researcher/timeline, researcher/interview, researcher/observe, researcher/fact-sheet, researcher/pictures, researcher/india, researcher/tools
+see: researcher/world, researcher/question, researcher/source-check, researcher/timeline, researcher/interview, researcher/observe, researcher/fact-sheet, researcher/pictures, researcher/india, researcher/tools
 ---
 ## Do
 | Step | What | Done when | Card |
@@ -17,7 +17,7 @@ see: researcher/question, researcher/source-check, researcher/timeline, research
 | 4 | Table of dates, people and holes; save each page on the day | each line has a source | `researcher/timeline` |
 | 5 | Watch the work and the place, on film or in life | the chain of hands is written | `researcher/observe`, `researcher/flow`, `researcher/place` |
 | 6 | Someone who did it: questions for the owner to ask | three things no book had | `researcher/interview` |
-| 7 | Time, country, speech, pictures | district, year, class, season are fixed | `researcher/period`, `researcher/india`, `researcher/language`, `researcher/pictures` |
+| 7 | Time, country, speech, food, pictures: the world sheet | district, year, class, season are fixed | `researcher/world`, `researcher/period`, `researcher/india`, `researcher/language`, `researcher/pictures` |
 | 8 | Try to break what the plot leans on | two voices that did not copy, or marked LIKELY | `researcher/source-check` |
 | 9 | Deliver one page: known, likely, invented, never, three gifts | a second reader opened the sources | `researcher/fact-sheet` |
 | 10 | Red pencil on the script, two or three rounds; then design sheets, then the animatic | no open red mark | `researcher/faults` |

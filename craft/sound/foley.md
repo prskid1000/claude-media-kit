@@ -17,6 +17,7 @@ Foley comes in three groups: movement, footsteps, things touched (Swanscott). Wi
 - Fit the shoe and the floor to the picture.
 - Hit within the movement: contact frame, not start of the gesture. Ear and eye join within about 30 ms, less than one frame: place by decimals of a second, not by frames.
 - Make it a little larger than life. Alone it seems too big; under voice and music it sits right (Warner team).
+- Two partners sound in each step: leather *and* wood, bare foot *and* wet stone. Order both.
 ## Avoid
 - Steps under every walk at equal level. A ball of cloth noise. Hiss of cloth on top of words.
 - A library sound with its own echo in a dry room.

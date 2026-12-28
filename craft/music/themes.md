@@ -6,7 +6,7 @@ steps: script, sound
 when: The score needs a recognisable idea, or characters and places shall have their own music.
 gist: Few themes, short enough to be known after three or four notes, first incomplete, changed when the person changes, and missing when something is lost.
 words: theme, leitmotif, motif, melody, character music, main theme, variation, recurring tune, recognisable, identity
-see: music/harmony, music/orchestration, music/spotting, music/flow, music/anime-score, sound/effects-choice
+see: music/scene-recipes, music/harmony, music/orchestration, music/spotting, music/flow, music/anime-score, sound/effects-choice
 ---
 ## Why
 A theme stores memory: when it returns the viewer feels the earlier scene. It works only if it was planted, and if it does not come with every entrance of the person (Joseph).
@@ -18,6 +18,7 @@ A theme stores memory: when it returns the viewer feels the earlier scene. It wo
 - Take colour from the person's things. Shiina gave a childlike figure the recorder of school lessons and found a folk tune in the pattern of another's coat.
 - List the returns before making cues; no two alike. Vary one thing at a time: tempo, instrument, mode, register, or only its rhythm.
 - Let its absence speak after a betrayal.
+- Whole or broken at first? Lang and West play it whole at the first meeting; Joseph holds it back. Long film with a happy start: whole. Short film, or a question: broken.
 ## Avoid
 - A theme for each person. The lead has one; a second belongs only to somebody who moves the story. A ten-minute film: one [ours].
 - Whole theme in the first scene. Same recording each time.

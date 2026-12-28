@@ -2,7 +2,9 @@
 Usage: python -X utf8 beats.py find <music> [--bpm 92]                 tempo, beats and first beat of each bar -> <music>.beats.json. --bpm: the tempo of the score when it is known
        python -X utf8 beats.py snap <project> <name> [--most 0.35]     every hard cut of <name>.json moves to the nearest beat of its first sound with "beat": true, else its longest; the old file stays as <name>.before-beat.json
        python -X utf8 beats.py fit <music> --seconds N [--out F.flac]  that length exactly: whole bars are taken out or repeated where the music sounds alike, start and end stay
-Exit codes: 0 ok, 1 refused, 2 usage."""
+Files: reads music, <name>.json of a cut; writes <music>.beats.json, the changed cut (the old one stays as <name>.before-beat.json), music of a new length.
+Exit codes: 0 ok, 1 refused, 2 usage.
+Sections: L18-91 listen · L92-247 use · L248-278 command line"""
 import json, re, sys
 from pathlib import Path
 
@@ -13,6 +15,7 @@ from lib import No, PROJECTS, load, save   # noqa: E402
 SR, HOP = 22050, 256   # one step is 11.6 ms
 
 
+# ---- listen: tempo, beats, bars
 def wave(f, sr=SR, ch=1):
     import subprocess
     import numpy as np
@@ -38,8 +41,9 @@ def find(f, bpm=None):
     """{"tempo", "beats": [s], "bars": [s], "steady": 0 to 1}"""
     import numpy as np
     s = spectrum(wave(f))
-    rise = np.maximum(s[1:] - s[:-1], 0)
-    o = np.concatenate([[0], rise.mean(1)])
+    rise = np.maximum(s - np.concatenate([np.zeros_like(s[:1]), s[:-1]]), 0)   # from silence: a song that begins on its first beat has it at 0
+    rise[0] *= min(1.0, np.percentile(rise[1:].mean(1), 99) / max(rise[0].mean(), 1e-9))   # one cut out of the middle: no louder than other beats
+    o = rise.mean(1)
     o = np.maximum(o - np.convolve(o, np.ones(43) / 43, "same"), 0)   # what stands out from the half second around it
     if o.max() < 1e-4:
         raise No(f"{Path(f).name}: no beats in it")
@@ -78,13 +82,14 @@ def find(f, bpm=None):
         raise No(f"{Path(f).name}: no steady beat")
     t = b * HOP / SR
     gap = np.diff(t)
-    low = np.concatenate([[0], rise[:, :8].mean(1)])
+    low = rise[:, :8].mean(1)
     first = max(range(4), key=lambda k: np.mean([low[max(x - 2, 0):x + 3].max() for x in b[k::4]] or [0]))   # the bass and the drum fall on one: right for songs in four, a guess else
     r = {"tempo": round(60 / float(gap[np.abs(gap - np.median(gap)) < 0.08 * np.median(gap)].mean()), 1), "beats": [round(float(x), 3) for x in t], "bars": [round(float(x), 3) for x in t[first::4]], "steady": round(float(np.mean(np.abs(gap - np.median(gap)) < 0.08 * np.median(gap))), 2)}
     Path(f"{f}.beats.json").write_text(json.dumps(r), "utf-8")
     return r
 
 
+# ---- use: cuts on beats, music to length
 def beats_of(f):
     c = Path(f"{f}.beats.json")
     return load(c) if c.is_file() and c.stat().st_mtime >= Path(f).stat().st_mtime else find(f, score(f))
@@ -240,6 +245,7 @@ def fit(f, seconds, out=None):
     return out, note + [f"speed x{left:.3f}"]
 
 
+# ---- command line: verbs
 def main(a):
     val = lambda k: a[a.index(k) + 1] if k in a[:-1] else None
     r = [x for i, x in enumerate(a) if not x.startswith("--") and (not i or a[i - 1] not in ("--bpm", "--most", "--seconds", "--out"))]

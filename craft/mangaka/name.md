@@ -4,59 +4,51 @@ roles: mangaka, writer, critic
 formats: manga, webtoon
 steps: storyboard
 when: You write the first rough pages (name) from a script.
-gist: Write the name in three plain rows with real words in real bubbles; make it understood first, exciting second.
+gist: Speak the lines, set them down in plain rows with real bubbles, condense, and stage only what is already understood.
 words: name, storyboard, rough, thumbnail, draft, three rows, layout first, words, page plan, nemu
-see: mangaka/name-review, mangaka/panel-layout, mangaka/bubbles, mangaka/page-turn
+see: mangaka/name-review, mangaka/figures, mangaka/panel-layout, mangaka/bubbles, mangaka/page-turn
 ---
 ## Why
-The name is a working plan for editor and artist. Manzemi splits it like film work: first the scenes exist, then comes staging. Beginners do both at once, get stuck, and hide unclear scenes under wild layouts. Its author's verdict: plain panels beat showy ones.
+The name is a working plan for editor and artist. Manzemi splits it like film work: first the scenes exist, then comes staging. Beginners do both at once, get stuck, and hide unclear scenes under wild layouts.
 
 ## Do
-- Work on a spread, small, as the reader holds the book. Small paper also shows when text and panels are too fine.
-- First pass: three full-width rows per page, one clear beat per row. No tall panels, no leaning walls.
-- Only what a talk with the editor needs: borders, bubbles, final words, simple figures that show who stands where. Rough faces are enough, but give key faces their expression: Urasawa found names with empty circles took the life out of the work (only seen in a summary).
-- Say in one line what each panel is a picture OF. Saito: new artists draw panels about which the editor must ask what they show.
-- One panel or line does several jobs (Matsui: place, person and threat in one picture), so fewer panels are needed.
-- Cut words: Matsui counts about 50 bubbles in a weekly chapter and takes about 3 characters out of each.
-- Decide the big panel of the spread first, then fit the others around it. Drawing from the first panel on in order is one cause of flat layouts (Okazaki's notes).
-- Cut text to two thirds, at times to half: shorter words, nothing the reader knows (Manzemi). Say all lines aloud first.
-- Neighbouring panels differ in framing; four pages between two like pictures. Five to seven striking pictures in 30 pages are enough, the rest plain.
-- Write beside the panel what a sketch cannot show: who, which feeling, which prop.
-- Second pass: join two beats into one row, open one, delete one. Keep the first version.
+1. **Say it.** Speak every line aloud into a recorder, without pictures: a name made only of time. Dull or too long here means dull on paper. A 30-page story takes about 15 minutes to tell, an hour at most.
+2. **Trim words** to two thirds, at times half: shorter words, nothing known twice. Matsui, with about 50 bubbles a chapter, takes some 3 characters out of each.
+3. **Row sheets.** Three rows of equal height, full width, one beat a row, no tall or leaning panels. This is a name of the name: two such sheets, six rows, shrink into ONE finished page. Equal rows can be cut out and moved. Write on one side, number all, keep every version.
+4. **Condense.** Join two beats in a row, delete one, let one open. One panel does several jobs: place, person and threat in one picture (Matsui).
+5. **Stage by spread**, small, as the reader holds the book. Choose the big panel first and fit the others round it; a spread without one is not ready. One full figure a spread. Going panel by panel from the first is one cause of flat pages (Okazaki's notes).
+6. **Test pictures.** Say in one line what each panel is a picture OF (Saito). Neighbours differ in framing; four pages between two like pictures; five to seven striking ones in 30 pages, the rest plain.
+7. **Draw only what the talk with an editor needs:** borders, bubbles, final words, simple figures, who stands where; expression on key faces.
+8. **Write what a sketch cannot show** beside the panel: who, which act and feeling, state of props, sounds, light or dark side, why this size.
 
 ## Avoid
-- Starting a talk with the topic in panel 1 and the answer in panel 2 when both fit in one: wasted panel, slow start (Urasawa).
-- Everything large, bleeding and close: the sign of having no reason for size (Manzemi). A key scene may be small on purpose.
-- Planning the art and leaving words "for later": there will be no room.
+- Topic in panel 1 and answer in panel 2 when both fit in one: slow start (Urasawa).
+- Everything large, bleeding and close: no reason for size. A key scene may be small on purpose.
+- Leaving words "for later": there will be no room.
+- A plot that says "and then". Each step needs "because" or "but" [ours].
 
 ## Decide
-- 3 or 4 rows? Begin with 3; from 3 you can go to 4, back again the panels get squeezed (Manzemi).
-- Panels a page: published pages mostly 4 to 7, 5 most often; Shogakukan's course says at most 8, about 5 for a calm read; Jump counted about 6. Okazaki's notes give 3 to 5 for phone reading. The content decides.
-
-- The story will not end: draw the last scene first, then the road to it. At most three episodes in a short work.
-- Three rows here, four on the facing page: enough change for a spread.
+- 3 or 4 rows on the finished page? Begin with 3; from 3 you can go to 4, the way back squeezes. Three here, four on the facing page: enough change.
+- Cannot order it: movable notes over a numbered notebook; or one sheet with all pages as tiny boxes; or numbered text. Pick one.
+- It will not end: draw the last scene first, then the road to it. One to three episodes in a short work.
+- New to it: finish pieces of two, then four, then eight pages before 30.
+- Panels a page: `mangaka/figures`.
 
 ## Example
-Script: "She finds the shop empty." Row 1: door pushed open, bell swinging, her hand. Row 2: she from inside, small, shelves bare. Row 3: her eyes find one jar left on the counter. Second pass: row 2 grows to half the page, row 1 shrinks to a strip.
+"She finds the shop empty." Rows: hand on the door · bell swings · she from inside, small, shelves bare · her eyes · one jar left · her hand stops. Finished page: door and bell in one strip; the bare shop half the page; eyes and jar share the last row; the hand is cut.
 
 ## With our tools
-`manga.py plan <project> <page> steady-3`, words in, `page` without art. Change the layout only in the second pass. Copy the page file before (`pages/001.json` to a `pages-v1` folder).
+`manga.py plan <project> <page> steady-3`, words in, `page` without art. Row sheets may have their own project; the finished page gets its layout in step 5. Copy `pages/` before each big change.
 
 ## Checks
 - Is the subject of every panel sayable in one line?
 - Are the final words in the bubbles, and do they fit?
-- Would the page still be understood in three plain rows?
+- Would the page still be understood in plain rows?
 
 ## Sources
-- Manzemi lesson 3: name and panels (JA), https://manzemi.net/lesson/379: three-row method, small spread, staging later. read
-- Manzemi lesson 4: name basics (JA), https://manzemi.net/lesson/407: what a name must contain, copies kept. read
-- Manzemi lesson 5: panel counts (JA), https://manzemi.net/lesson/416: rows and panel counts. read
-- Jump manga school, lecture 6, mangaka Matsui Yusei (JA), https://jump-manga-school.hatenablog.com/entry/06: 50 bubbles, one panel with several jobs. read
-- Jump manga school, lecture 3, Saito Yu, deputy editor of Weekly Shonen Jump (JA), https://jump-manga-school.hatenablog.com/entry/03: what is this panel a picture of. read; his full list of five is a picture, not read
-- Okazaki Tsuku, collected notes on panel layout (JA), https://note.com/okanote/n/n3b8dd690b484: big panel first, phone counts. read; one artist's notes from many teachers
-- Urasawa Naoki's demonstration of a talk scene, reported by Real Sound (JA), https://realsound.jp/book/2023/06/post-1354108.html: getting into the talk. read; the video itself not seen
-- MangaForge, panel layout measured on 15,607 Manga109 pages, https://mangaforge.jp/guides/manga-panel-layout/: 4 to 7 panels. read; a tool maker's own counting
-- Shogakukan manga course 4: panel layout, part 1 (JA), https://shincomi.shogakukan.co.jp/training/004.html: 8 at most, about 5 for calm. read
-- Manzemi question box, composition; too much text (JA), https://manzemi.net/lesson/2576: framing, striking pictures, cutting. read
-- Manzemi lessons 8 to 10 (JA), https://manzemi.net/lesson/379: lines aloud, last scene first, few episodes. read
-- Tatelab textbook, a name others can work from (JA), https://tatelab.sorajima.jp/textbook: notes for what a sketch cannot show. read
+- Manzemi lessons 3 to 5, 8 to 10 (JA), https://manzemi.net/lesson/379 , /407, /416: rows, two sheets to a page, copies, lines aloud, last scene first. read
+- Manzemi question box (JA), https://manzemi.net/lesson/2576 , /2540: framing, striking pictures, practice pieces. read
+- Jump manga school 3 (Saito) and 6 (Matsui) (JA), https://jump-manga-school.hatenablog.com/entry/06: picture of what, 50 bubbles, several jobs. read
+- Tatelab, a name others can work from (JA), https://tatelab.sorajima.jp/textbook: notes. read
+- Okazaki Tsuku, collected notes (JA), https://note.com/okanote/n/n3b8dd690b484: big panel first, full figure. read; one artist's notes from many teachers
+- Urasawa's talk demonstration, reported by Real Sound (JA), https://realsound.jp/book/2023/06/post-1354108.html: getting into the talk. read; video not seen

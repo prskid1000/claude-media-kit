@@ -6,23 +6,23 @@ steps: all
 when: You check a production for rights and want the right question at the right step
 gist: Check at five doors: idea, papers, design, material going in, publishing; the later a problem is found, the more finished work dies with it.
 words: order, steps, rights check, clearance, workflow, gate, legal, copyright, when to check, licence, originality, start
-see: rights/idea-title, rights/permissions, rights/design-compare, rights/references, rights/models, rights/people-voices, rights/music, rights/things-in-frame, rights/record, rights/publish-map, rights/labels, rights/clearance-file, rights/claims
+see: rights/idea-title, rights/permissions, rights/design-compare, rights/references, rights/models, rights/people-voices, rights/music, rights/old-works, rights/things-in-frame, rights/record, rights/final-check, rights/publish-map, rights/labels, rights/clearance-file, rights/claims
 ---
 Not legal advice: working knowledge for a crew, checked on 28 December 2026.
 ## Why
 Film lawyers start with the script, not with the cut: they list every work and person inside the story, get each paper, and read the list again when script, cast, music or cut change.
 ## Do
-1. Plan: where shall it be seen, by whom, earning or not? Write it down; every later answer hangs on it.
+1. Plan: where shall it be seen, by whom, earning or not, festivals first or web first? Write it down; every later answer hangs on it.
 2. Tools for this plan: may each model be used for this use and these countries? `rights/models`. Before the first take, since a finished film cannot change its model.
 3. Idea: search title, names, core situation: `rights/idea-title`. Uses another work: `rights/fan-parody`. Real event, real person, older work: stop and ask the owner.
 4. Papers: everyone who wrote, drew, sang or lent something: `rights/permissions`.
 5. Script breakdown: mark each song, brand, book, picture, place, real name. One line each: ours, free (why), paper, replace.
 6. Before pictures: what may go in as reference, what may stand in a prompt: `rights/references`.
 7. Design: look at the picture alone, then compare: `rights/design-compare`. Each new view is looked at again for logos and lettering.
-8. Faces and voices: `rights/people-voices`. Songs, words, melodies: `rights/music`.
+8. Faces and voices: `rights/people-voices`. Songs, words, melodies: `rights/music`; anything old: `rights/old-works`.
 9. While making: what stands in the frame by chance? `rights/things-in-frame`.
 10. All along: what did a person make by hand? `rights/record`. A changed file, use or country ends an answer: `rights/flow`.
-11. Final cut: go through it with the list of step 5, second by second; poster, trailer and title lettering too.
+11. Final cut: go through it with the list of step 5, second by second; poster, trailer and title lettering too: `rights/final-check`.
 12. Release: country and use `rights/publish-map`, label `rights/labels`, folder of proofs `rights/clearance-file`.
 13. After release: complaints and copies of our work: `rights/claims`.
 ## Avoid

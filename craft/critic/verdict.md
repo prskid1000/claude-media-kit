@@ -6,10 +6,10 @@ steps: review, release
 when: you must decide pass, fix or reject for a scene, film, chapter, reel or script
 gist: Good everywhere scores zero: pass only when something is great, nothing is weak, and you would put your name to it in front of paying viewers.
 words: pass, reject, fix, score, decision, good enough, approve, standard, bar, recommend, consider, rating
-see: critic/dullness, critic/refusal-notes, critic/compare-real
+see: critic/bar, critic/dullness, critic/refusal-notes, critic/compare-real
 ---
 ## Why
-Film curators who see thousands of shorts found that their real enemy is not the bad but the good. They score five things: concept, emotion, craft, innovation, memorability. Weak takes a point away, good gives nothing, great gives one. Only a sum above zero is shown. A faultless, forgettable film ends at zero and is refused. That is exactly the case we let through.
+Film curators who see thousands of shorts found that their real enemy is not the bad but the good. They score five things: concept, emotion, craft, innovation, memorability. Weak takes a point away, good gives nothing, great gives one. Only a sum above zero is shown. A faultless, forgettable film ends at zero and is refused. That is exactly the case we let through. Of about 250 films a month they pass 17% to a second look and show 4%: a pass is an exception.
 
 ## Do
 1. Score each: -1, 0 or +1, with the second, page or line that proves it. No proof, no +1.
@@ -18,7 +18,7 @@ Film curators who see thousands of shorts found that their real enemy is not the
    - **Craft**: picture, acting, sound, flow
    - **Innovation**: what have I not seen before?
    - **Memorability**: what is left an hour later?
-2. **PASS** [ours, stricter than theirs]: sum +2 or more, no -1, all fixed questions answered yes, and `critic/dullness` passed.
+2. **PASS** [ours, stricter than theirs]: sum +2 or more, no -1, all fixed questions answered yes, and `critic/dullness` and `critic/bar` passed.
 3. **FIX**: sum +1 or better, and the weak points can be repaired without a new story. Name them.
 4. **REJECT**: sum 0 or below, or emotion at -1. It goes to the writer, not to the shot.
 5. **ASK**: only money, rights, privacy, deleting, publishing.

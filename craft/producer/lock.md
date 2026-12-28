@@ -15,9 +15,11 @@ see: producer/retakes, producer/test-screening, producer/release-pack, editor/or
 4. Lock means: version number, exact frames, list of cuts, list of shots dropped (work on them stops now), list of lengths changed. Hand over the same file to everyone.
 5. Reserve the time for sound before you plan the last pictures. Anime producers fight for colour-finished pictures at the dubbing, because sound made to sketches must be made twice.
 6. After lock only two reasons open it: a story fault seen by several viewers, or a rights problem. Then tell all, and count what must be redone. After the mix a small mismatch is repaired in the picture, not in the sound.
-7. Control the master as a stranger: from start to end, on a phone, on speakers, with subtitles on. First hold the cut against the repair table: is the approved version of each shot in it? Look for flash frames, more than three flashes in a second (can cause seizures), wrong versions, clipped line ends, black frames, loudness.
+7. Control the master as a stranger: from start to end, on a phone, on speakers, with subtitles on. First hold the cut against the repair table: is the approved version of each shot in it? Look for flash frames, wrong versions, clipped line ends, black frames, loudness.
+   Flashes can cause seizures. The web rule: no more than three in any one second. A flash is a pair of opposite brightness changes of a tenth of full white or more, the darker side under 0.8, over about a quarter of the middle of the view; strong red flicker counts too. Storm, gunfire, screens, speed effects in anime: count them.
 8. Titles, names and credits are read twice, by someone who did not type them, a day before delivery.
-9. A six-week school plan gave about 10 days to testing, 18 to the lock, 24 to finishing. Keep near half the time after the first cut for finishing.
+9. A school plan for a 10 to 15 minute film ran 52 days from the first cut: 10 to the second cut with viewers, 18 more to the lock, 24 to colour, music and mix. So keep nearly half the time after the first cut for finishing.
+10. The editor gets one sheet with the shots: left out, length changed, numbers changed, still missing, and for each stand-in the day its real take comes. After the cut the same sheet goes back to all, filled in.
 ## Avoid
 - Locking to escape a dull scene.
 - Mixing while effects still change length.
@@ -27,7 +29,7 @@ The last hours are few: spend them on voices being clear, then on the ending, th
 ## By format
 Reel: lock includes the covered zones of the app. Song: lock is the arrangement; then mix. Manga: lock is lettering; then export for print and scroll.
 ## With our tools
-`film.py cut`, `deliver`, `subs`; `look.py check` on the whole file; loudness by the sound agent.
+`film.py cut`, `look.py seams` for the joins, `film.py verdict` (without it `deliver` refuses), `deliver`, `subs`; `look.py check` finds single odd frames, it does not count flashes a second; loudness by the sound agent.
 MISSING: a "locked" state; `film.py cut` can change frames after the mix without a warning.
 ## Checks
 - Do cut, mix and subtitles carry the same version?
@@ -36,5 +38,6 @@ MISSING: a "locked" state; `film.py cut` can change frames after the mix without
 ## Sources
 - [AJA, Manual for anime production assistants](https://aja.gr.jp/jigyou/ikusei): ch. 5 after the edit, dubbing, final check, flash check, credits (read)
 - [Tools for Film, Post-production timeline](https://www.toolsforfilm.com/blog/post-production-timeline): phases, length of first assembly, changes after lock spread to all (read; commercial site)
-- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, dates of cuts and finish, no missing shots in the rough cut (read)
+- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, dates of cuts and finish (2 June to 24 July), no missing shots in the rough cut (read)
+- [W3C, WCAG 2.2, Three flashes or below](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html): the numbers for flashes (read; the broadcast test has its own)
 - [A-1 Pictures, Misawa on 制作進行 (Japanese)](https://dokidouki.net/?p=1738): protect finished pictures for the sound (read)

@@ -10,7 +10,7 @@ see: researcher/pictures, researcher/flow, artist/order, director/blocking
 ---
 ## Do
 1. Plan from above with measures: doors, windows with compass direction, stove, seat, till, road, wall. How many steps from A to B?
-2. Three people who use it: who enters where, who sits always there, who is not allowed in? Where do they bump into each other? The old hand and the new one do not stand in the same spot.
+2. Three people who use it: who enters where, who sits always there, who is not allowed in? Where do they bump into each other? The old hand holds the middle, the beginner a corner.
 3. Paths of wear: floor shiny here, wall black there, handle bright.
 4. Light by hour: where does the sun fall at the hour of the scene? What is switched on?
 5. Sound: near, middle, far. What can always be heard? Heat, damp and smell too: they decide how people sit.
@@ -30,7 +30,7 @@ Railway cabin: 3 x 4 m, door east, big window to the track (north), lamp hook, b
 ## By format
 Manga: photograph or model eye level, low and high; simple backgrounds need more decisions than realistic ones. Series: the plan goes to the library with the place.
 ## With our tools
-`lib.py` place asset with `wide` and `reverse`; put the plan beside it.
+`lib.py` place asset with `wide` and `reverse`; the plan can be put there too, under a role name of its own such as `plan`.
 MISSING: a simple block model of a place which all angles are made from; today the second angle was another stall.
 ## Checks
 - Can someone else draw the plan from our pictures?

@@ -6,7 +6,7 @@ steps: make, edit
 when: A take was looked at and the editor needs to know what is in it, or a shot must be made again
 gist: Note for every take what really happened, how long it is good, and why it was passed over; also for those not chosen.
 words: take notes, report, continuity report, editor's notes, which take, good part, log, record, pickup, remake
-see: continuity/lined-script, continuity/state-sheet, editor/order, critic/order
+see: continuity/records, continuity/lined-script, continuity/state-sheet, editor/order, critic/order
 ---
 ## Why
 Others remember their own shot; this role remembers how all of them were really done. The record serves twice: the editor finds the way without watching all, and a shot can be made again later so that it fits.

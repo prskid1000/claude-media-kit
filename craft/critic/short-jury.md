@@ -27,8 +27,9 @@ Then `critic/verdict`.
 1. Agree first: best as regards what? Write the criteria down before any favourite is named.
 2. Write two or three sentences for *each* work on what only it does.
 3. Each juror names the strongest rival of their favourite, and why.
-4. Mark by part (script, theme, direction, acting, picture, cutting, sound), leave out what does not apply, take the mean. Compare with your plain ranking: where the two differ, talk.
-5. One juror collects facts, one speaks only for, one only against. A habitual praiser takes "against".
+4. Mark 1 to 5 by part: script in its genre, theme, direction, acting, picture, cutting, music and sound, one free great point. Leave out what does not apply, take the mean. Each part against four words: complex, new, coherent, strong. Compare with your plain ranking: where the two differ, talk.
+5. One juror collects facts, one says what they felt, one speaks only against, one only for, one looks for another reading, one keeps the time and the whole. Give each the part opposite to their habit, then swap.
+6. Strike the weakest first, decide among three. Then write the winner's reason again.
 
 ## Avoid
 - Points for difficulty, for the tool, for being generated or being cheap.
@@ -36,7 +37,7 @@ Then `critic/verdict`.
 - Long credits: keep to 50 seconds at most for a festival version.
 
 ## Decide
-- Good and too long: name the minutes to take out, look again.
+- Good and too long: name the minutes to take out, look again. "Nice at 13 minutes" may be splendid at 9; half an hour must be extraordinary.
 - Good and familiar: no selection. Back to the angle.
 - Strong and rough: a jury forgives picture noise sooner than emptiness [ours].
 
@@ -58,5 +59,5 @@ Then `critic/verdict`.
 - Jon Gann (festival programmer), Why Was My Film Not Selected, part 2, https://reelplan.substack.com/p/reel-truth-why-was-my-film-not-selected-b97: length against other films, rarely needs 20 minutes, credits 50 s (read)
 - Jon Gann, Why Was My Film Not Selected, part 1, https://reelplan.substack.com/p/reel-truth-why-was-my-film-not-selected: twelve questions of a programmer; excellence is only one (read)
 - Short of the Week, How long should I make my short film, https://www.shortoftheweek.com/news/how-long-should-i-make-my-short-film/: checking the scrub bar; price of 40 minutes against three films (read)
-- Teaching European Cinema, dossier on the European University Film Award (Alphaville 14, 2017), https://www.alphavillejournal.com/Issue14/Dossier.pdf: Brunow, the Hamburg jury meetings (statements, naming the rival); Skopeteas, evaluation criticism (marks by part; in his class both ways chose the same film); Vallejo, role play (six ways of looking)
+- Teaching European Cinema, dossier on the European University Film Award (Alphaville 14, 2017), https://www.alphavillejournal.com/Issue14/Dossier.pdf: Brunow (statements, naming the rival, five to three); Skopeteas (marks by part; in his class both ways chose the same film); Vallejo (six ways of looking after de Bono)
 - Elegant IFF, Making Your Short Film Too Long, https://elegantiff.com/2026/12/12/what-not-to-do-in-filmmaking-4-making-your-short-film-too-long/: many decide in the first minutes (read)

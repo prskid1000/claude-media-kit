@@ -9,7 +9,7 @@ words: reel sound, voiceover, music for reels, trending audio, phone speaker, so
 see: sound/flow, sound/mix-and-loudness, reels/loops, reels/trailer-sound, music/under-dialogue
 ---
 ## Why
-The reel must work with and without sound, so sound may not repeat the picture: it adds what is outside it. Measured gain of sound in the Snapchat model: small beside what is seen (0.011 against 0.032 for the content of the picture), and that model hears class of sound, not its quality.
+The reel must work with and without sound, so sound may not repeat the picture: it adds what is outside it. In the Snapchat study knowing the kind of sound improved the forecast of watch time by 0.011, knowing the content of the picture by 0.032; it knew only the class of sound, not how good it was, so this says little against good sound.
 ## Do
 - First frame: a voice in mid-sentence, a cut-off noise, a fall of quiet. No fade in.
 - Speech first: viewers forgive a poor picture sooner than poor sound. Near, clear, with its room. Fast by leaving things out, not by speeding up.

@@ -18,17 +18,24 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    "words":[{"who":"character/x","text":"...","kind":"speech"|"shout"|"whisper"|"thought"|"narration"|"sfx","at":[0.3,0.2],"size":34,"turn":0}]}]}]}
    assets are pinned in the project; clothes: {"x": "..."} by short name; describe: {"character/x": "other text"}, pictures: {"character/x": ["face"]} as in film.py. Say what is there: lint refuses no, not, without.
    row: "slant": 0.2 the walls between its panels lean; "tilt": 0.05 its lower edge leans; "bleed": true to the edge of the paper. scroll: "tall": 1.2 height as a share of the width, "gap": 0.25 white after it (long = time passes); no "h".
+   panel: "under": true = stands below the panel before it in the same column, "h" its share of the height there: one tall panel beside two or three. Read down the column, then the next.
    page: "insets":[{panel, "box":[x,y,w,h] in shares of the page}] lies on top. panel: "border": false; "front": the art's cut-out (media.py image cutout), its figure stands out over the frame.
    panel "effects":[{"kind":"focus","at":[0.5,0.4],"clear":0.42,"amount":0.5},{"kind":"speed","angle":20,"clear":0.5},{"kind":"dark"|"light","from":"top"},{"kind":"sweat"|"anger"|"spark"|"heart"|"shock"|"gloom"|"sigh","at":[0.6,0.2],"size":0.12}], "white": true for white lines
+   panel "shape": "ellipse" | "cloud" | [[0,0.2],[1,0],[1,1],[0,0.8]] corners in shares of its box: memories, dreams, a splinter of glass.
+   page "spread": true = one picture over two pages of an open book, drawn at double width and cut in the middle by manga.py book; faces and words keep off the fold.
+   words "shape": "jagged" (phone, radio) | "wavy" (fear, ghosts) | "double" (power, monsters) | "square" (robots); "tail": {"bend": 0.4} bends the tail, minus to the other side.
    words also: "join": true = one shape with the bubble before it (same speaker); "off": true = speaks outside the picture, no tail; "behind": true = a sound word behind the figure of "front"; "white", "dark"; kind "title" for a cover; {漢字/かんじ} sets the small reading above.
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
-Exit codes: 0 ok, 1 refused or a fault, 2 usage."""
-import json, re, shutil, subprocess, sys, tempfile, zipfile
+Files: projects/<name>/: reads book.json, pages/*.json; writes panels, out/ (png, html, pdf, cbz, faults.json).
+Exit codes: 0 ok, 1 refused or a fault, 2 usage.
+Sections: L66-207 pages · L208-263 heads · L264-289 panels · L290-391 lint · L392-463 draw · L464-557 words · L558-685 page · L686-800 out · L801-860 command
+line"""
+import json, math, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import film, render   # noqa: E402
+import film, gate, render   # noqa: E402
 from engine import EngineError   # noqa: E402
 from lib import No, load, save, version   # noqa: E402
 
@@ -43,15 +50,20 @@ LAYOUTS = {   # name: (use, rows as [height, [widths], more]); in the order they
     "action": ("leaning walls, fast: a chase, a fight", [[1, [3, 2], {"slant": 0.22, "tilt": 0.05}], [1.2, [1], {"tilt": -0.04}], [1, [2, 3], {"slant": -0.22}]]),
     "breath": ("a strip, a big still panel, a strip: grief, a look, silence", [[0.8, [1]], [1.6, [1]], [0.8, [1]]]),
     "detail-7": ("many small looks and one wide panel: a search, a kitchen, hands at work", [[1, [1, 1, 1]], [1.1, [1]], [1, [1, 1, 1]]]),
+    "tall": ("one tall panel beside two in a column: a whole figure and what it sees, a fall, a tower", [[2, [2, [3, 1, 1.2]]], [0.8, [1]]]),
     "splash": ("one picture is the page: at most once in a chapter", [[1, [1], {"bleed": True}]]),
     "scroll-talk": ("webtoon: panels with white between them, a long wait before the last", [[0, [1], {"tall": 1.0, "gap": 0.25}], [0, [1], {"tall": 0.8, "gap": 0.25}], [0, [1], {"tall": 0.8, "gap": 0.7}], [0, [1], {"tall": 1.3, "gap": 0.3}]])}
 KINDS = ("speech", "shout", "whisper", "thought", "narration", "sfx", "title")
+BUBBLES = ("jagged", "wavy", "double", "square")   # other outlines than the kind's own
+SHAPES = ("ellipse", "cloud")
+FOLD = 40   # pixels beside the middle of a spread that the binding eats
 EFFECTS = ("focus", "speed", "dark", "light", "sweat", "anger", "spark", "heart", "shock", "gloom", "sigh")
-PANEL = {"id", "w", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "heads_art", "words", "questions", "seen", "seen_by", "effects", "border", "front", "box", "faces", "note"}
-WORDS = {"who", "text", "kind", "at", "size", "turn", "join", "off", "behind", "white", "dark"}
+PANEL = {"id", "w", "h", "under", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "heads_art", "words", "questions", "seen", "seen_by", "effects", "border", "front", "box", "faces", "note", "shape"}
+WORDS = {"who", "text", "kind", "at", "size", "turn", "join", "off", "behind", "white", "dark", "shape", "tail"}
 TALLEST = 16000   # pixels: more the browser cannot draw in one picture
 MARGIN, ROW_GAP, GAP, SMALLEST = 60, 34, 18, 26   # at 1600 wide; below 26 it is unreadable on a phone
 BROWSERS = ("C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
+# ---- pages: files, shapes, boxes
 def book(p):
     f = film.home(p) / "book.json"
     if not f.exists():
@@ -82,6 +94,35 @@ def tall(b, d):
     return round(sum(b["width"] * (r.get("tall", 1.0) + r.get("gap", 0.25)) for r in d["rows"])) + 2 * MARGIN
 
 
+def across(b, d):
+    """The width of a page; a spread is two pages wide."""
+    return b["width"] * (2 if d.get("spread") else 1)
+
+
+def outline(s, box):
+    """The corners of a panel that is no rectangle: an ellipse, a cloud, or points in shares of its box."""
+    x, y, w, h = box
+    if s == "ellipse":
+        pts = [(0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)) for a in (2 * math.pi * i / 120 for i in range(120))]
+    elif s == "cloud":   # bumps of even length along an ellipse, sharp notches between them
+        n = max(9, round((w + h) / 130))
+        ring = lambda a, k: (0.5 + 0.44 * k * math.cos(a), 0.5 + 0.44 * k * math.sin(a))
+        pts = [ring(2 * math.pi * (i + j / 12) / n, 1 + 0.13 * math.sin(math.pi * j / 12) ** 0.7) for i in range(n) for j in range(12)]
+    else:
+        pts = s
+    return [[round(x + a * w, 1), round(y + c * h, 1)] for a, c in pts]
+
+
+def shape_fault(s):
+    """What is wrong with the word "shape" of a panel, or None."""
+    if s in (None, *SHAPES):
+        return None
+    if isinstance(s, list) and len(s) >= 3 and all(isinstance(q, list) and len(q) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in q) for q in s):
+        area = abs(sum(a[0] * c[1] - c[0] * a[1] for a, c in zip(s, s[1:] + s[:1]))) / 2
+        return None if area > 0.1 else "its corners leave almost nothing of the panel"
+    return f"shape is {', '.join(SHAPES)} or three and more corners [across, down], each 0 to 1"
+
+
 def cross(v, h):
     """Where a leaning wall x = a + k (y - m) meets a leaning floor y = c + t (x - n)."""
     (a, k, m), (c, t, n) = v, h
@@ -91,35 +132,46 @@ def cross(v, h):
 
 def shapes(b, d):
     """[(panel, box, four corners)] in reading order, insets last. The box holds all of a leaning panel."""
-    out, rows, W, H, scroll = [], d["rows"], b["width"], tall(b, d), b["format"] == "scroll"
+    out, rows, W, H, scroll = [], d["rows"], across(b, d), tall(b, d), b["format"] == "scroll"
     free, y = H - 2 * MARGIN - ROW_GAP * (len(rows) - 1), MARGIN
     lean = 0.0
-    if not rows or any(not r.get("panels") or not all(isinstance(z.get(k, 1), (int, float)) and z.get(k, 1) > 0 for k, zs in (("h", [r]), ("w", r["panels"])) for z in zs) for r in rows):
+    if not rows or any(not r.get("panels") or not all(isinstance(z.get(k, 1), (int, float)) and z.get(k, 1) > 0 for k, zs in (("h", [r, *r["panels"]]), ("w", r["panels"])) for z in zs) for r in rows):
         raise No("every row needs panels, and h and w above 0")
+    if any(r["panels"][0].get("under") for r in rows):
+        raise No("the first panel of a row stands under nothing: \"under\" is for a later one")
     for i, r in enumerate(rows):
-        h, ps = W * r.get("tall", 1.0) if scroll else free * r.get("h", 1) / sum(q.get("h", 1) for q in rows), r["panels"]
+        h, ps = W * r.get("tall", 1.0) if scroll else free * r.get("h", 1) / sum(q.get("h", 1) for q in rows), []
+        for q in r["panels"]:   # columns: a panel, and those under it
+            ps[-1].append(q) if q.get("under") else ps.append([q])
         bleed, t = bool(r.get("bleed")), r.get("tilt", 0.0) if i < len(rows) - 1 or scroll else 0.0
         side = 0 if bleed else MARGIN
         top = 0 if bleed and i == 0 and not scroll else y
         low = H if bleed and i == len(rows) - 1 and not scroll else y + h
         wide, x = W - 2 * side - GAP * (len(ps) - 1), side
         up, down = (top, 0.0 if scroll else lean, W / 2), (low, t, W / 2)
-        for k, q in enumerate(ps):
-            w = wide * q.get("w", 1) / sum(z.get("w", 1) for z in ps)
+        for k, col in enumerate(ps):
+            w = wide * col[0].get("w", 1) / sum(z[0].get("w", 1) for z in ps)
             a = W - x - w if b["direction"] == "rtl" else x
             wall = lambda x0, edge: (x0, 0.0 if edge else -r.get("slant", 0.0), (top + low) / 2)
             first, last = (k == len(ps) - 1, k == 0) if b["direction"] == "rtl" else (k == 0, k == len(ps) - 1)
             le, ri = wall(a, first), wall(a + w, last)
-            poly = [cross(le, up), cross(ri, up), cross(ri, down), cross(le, down)]
-            xs, ys = [c[0] for c in poly], [c[1] for c in poly]
-            out.append((q, [round(min(xs)), round(min(ys)), round(max(xs) - min(xs)), round(max(ys) - min(ys))], poly))
+            space, at = low - top - ROW_GAP * (len(col) - 1), top
+            for j, q in enumerate(col):
+                end = at + space * q.get("h", 1) / sum(z.get("h", 1) for z in col)
+                hi, lo = up if j == 0 else (at, 0.0, W / 2), down if j == len(col) - 1 else (end, 0.0, W / 2)
+                poly = [cross(le, hi), cross(ri, hi), cross(ri, lo), cross(le, lo)]
+                xs, ys = [c[0] for c in poly], [c[1] for c in poly]
+                out.append((q, [round(min(xs)), round(min(ys)), round(max(xs) - min(xs)), round(max(ys) - min(ys))], poly))
+                at = end + ROW_GAP
             x += w + GAP
         y += h + (W * r.get("gap", 0.25) if scroll else ROW_GAP)
         lean = t
     for q in d.get("insets", []):
         x, y, w, h = (round(v * k) for v, k in zip(q["box"], (W, H, W, H)))
         out.append((q, [x, y, w, h], [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]))
-    return out
+    if bad := next((f"{q.get('id')}: {m}" for q, _, _ in out if (m := shape_fault(q.get("shape")))), None):
+        raise No(bad)
+    return [(q, bx, outline(q["shape"], bx) if q.get("shape") else poly) for q, bx, poly in out]
 
 
 def boxes(b, d):
@@ -153,6 +205,7 @@ def blobs(m, least=0.0008):
     return out
 
 
+# ---- heads: faces and places for balloons
 def heads(p, n, only=None, order=(), again=False):
     """[what was found in each panel]; the page file gets the places."""
     import media
@@ -208,6 +261,7 @@ def heads(p, n, only=None, order=(), again=False):
     return out or [f"{n}: nobody is drawn in it"], bad
 
 
+# ---- panels: pictures of a page
 def panels(d):
     return [q for r in d["rows"] for q in r["panels"]] + d.get("insets", [])
 
@@ -233,6 +287,7 @@ def refs(p, n, q):
     return [(a, t, [film.home(p) / f for f in drawn[a]] if drawn.get(a) else fs) for a, t, fs in out]
 
 
+# ---- lint: faults before drawing
 def lint(p):
     out, b, fs = [], book(p), pages(p)
     if b["direction"] not in ("ltr", "rtl") or b["format"] not in ("page", "scroll"):
@@ -255,8 +310,19 @@ def lint(p):
             out.append(f"{n}: {x}")
             continue
         bx = [(q, x) for q, x, _ in sh]
+        for r in d["rows"]:
+            ps = r["panels"]
+            out += [f"{n} {q.get('id')}: h of a panel counts only in a column (\"under\"); the height of a row stands at the row" for k, q in enumerate(ps) if "h" in q and not q.get("under") and not (k + 1 < len(ps) and ps[k + 1].get("under"))]
+        if d.get("spread", True) is not True:
+            out.append(f"{n}: spread is true, or not there")
+        if d.get("spread"):
+            before = sum(2 if load(x).get("spread") else 1 for x in fs[:fs.index(f)])
+            if b["format"] == "scroll":
+                out.append(f"{n}: a scroll has no open book: \"spread\" is for pages")
+            elif before % 2 == 0:
+                out.append(f"{n}: {before} pages stand before this spread: its halves would lie on two sides of one leaf. An odd number must stand before it: move it or add a page")
         for q, _, c in sh:   # leaning walls must not meet inside the page
-            if min(c[1][0] - c[0][0], c[2][0] - c[3][0], c[3][1] - c[0][1], c[2][1] - c[1][1]) < 40 or min(z[0] for z in c) < -1 or max(z[0] for z in c) > b["width"] + 1:
+            if not q.get("shape") and min(c[1][0] - c[0][0], c[2][0] - c[3][0], c[3][1] - c[0][1], c[2][1] - c[1][1]) < 40 or min(z[0] for z in c) < -1 or max(z[0] for z in c) > across(b, d) + 1:
                 out.append(f"{n} {q.get('id')}: the leaning borders cut this panel to nothing or push it off the page: less slant or tilt, or a wider panel")
         if bx and tall(b, d) * b["scale"] > TALLEST:
             out.append(f"{n}: {tall(b, d) * b['scale']} pixels high, more than {TALLEST}: split it into two files, they follow each other without a gap")
@@ -280,6 +346,8 @@ def lint(p):
                     out.append(f"{i}: 'join' needs a bubble of the same speaker before it")
                 if t.get("behind") and not q.get("front"):
                     out.append(f"{i}: 'behind' needs \"front\", the cut-out figure")
+            if q.get("under", True) is not True:
+                out.append(f"{i}: under is true, or not there")
             if not q.get("picture"):
                 out.append(f"{i}: no picture text")
             elif m := film.WORD.search(q["picture"]):
@@ -291,6 +359,10 @@ def lint(p):
             for t in q.get("words", []):
                 if t.get("kind") not in ("sfx", "title") and not film.script_has(p, plain(t.get("text", ""))):
                     out.append(f"{i}: '{t.get('text', '')}' is not in script.md word for word: change the one that is wrong")
+                if t.get("shape") not in (None, *BUBBLES) or t.get("shape") and t.get("kind", "speech") not in ("speech", "whisper", "shout"):
+                    out.append(f"{i}: shape of a bubble: {', '.join(BUBBLES)}, for speech, whisper and shout")
+                if "tail" in t and not (isinstance(t["tail"], dict) and set(t["tail"]) == {"bend"} and isinstance(t["tail"]["bend"], (int, float)) and -1 <= t["tail"]["bend"] <= 1):
+                    out.append(f"{i}: tail is {{\"bend\": -1 to 1}}")
                 if t.get("kind", "speech") not in KINDS:
                     out.append(f"{i}: kind {t['kind']} is not one of {', '.join(KINDS)}")
                 if len(t.get("text", "").split()) > 25 or not t.get("text"):
@@ -317,6 +389,7 @@ def lint(p):
     return out
 
 
+# ---- draw: prompts, picks, queue
 def plain(t):
     """Without the small readings above the letters."""
     return re.sub(r"\{([^{}/]+)/[^{}]+\}", r"\1", t)
@@ -359,9 +432,9 @@ def pick(p, n, i, v, seen, by=""):
             q["art"] = None
             save(film.home(p) / "pages" / f"{n}.json", d)
     film.judge(p, f"{n}-{i}", f, q.get("questions") or ASKED, seen, by, when=False, drop=drop)
-    q.update(art=f"panels/{f.name}", seen=seen, seen_by=by)
+    q.update(art=f"panels/{f.name}", seen=seen, seen_by=by, of=gate.shown(p, q, gate.PANEL))
     save(film.home(p) / "pages" / f"{n}.json", d)
-    film.tune.judged(f, True)
+    film.tune.judged(f, True, by)
     return f
 
 
@@ -378,15 +451,17 @@ def plan(p, n, name):
     rows, k = [], 0
     for h, ws, *more in LAYOUTS[name][1]:
         ps = []
-        for w in ws:
-            k += 1
-            ps.append({"id": f"p{k}", **({"w": w} if len(ws) > 1 else {}), "shot": "", "assets": [], "picture": "", "words": []})
+        for w in ws:   # a list: a column with those heights
+            for j, hh in enumerate(w[1:] if isinstance(w, list) else [0]):
+                k += 1
+                ps.append({"id": f"p{k}", **({"under": True} if j else {"w": w[0] if hh else w} if len(ws) > 1 else {}), **({"h": hh} if hh else {}), "shot": "", "assets": [], "picture": "", "words": []})
         rows.append({**({"h": h} if h else {}), **(more[0] if more else {}), "panels": ps})
     f.parent.mkdir(exist_ok=True)
     save(f, {"rows": rows})
     return f, k
 
 
+# ---- words: balloons, languages
 def worded(w, f, q):
     if not isinstance(w, dict) or not isinstance(w.get("text"), str):
         raise No(f"page {f.stem}, panel {q.get('id')}: a bubble has no \"text\"")
@@ -476,9 +551,11 @@ def number(p, n, d):
     if b.get("numbers") in (None, "") or b["numbers"] is False or b["format"] == "scroll" or d.get("number") is False or d["rows"][-1].get("bleed"):
         return None
     first = 1 if b["numbers"] is True else int(b["numbers"])
-    return first + [f.stem for f in pages(p)].index(n)
+    before = pages(p)
+    return first + sum(2 if load(f).get("spread") else 1 for f in before[:[f.stem for f in before].index(n)])
 
 
+# ---- page: set, screened, built
 def draw(p, n, only=None, seed=None, extra=False, rest=False, why=""):
     if bad := [x for x in lint(p) if x.startswith(f"{n}")]:
         raise No("; ".join(bad))
@@ -508,12 +585,12 @@ def chrome(*a, scale=1):
     exe = next((b for b in BROWSERS if Path(b).exists()), None) or shutil.which("chrome") or shutil.which("msedge")
     if not exe:
         raise No("no Chrome or Edge found: it sets the words")
-    for again in (True, False):   # with ten browsers at once one hung for ever
+    for wait in (40, 90, 240):   # with ten browsers at once one hung for ever; on a full PC a healthy one takes minutes
         try:
-            return browse(exe, a, scale, 40 if again else 90)
+            return browse(exe, a, scale, wait)
         except subprocess.TimeoutExpired:
-            if not again:
-                raise No("the browser did not answer twice: is the PC very busy? Try again") from None
+            if wait == 240:
+                raise No("the browser did not answer three times: is the PC very busy? Try again") from None
 
 
 def browse(exe, a, scale, wait):
@@ -564,7 +641,7 @@ def build(p, n, lang=None):
         d = said_in(p, n, d, lang)
     name = f"{n}.{lang}" if lang else n
     (h / "out").mkdir(exist_ok=True)
-    data, faults, W, H = [], [], b["width"], tall(b, d)
+    data, faults, W, H = [], [], across(b, d), tall(b, d)
     if H * b["scale"] > TALLEST:
         raise No(f"{n}: {H * b['scale']} pixels high, more than {TALLEST}: split it into two files")
     for q, bx, poly in shapes(b, d):
@@ -587,9 +664,9 @@ def build(p, n, lang=None):
                      "words": [{"kind": "speech", "size": {"sfx": 90, "title": 150}.get(w.get("kind"), 34), **w} for w in q.get("words", [])]})
     face = lambda x: re.sub(r"[^\w \-]", "", x)
     page_html, png = h / "out" / f"{name}.html", h / "out" / f"{name}.png"
-    t = Path(__file__).with_name("page.html").read_text("utf-8")
+    t = Path(__file__).with_name("manga_page.html").read_text("utf-8")
     for k, v in {"W": W, "H": H, "PAPER": b["paper"], "FONT": f"'{face(b['font'])}'", "GREY": "" if b["colour"] or b.get("tone") else "filter:grayscale(1) contrast(1.08)",
-                 "DATA": json.dumps({"rtl": b["direction"] == "rtl", "fonts": {k: face(v) for k, v in (b.get("fonts") or {}).items()}, "number": (no := number(p, n, d)), "panels": data}, ensure_ascii=False).replace("<", "\\u003c")}.items():   # the words come last: an @ in them stays theirs
+                 "DATA": json.dumps({"rtl": b["direction"] == "rtl", "fonts": {k: face(v) for k, v in (b.get("fonts") or {}).items()}, "number": (no := number(p, n, d)), "fold": FOLD if d.get("spread") else 0, "panels": data}, ensure_ascii=False).replace("<", "\\u003c")}.items():   # the words come last: an @ in them stays theirs
         t = t.replace(f"@{k}@", str(v))
     page_html.write_text(t, "utf-8")
     m = re.search(r'id="report">(.*?)</script>', chrome("--dump-dom", page_html.as_uri()), re.S)
@@ -606,6 +683,7 @@ def build(p, n, lang=None):
     return png, faults
 
 
+# ---- out: slices, reel, book
 def ready(p, lang=None):
     """The finished pages, or why they are not."""
     b, h, fs = book(p), film.home(p), pages(p)
@@ -701,17 +779,26 @@ def bind(p, lang=None):
         if x["from"] != title:
             raise No(f"the title has changed: manga.py words {p} {lang}")
         title = x.get("to") or title
-    ims = [Image.open(x).convert("RGB") for x in pics]
+    ims = []
+    for f, x in zip(fs, pics):
+        im = Image.open(x).convert("RGB")
+        if load(f).get("spread"):   # two pages, the one that is read first comes first
+            m = im.width // 2
+            ims += [im.crop((0, 0, m, im.height)), im.crop((m, 0, im.width, im.height))][::-1 if b["direction"] == "rtl" else 1]
+        else:
+            ims.append(im)
     pdf, cbz = h / "out" / f"{tag}.pdf", h / "out" / f"{tag}.cbz"
     ims[0].save(pdf, save_all=True, append_images=ims[1:], resolution=b["width"] * b["scale"] / b.get("inches", 7.17))   # B5 is 7.17 inches wide
     from xml.sax.saxutils import escape
     with zipfile.ZipFile(cbz, "w") as z:
-        for i, x in enumerate(pics, 1):
-            z.write(x, f"{i:03d}.png")
-        z.writestr("ComicInfo.xml", f'<?xml version="1.0" encoding="utf-8"?><ComicInfo><Title>{escape(title)}</Title><LanguageISO>{escape(str(lang or b.get("language") or ""))}</LanguageISO><PageCount>{len(pics)}</PageCount><Manga>{"YesAndRightToLeft" if b["direction"] == "rtl" else "No"}</Manga></ComicInfo>')
+        for i, im in enumerate(ims, 1):
+            with z.open(f"{i:03d}.png", "w") as x:
+                im.save(x, "PNG")
+        z.writestr("ComicInfo.xml", f'<?xml version="1.0" encoding="utf-8"?><ComicInfo><Title>{escape(title)}</Title><LanguageISO>{escape(str(lang or b.get("language") or ""))}</LanguageISO><PageCount>{len(ims)}</PageCount><Manga>{"YesAndRightToLeft" if b["direction"] == "rtl" else "No"}</Manga></ComicInfo>')
     return pdf, cbz
 
 
+# ---- command line: verbs
 def main(a):
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a[:-1] else None
     why = a[a.index("--why") + 1] if "--why" in a[:-1] else ""
@@ -730,7 +817,7 @@ def main(a):
             print(f"job {j}: {name} version {v}")
         print("render.py start")
     elif len(r) == 6 and r[0] == "pick":
-        print(pick(*r[1:], by=a[a.index("--by") + 1] if "--by" in a[:-1] else ""))
+        print(pick(*r[1:], by=film.signed(a, r[5])))
     elif len(r) in (2, 3) and r[0] == "page":
         code = 0
         for n in [r[2]] if len(r) == 3 else [f.stem for f in pages(r[1])]:
@@ -749,9 +836,9 @@ def main(a):
         f, sec = reel(r[1])
         print(f"{f}: {sec:.0f} s. Add music to \"sounds\", then film.py cut {r[1]} reel")
     elif len(r) == 2 and r[0] == "book":
-        print(*bind(r[1], lang), sep="\n")
+        print(*bind(r[1], lang), *(f"OPEN {x}" for x in gate.points(r[1])), f"Then: a critic reads all of it, gate.py verdict {r[1]} {r[1]}.pdf, gate.py release", sep="\n")
     elif r == ["plan"]:
-        print(*(f"{k:12} {u}: " + " / ".join(" ".join(f"{w:g}" for w in x[1]) for x in v) for k, (u, v) in LAYOUTS.items()), sep="\n")
+        print(*(f"{k:12} {u}: " + " / ".join(" ".join(f"{w[0]:g}(" + " over ".join(f"{z:g}" for z in w[1:]) + ")" if isinstance(w, list) else f"{w:g}" for w in x[1]) for x in v) for k, (u, v) in LAYOUTS.items()), sep="\n")
     elif len(r) == 4 and r[0] == "plan":
         f, k = plan(*r[1:])
         print(f"{f}: {k} panels. Fill in shot, assets, picture and words, then manga.py lint {r[1]}")

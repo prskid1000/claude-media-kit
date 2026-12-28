@@ -17,6 +17,7 @@ In anime the 制作進行 (production runner) exists so that the state of every 
 4. Know the content. You must be able to say what cut 23 is for. Someone who only knows numbers cannot see that 23 and 24 no longer fit.
 5. One owner per open item, with the next action and the file. No owner = nobody.
 6. Hand work over with the state: what was tried, what failed, which file is good.
+   Two weeks before the edit make a day table: for each stage, takes promised that day against takes that came. The first row that falls behind is the talk of the day.
 7. Look outwards: which design, answer or song is needed in three days? In a series, read the coming scripts for new places and clothes.
 8. Same short talk each day, in this order: state of the shots, problems each with a proposal, what is due next, today's work.
 9. A shot falls out of the cut: say it to all at once, and take its waiting jobs out of the queue. A length changes: tell sound and music.
@@ -34,7 +35,7 @@ MISSING: columns "seen in the scene" and "voice/sound ready"; no countdown (seco
 - Has every open item one owner and one next step?
 - Is any shot called final that was never seen beside its neighbours?
 ## Sources
-- [AJA, Manual for anime production assistants](https://aja.gr.jp/jigyou/ikusei): ch. 5 daily report, dropped cuts, asset manager reads ahead, state of each cut (read)
+- [AJA, Manual for anime production assistants](https://aja.gr.jp/jigyou/ikusei): ch. 5 daily report, dropped cuts, day table before the edit (compositing chart), asset manager reads ahead, state of each cut (read)
 - [Sunrise, producer Kawaguchi on production work (Japanese)](https://www.sunrise-world.net/feature/feature.php?id=9110): counting back from the date, cuts per day, knowing each cut's content (read)
 - [A-1 Pictures, Misawa on 制作進行 (Japanese)](https://dokidouki.net/?p=1738): know the state of all material at once; protect time for sound (read)
 - [Blender Studio, Pipeline proposal 2019](https://studio.blender.org/tools/archive/pipeline-proposal-2019/introduction): unclear approval, naming faults, late design changes break shots (read)

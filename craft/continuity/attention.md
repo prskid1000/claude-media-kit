@@ -22,17 +22,20 @@ At a cut the whole picture changes at once, so one changed detail does not stand
 - Main thing jumps in place, or comes too late: repair, though every detail fits.
 - Main thing right, a side detail changed: likely unseen; `continuity/triage`.
 - Detail is what the scene is about (the ring, the wound): the eye is on it, so it counts as main thing.
+- After three or four close views in a row people lose the room: a wider view reminds them.
+- A picture put between to hide a slip must belong: a part of what we just saw, or something seen or expected earlier.
 - A look to the side points the eye at the next picture but does not hide the cut; a movement hides it better.
 ## Example
 He puts the cup down left, looks at her, cut. In her shot the plate has moved a hand's width: nobody looks there. But his next shot shows him on the other side of the picture: everybody searches for a moment, and the line is lost.
 ## With our tools
-`look.py close` at the seam for place and moment; `look.py same` for faces, always, whatever the test above says; `look.py sheet --every 4` inside takes for things that pop up.
+`look.py seams` for place and side at each cut, `close` for the moment; `look.py same` for faces, always, whatever the test above says; `look.py sheet --every 4` inside takes for things that pop up.
 MISSING: a measure of how far the main face jumps on the screen at each cut.
 ## Checks
 - Is the main thing named for each seam?
 - Is it found at once in the new picture?
 - Were takes searched for changes that no cut covers?
 ## Sources
-- Smith, An Attentional Theory of Continuity Editing (PhD Edinburgh 2006), https://era.ed.ac.uk/handle/1842/1076: ch. 2.3 what draws attention; ch. 5.1-5.3, 5.5 errors, the actor test of Levin and Simons 1997, place over looks (read)
+- Smith, An Attentional Theory of Continuity Editing (PhD Edinburgh 2006), https://era.ed.ac.uk/handle/1842/1076: ch. 2.3, 3 what draws attention; ch. 5.1-5.3, 5.5 errors, the actor test of Levin and Simons 1997 (33% noticed), place over looks (read)
 - [Smith and Henderson, Edit Blindness (2008)](https://www.mdpi.com/1995-8692/2/2/11): cuts missed by viewers told to look for them: 32% on a movement, 25% inside a scene, 11% after a look, 9% between scenes (read: results, discussion)
+- US Army, SS0550 Filming Controlled Action (1988), https://archive.org/details/ss-0550-filming-controlled-action-edition-8: lesson 2, events 1 to 3: close views, what a cutaway needs (read)
 - [ours] the order of looking, the questions to test viewers

@@ -19,6 +19,9 @@ see: designer/type-choice, designer/indian-scripts, designer/film-titles, design
 - Thin letters break in video, in small and on bad screens: medium weight or more. Yet on a screen light letters on dark look fatter than dark on light, on paper thinner: same family, one step lighter on screen, one step heavier in print, never below regular.
 - Lines of 40 to 60 letters at most in a text; space between lines 1.15 to 1.5 of the size, more for long lines and small size, 0.9 to 1 for a large title.
 - Longest word and longest name tested first.
+- Signs people see as cheap when wrong: curly quotes “ ” ’, not straight; 1990–95 with the longer dash; one space after a full stop; feet and minutes with straight marks. Straight quotes only where a typewriter or a phone made the text.
+- Figures: a clock or table needs figures of equal width, else it trembles while counting. Inside a sentence old-style ones sit quieter.
+- Large quote at the left edge: hang the opening mark outside the edge, so the letters line up.
 - Moving picture: test on the first, brightest and last frame.
 - Scripts with joined letters (Hindi, Bengali, Arabic): font that carries them, check joined forms and marks above and below, more line height.
 - Leave edges free. Phones and players cover parts, lower third most in reels.
@@ -35,7 +38,7 @@ see: designer/type-choice, designer/indian-scripts, designer/film-titles, design
 ## Example
 A name over a sunny sea does not hold. Not a black outline: wait 20 frames till the boat's dark side fills the left half, set the name there, and let it go when the boat has passed. It is readable because the time was chosen.
 ## With our tools
-`words.py try` gives the frame; view it at 360 px width and in grey. Captions: editor. Letters come from code, never from the picture model.
+`words.py try 1344x768 title "..."` shows place and size on a plain blue-grey ground, not on your picture; so check the cut film or a `cover` at 360 px width and in grey. Captions: editor. Letters come from code, never from the picture model.
 MISSING: a contrast number for words against the ground on every frame, brightest frame shown.
 ## Checks
 - Read by a person who does not know the text, once, at normal speed, on phone size?
@@ -45,7 +48,7 @@ MISSING: a contrast number for words against the ground on every frame, brightes
 - Joined letters and accents right in the rendered picture?
 - Nothing important in the zones covered by buttons?
 ## Sources
-- Google Fonts Knowledge (CC BY-SA), https://github.com/google/fonts/tree/main/cc-by-sa/knowledge : accessibility (contrast numbers, colour blindness), readability (word outlines, crowding), tracking, kerning, line height, line length, breaking the rules (light on dark), language support (lessons read in full)
+- Google Fonts Knowledge (CC BY-SA), https://github.com/google/fonts/tree/main/cc-by-sa/knowledge : accessibility (contrast numbers, colour blindness), readability (word outlines, crowding), tracking, kerning, line height, line length, breaking the rules (light on dark), punctuation, numerals, language support (lessons read in full)
 - Eric Demeusy (type.today), https://type.today/en/journal/eric-demeusy : avoid thin fonts, must work at each size (read)
 - Sarofsky titles (Art of the Title), https://www.artofthetitle.com/title/captain-america-the-winter-soldier/ : simple graphics, strong readable type (read)
 - Antenna, title logo 3 (Japanese), https://antenna-gds.com/blog/titlelogodesign3/ : simple forms for weekly print and small use, test on the art (read)

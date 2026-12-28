@@ -14,14 +14,16 @@ Usage: python -X utf8 film.py lint <project>                  faults in the shot
        python -X utf8 film.py board <project>                 the storyboard to read or print: every shot with picture, action, camera, line and seconds, above it the colours of the film from first to last shot: out/<project>-board.pdf, and .png with the first 16 pages
        python -X utf8 film.py subs <project> <language> [<name>]     captions in another language at the same times: <film>.<language>.srt. First write lines/<language>.json: {"L1":"...", ...}, one text for each line id
        python -X utf8 film.py dub <project> <language> [<name>]      the same lines spoken in that language by the same voices: puts missing recordings into the queue; when all are there it writes <name>-<language>.json for film.py cut
-       python -X utf8 film.py verdict <project> [<name>] "concept +1 @0:04 why; emotion +1 @0:31 why; craft 0 why; new 0 why; stays 0 why" --strong "@0:04 what; @0:31 what; @1:02 what" --unseen "<what could not be judged>" --by critic
+       python -X utf8 film.py verdict <project> [<name>] [--rules "R1 yes @0:12 what shows it; ..."] "concept +1 @0:04 why; emotion +1 @0:31 why; craft 0 why; new 0 why; stays 0 why" --strong "@0:04 what; @0:31 what; @1:02 what" --unseen "<what could not be judged>" --by critic
                                                               the newest cut as a whole, -1, 0 or +1 each; +2 without a -1 passes. deliver asks for it. The owner's own word instead: --owner-said "<their words>"
-       python -X utf8 film.py deliver <project> [<name>]      what leaves the house, from the newest cut: out/<film>-vN/ with web.mp4, phone.mp4, master.mkv (no letters in the picture), voice, music and effects as separate files, the captions
+       python -X utf8 film.py deliver <project> [<name>]      refused while a point is open (gate.py open); what leaves the house, from the newest cut: out/<film>-vN/ with web.mp4, phone.mp4, master.mkv (no letters in the picture), voice, music and effects as separate files, the captions
+       python -X utf8 film.py trial <project> <shot> [3]       before a batch: the hardest shot with several seeds at once. One good of three: change the method first, not the seed
 shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},"action","camera","sound","look",
-   "line":{"id":"L1","who":"character/x","text","language","how","file":"sound/L1.flac","at":1.0},"still":"stills/s01.png","from":0.4,"questions":[],"before":{},"after":{},"take":null,
+   "line":{"id":"L1","who":"character/x","text","language","how","file":"sound/L1.flac","at":1.0},"still":"stills/s01.png","from":0.4,"questions":[],"before":{},"after":{},"take":null,"proves":["S1"],
    "words":{"place/y":"..."},"pictures":{"character/x":["front"]},"faces":false}
+   a line with "heard": phone, radio, off, door or thought: its speaker is not in the picture and needs no place in "assets"
    sides: {"x":"left","y":"right"} where each person stands in the picture: lint finds a jump over the line inside one place; "cross" says why it is right
-   cuts: a scene goes on inside one take, 4 to 14 s: [{"at": 4.0, "camera", "action", "line", "sides", "over": "what goes on across this cut: a movement, a look, a sound; for the plan, so write it into both actions too"}], at and line.at in seconds of the take; matching faces, clothes, light and room come with it. Use it wherever people stay in one place
+   cuts: a scene goes on inside one take, 4 to 14 s: [{"at": 4.0, "camera", "action", "line", "sides", "over": "what goes on across this cut: a movement, a look, a sound; for the plan, so write it into both actions too"}], at and line.at in seconds of the take; matching faces, clothes, light and room come with it; "still": its picture in the animatic. Use it wherever people stay in one place
    move_why: a camera that moves while somebody speaks needs a reason a viewer feels; the rule is a camera that stands
    thread, spoiler: for a series (series.py)
    words: other text for an asset in this shot; pictures: which of its files the model gets; faces false: a close-up of a hand or thing
@@ -30,14 +32,17 @@ For go: "first": what the first frame shows, in full; with "first_from": a finis
 A project of kind short is made vertical.
 edit.json: clips, pictures with a slow move, cards, changes between clips, titles, credits, music that goes down under speech, colours: python -X utf8 cutting.py prints all of it
    caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
-Exit codes: 0 ok, 1 refused or a fault, 2 usage."""
-import hashlib, json, re, shutil, subprocess, sys, unicodedata
+Files: projects/<name>/: reads script.md, shots/*.json, edit.json; writes shots, stills, takes, out/<cut>.mp4 with .cut.json and .verdict.json, release/.
+Exit codes: 0 ok, 1 refused or a fault, 2 usage.
+Sections: L53-92 shots · L93-137 prompt · L138-421 first pictures · L422-522 lint · L523-666 takes · L667-703 shoot · L704-811 cut · L812-881 subtitles ·
+L882-1037 verdict · L1038-1211 cards · L1212-1290 command line"""
+import difflib, hashlib, json, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import conf, cutting, media, render, tune, words   # noqa: E402
+import gate, conf, cutting, media, render, story, tune, words   # noqa: E402
 from engine import EngineError   # noqa: E402
-from lib import No, PROJECTS, heard, load, save, talk, version, views, yes   # noqa: E402
+from lib import No, PROJECTS, heard, load, save, talk, trial, version, views, yes   # noqa: E402
 
 DRAFT, FINAL = "864x480", "1344x768"
 ROLES = {"character": ("face", "front"), "place": ("wide",)}   # the pictures the model gets for each kind
@@ -45,6 +50,7 @@ ENDS = re.compile(r"\b(closes?|shuts?|opens?|hides?|vanish(es)?|disappears?|beco
 WORD = re.compile(r"\b(no|not|without|never|don't|avoid)\b", re.I)
 
 
+# ---- shots: files, sizes, letters
 def home(p):
     d = PROJECTS / p
     if not (d / "project.json").exists():
@@ -84,6 +90,10 @@ def pictures(p, s):
     return out
 
 
+# ---- prompt: a shot in words for the model
+HEARD_AS = {"phone": "through the phone", "radio": "from a radio", "off": "from outside the picture", "door": "through the closed door", "thought": "as a thought, close and dry"}   # "heard" of a line: its speaker is not to be seen
+
+
 def prompt(p, s):
     """The six sections in the maker's order; the same words for the same person in every take."""
     subj, keep, names, files, n = [], [], {}, [], 0
@@ -107,7 +117,8 @@ def prompt(p, s):
     held = f"The video {' and '.join(hold)}: the same things, light, poses and framing.\n" if hold else ""
     named = lambda t: re.sub(r"\{([^}]+)\}", lambda m: next((v for k, v in names.items() if k.split("/")[1] == m[1] or k == m[1]), m[1]), t)
     who = list(dict.fromkeys(l["who"] for l in talk(s)))
-    say = lambda l: f" {names.get(l['who'], 'The person')} speaks <S{who.index(l['who']) + 1}> {l.get('how', 'calmly')}: <d>[{l.get('language', 'English')}] {l['text']}</d> The lips close when the sentence ends." if l else "" if s.get("faces") is False or who else " Everyone's lips stay closed."
+    far = lambda l: f" A voice comes {HEARD_AS.get(l['heard'], l['heard'])}, <S{who.index(l['who']) + 1}> {l.get('how', 'calmly')}: <d>[{l.get('language', 'English')}] {l['text']}</d> Whoever speaks is not in the picture; all lips in the picture stay closed."
+    say = lambda l: far(l) if l and l.get("heard") else f" {names.get(l['who'], 'The person')} speaks <S{who.index(l['who']) + 1}> {l.get('how', 'calmly')}: <d>[{l.get('language', 'English')}] {l['text']}</d> The lips close when the sentence ends." if l else "" if s.get("faces") is False or who else " Everyone's lips stay closed."
     act = named(s["action"]).rstrip(".")
     body = "\n".join(f"[Shot {k}] " + (f"At {int(at // 60):02d}:{at % 60:06.3f}, " if k > 1 else "") + f"{named(v['camera']).rstrip('.')}. {named(v['action']).rstrip('.')}.{say(v.get('line'))}" for k, (at, v) in enumerate(views(s), 1))
     kind = f"one continuous scene of {len(views(s))} shots, {s['seconds']:g} seconds, joined by matching cuts: every movement and look goes on across each cut, in the same moment, place and light" if s.get("cuts") else f"one continuous shot of {s['seconds']:g} seconds"
@@ -124,6 +135,7 @@ def soon(f):
     return str(Path(f).resolve().with_suffix("")).lower() in render.coming()
 
 
+# ---- first pictures: made, asked, picked
 def first(p, s):
     """The text and pictures for the first frame: built from the shot file, as the clip's own text is."""
     named = lambda t, w: re.sub(r"\{([^}]+)\}", lambda m: w.get(m[1], m[1]), t)
@@ -170,8 +182,9 @@ def pick_picture(p, s, n, seen, by):
     except No as e:
         raise No(f"{e}" + (f" Also used by {', '.join(others)}: give them the new picture." if others and "fails:" in str(e) else ""))
     x["passed"] = {**x.get("passed", {}), x[k]: by}
+    x["of_pictures"] = {**x.get("of_pictures", {}), x[k]: gate.shown(p, x, gate.STILL if k == "still" else (*gate.STILL, "then"))}
     save(home(p) / "shots" / f"{s}.json", x)
-    tune.judged(f, True)
+    tune.judged(f, True, by)
     return f
 
 
@@ -399,15 +412,24 @@ def covered(p, name=None):
 
 
 def same_place(a, b):
-    at = lambda s: {x for x in s.get("assets", []) if x.startswith("place/")} or {s.get("scene")}
+    at = lambda s: {x for x in s.get("assets") or [] if x.startswith("place/")} or {s.get("scene")}
     return bool(at(a) & at(b) - {None})
 
 
 MOVES = re.compile(r"\b(push(?:es|ing)?[ -]?in|pull(?:s|ing)?[ -]?(?:out|back)|dolly (?:in|out)|zoom(?:s|ing)? (?:in|out))\b", re.I)
 
 
+# ---- lint: faults before GPU time
+SHOT = {"id", "scene", "seconds", "from", "assets", "clothes", "action", "camera", "sound", "look", "line", "cuts", "questions", "before", "after", "sides", "cross", "move_why", "words", "pictures", "faces", "first", "first_from", "still", "then", "end",
+        "take", "seen", "seen_by", "seed", "of", "of_pictures", "passed", "proves", "thread", "spoiler", "layer", "size"}
+CUT = {"at", "camera", "action", "line", "sides", "over", "cross", "look", "sound", "move_why", "still"}
+LINE = {"id", "who", "text", "say", "language", "how", "file", "at", "voice", "voice_text", "feel", "speed", "heard"}
+
+
 def lint(p):
-    out, ss = [], shots(p)
+    out, ss = gate.stale(p), shots(p)
+    ps, by = story.promises(p)
+    out += [f"script.md promises {k}, no shot has \"proves\": [\"{k}\"]: {t[:90]}" for k, t in ps.items() if not by[k]] + [f"{', '.join(v)}: proves {k}, but script.md has no line {k}:" for k, v in by.items() if k not in ps]
     if not ss:
         return ["no shots/*.json"]
     ids = [s.get("id") for s in ss]
@@ -417,6 +439,8 @@ def lint(p):
         if bad:
             out.append(f"{i}: missing {', '.join(bad)}")
             continue
+        for where, x, known_ in [("", s, SHOT), *(("cut ", c, CUT) for c in s.get("cuts") or []), *(("line ", l, LINE) for l in talk(s))]:
+            out += [f"{i}: {where}field \"{k}\" is not known" + (f", you mean \"{near[0]}\"?" if (near := difflib.get_close_matches(k, known_, 1)) else "") for k in x if k not in known_ and not k.endswith("note")]
         if s["id"] != i or ids.count(i) > 1:
             out.append(f"{i}: id {s['id']} does not fit the file name")
         for k in ("action", "camera", "look", "sound"):
@@ -462,7 +486,7 @@ def lint(p):
             elif l.get("say") and media.unsaid(l["say"]) != " ".join(l["text"].split()):
                 out.append(f"{i}: \"say\" has other words than \"text\"")
             a = home(p) / l.get("file", "-")
-            if l["who"] not in s["assets"]:
+            if l["who"] not in s["assets"] and not l.get("heard"):
                 out.append(f"{i}: the speaker {l['who']} is not in assets")
             if soon(a):
                 pass
@@ -496,6 +520,7 @@ def lint(p):
     return out
 
 
+# ---- takes: judge, pick, plan
 def takes(p, s):
     return sorted((f for f in (home(p) / "takes").glob(f"{s}-v*.mp4") if not f.stem.endswith("-guide")), key=lambda f: int(re.search(r"-v(\d+)", f.name)[1]))
 
@@ -524,13 +549,20 @@ def judge(p, item, f, q, seen, by, when=True, drop=None):
     r = [t.strip() for t in seen.split(";") if t.strip()]
     if len(r) != len(q) or not all(re.match(r"(yes|no|unsure)\b" + (r".*@ ?\d" if when else ""), t, re.I) for t in r):
         raise No(f"{item}: {len(q)} answers wanted, split by ';', each " + ("'yes @<second>', 'no @<second> <what is seen>' or 'unsure @<second> <what to look at>'" if when else "'yes', 'no <what is seen>' or 'unsure <what to look at>'") + ": " + " | ".join(q))
-    if by not in ("critic", "continuity", "owner"):   # the producer once passed 8 panels, the critic found 3 real faults in them
+    if by not in ("critic", "continuity") and not by.startswith("owner: "):   # the producer once passed 8 panels, the critic found 3 real faults in them
         raise No("--by critic, continuity or owner: nobody else passes a take")
     if by == ((load(home(p) / "project.json").get("working") or {}).get(item) or {}).get("by"):
         raise No(f"{by} made this: another one judges it (critic)")
-    must = [(a, t) for a, t in zip(q, r) if not a.lower().startswith("nice:")]
+    must = [(a, t) for a, t in zip(q, r) if not a.lower().startswith(("nice:", "ear:"))]   # ear: only the owner's ear can judge it: story.py brief
+    if odd := [t for _, t in must if t.lower().startswith("yes") and gate.doubt(t)]:   # "yes, but her hand has six fingers" once passed
+        raise No(f"{item}: nothing recorded. A yes with a doubt in it is a no or an unsure: {'; '.join(odd)}")
+    old = tune.refusal(f)   # a discussion counts for the take that was refused before it, not for the next one
+    pj = load(home(p) / "project.json")
+    settled = old and any(x["item"] == item and x.get("at", "") >= old.get("at", "") and (str(x.get("end", "")).startswith("yes") or x.get("end") == "owner" and any(a.get("split") == x["n"] and str(a.get("answer") or "").strip() and agreed(a["answer"]) for a in pj.get("asks", []))) for x in pj.get("splits", []))
+    if not by.startswith("owner") and not settled and not any(t.lower().startswith("no") for _, t in must) and old:   # one clean look never clears a failure
+        raise No(f"{f.name} was refused by {old.get('by') or 'a judge'}: {old['why']}. A second look does not undo that: a new take, or studio.py split {p} {item} \"<the question>\"")
     if bad := [f"{a} -> {t}" for a, t in must if t.lower().startswith("no")]:
-        tune.judged(f, False)
+        tune.judged(f, False, by, "; ".join(bad))
         if drop:
             drop()
         raise No(f"{f.name} fails: {'; '.join(bad)}. {render.LADDER}" + boxed(p, f, [t for _, t in must if t.lower().startswith("no")]))
@@ -559,6 +591,33 @@ def seed_of(p, f):
     return next((int(j["cmd"][j["cmd"].index("--seed") + 1]) for j in render.jobs() if o in j["cmd"] and "--seed" in j["cmd"]), int(re.search(r"-v(\d+)", f.name)[1]))
 
 
+def agreed(words):
+    try:
+        return bool(yes(words, "it"))
+    except No:
+        return False
+
+
+def owners(a, seen):
+    """--by owner counts only with the owner's own words beside it."""
+    said = a[a.index("--owner-said") + 1] if "--owner-said" in a[:-1] else ""
+    if not said:
+        raise No("--by owner needs --owner-said \"<their words>\"")
+    if not re.search(r"(^|;)\s*(no|unsure)\b", seen, re.I):
+        yes(said, "this take")
+    return said if heard(said) else f"{said} (unconfirmed: these words are in no message of the owner here)"
+
+
+def signed(a, seen):
+    """Who passes it, from --by. The owner's name is built here from their own words, never typed: --by "owner: great" once passed a refused take."""
+    by = a[a.index("--by") + 1] if "--by" in a[:-1] else ""
+    if by == "owner":
+        return f"owner: {owners(a, seen)}"
+    if by.lower().startswith("owner"):
+        raise No("--by owner --owner-said \"<their words>\"")
+    return by
+
+
 def pick(p, s, n, seen, by=""):
     f = home(p) / "takes" / f"{s}-v{int(n)}.mp4"
     x = shot(p, s)
@@ -566,11 +625,11 @@ def pick(p, s, n, seen, by=""):
         raise No(f"no take {f.name}")
     def drop():
         if x.get("take") == f"takes/{f.name}":
-            save(home(p) / "shots" / f"{s}.json", {k: v for k, v in x.items() if k not in ("take", "seen", "seen_by", "seed")})
+            save(home(p) / "shots" / f"{s}.json", {k: v for k, v in x.items() if k not in ("take", "seen", "seen_by", "seed", "of")})
     judge(p, s, f, x.get("questions", []), seen, by, drop=drop)
-    x.update(take=f"takes/{f.name}", seen=seen, seen_by=by, seed=seed_of(p, f))
+    x.update(take=f"takes/{f.name}", seen=seen, seen_by=by, seed=seed_of(p, f), of=gate.shown(p, x))
     save(home(p) / "shots" / f"{s}.json", x)
-    tune.judged(f, True)
+    tune.judged(f, True, by)
     return f
 
 
@@ -605,6 +664,7 @@ def plan(p):
     return "\n".join(out + [f"GPU time left: {low:.0f} to {high:.0f} min, without pictures, sounds and upscale"])
 
 
+# ---- shoot: queue the takes
 def is_final(p, s):
     """The picked take was made as a final."""
     return bool(s.get("take")) and any(j.get("step") == "final" and str(home(p) / s["take"])[:-4] in j["cmd"] for j in render.jobs())
@@ -641,6 +701,7 @@ def shoot(p, s, final=False, seed=None, extra=False, why=""):
     return render.add(c, p, s, extra=extra, why=why, step="final" if final else ""), n
 
 
+# ---- cut: titles, marks, the film
 def begin(p):
     f = home(p) / "edit.json"
     if f.exists():
@@ -739,13 +800,16 @@ def cut(p, name="edit"):
     if mode == "sing" and said:
         notes.append("sung words: no machine judges them, listen, and watch whether the colour runs with the voice")
     x = out.with_name(out.name + ".look.json")
-    save(out.with_name(out.name + ".cut.json"), {"found": load(x).get("found", []) if x.is_file() else [["HARD", "the check did not finish"]], "bytes": out.stat().st_size, "edit": was, "joins": cutting.joins(h, e)})   # what this check knew: a later plain check does not know which black was planned
+    save(out.with_name(out.name + ".cut.json"), {"found": load(x).get("found", []) if x.is_file() else [["HARD", "the check did not finish"]], "bytes": out.stat().st_size, "edit": was, "joins": cutting.joins(h, e), "plan": e, "sources": gate.sources(h, e)})   # what this check knew: a later plain check does not know which black was planned
     at = cutting.starts(e)[0][1:] + [total]
+    if name != "animatic":
+        notes += [f"NOT PASSED {x}" for x in gate.loose(p, name) + gate.stale(p)]
     if name != "animatic" and len(e["clips"]) > 1:
         notes.append(f"JOINS: look.py seams {out}")
     return out, "".join(x + "\n" for x in notes) + r.stdout + r.stderr + looks(h, e, [x[:3] for x in said], at)
 
 
+# ---- subtitles: languages, lines
 def tongue(p, lang, name):
     """(edit file, {line id: (its shot's line, new words)}) for another language."""
     h, f = home(p), home(p) / "lines" / f"{lang}.json"
@@ -815,6 +879,7 @@ def subs(p, lang, name="edit"):
     return f, notes
 
 
+# ---- verdict: judge and deliver a cut
 def newest(p, name="edit"):
     """The newest cut, and what was known when it was made. Refused when the edit file has changed since."""
     h, tag = home(p), p if name == "edit" else f"{p}-{name}"
@@ -828,17 +893,7 @@ def newest(p, name="edit"):
     return h, tag, film, known
 
 
-POINTS = ("concept", "emotion", "craft", "new", "stays")
-
-
-def second(t, most):
-    """"@1:04" or "@64" as seconds, None without one inside the film."""
-    m = re.search(r"@(?:(\d+):)?(\d+(?:\.\d+)?)", t)
-    s = int(m[1] or 0) * 60 + float(m[2]) if m else None
-    return s if s is not None and s <= most else None
-
-
-def verdict(p, name, marks, strong, unseen, by, owner=None):
+def verdict(p, name, marks, strong, unseen, by, owner=None, rules=""):
     """What one viewer who did not make it says about the whole work. Good everywhere is zero and does not pass (craft critic/verdict)."""
     _, _, film, known = newest(p, name)
     out, most = film.with_name(film.name + ".verdict.json"), media.probe(film)["seconds"]
@@ -851,42 +906,27 @@ def verdict(p, name, marks, strong, unseen, by, owner=None):
         said = yes(owner, film.name) + ("" if heard(owner) else " (unconfirmed: these words are in no message of the owner here)")
         save(out, {**base, "pass": True, "by": "owner", "said": said})
         return True, f"passed by the owner: {said}.{again}"
-    if by.rstrip("-0123456789") not in ("critic", "continuity"):
-        raise No("--by critic or --by continuity: nobody passes their own work, and the owner speaks through --owner-said")
-    got = {}
-    for x in filter(None, (y.strip() for y in marks.split(";"))):
-        m = re.fullmatch(r"(\w+) ([+-]1|0)\b(.*)", x, re.S)
-        if not m or m[1] not in POINTS or m[1] in got:
-            raise No(f"'{x}': write each of {', '.join(POINTS)} once, as \"concept +1 @0:04 why; emotion 0 why; ...\"")
-        if not re.sub(r"@[\d:.]+", "", m[3]).strip():
-            raise No(f"{m[1]}: say why")
-        if m[2] == "+1" and second(m[3], most) is None:
-            raise No(f"{m[1]} +1 needs the second that proves it, inside the {most:.0f} s: @0:04")
-        got[m[1]] = [int(m[2]), m[3].strip()]
-    if miss := [x for x in POINTS if x not in got]:
-        raise No(f"nothing said about {', '.join(miss)}")
-    best = [x.strip() for x in strong.split(";") if x.strip()]
-    if not unseen.strip():
-        raise No("--unseen \"<what you could not judge: acting by ear, accent, ...>\"")
-    total = sum(v[0] for v in got.values())
-    why = [f"{k} is weak: {v[1]}" for k, v in got.items() if v[0] < 0] + ([f"the sum is {total:+d}, +2 passes: nothing wrong is not enough"] if total < 2 else [])
-    if len({s for x in best if (s := second(x, most)) is not None and re.sub(r"@[\d:.]+", "", x).strip()}) < 3:
-        why.append("fewer than three strengths, each with its own second")
-    save(out, {**base, "pass": not why, "by": by, "marks": got, "strong": best, "unseen": unseen, "why": why})
-    return not why, ("; ".join(why) or f"passed by {by}, {total:+d}. Not judged: {unseen}") + (again and "." + again)
-
-
-LEAK = re.compile(r"class_type|\"(?:prompt|workflow)\"", re.I)   # a ComfyUI graph in the tags of a file
+    v, total = gate.weigh(p, marks, strong, unseen, by, rules, most)
+    save(out, {**base, **v})
+    return v["pass"], ("; ".join(v["why"]) or f"passed by {by}, {total:+d}. Not judged: {unseen}") + (again and "." + again)
 
 
 def deliver(p, name="edit"):
     """The newest checked cut as the files other people need."""
     h, tag, film, known = newest(p, name)
+    if out := gate.points(p, name):
+        raise No(f"{len(out)} points are open:\n" + "\n".join(out))
+    if known.get("sources") and (new := [k for k, v in gate.sources(h, load(h / f"{name}.json")).items() if known["sources"].get(k) != v]):
+        raise No(f"changed after the film was cut and judged: {', '.join(new[:8])}. Cut again, and a new verdict")
     if hard := [x for x in known.get("found", []) if x[0] == "HARD"]:
         raise No(f"{film.name} has a fault: {hard[0][1]}")
     v = load(x) if (x := film.with_name(film.name + ".verdict.json")).is_file() else {}
     if (v.get("edit"), v.get("bytes")) != (known["edit"], known["bytes"]):
         raise No(f"nobody has judged {film.name} as a whole: a critic watches it, then film.py verdict {p}" + ("" if name == "edit" else f" {name}"))
+    if bad := gate.unasked(p, v):
+        raise No(bad[0])
+    if "test" in v and not trial():
+        raise No(f"the verdict of {film.name} comes from a test, nobody has judged it")
     if not v.get("pass"):
         raise No(f"{film.name} was refused by {v.get('by')}: " + "; ".join(v.get("why", [])))
     e = load(h / f"{name}.json")
@@ -919,7 +959,7 @@ def deliver(p, name="edit"):
     inp, g, _ = cutting.build(h, e, said)
     graph.write_text(g + ";[a]anullsink", "utf-8")
     media.ff(*inp, "-/filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "8", "-preset", "medium", "-map_metadata", -1, tmp / "picture.mkv")
-    media.ff("-i", tmp / "picture.mkv", "-i", film, "-map", "0:v", "-map", "1:a", "-map_metadata", -1, "-c", "copy", tmp / "master.mkv")   # a take holds its whole prompt as a tag: it stays in the house
+    media.ff("-i", tmp / "picture.mkv", "-i", film, "-map", "0:v", "-map", "1:a", "-map_metadata", -1, "-metadata", f"comment={gate.NOTE}", "-c", "copy", tmp / "master.mkv")   # a take holds its whole prompt as a tag: it stays in the house
     # captions of every language, unless the letters are in the picture
     caps, old = [], []
     if e.get("captions", "file") == "file" and film.with_suffix(".srt").is_file():
@@ -936,18 +976,19 @@ def deliver(p, name="edit"):
     tags = [y for k, (l, _) in enumerate(caps) for y in (f"-metadata:s:s:{k}", f"language={three.get(l, l) or 'und'}", f"-metadata:s:s:{k}", f"handler_name={l or 'original'}")]
     for n, crf, vf, rate, sound in (("web", 18, "format=yuv420p", [], "256k"),
                                     ("phone", 23, "scale='if(gt(iw,ih),-2,min(iw,720))':'if(gt(iw,ih),min(ih,720),-2)':flags=lanczos,format=yuv420p", ["-maxrate", "3M", "-bufsize", "6M"], "128k")):
-        media.ff("-i", film, *subs_, *maps, "-vf", vf, "-c:v", "libx264", "-profile:v", "high", "-crf", crf, "-preset", "slow", *rate, "-c:a", "aac", "-b:a", sound, *(["-c:s", "mov_text", *tags] if caps else []), "-movflags", "+faststart", tmp / f"{n}.mp4")
+        media.ff("-i", film, *subs_, *maps, "-vf", vf, "-c:v", "libx264", "-profile:v", "high", "-crf", crf, "-preset", "slow", *rate, "-c:a", "aac", "-b:a", sound, *(["-c:s", "mov_text", *tags] if caps else []), "-metadata", f"comment={gate.NOTE}", "-movflags", "+faststart", tmp / f"{n}.mp4")
     want = cutting.starts(e)[1]
     for f in ("web.mp4", "phone.mp4", "master.mkv"):
         x = media.probe(tmp / f)
         if not x["video"] or not x["audio"] or abs(media.seen(x) - want) > 0.1:
             raise No(f"{f} came out wrong ({x['seconds']:.2f} s, not {want:.2f}): nothing was delivered, see {tmp}")
     for f in ("web.mp4", "phone.mp4", "master.mkv", *(f"{k}.flac" for k in cutting.PARTS if what[k])):
-        if LEAK.search(media.told(tmp / f)):
+        if gate.LEAK.search(media.told(tmp / f)):
             raise No(f"{f} still holds our prompt or workflow: nothing was delivered, see {tmp}")
     for f in (graph, tmp / "picture.mkv", tmp / "all.wav", *(tmp / f"{k}.wav" for k in cutting.PARTS)):
         f.unlink(missing_ok=True)
     tmp.rename(d)
+    gate.listed(p, sorted(d.iterdir()))
     return d, [f"{f.name}  {f.stat().st_size / 1e6:.1f} MB" for f in sorted(d.iterdir())] + notes
 
 
@@ -994,6 +1035,7 @@ SHAPES = {"9:16": "768x1344", "1:1": "1024x1024", "4:5": "896x1120", "16:9": "13
 BEING = re.compile(r"\b(old man|old woman|woman|man|girl|boy|child|baby|horse|dog|cat|bird|robot)\b", re.I)
 
 
+# ---- cards: looks, boards, animatic
 def subject(p, s):
     """(the word a finder knows for the one the shot is about: who speaks, else the only person; whether that word means only them). None when the shot has nobody."""
     who = [a for a in s.get("assets", []) if a.startswith("character/")]
@@ -1127,8 +1169,16 @@ i{{float:right;font-style:normal;color:#555}}p{{margin:3px 0;line-height:17px;di
 def animatic(p):
     """The whole film before any clip is made: each shot as its picture, or a grey card with its words, for its real length, with the lines already spoken."""
     h, cl, sounds, titles, t = home(p), [], [], [], 0.0
-    for s in shots(p):
-        sec, ls = float(s["seconds"]), talk(s)
+    parts = []
+    for s in shots(p):   # a scene of several shots in one take: each with its own "still" in the plan
+        ats = [0.0, *(float(c["at"]) for c in s.get("cuts") or [])]
+        if s.get("take") or len(ats) == 1 or not any(c.get("still") for c in s["cuts"]):
+            parts.append((s, float(s["seconds"]), talk(s)))
+            continue
+        for k, (a, v) in enumerate(zip(ats, [s, *s["cuts"]])):
+            b = ats[k + 1] if k + 1 < len(ats) else float(s["seconds"])
+            parts.append(({**s, "id": f"{s['id']}.{k + 1}", "still": v.get("still"), "action": v.get("action", ""), "from": 0}, b - a, [{**l, "at": l.get("at", 0.6) - a} for l in talk(s) if a <= l.get("at", 0.6) < b]))
+    for s, sec, ls in parts:
         c = {"shot": s["id"], "seconds": sec}
         if s.get("take") and (h / s["take"]).is_file():
             c = {"shot": s["id"], "file": s["take"], "from": s.get("from", 0.0), "to": s.get("from", 0.0) + sec, "db": -99 if ls else -6, "center": 0.5}
@@ -1159,11 +1209,12 @@ def looks(h, e, said, cuts):
     return "".join(x + "\n" for x in out)
 
 
+# ---- command line: verbs
 def main(a):
     o = {k: k in a for k in ("--final", "--extra")}
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a[:-1] else None
     why = a[a.index("--why") + 1] if "--why" in a[:-1] else ""
-    r = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--seed", "--why", "--by", "--owner-said", "--what", "--strong", "--unseen"))]
+    r = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--seed", "--why", "--by", "--owner-said", "--what", "--strong", "--unseen", "--rules"))]
     if o["--extra"] and "--owner-said" not in a[:-1]:
         raise No("--extra needs --owner-said \"<their words>\"")
     if len(r) == 2 and r[0] == "lint":
@@ -1187,11 +1238,18 @@ def main(a):
     if len(r) == 3 and r[0] == "prompt":
         t, f = prompt(r[1], shot(r[1], r[2]))
         print(t, *f, sep="\n")
+    elif len(r) in (3, 4) and r[0] == "trial":
+        n = int(r[3]) if len(r) == 4 else 3
+        if not 2 <= n <= conf.get("limits.video"):
+            raise No(f"2 to {conf.get('limits.video')} seeds")
+        js = [shoot(r[1], r[2], seed=101 + 37 * k, why="trial of the pass rate: only the seed differs") for k in range(n)]
+        print("jobs " + ", ".join(f"{j} (v{v})" for j, v in js) + f". A critic judges all {n}: {n} good = the batch may go; else the fault that comes back shows what must change")
     elif len(r) == 3 and r[0] == "shoot":
         j, n = shoot(r[1], r[2], o["--final"], seed, o["--extra"], why)
         print(f"job {j}: {r[2]} take {n}. render.py start")
     elif len(r) == 5 and r[0] == "pick":
-        print((pick_picture if r[3] in ("first", "last") else pick)(*r[1:], by=a[a.index("--by") + 1] if "--by" in a[:-1] else ""))
+        by = signed(a, r[4])
+        print((pick_picture if r[3] in ("first", "last") else pick)(*r[1:], by=by))
     elif len(r) in (2, 3) and r[0] == "go":
         print(*go(r[1], r[2] if len(r) == 3 else None, o["--extra"], why), "render.py start", sep="\n")
     elif len(r) == 2 and r[0] == "plan":
@@ -1208,7 +1266,7 @@ def main(a):
         if len(r) == 2 and own is None:
             raise No("the five marks are missing: film.py without arguments shows them")
         name, marks = (r[2] if len(r) > 2 else "edit", r[3] if len(r) > 3 else "") if own is not None else (r[2] if len(r) == 4 else "edit", r[-1])
-        ok, t = verdict(r[1], name, marks, val("--strong"), val("--unseen"), val("--by"), own)
+        ok, t = verdict(r[1], name, marks, val("--strong"), val("--unseen"), val("--by"), own, val("--rules"))
         print("PASS" if ok else "REFUSED", t)
         return 0 if ok else 1
     elif len(r) in (2, 3) and r[0] == "deliver":

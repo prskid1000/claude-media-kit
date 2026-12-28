@@ -1,7 +1,11 @@
 """conf: every switch and number of the kit the owner can change. The dashboard's Settings use the same list.
 Usage: python -X utf8 conf.py list | set <key> <value> | reset <key>, both --owner-said "<their words>" | log
+       python -X utf8 conf.py sets | keep <name> | use <name>, both --owner-said "<their words>"     all changed settings under one name (night, travel, final week); use shows what becomes different
 In code: conf.get("limits.video"). Only changed values are stored, in D:/Media/.claude/kit.json.
-Not here on purpose: the guard, one GPU job at a time, rights before approval. Exit codes: 0 ok, 1 refused, 2 usage."""
+Not here on purpose: the guard, one GPU job at a time, rights before approval.
+Files: writes kit.json, .state/settings.jsonl, .state/sets.json (every change with the owner's words).
+Exit codes: 0 ok, 1 refused, 2 usage.
+Sections: L98-118 sets · L119-163 command line"""
 import json, os, sys, time
 from pathlib import Path
 
@@ -18,6 +22,7 @@ ALL = {
     "limits.voice": ("Tries", 4, (1, 10), "Takes per spoken line"),
     "limits.sfx": ("Tries", 4, (1, 10), "Takes per sound effect"),
     "limits.song": ("Tries", 8, (1, 10), "Takes per song"),
+    "limits.hours": ("Tries", 0, (0, 1000), "GPU hours for one production before the queue asks you; 0 = no limit"),
     "queue.autostart": ("Queue", False, [True, False], "Start working as soon as a job is added"),
     "server.auto": ("Server", True, [True, False], "Dashboard and ComfyUI start with a media session and stop when none is open and no job runs. Switched off, what is up stays up"),
     "server.free": ("Server", 15, (0, 600), "Minutes without a job until ComfyUI gives its memory back; 0 = never"),
@@ -90,18 +95,51 @@ def crew(said):
         raise No("crew mode: quote the owner's stored message itself (three words or more, at least half of it), or the owner sets it on the dashboard")
 
 
+# ---- sets: settings under a name
+SETS = LOG.with_name("sets.json")
+
+
+def sets():
+    return load(SETS) if SETS.is_file() else {}
+
+
+def use(name, said):
+    """approval.mode is never part of a set: who decides is said each time."""
+    if name not in sets():
+        raise No(f"no set {name}: {', '.join(sets()) or 'none yet, conf.py keep <name>'}")
+    want, out = sets()[name], []
+    for k in ALL:
+        v = want.get(k, ALL[k][1])
+        if k != "approval.mode" and v != get(k):
+            out.append(f"{k}: {get(k)} -> {v}")
+            put(k, v if k in want else None, said)
+    return out
+
+
+# ---- command line: verbs
 def main(a):
     said = a[a.index("--owner-said") + 1] if "--owner-said" in a[:-1] else ""
     if said:
         i = a.index("--owner-said")
         a = a[:i] + a[i + 2:]
-    if a[:1] in (["set"], ["reset"]) and not said:
+    if a[:1] in (["set"], ["reset"], ["keep"], ["use"]) and not said:
         raise No("only the owner changes a setting: --owner-said \"<their words>\", or the dashboard")
     if a == ["log"]:
         print(LOG.read_text("utf-8") if LOG.exists() else "never changed")
     elif a == ["list"]:
         for k, (_, d, _, what) in ALL.items():
             print(f"{k} = {get(k)}{'' if get(k) == d else f' (default {d})'}: {what}")
+    elif a == ["sets"]:
+        print("\n".join(f"{n}: " + (", ".join(f"{k} {v}" for k, v in x.items()) or "all defaults") for n, x in sets().items()) or "no set yet")
+    elif len(a) == 2 and a[0] == "keep":
+        if not all(c.isalnum() or c in "-_ " for c in a[1]):
+            raise No("a name of letters, numbers, - and _")
+        LOG.parent.mkdir(parents=True, exist_ok=True)
+        with locked("conf"):
+            save(SETS, {**sets(), a[1]: {k: v for k, v in stored().items() if k in ALL and k != "approval.mode"}})
+        print(f"kept as {a[1]}")
+    elif len(a) == 2 and a[0] == "use":
+        print("\n".join(use(a[1], said)) or "nothing is different")
     elif len(a) == 3 and a[0] == "set":
         if a[1] == "approval.mode" and a[2].lower() == "crew" and get(a[1]) != "crew":
             crew(said)

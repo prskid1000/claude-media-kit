@@ -17,12 +17,14 @@ Had = in agents/mangaka.md or research/manga.md on 28 Dec 2026.
 | Bubbles | strong: placing by code | bubbles (staging side only) | |
 | Backgrounds | place assets | backgrounds | one kept room for all views |
 | Same people | references, locked text | consistency | |
-| Webtoon | gap numbers | webtoon-scroll | WEBTOON's own current guide, not opened |
+| Webtoon | gap numbers | webtoon-scroll, scroll-recipes | WEBTOON's own current guide, not opened |
+| Shadows, reflections, distortion | nothing | shadow-mirror | no check in code |
+| Numbers for page, chapter, episode | few | figures | counts for Indian comics |
 | Generated look | known failures of the model | tells | no tested list of signs exists |
 | Comedy, romance, horror, action page styles | nothing | - | open: one card per genre |
 | Cover, chapter front page | designer | - | left to designer |
 | Reading direction for Hindi/Bengali books | ltr | eye-path | movement meaning mirrored: our inference |
 
-How sources were read: web pages through a tool that extracts answers from the full page; Cohn and Campbell 2015 as full text. Exact wording should be rechecked before quoting.
+How sources were read: on the second pass the four online courses and the main articles as full text, rules checked against them; pictures in the lessons not seen. Marked "summary only": still so.
 
 Corrections to research/manga.md: its page rules came from tool makers; publishers' courses (Shogakukan, Jump) now support 4 to 7 panels, 8 at most, wide row gaps, reveal after the turn. "Webtoon text and gap numbers" are starting values only: working name artists set gaps by scrolling on a phone. The rule "two facing pages never share a layout" (agents/mangaka.md) is contradicted by Matsui and Oima.

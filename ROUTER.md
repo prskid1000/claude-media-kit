@@ -3,20 +3,22 @@
 |---|---|
 | The kit is new on this PC | `/setup` |
 | A kit script, model, node or update fails, or the kit itself changes | `keeper` agent, then `reader` agent, then `care.py save` |
-| One operation on one file (crop, cut out, trim, voice, sound effect, captions) | yourself: `media.py`, then `look.py check` |
+| A foreign plugin, model or workflow to understand; a job no node can do | `reversy` agent, then `keeper` builds, `reader` |
+| One operation on one file (crop, trim, voice, captions) | yourself: `media.py`, then `look.py check` |
 | Change something inside a picture or clip (remove, replace, fill in, extend, background) | `effects` agent, then `critic` |
 | A sketch to clean lines, colouring, black and white | `inker` agent, then `critic` |
-| Title, logo, poster, cover, thumbnail | `designer` agent; title and logo then `rights` |
+| Title, logo, poster | `designer` agent; title and logo then `rights` |
 | Only a song or background music | `music` agent, words from `writer`; then `rights` |
-| Which command, model or plugin does a job | `D:/Media/.claude/MAP.md` |
+| Which command does a job | `D:/Media/.claude/MAP.md` |
 | A job without a row in the map; a licence or fact; how something is done | `researcher` agent |
-| Is this ours, may I publish it, does it look like something known | `rights` agent |
-| Another language: subtitles or voices | `writer` the lines, `editor` with `film.py subs` or `dub`, `sound` for lost room sound |
+| Is this ours, may it go out, does it look like something known | `rights` agent |
+| Another language | `writer` the lines, `editor` with `film.py subs` or `dub`, `sound` for lost room sound |
 | A series: new episode, what is true so far, recap, teaser | `series.py facts` and `board` first, then `/produce` |
-| Judge or review something finished | `/screening` |
-| A film, episode, short, anime, manga, song or anything with more than about 5 results | `/produce` |
-| Make or change a character, place, costume, prop, voice or style | `artist` or `sound` (theme: `music`), then `rights`, then the owner's yes (approval.mode crew: a `critic`, `--by critic`), then `lib.py approve` |
-| A production ended, or the start text says "Learning: ..." | `/learny` |
+| Judge something finished | `/screening` |
+| A film, episode, anime, manga, song, anything over 5 results | `/produce` |
+| A character, place, costume, prop, voice, style | `artist` or `sound` (theme: `music`), then `rights`, then the owner's yes (approval.mode crew: a `critic`, `--by critic`), then `lib.py approve` |
+| Production ended, or "Learning: ..." at the start | `/learny`, `/study` |
+| A course or book to study | `/study` |
 | A question or a plan | yourself; facts from `D:/Media/.claude/research/` |
 
 ## Events (they arrive by themselves; while jobs run keep `mail.py wait` in the background)

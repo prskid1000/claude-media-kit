@@ -6,7 +6,7 @@ steps: script, storyboard
 when: you write or test one scene, or a scene feels like information or mood
 gist: Somebody comes in needing something now, meets resistance, changes tactics, and leaves with the situation different; else cut the scene.
 words: scene, turn, beat, conflict, obstacle, nothing happens, flat scene, stakes, purpose, tactics, too long
-see: writer/flow, writer/subtext, writer/scene-for-takes, critic/dullness
+see: writer/flow, writer/subtext, writer/scene-for-takes, writer/suspense, critic/dullness
 ---
 ## Do
 Fill this card for every scene:
@@ -20,11 +20,15 @@ Fill this card for every scene:
 
 Then: enter as late as possible, leave on or just after the event. Choose a place that works against the scene. Think of three openings before you take one.
 
+**Three answers for a big moment**: what would I do here, what would most people do, what must *this* person do? Write the third.
+**Stay in it.** A strong situation is worth more than the next event: let each person present react, and each reaction trouble somebody else (`writer/suspense`).
+
 ## Avoid
 - A scene whose card reads "they talk about ...".
 - Two people talking about a third.
 - Two people who agree. Agreement ends drama.
 - The same turn twice in different rooms.
+- Straw opponents: the other side must have as good a reason and want it as much.
 - Obstacles nobody chose (traffic, rain) as the only resistance.
 
 ## Decide
@@ -44,9 +48,11 @@ Start: jailer and prisoner. End: mother and daughter who cannot say it. Turn: th
 - Is at least one thing different at the end that cannot be undone?
 - Are there two or more tactics?
 - Is the scene missed when you skip it?
+- Which is its most alive moment, and does the scene start near enough to it?
 
 ## Sources
-- Laura Harrington, Playwriting I, MIT OpenCourseWare 21M.604, https://ocw.mit.edu/courses/21m-604-playwriting-i-spring-2005/, weeks 2, 3, 6: urgency, equal opponents, a third person as obstacle or tactic (read)
+- Laura Harrington, Playwriting I, MIT OpenCourseWare 21M.604, https://ocw.mit.edu/courses/21m-604-playwriting-i-spring-2005/, weeks 2, 3, 6, 10: urgency, equal opponents, a third person as obstacle or tactic, the alive moment (read)
+- George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. IV: three questions (after Dumas fils), hold the situation (read, quoted scenes skipped)
 - Candace Rose, FADE IN, https://una.pressbooks.pub/fade-in/, ch. 13: the most important person closes the scene (read)
 - David Mamet, memo to the writers of The Unit, https://nofilmschool.com/2010/10/david-mamet-drama-a-memo-the-unit-writers: the three questions; the need brings them in; failure drives on; talk about a third (read)
 - John August, How to write a scene, https://johnaugust.com/2007/write-scene: what must happen, what if omitted, late entry, three beginnings, place (read)

@@ -6,7 +6,7 @@ steps: make, edit, review
 when: a performance feels false, empty or posed, or you must judge faces and voices in a scene
 gist: Watch the one who listens: true acting is a reaction to the other person that arrives a little late and changes something; false acting shows a feeling to us.
 words: acting, performance, fake, wooden, stiff face, emotion, listening, reaction, eyes, posing, indicating, overacting, dead eyes
-see: writer/subtext, critic/flow, critic/ai-tells-film, critic/blind-spots
+see: animator/face-feelings, director/micro-acting, writer/subtext, critic/flow, critic/ai-tells-film, critic/blind-spots
 ---
 ## Do
 1. Name for each person the **verb** in this moment: hides, tests, begs, delays. Cannot? Then either the page or the acting is empty.
@@ -32,6 +32,7 @@ see: writer/subtext, critic/flow, critic/ai-tells-film, critic/blind-spots
 | Nods while the other talks, in rhythm | generated filler |
 | Each shot starts neutral, then rises to the feeling | restart (`critic/flow`) |
 | Tears without a change in breath | effect |
+| Everybody cheerful without a cause | the picture model's habit |
 
 ## Decide
 - Wrong verb: new direction with a task aimed at the partner: "make him look at you", "see if she lies".
@@ -57,4 +58,5 @@ Shot: a mother hears that her son has passed. Take 1: smile grows, hand to heart
 - Satyajit Ray interviewed by James Blue, Film Comment, https://www.filmcomment.com/article/interview-satyajit-ray/: pauses, thinking instead of mouthing, action with speech (read)
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: bad acting sinks a film; casting is part of it (read)
 - Russell Sharman, Moving Pictures (CC BY-NC-SA), https://uark.pressbooks.pub/movingpictures/, ch 2 How to Watch a Movie, ch 6 Editing, ch 8 Acting: bad acting as "in another film"; Kuleshov; embodied against indicated feeling; the close-up (read)
+- Kamali and others, Characterizing Photorealism, https://arxiv.org/abs/2502.11989, 5.7: one model made people too cheerful
 - Marks of generated acting in the table: [ours]

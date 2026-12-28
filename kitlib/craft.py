@@ -2,9 +2,11 @@
 Usage: python -X utf8 craft.py list [<role>] [--format manga] [--step edit]     the cards of a role: id, when to open it; without a role: how many each has
        python -X utf8 craft.py find <words> [--role editor] [--format film] [--n 6]     the best cards for a question or a fault, in plain words
        python -X utf8 craft.py show <role/topic> ["<section>" ...]     the card, or only these sections of it
+       python -X utf8 craft.py research [<file> ["<part of a heading>"]]     the long studies in research/: without a heading its parts with their sizes, with one only that part
        python -X utf8 craft.py checks <role> [--format film]     every yes/no question of a role in one list: what a critic refuses with
        python -X utf8 craft.py lint     each card: head complete, size, sections, links, sources, no two alike
 Cards: D:/Media/.claude/craft/<role>/<topic>.md (another folder: MEDIA_CRAFT). The index is read from the cards each time, so it is never old.
+Beside the cards of each role: _sources.md what was studied, with links; _kit.md wishes for the kit; _gaps.md. craft/_library.md: every work. setup/licences: the licence texts of our models as read on 28 Dec 2026.
 Exit codes: 0 ok, 1 nothing found or a fault, 2 usage."""
 import argparse, math, os, re, sys
 from collections import Counter
@@ -138,7 +140,7 @@ def lint():
 
 def main(a):
     p = argparse.ArgumentParser(add_help=False)
-    p.add_argument("verb", choices=("list", "find", "show", "checks", "lint"))
+    p.add_argument("verb", choices=("list", "find", "show", "checks", "research", "lint"))
     p.add_argument("rest", nargs="*")
     p.add_argument("--role"), p.add_argument("--format"), p.add_argument("--step"), p.add_argument("--n", type=int, default=6)
     if not a or a[0] in ("-h", "--help"):
@@ -149,6 +151,20 @@ def main(a):
         bad = lint()
         print("\n".join(bad) or f"{len(cards())} cards ok")
         return 1 if bad else 0
+    if o.verb == "research":
+        d = Path(__file__).resolve().parents[1] / "research"
+        fs = {f.stem: f for f in sorted(d.glob("*.md"))}
+        if not o.rest:
+            print("\n".join(f"{n}: {f.read_text('utf-8').splitlines()[0].lstrip('# ')}, {f.stat().st_size // 1000} thousand characters" for n, f in fs.items()))
+            return 0
+        if o.rest[0].removesuffix(".md") not in fs:
+            print(f"no study {o.rest[0]}: {', '.join(fs)}")
+            return 1
+        ps = re.split(r"(?m)^(?=#{2,3} )", fs[o.rest[0].removesuffix(".md")].read_text("utf-8"))[1:]
+        w = " ".join(o.rest[1:]).lower()
+        got = [x for x in ps if w and w in x.splitlines()[0].lower()]
+        print("\n".join(got)[:12000] if got else "\n".join(f"{x.splitlines()[0]}  ({len(x)})" for x in ps))
+        return 0 if got or not w else 1
     if o.verb in ("find", "show", "checks") and not o.rest:
         print(f"{o.verb}: what? See the help")
         return 2

@@ -9,9 +9,9 @@ words: screen direction, enter exit, left right, travel, chase, flipped, wrong s
 see: director/line-and-eyelines, continuity/action-match, continuity/faults
 ---
 ## Why
-The screen has no compass. The viewer builds one from sides and directions. If someone leaves to the right and enters from the right, they seem to have come back, and such films are remembered worse. When a person goes out on one side, the eye jumps to the other side before the new picture is there.
+The screen has no compass. The viewer builds one from sides and directions. If someone leaves to the right and enters from the right, they seem to have come back, and in one test the movement was remembered worse. When a person goes out on one side, the eye swings back over the screen by itself.
 ## Do
-- Let the person leave the picture fully, then cut; let them come in at the opposite edge at the same pace. A little early is accepted, too late is not.
+- Cut when the person is half out (eyes just over the edge: the common rule) or fully out; let them come in at the opposite edge at the same pace, already partly or wholly in the picture. Sooner than expected is accepted, later is not.
 - Note per shot: enters from, leaves to, looks to, travels to.
 - Give each journey one direction, and the way home the other.
 - Two parties who will meet move toward each other; pursuer and pursued move the same way.
@@ -21,28 +21,39 @@ The screen has no compass. The viewer builds one from sides and directions. If s
 - Lay the plan of the place down: door left of the window as seen from the anchor. From the other side it is right, and that is no fault.
 - Check fixed things as well: parting of the hair, scar, watch, buttons.
 ## Avoid
-- Half a body still in the picture at the cut, when they enter next: the eye is not yet free.
+- Cutting while they are still wholly in the picture and showing them elsewhere: in the test by far the slowest for the eye.
+- An empty picture held after the exit, when they should go straight on: it closes the scene. Good for a pause.
 - Mirroring a clip to repair: scar, writing and hand change sides.
 - Marking each crossing as fault; it may be shown or meant.
 ## Decide
 - After a clear jump of time or place the direction may be new.
 - Keep people on their side even if the background behind them must cheat: side on the screen counts more than the true room.
 - Unsure whether it disturbs: ask someone after one viewing where the door is.
+Repairs for a wrong direction, cheapest first:
+| Repair | Works when |
+|---|---|
+| cutaway between, better two: listener, sign, wheel | it belongs to the place and was seen or expected before |
+| view on the line: straight ahead or from behind | travel, walks |
+| landmark in both views | a goal that everyone knows again |
+| show the turn itself | the turn may be part of the story |
+| new first picture from the right side | nothing else fits |
+
 ## Example
 The postman walks right through three streets. The fourth clip has him walking left: he has given up? One view from behind between the third and fourth and he is only turning a corner.
 ## By format
 - Manga: reading direction works like movement; follow the mangaka's rules for the page.
 - Reel: with few views, keep one direction throughout.
+- Long journeys: as on a map, west is left.
 ## With our tools
 `sides` plus `film.py lint` finds jumps between people inside one place. It does not know entries, exits and travel: write these into `before` and `after` and read them in a row.
-MISSING: fields `enters`, `exits`, `travels` with a check over neighbouring shots (planned in `research/film.md` 2.1).
+MISSING: fields `enters`, `exits`, `travels` with a check over neighbouring shots.
 ## Checks
 - Does each exit fit the next entry?
 - Does each journey keep its direction, or show its turn?
 - Are scar, watch and parting on the same body side everywhere?
 ## Sources
-- US Army, SS0550 Filming Controlled Action (1988), https://archive.org/details/ss-0550-filming-controlled-action-edition-8: lesson 2, events 2 and 4: landmark, neutral view, clean exits, line of travel (read)
+- US Army, SS0550 Filming Controlled Action (1988), https://archive.org/details/ss-0550-filming-controlled-action-edition-8: lesson 2, events 2 to 4: landmark, neutral view, two cutaways, what a cutaway needs, clean exits, map (read)
 - [千ザキタツヤ, 映像ディレクションの作法 04 イマジナリーライン](https://note.com/eizou_sahou/n/n11941a6c1a10): the line in the direction of travel; frontal view or insert to cross; crossing on purpose (read)
 - [Script supervisor template: the 4 forms](https://scriptsupervisor.com.br/blog/script-supervisor-template/): entries, exits and looks noted on the facing page (read)
-- Smith, An Attentional Theory of Continuity Editing (2006), https://era.ed.ac.uk/handle/1842/1076: ch. 2.1.4, 5.3, 7.2: exit and entrance test, cheating the room, early and late (read)
+- Smith, An Attentional Theory of Continuity Editing (2006), https://era.ed.ac.uk/handle/1842/1076: ch. 2.1.4, 4.1.2, 4.4, 5.3: the rule of half out, its test with a moving shape, exits remembered badly when the side is wrong, early and late (read)
 - [Uhlin, Introduction to Film & TV](https://open.library.okstate.edu/introfilmtv/), Editing: pitcher and batter; a chase that turns into a meeting (read)

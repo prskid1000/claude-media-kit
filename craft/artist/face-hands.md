@@ -6,25 +6,28 @@ steps: design, make, review
 when: You check or repair eyes, nose, mouth, ears, hands or a turned head in a still.
 gist: Check a face and a hand by form: lid over the iris, far half narrower, ears between brow and nose, fingers that taper and work in pairs.
 words: anatomy, hands, fingers, eyes, stare, teeth, smile, ear, three quarter view, wrist, thumb, inpaint, wrong face, doll
-see: artist/tells, artist/character-sheet, artist/portrait-light, inker/faces-and-hair, animator/eyes
+see: artist/distinct-faces, artist/body-form, artist/tells, artist/character-sheet, artist/portrait-light, inker/faces-and-hair, animator/eyes
 ---
 ## Do
 Eyes
 - In a calm look the upper lid covers nearly a third of the iris. A full round iris is a stare: keep it for fright.
 - The upper lid is thick and throws a shadow on the top of the iris. The lower one is thin and soft.
-- The white of the eye is never pure white; it is shaded, round, a bit pink in the corners.
+- The white of the eye is never pure white; it is shaded and round.
 - The outer corner lies a little higher and farther back. Looking down, the upper lid moves, not the lower.
 Nose and mouth
 - Light from above: the underside of the nose is one joined shadow, not two black holes. The wall between the nostrils sits lower than the wings.
 - Upper lip: two flat planes, mostly darker. Lower lip: rounder, lighter.
 - A smile shows the upper teeth, hardly the lower; small dark spaces stay at the corners. Teeth are one light shape, not a row of counted tiles.
 Head
-- Ears sit between the line of the brows and the line under the nose. Head bent forward: ears seem higher; tipped back: lower.
+- Ears sit between the line of the brows and the line under the nose.
+- Head bent forward: much crown, ears high, nose tip below the wings, corners of eyes and mouth curve up, lower face short. Tipped back: all reversed, and the undersides of jaw, nose and lip show. One part that does not follow gives a mask on a neck.
+- Three quarters: the outer corner of the far eye is hidden, the near one is open and angular.
 - Three-quarter view: the far half of the face is narrower than you think. Too broad is the usual fault.
-- Left and right differ a little (brow, corner of the mouth). A little is life.
+- Left and right differ a little (brow, corner of the mouth). A little is life; slightly more is a deformity.
 Hands and arms
 - A wrist lies between arm and hand; an arm comes out of the back and chest, it is not hung on like a doll's.
 - The thumb reaches about the middle joint of the forefinger. Fingers taper and lean toward the middle finger; middle and ring finger like to move together.
+- Wrist: nearly twice as broad as thick. Back of the hand flat, palm hollow. The first joint of a finger is as long as the other two together.
 - Hands have age, work and character as faces have: same hands on every sheet.
 ## Avoid
 - Judging parts before the swing of the whole body.

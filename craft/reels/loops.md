@@ -9,7 +9,7 @@ words: loop, seamless, replay, endless, rewatch, last frame first frame, repeat,
 see: reels/story-in-60, reels/evidence, sound/sound-bridges, reels/hook
 ---
 ## Why
-Feeds start a finished reel again by themselves. A good join gives the second run a new sense. That loops raise reach is claimed by blogs only; YouTube counts replays as views since March 2025, so a high count does not show that new viewers liked it (search summary).
+Feeds start a finished reel again by themselves. A good join gives the second run a new sense. That loops raise reach is claimed by blogs only; YouTube counts each start and each replay of a Short as a view since 31 March 2025, with no least time; so a high count does not show that new viewers liked it. "Engaged views" is the figure to read there.
 ## Decide
 ### Kinds
 - **Sentence**: the last words are the start of the first sentence.
@@ -31,12 +31,12 @@ Feeds start a finished reel again by themselves. A good join gives the second ru
 Start: "...and that is why I never open the door." Knock. She opens. A salesman, smiling, a foot in the gap; twenty seconds later she holds a vacuum cleaner. To camera: "They always say it's only a minute,". Joins the start.
 ## With our tools
 - Last picture made from the first frame: `end` in the shot. `film.py go` gives H3 both; the match must reach 23 dB (MAP.md), look at the seam all the same.
-- Test: `media.py video loop F --times 3`, then `look.py close` at both joins.
+- Test: `media.py video loop F --times 3`, then `look.py seams <tripled file> --cuts <length>,<2 x length>`: pictures before and after each join, with the loudness on both sides. A doubled frame: `look.py close` there.
+- Let a fresh `critic` see the tripled file and say where it began.
 - Bed: end and start from one long file so that they meet: file part 2 at the start, part 1 at the end.
-- MISSING: seam check of sound and picture in one verb.
 ## Checks
 - In three runs: is no jump seen, no gap or click in the sound?
 - Does the second run say more than the first?
 - Would a plain end be stronger?
 ## Sources
-- Count of replays: search summary only. Kinds and method are [ours]; no teaching source of weight was found on loops.
+- [YouTube Help: Shorts views](https://support.google.com/youtube/answer/10059070?hl=en) (read). Kinds and method are [ours]; no teaching source of weight was found on loops.

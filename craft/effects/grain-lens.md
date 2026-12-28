@@ -4,15 +4,17 @@ roles: effects, editor, artist, director
 formats: film, series, anime, reel
 steps: make, edit, review
 when: Parts or shots look too sharp, too clean, or unlike each other; or the film looks digital.
-gist: Make all softness and dirt of the lens agree first; put one grain over the finished film last, more in the dark than in the light.
+gist: Make all softness and dirt of the lens agree first; put one grain over the finished film last, fitted to the middle tones.
 words: grain, noise, film look, lens, sharpness, soft, vignette, chromatic aberration, bloom, halation, digital look, too clean, upscaled, plastic, match grain
-see: effects/sit-in, effects/light-maths, effects/flow, artist/lens-height, effects/tells, editor/colour-match
+see: effects/recipes, effects/sit-in, effects/light-maths, effects/flow, artist/lens-height, effects/tells, editor/colour-match
 ---
 ## Do
 - Compare three properties of grain with the neighbour: size, strength, and how it differs between dark and light and between colour channels.
+- Film grain, as a common model has it for a 2K picture (scale it with the width): spots 3.3 pixels in red, 2.9 in green, 2.5 in blue; strength 0.42, 0.46 and 0.85, so blue is roughest; edges of spots irregular; the three channels differ, so grain has a little colour. One grey grain in all channels, or none in the middle tones, looks false.
+- To match: take a flat even place, blur it, add grain until it looks like the unblurred one; channel by channel.
 - A repaired or still part without grain sits in the shot like a sticker. Give it grain that moves in each frame. Frozen grain is a dirty window.
 - Cleaning out noise helps to make a mask; the picture itself is taken from the uncleaned clip, so its grain stays true. Only where you painted or cleaned, lay grain on again.
-- Fit grain in display values, by dark, middle and bright area apart.
+- Fit grain in display values, by dark, middle and bright area apart; pure white and pure black carry almost none ([ours]).
 - Blur of motion last, a little under the calculated amount.
 - Match focus: which distance is sharp? Things behind it are soft, also those you put in.
 - Small lens faults hold elements together: slight fall of light to the corners, softness at the edge, a little spill of bright lamps. Over all, hardly to be seen.
@@ -34,6 +36,7 @@ Four generated clips and one still of a stair. The still is sharper and dead. So
 ## With our tools
 `look` with grain, vignette, glow over the whole film (glow, colours, grain in this order); no grain in single clips. `media.py video upscale` first, look later. Our refused film had no whole-film `look`: do not skip it.
 MISSING: grain by brightness; measure of grain and sharpness for clips beside each other; removing grain before an edit.
+Measure: recipes 7. A clean H3 take had almost no moving grain (0.15): so a real or grained piece beside it is seen at once. Our `grain` is even over all tones and grey: keep it low.
 ## Checks
 - Freeze two frames: has the grain changed, everywhere?
 - Is there a part without grain?
@@ -46,3 +49,4 @@ MISSING: grain by brightness; measure of grain and sharpness for clips beside ea
 - Izutsui and Tsuda talk on compositing (Japanese), https://mapdate.net/post-0055/ : soft finish as an own last step in anime (read)
 - Advanced Visual Effects in DaVinci Resolve 20 (Allen, Scoppettuolo), lessons 2, 3, 5: cleaned copy only for the mask, blur of motion last and reduced (read)
 - Cinematic Color (Selan), 3.3 and 3.5: grain in display values, rings, sharpening seen in inspection (read)
+- Natron user guide 2.5, SeGrain reference: sizes, strengths, way to match (read)

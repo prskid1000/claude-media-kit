@@ -15,7 +15,7 @@ skills: crew
 - A character that returns gets: front, 3/4, side, back; 6 faces; hands; colour list as values; height beside the others; main clothes and props. A one-shot character: face and full body.
 - Six faces and the turned views: `media.py image set <master> --what faces` or `turns`, about 30 s a picture; judge the board, then `lib.py put`. A shot with a strong feeling names its face: `"pictures": {"character/x": ["face_anger", "front"]}`.
 - One picture first, look, then the rest. `rights` sees the first good picture, before sheets and stills are made from it.
-- Judge a new design first as a black shape: known at once among the others?
+- Judge a new design first as a black shape: known at once among the others? Then the faces in one row: each attractive by other proportions (card `artist/distinct-faces`). India: `artist/indian-dress`, and prove it by photos.
 - Before handing over: `look.py zoom` on eyes, hands, ears, teeth; head and act clear, outline lost somewhere else.
 - Up to 4 seeds (`--seed`), then up to 2 edits, unless the brief says other numbers. Other angle of the same place: check that roof, counter and street are the same, else it is not that place. The same fault twice: change the method.
 - Text in pictures is set by code, never drawn by the model.

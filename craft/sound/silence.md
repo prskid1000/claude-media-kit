@@ -15,6 +15,7 @@ Quiet is heard only against what came before. Home viewers look away at their ph
 - Plan three steps: fill, remove, return. What returns first is what we shall care about.
 - Choose which silence: **death or loss** (the most frequent), **what nobody dares to say** at a table, **held breath** just before the blow, **being lost** in the dark, where one tiny sound gives someone away.
 - Leave a trace: air, cloth, a far fan. A full zero for a moment is a strong effect, not a pause.
+- **Held breath** works between two loud blocks: in Aliens the sleeper wakes because it is quiet; a glass rolls a little; then the attack.
 - Cut layers one after the other, with the most human one last.
 - Give the picture something to watch in it: eyes, a hand.
 ## Avoid

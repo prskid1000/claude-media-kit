@@ -6,7 +6,7 @@ steps: storyboard, make, edit, review
 when: A scene drags or rushes, all scenes run at one speed, or takes are far longer than their content
 gist: Give each scene and each beat its own speed by its weight; slow is a price paid only for what matters.
 words: tempo, pace, slow, drags, rushed, padding, length, timing, rhythm, boring, too long, speed
-see: director/scene-question, editor/rhythm, director/faults, director/action-scene
+see: director/comedy, director/scene-question, editor/rhythm, director/faults, director/action-scene
 ---
 ## Why
 Viewers do not notice tempo, they lose interest. The common mistake is an old one: an unimportant scene gets the time and care of an important one, and the film feels filled up.
@@ -16,8 +16,9 @@ Viewers do not notice tempo, they lose interest. The common mistake is an old on
 - Inside the scene mark where it hurries (all know what comes) and where it stops (nobody knows).
 - Slow down for a decision, a truth told, a farewell; then a little slower than life is right.
 - Watch the small timings: a face that changes too fast is false, too slow is a sign; so is a walk to the door.
-- A joke has one right length: try three lengths in the cut.
-- Hold back the awaited moment once by something with its own reason, then give it.
+- A joke has one right length: try three lengths in the cut [ours] (`director/comedy`).
+- Hold back the awaited moment by something with its own reason (the telephone, a change of mind), then give it. This even works when the viewer knows the end: the wait makes them forget it.
+- A strange, dreamlike place bears a slower, even speed; do not hurry one part of it.
 ## Avoid
 - Slow acting and pauses everywhere as "depth". Fast cuts to wake up a scene without a question.
 - Keeping a view because it was hard to make.
@@ -35,6 +36,6 @@ A letter from the court. Weight 1: he buys milk (4 s). Weight 2: the postman, a 
 - Is the slowest place the most important one?
 - Which five seconds could go without anybody missing them?
 ## Sources
-- [Milne, Motion Picture Directing (1922)](https://archive.org/details/motionpicturedir00miln): ch. 13 What Tempo Means (each scene its rate, unimportant scenes played too slowly, face and exit timing; Dillon on comedy), 14 serials, 25 delay (read)
+- [Milne, Motion Picture Directing (1922)](https://archive.org/details/motionpicturedir00miln): ch. 13 What Tempo Means (each scene its rate, unimportant scenes played too slowly, face and exit timing; Dillon on comedy), 14 serials, 24 slow even tempo, 25 delay (read)
 - [Garcia, Directing (2020)](https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Directing_%28Garcia%29): ch. 3.1: a scene's peak stays under the peak of the whole (read)
 - [ours] weights 1 to 5

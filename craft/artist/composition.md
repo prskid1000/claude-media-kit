@@ -20,17 +20,21 @@ Measured looks show: eyes jump, three to five times in a second, to faces and to
 - Show relation by space: gap, table edge, one high and one low, one in light.
 - Look room: more air where he looks or goes. Taking it away is a feeling (cornered), so choose it.
 - Let things be cut by the frame. A world stops not at the edge.
+- Pull toward corners is strong: darken them or lead the eye round.
+- One picture, one line mood; repeat its main line in cloth, furniture or shadow, and break it once.
 - Tie a lone person to the frame by a shadow, a line or a tone; else he floats.
 - One disturbance that has a history: the crooked chair, the open drawer.
 ## Avoid
 - Person in the middle, chest up, eye level, soft lights behind. That is the average of all pictures and the first sign of ours.
 - Everything along thirds in each picture; it is a rule for beginners, and as even as the middle.
 - Lamp, pole or horizon growing out of a head.
-- Equal gaps and halves. Shares near 5 to 8 please more; vary them.
+- A picture that shows how cleverly it is built.
+- Equal gaps and halves. Shares near 5 to 8 please more (one teacher's opinion); vary them.
 - Tilting the camera a little: it reads as a mistake.
 ## Decide
 - Power or loneliness: far, small, much place.
 - A choice: face large, one other thing in the frame.
+- Something too strong to show: the covered face, the traces before or after the act.
 - Two people: both in the frame while they are linked, single when not.
 - Middle and mirror-like: right for ritual, joke, threat, control. Say which.
 - Closed frame, all inside: trapped. Open frame, things and looks go out: the world goes on.
@@ -48,11 +52,10 @@ Words that place: "seen from behind the counter, two elbows in the front, his fa
 - Does anything touch the frame or pass out of it?
 - Is there something in front?
 ## Sources
-- James Gurney, What does eye tracking tell us, http://gurneyjourney.blogspot.com/2018/07/what-does-eyetracking-tell-us-about.html : jumps of the eye, faces and story content win (read)
-- James Gurney, Eye tracking and composition 2, http://gurneyjourney.blogspot.com/2009/09/eye-tracking-and-composition-part-2.html : devices have an effect, though small (read)
+- James Gurney, What does eye tracking tell us, http://gurneyjourney.blogspot.com/2018/07/what-does-eyetracking-tell-us-about.html : jumps of the eye, faces and story content win; devices help a little: http://gurneyjourney.blogspot.com/2009/09/eye-tracking-and-composition-part-2.html (read)
 - James Gurney, Shape Welding, http://gurneyjourney.blogspot.com/2007/10/shape-welding.html : join like values into large shapes (read)
 - Moving Pictures, Mise-en-scene (Univ. of Wisconsin), https://wisconsin.pressbooks.pub/movingpictures/chapter/mise-en-scene/ : each thing in the frame is a choice for the story (read)
-- JAniCA perspective course, history handout 2 (Japanese), https://www.janica.jp/course/perspective/history02_handout.pdf : outline, spacing and size as tools of old illustration (read)
-- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638 : balance (III), entrance and exit (V), single figure (VIII) (read)
+- JAniCA perspective course, history handout 2 (Japanese), https://www.janica.jp/course/perspective/history02_handout.pdf : outline, spacing, size (read)
+- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638 : balance (III), entrance and exit, corners (V), single figure (VIII) (read)
 - Speed, The Practice and Science of Drawing (1913), https://www.gutenberg.org/ebooks/14264 : lines (XII), proportion (XVI) (read)
 - Smith, Lighting for Digital Film (SUNY Milne, CC BY), https://milneopentextbooks.org/lighting-for-digital-film/ : open and closed frame, tilt, symmetry (ch. 4) (read)

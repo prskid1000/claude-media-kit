@@ -19,9 +19,9 @@ Readers go to the bubbles before the art (Saito). A bubble's place decides what 
 - Use height: higher comes earlier, a drop is a pause, a joined pair is one breath.
 - Bubble size and air: a small line in a big bubble sounds lonely, tight text sounds pressed [ours].
 - Words above a head are read before the person, words at the feet after him (Atsushi).
-- Size of letters acts too: smaller for a mutter, larger for a call.
+- Size of letters acts too: smaller for a mutter or racing thoughts, larger for a call or, in the middle of white, the closing line.
 - Let one or two bubbles break the border into the next row to pull the eye, on purpose.
-- Form has a tone: round calm, spikes loud, another outline for phone and loudspeaker, thought without a tail.
+- Form has a tone: round calm; spikes loud, more and longer with the anger; shaky outline a trembling voice; a flash shape a shock kept inside; another outline for phone and loudspeaker; thought without a tail.
 - Important words away from the fold and inside the safe frame.
 
 ## Avoid

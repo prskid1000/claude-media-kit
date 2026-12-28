@@ -6,7 +6,7 @@ steps: all
 when: A production is late, dull or refused and you want the cause
 gist: Nearly every late disaster was visible early as a sentence nobody asked: why would anyone want to see this?
 words: mistakes, faults, beginner, wrong, late, over budget, refused, useless, boring, loop, endless fixes, no progress
-see: producer/order, producer/script-gate, producer/green-light, producer/schedule, producer/retakes, producer/notes, producer/tracking
+see: producer/order, producer/breakdown, producer/script-gate, producer/green-light, producer/schedule, producer/retakes, producer/notes, producer/tracking
 ---
 ## Do
 | How it looks | Cause | Cure | Card |
@@ -14,6 +14,7 @@ see: producer/order, producer/script-gate, producer/green-light, producer/schedu
 | Technically clean, nobody cares | checked for errors, never for wanting to go on | cold reader and viewer say where they drift | `producer/script-gate` |
 | One prop redone eight times | polishing is easier than facing a weak scene | cap the tries, rank faults by story damage | `producer/budget` |
 | Good shots, no scene | shots given out and approved alone | whole scene as one task | `producer/flow` |
+| A design or prop is missing when its take is due | no breakdown, or not read again after the storyboard | one row per scene, read by column | `producer/breakdown` |
 | Peak is as flat as the rest | same effort for every shot | find the peak, make it first | `producer/peak-first` |
 | Everything waits, the card idles | takes pile up at one judge | plan hours for looking, look twice a day | `producer/schedule` |
 | Everybody at the end works at night | first stage late, later dates left as they were | move all later dates the same day | `producer/schedule` |
@@ -27,6 +28,7 @@ see: producer/order, producer/script-gate, producer/green-light, producer/schedu
 | Agents make different films | told what to do, not what the film is | one page: is / is not | `producer/brief` |
 | Title or song changed at release | rights asked last | rights at the idea | `rights/order` |
 | Festival refuses: already public | put online first | ask the goal before release | `producer/festival` |
+| Film may not be shown where the owner wanted | model licence closes the region | name the regions at the start | `producer/festival-places` |
 ## Avoid
 - "I will know it when I see it": it hands deciding to people who cannot read your mind.
 - Hoping to find the film in the edit.

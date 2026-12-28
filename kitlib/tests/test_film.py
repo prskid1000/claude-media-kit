@@ -97,6 +97,13 @@ class T(unittest.TestCase):
         self.shot("s02", seconds=8, line=line("L1", 0.8), cuts=[cut])
         self.shot("s01")
 
+    def test_a_voice_from_elsewhere_and_a_scene_in_pictures(self):
+        self.shot("s01", assets=[], line={"id": "L9", "who": "character/caller", "text": "Kaun?", "language": "Hindi", "file": "sound/L1.flac", "at": 1.0, "heard": "phone"}); t = self.go("prompt", "f", "s01")
+        self.assertIn("A voice comes through the phone", t); self.assertIn("all lips in the picture stay closed", t)
+        (self.p / "stills").mkdir(exist_ok=True); [ff("-f", "lavfi", "-i", f"color={c}:s=864x480", "-frames:v", "1", self.p / "stills" / f"{c}.png") for c in ("red", "blue")]
+        self.scene(still="stills/blue.png"); f = self.p / "shots" / "s02.json"; d = json.loads(f.read_text("utf-8")); d["still"] = "stills/red.png"; f.write_text(json.dumps(d), "utf-8")
+        self.go("animatic", "f"); e = json.loads((self.p / "animatic.json").read_text("utf-8")); self.assertEqual([(c["shot"], c["seconds"], c.get("file")) for c in e["clips"]][1:], [("s02.1", 4.0, "stills/red.png"), ("s02.2", 4.0, "stills/blue.png")])
+
     def test_a_scene_in_one_take(self):
         self.scene()
         self.go("lint", "f")
@@ -185,8 +192,17 @@ class T(unittest.TestCase):
         self.assertIn("not settled", self.go("shoot", "f", "s01", code=1)); ok = ("pick", "f", "s01", "1", "yes @1; yes @1; yes @2", "--by", "critic"); self.assertIn("not settled", self.go(*ok, code=1))
         d["splits"][0]["end"] = "owner"; d["asks"] = [{"n": 1, "split": 1, "q": "x", "blocks": ["s01"]}]; (self.p / "project.json").write_text(json.dumps(d)); self.assertIn("waits for the owner", self.go(*ok, code=1))
         d["asks"][0]["answer"] = "yes"; (self.p / "project.json").write_text(json.dumps(d)); self.go(*ok)
+        for by in ("owner: great", "Owner", "owner:"): self.assertIn("--by owner --owner-said", self.go(*ok[:-1], by, code=1))   # their name is never typed
         self.assertIn("nothing at 9", self.go("pick", "f", "s01", "1", "yes @1; yes @1; no @9 cup [0.1,0.2,0.3,0.3]", "--by", "critic", code=1))
         self.go("pick", "f", "s01", "1", "yes @1; yes @1; no @1.5 hand -> claw [0.1,0.2,0.3,0.3].", "--by", "critic", code=1); self.assertTrue((self.p / "faults" / "s01-v1-1.5s.png").is_file())
+
+    def test_the_owners_word_settles_a_discussion(self):
+        ff("-f", "lavfi", "-i", "color=blue:s=864x480:d=3", self.p / "takes" / "s01-v1.mp4"); st = Path(self.env["MEDIA_STATE"]); st.mkdir(exist_ok=True); ok = ("pick", "f", "s01", "1", "yes @1; yes @1; yes @2", "--by", "critic")
+        with (st / "jobs.jsonl").open("a") as h: h.write(json.dumps({"id": "zz", "at": "2026-12-28T10:00:00", "tag": "video.make", "size": "1", "seconds": 1, "ok": True, "made": [str((self.p / "takes" / "s01-v1.mp4").resolve())]}) + "\n")
+        with (st / "verdicts.jsonl").open("a") as h: h.write(json.dumps({"job": "zz", "pass": False, "why": "two cups", "by": "critic", "at": "2026-12-28T10:01:00"}) + "\n")
+        self.assertIn("A second look does not undo", self.go(*ok, code=1)); d = json.loads((self.p / "project.json").read_text())
+        d["splits"] = [{"n": 4, "item": "s01", "q": "one cup?", "at": "2026-12-28T10:02:00", "end": "owner", "said": []}]; d["asks"] = [{"n": 1, "split": 4, "q": "s01: one cup?", "blocks": ["s01"], "answer": "no, two"}]; (self.p / "project.json").write_text(json.dumps(d)); self.go(*ok, code=1)
+        d["asks"][0].update(split=3, answer="yes"); (self.p / "project.json").write_text(json.dumps(d)); self.go(*ok, code=1); d["asks"][0]["split"] = 4; (self.p / "project.json").write_text(json.dumps(d)); self.go(*ok)
 
     def test_go(self):
         (self.p / "stills").mkdir(); (self.p / "stills" / "x.png").write_bytes(b"x")
@@ -285,11 +301,16 @@ class T(unittest.TestCase):
         e = {"size": "320x192", "clips": [{"shot": s, "file": f"takes/{s}-v1.mp4", "from": 0.5, "to": 2.5, "db": -99 if s == "s01" else -6} for s in ("s01", "s02")], "sounds": [{"file": "sound/L1.flac", "at": 0.3, "text": "\u091a\u093e\u092f"}], "titles": [{"kind": "title", "text": "F", "at": 2.2, "to": 3.5}]}
         f = self.p / "edit.json"; f.write_text(json.dumps(e), "utf-8"); self.go("deliver", "f", code=1); subprocess.run([sys.executable, "-X", "utf8", str(self.k / "film.py"), "cut", "f"], capture_output=True, env=self.env)
         c = self.p / "out" / "f-v1.mp4.cut.json"; k = json.loads(c.read_text("utf-8")); k["found"] = [["HARD", "a planted fault"]]; c.write_text(json.dumps(k)); self.go("deliver", "f", code=1); k["found"] = []; c.write_text(json.dumps(k))
-        self.go("deliver", "f", code=1)   # nobody has judged it
+        t = self.go("deliver", "f", code=1); self.assertIn("not said yes to: script", t); self.assertIn("nobody has passed a take", t)
+        pj = self.p / "project.json"; d = json.loads(pj.read_text("utf-8")); d["gates_off"] = ["script", "design", "storyboard", "rough", "final"]; d["faults"] = [{"n": 1, "text": "cup jumps", "fixed": False}]; pj.write_text(json.dumps(d), "utf-8")
+        for s in ("s01", "s02"): g = self.p / "shots" / f"{s}.json"; g.write_text(json.dumps({**json.loads(g.read_text("utf-8")), "take": f"takes/{s}-v1.mp4"}), "utf-8")
+        self.assertIn("fault 1 is open", self.go("deliver", "f", code=1)); d["faults"] = []; d["rules"] = ["no red"]; pj.write_text(json.dumps(d), "utf-8")
+        self.assertIn("nobody has judged", self.go("deliver", "f", code=1))
         five, three = "concept +1 @0:01 a; emotion {} b; craft {} @3 c; new 0 d; stays 0 e", ("--strong", "@0:01 a; @2 b; @0:03 c", "--unseen", "accent", "--by", "critic")
         say = lambda m, *x, code=1: self.go("verdict", "f", m, *x, code=code)
         good = five.format("0", "+1"); say(good, *three[:-2]); say(good.replace("@3", "@9"), *three); say(good.replace("; stays 0 e", ""), *three); say(good, *three[:3], " ", *three[4:]); say(good.replace(" c;", ";"), *three)
         for who in ("editor", "owner", "", "critics"): say(good, *three[:-1], who)
+        self.assertIn("R1: no red", say(good, *three)); three += ("--rules", "R1 no @0:01 the wall"); self.assertIn("breaks the owner's rule", say(good, *three)); shutil.rmtree(self.p / "out" / "x", ignore_errors=True); [x.unlink() for x in (self.p / "out").glob("*.verdict.json")]; three = (*three[:-1], "R1 yes @0:01 the wall is blue")
         for said in ("not yet", "no, the end is bad", " ", ""): self.go("verdict", "f", "--owner-said", said, code=1)
         self.go("verdict", "f", "edit", good, *three, "--owner-said", "yes", code=1)
         self.assertFalse(list((self.p / "out").glob("*.verdict.json")))   # an unfinished answer is not kept
@@ -301,6 +322,7 @@ class T(unittest.TestCase):
         self.assertIn("class_type", tags(self.p / "takes" / "s01-v1.mp4"))
         for x in d.iterdir():
             self.assertNotIn("class_type", tags(x), x.name)
+            if x.suffix in (".mp4", ".mkv"): self.assertIn("Made with AI", tags(x), x.name)
         kinds = lambda x: subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(d / x)], capture_output=True, text=True).stdout.split(); self.assertEqual(sorted(kinds("web.mp4")), ["audio", "subtitle", "video"]); self.assertEqual(sorted(kinds("master.mkv")), ["audio", "video"])
         head = (d / "web.mp4").read_bytes(); self.assertLess(head.index(b"moov"), head.index(b"mdat")); self.go("deliver", "f", code=1); shutil.rmtree(d); f.write_text(json.dumps({**e, "close": 0.5}), "utf-8"); self.go("deliver", "f", code=1)
         mute = {"size": "320x192", "clips": [{**c, "db": -99} for c in e["clips"]], "silent": True}; (self.p / "mute.json").write_text(json.dumps(mute), "utf-8"); self.assertNotIn("silent", self.go("cut", "f", "mute").replace("--silent", "")); (self.p / "out" / "f-mute.gu.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\nx\n", "utf-8"); self.go("deliver", "f", "mute", code=1); self.assertIn("unconfirmed", self.go("verdict", "f", "mute", "--owner-said", "yes, good")); self.go("deliver", "f", "mute")

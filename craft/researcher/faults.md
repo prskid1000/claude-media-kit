@@ -6,7 +6,7 @@ steps: review
 when: You check a research answer or somebody from that world says "nobody does that"
 gist: Most errors are not wrong years but wrong habits: today's ideas, today's cleanliness, and one region standing for a whole country.
 words: faults, mistakes, anachronism, wrong detail, cliche, inaccurate, criticism, error, stereotype, unconvincing, weak source
-see: researcher/source-check, researcher/period, researcher/india, researcher/language, researcher/question, researcher/order
+see: researcher/world, researcher/source-check, researcher/period, researcher/india, researcher/language, researcher/question, researcher/order
 ---
 ## Do
 | How it looks | Cause | Cure | Card |
@@ -14,6 +14,8 @@ see: researcher/source-check, researcher/period, researcher/india, researcher/la
 | People of 1950 talk like a podcast | things checked, ideas not | read dialogue for modern thinking | `researcher/language` |
 | Costume right, body wrong | no research on sitting, walking, work | watch daily work, write the chain | `researcher/observe` |
 | "Indian" village from everywhere | country asked, not district | district, caste, class, faith, season | `researcher/india` |
+| Bihar looks like Bengal with other words | gap filled from a place we know | write the gap, look it up | `researcher/world` |
+| A habit of poor homes sold as "the custom" | class not written beside it | who does this, and who would never? | `researcher/bengal-home` |
 | Everything new and clean | catalogue pictures as model | what is old, mended, borrowed? | `researcher/period` |
 | Fact repeated on ten sites | all copied one | go to the first source | `researcher/source-check` |
 | Real picture, wrong story under it | caption believed | check maker, date, place apart | `researcher/pictures` |
@@ -39,6 +41,7 @@ Our agents sound sure. An answer without an opened page is a guess and must be m
 - Would somebody from that place laugh at this scene?
 - Is every sentence that says "always" or "in India" checked?
 - Were guesses marked?
+- Does the source really say this, or a nearby thing? Open it at the page.
 ## Sources
 - [Story-Based Inquiry, 2nd ed., M. L. Hunter, UNESCO](https://unesdoc.unesco.org/ark:/48223/pf0000396955): search for the opposite, ch. 2; deductions, ch. 3; line by line, errors in every story, ch. 8 (read)
 - [Verification Handbook, ed. Craig Silverman, EJC](https://verificationhandbook.com/): memory, ch. 2; false labels, ch. 4 (read)

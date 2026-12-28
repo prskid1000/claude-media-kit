@@ -21,12 +21,15 @@ Meters show air, viewers hear with a brain. Many choices in a mix are guesses ab
 | Question | Known value |
 |---|---|
 | Smallest change of level one hears | about 1 dB; a decision under that is none |
-| What is covered | sounds near in pitch to a louder one, also about 0.2 s after it |
+| What is covered | sounds near in pitch to a louder one, also about 0.2 s after it and even 0.05 s before it |
 | Which pitch is heard best | about 1 to 5 kHz; bass needs far more level, most of all at low volume |
 | Two arrivals of one sound | within 1 to 50 ms: one sound, from the first direction; later: an echo |
+| How fast a start may be | under 0.01 s it is heard as a click |
+| Deepest and highest threat | rumble at 31 to 125 Hz is felt, not named; the ear is sharpest at 1 to 5 kHz, where crickets, screams and squeaks lie |
 | Left and right | about 1 degree in front, much worse at the sides |
 
 - Word lost after a bang: move it 0.3 s, do not raise it.
+- A soft sound at 2 to 5 kHz draws the ear more than a loud low one: a thin cricket under words disturbs, a fridge does not.
 - Bass gone on a phone: add upper parts of the same tone; the ear supplies the missing ground note.
 ## Avoid
 - Judging your own mix after an hour: you are used to it. Compare with a reference.
@@ -42,4 +45,4 @@ A cup breaks and she whispers "no". Whisper at +0.05 s: lost at any level we dar
 - Is it still clear on a small speaker?
 ## Sources
 - [MIT 21M.380 Recording Techniques, Hollerweger, 2016](https://ocw.mit.edu/courses/21m-380-music-and-technology-recording-techniques-and-audio-production-fall-2016/), sessions 4, 8, 22 (read in full): thresholds, masking, loudness and length, direction, first arrival, habit.
-- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapters 7 and 8 (read in full): attention, broken patterns, streams, fatigue. The two "Decide" lines and the example are [ours], drawn from these values.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapters 6 to 8 (read; 7 and 8 in full): pitch ranges, attention, broken patterns, streams, fatigue. The two "Decide" lines and the example are [ours], drawn from these values.

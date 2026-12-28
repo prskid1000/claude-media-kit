@@ -6,7 +6,7 @@ steps: design, make
 when: You dress a character, or clothes look like new shop goods.
 gist: Clothes are chosen by the character with their money and weather, and worn before the story begins.
 words: costume, clothes, wardrobe, outfit, too clean, new, ironed, fabric, layers, character design, palette, shoes, uniform, looks like costume
-see: designer/ageing, designer/breakdown, designer/hair-makeup, artist/character-sheet, artist/colour-script, designer/flow, artist/figure-ground
+see: designer/period-colour, designer/ageing, designer/breakdown, designer/hair-makeup, artist/character-sheet, artist/colour-script, designer/flow, artist/figure-ground
 ---
 ## Do
 - Answer: where bought, how long ago, for what, who washes it, what does the person think it shows?
@@ -22,6 +22,7 @@ see: designer/ageing, designer/breakdown, designer/hair-makeup, artist/character
 - Count colours and marks for the sheet: buttons, pockets, which side opens.
 - Test beside the wall colour of their main place.
 - Two worlds in one story (life and film, now and memory): give each its own rule of cloth and shape, and let one detail cross over. Refer to an age by its outline; copying it is not needed for a dream.
+- One material idea can carry a whole work: the same kind of see-through cloth, first pale gold and silver, turns deep as church glass when the danger grows.
 - A garment that does not serve the story goes, however good.
 ## Avoid
 - Hood, scarf, leather coat as sign for "character".

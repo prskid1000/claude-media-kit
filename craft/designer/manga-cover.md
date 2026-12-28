@@ -6,7 +6,7 @@ steps: design, release
 when: You make a volume cover, chapter opener or webtoon tile.
 gist: Plan logo space, spine and barcode before the picture is drawn; the cover is one person with one expression and the feeling of the entire book.
 words: manga cover, tankobon, volume cover, book jacket, obi, spine, chapter cover, webtoon thumbnail, tobira, cover art, title placement
-see: designer/print, designer/colour, designer/ideas, designer/logo, designer/poster, designer/type-readability, artist/character-sheet, artist/figure-ground
+see: designer/print, designer/print-file, designer/japanese-type, designer/colour, designer/ideas, designer/logo, designer/poster, designer/type-readability, artist/character-sheet, artist/figure-ground
 ---
 ## Do
 1. Artist and designer talk before the drawing. Rough with logo, name, volume number, publisher's place, barcode, and the paper band (obi) that hides the lower part.
@@ -30,7 +30,7 @@ see: designer/print, designer/colour, designer/ideas, designer/logo, designer/po
 ## Example
 Volume 1 about a girl who repairs radios after a flood. Near, from below through the open back of a radio: wires in front, her face lit by a valve that has just begun to glow, mouth open for a word she then does not say. Logo at the top in the dark, one letter hangs from a wire. Volume 2: same view, other device.
 ## With our tools
-Art by the artist from the character sheet with the empty space in words; `words.py cover` or SVG layers for letters; `manga.py` for the book. Test with a mock of band and barcode, at 160 px.
+Art by the artist from the character sheet with the empty space in words; `words.py cover` or SVG layers for letters; `manga.py` for the book. Test with a mock of band and barcode, at 160 px. Japanese title: `words.py cover` breaks it into even lines by itself; name the font.
 MISSING: cover template with spine width from the number of pages, band, bleed and barcode area.
 ## Checks
 - Is there space planned for logo, name, number, barcode, band?

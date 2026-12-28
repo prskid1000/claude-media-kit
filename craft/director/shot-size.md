@@ -14,8 +14,11 @@ Size is loudness. Shouting from the start leaves nothing for the turn. Bodies an
 - Write the size curve of the scene: where is the closest and where the widest view, and why there.
 - Use wide views for relation, loneliness, what is at stake in the place; medium for bodies that act; close for a change inside; insert for a thing that matters.
 - Combine: one face near, the other deep in the same picture.
-- Between neighbouring views of the same person change size AND angle clearly, or do not cut. Handbooks differ on the angle: one asks for at least about 45 degrees, another for no more than that at once. So: clearly different, still the same side.
-- Leave space where the look or the danger is.
+- Between neighbouring views of the same person change size AND angle clearly, or do not cut. Handbooks differ on the angle: one asks for at least about 45 degrees, another for no more than that at once. So: clearly different, still the same side. A change of size alone shows every small mismatch; a new angle hides it.
+- Leave space where the look or the danger is. Looks right: stand him left; looks up: low in the frame; looks down: high. The exact middle for long is dull, the edge is tense.
+- Do not cut the body at a joint (neck, knee, ankle); between joints is calmer [ours].
+- Direction speaks: movement from right to left meets resistance; diagonal is strongest; up frees, down dooms. Upright lines dignity, level lines calm, slanting lines conflict.
+- A thing coming straight at the lens seems slow, across the picture fast; seen from above slower, from below faster.
 ## Avoid
 - Medium shot, centred, at eye height, blurred back, again and again: the default of generated pictures [ours].
 - A close-up because the wide has faults.
@@ -39,6 +42,7 @@ A man hears he may go home. Wide: a bed among twelve. Medium: he folds the blank
 ## Sources
 - [Livingstone, No-Nonsense Filmmaking (LMU, 2025)](https://lmu.pressbooks.pub/filmmaking/): Shot Size, Angle, Continuity: eye height is a choice; size is not the same as distance; about 45 degrees between views (read)
 - [US Army SS0550, Filming Controlled Action (1988)](https://archive.org/details/ss-0550-filming-controlled-action-edition-8): lesson 1: wide, medium, close and back; change of size or angle at each setup, not too much at once (read)
+- [US Army SS0547, Field Television Production (1986)](https://archive.org/details/ss-0547-field-television-production-edition-6): lesson 3: balance, look room, meaning of lines, direction and height (read)
 - [ours] three sizes in six shots; the list of generated defaults
 - [Team Deakins forum, Distance and position of camera](https://www.rogerdeakins.com/forums/topic/distance-and-position-of-camera/): a close-up must be meant; a film with about six true singles (read)
 - [Bordwell, The Cross (2010)](https://www.davidbordwell.net/blog/2010/06/01/the-cross/): medium held back for the slap; close views as accents (read)

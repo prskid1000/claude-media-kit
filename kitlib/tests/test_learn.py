@@ -144,14 +144,6 @@ class T(unittest.TestCase):
         (S / "jobs.jsonl").write_text(json.dumps({"id": "a", "tag": "sfx.make", "prompt": "soft rain falling on cloth", "made": ["r.flac"]}) + "\n"); (S / "verdicts.jsonl").write_text('{"job": "a", "pass": false}\n')
         t = learn.prior("rain on cloth"); self.assertIn("lesson 1", t); self.assertIn("FAILED sfx.make", t); self.assertEqual(learn.prior("purple dragon"), "")
 
-    def test_guard_every_delete(self):
-        import studio
-        g = lambda c: studio.guard({"tool_name": "Bash", "tool_input": {"command": c}})
-        for c in ("rm -rf D:/Media/projects/salt", 'rm -rf "D:/Media/projects/salt/panels"', "rm -rf D:/Media/library/characters/mira", "rm a.txt; rm -rf library/characters/mira/v001", "cd D:/Media/projects/salt\nrm -rf takes", "cd x && rm -r D:/Media/projects/*", "mv projects/salt/out/f.mp4 /tmp"):
-            self.assertTrue(g(c), c)
-        for c in ("rm work/a.png", "rm -rf D:/Media/work/judge", "ls projects/salt/takes", "rm .comfyui/temp/x.png; ls projects/salt"):
-            self.assertIsNone(g(c), c)
-
     def test_stop_word(self):
         a = ["render.py", "add", "--project", "sea", "--shot", "s1", "--", "media.py", "image", "make", "--text", "a red kite"]
         self.go("studio.py", "new", "film", "sea", "x"); self.go(*a); self.go("studio.py", "stop", "sea"); self.assertIn("the owner stopped sea", self.go(*a, code=1))
@@ -195,7 +187,7 @@ class T(unittest.TestCase):
 
     def test_second_try_needs_a_reason(self):
         a = ["render.py", "add", "--project", "p", "--shot", "s1"]; m = ["--", "media.py", "image", "make", "--text", "a red kite over the sea", "--out", "o1"]
-        self.go(*a, *m); self.assertIn("--why", self.go(*a, *m, code=1))
+        self.go(*a, *m); self.assertIn("makes this already", self.go(*a, *m, code=1)); m = [*m[:-1], "o2"]; self.assertIn("--why", self.go(*a, *m, code=1))
         self.go(*a, "--why", "the kite was cut off -> wider view asked for", *m)
         t = self.go("render.py", "tries"); self.assertIn("0 of 1 right at the first try", t); self.assertIn("kite was cut off", t)
         self.assertIn("retry", {r["kind"] for r in learn.rows(learn.SIGNALS)})

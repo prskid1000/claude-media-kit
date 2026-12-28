@@ -6,7 +6,7 @@ steps: edit, sound
 when: The cut stands and you decide where music goes.
 gist: For each cue write in, out, reason, whose feeling, the turn, and what it must not give away; "no music" is an entry too.
 words: spotting, cue list, where to put music, music placement, entry, exit, cue sheet, temp music, music notes, score plan
-see: music/when-no-music, music/cue-in-and-out, music/themes, sound/point-of-view
+see: music/scene-recipes, music/when-no-music, music/cue-in-and-out, music/themes, sound/point-of-view
 ---
 ## Why
 Spotting fixes point of view and purpose, not only times. If the makers do not agree whose scene it is, all notes on the music contradict each other (Joseph).
@@ -25,7 +25,7 @@ Spotting fixes point of view and purpose, not only times. If the makers do not a
 ## Decide
 - Older school (Lang and West) lets music run a little ahead to prepare. We keep to after the reaction, except where dread is the point.
 - Neutral music that only fills: short, or none.
-- Memory or told story: same cue, other loudness (flow).
+- Memory: same cue, whispered. Violent event told aloud: same cue, louder and faster (flow). Kinds of scene and what helps: scene-recipes.
 - Just before the climax, at a meeting nearly missed, near death: silence is the first choice.
 - Before the reveal: warns the viewer. After the reaction: lets the actor land it first. Over the cut: ties two places.
 - Not sure: enter later.

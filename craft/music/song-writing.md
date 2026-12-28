@@ -6,7 +6,7 @@ steps: script, make
 when: You write a song: idea, words, melody, form.
 gist: One situation, one image, one line people can sing after the first hearing; all other lines lead there or answer it.
 words: songwriting, lyrics, hook, chorus, verse, mukhda, melody, rhyme, structure, bridge, generic lyrics, catchy, words, singable
-see: music/song-form, music/harmony, music/song-production, music/indian-film-songs, music/tells
+see: music/melody, music/song-form, music/harmony, music/song-production, music/indian-film-songs, music/tells
 ---
 ## Why
 Listeners who suspect machine songs name repeated phrases, generic words and lyrics that do not fit the genre (study at NeurIPS 2025). Exact detail and a point of view are both better craft and better disguise.
@@ -20,13 +20,15 @@ Listeners who suspect machine songs name repeated phrases, generic words and lyr
 - Speak the line in rhythm. If the stress is wrong, change the words, not the singer. Lines in the same place of two verses need the same stresses, not only as many syllables.
 - The last line of every verse, not only the first, must lead into the chorus.
 - Held notes at line ends on open vowels or ringing sounds; K, P and T cannot be held.
-- Tune: within an octave, one note more at most; mostly steps, one or two leaps where the word is. The third phrase may repeat the first, the fifth must be new.
+- Tune: within an octave, one note more at most; mostly steps, one or two leaps where the word is (melody). The third phrase may repeat the first, the fifth must be new.
+- Give the chorus another rhythm of words than the verse; all verses share one rhyme plan.
+- Comic song: each verse has its own punch. Of six parts of force put two into verse 1, three into the chorus, one into verse 2; the punch stands in the line before the last.
 - Plain, short words, and among them one exact thing that only this person would name.
 - Let one place break the pattern: a short line, a laugh, a bar of nothing.
 ## Avoid
 - Lists of light, fire, dreams, stars, heart. Explaining the feeling the music has already.
 - Word order bent for a rhyme; a word rhymed with itself; "I" that turns into "she" without reason. Death named where it can be understood.
-- Six weak lines carried by one good one.
+- Six weak lines carried by one good one. The hook so often that it becomes a drum. Themes that date in a week: politics, disasters, bills.
 - Perfect rhymes in all lines. Each line of the same length and tune.
 - Lines translated from English into Hindi or Bengali: write in the language.
 ## Decide

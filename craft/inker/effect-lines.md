@@ -12,10 +12,10 @@ see: mangaka/rhythm, mangaka/sound-words, inker/blacks, mangaka/panel-links
 Lines for things nobody sees: speed, force, attention, a thought. Take them away and movement, mind and time leave the picture (Natsume). They serve the drawing: a stiff pose with lines is a stiff pose.
 
 ## Do
-- **Focus lines:** centre at the face, the fist or the thing, not at the panel's middle. Outside thick, inside running out to nothing. Pencil in centre and free zone first.
+- **Focus lines:** centre at the face, the fist or the thing, not at the panel's middle. Outside thick, inside running out to nothing. Order: mark centre and free zone, draw each line from the frame inwards, press at the start, lift at the end; clean overshoots in white (Shogakukan).
 - Groups, not a comb: bundles of 4 to 6 long, 2 to 3 short, never in turn; gaps uneven (Egaco).
 - **Speed lines:** along the path, drawn fast; slow careful lines have no speed. Out of the frame: goes on in the next panel. Ending inside: calmer, the face stays readable.
-- **Black flash:** black ground, white rays: a sudden thought or shock. Very rare, twice the lines, some bundles in the white too.
+- **Black flash:** first focus lines, thicker than usual so that neighbours join, then all outside them filled black: a sudden thought or shock. Very rare, twice the lines, some bundles in the white too.
 - **Impact:** short strokes near the point, longer outward; dust, drops; cloth and hair react.
 - **Blur of a limb:** longest where it is farthest from the joint. To stop a thing: draw it sharp and full of detail.
 - **Light by scraping:** rays cut out of tone; soft, no extra line.

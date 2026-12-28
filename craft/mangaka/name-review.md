@@ -22,6 +22,13 @@ The maker answers each: changed, or kept with a reason.
 
 Then five questions to the whole (Shogakukan): can we draw this at all? does luck help? too many people? can the theme be said? does the road only go straight on?
 
+Matsui's list of what costs a reader strength; each yes is a note:
+- The work cannot be said in one line. A panel or scene does not show what it is about.
+- Too many people. Pictures that tire in a row.
+- An unpleasant person, or a loss, without relief or an answer near.
+- A joke one is not sure of; style without content.
+- Little happens for the time spent: give a panel, a line, a scene two jobs.
+
 ## Decide
 - Blocked: ask first whether idea, order or staging is weak; staging cannot save an idea (Jump 8).
 - Not understood because the place is missing: pull the camera back, do not add a bubble.
@@ -44,7 +51,7 @@ MISSING: notes pinned to a panel of the name; until then list them as page/panel
 
 ## Sources
 - Jump manga school, lecture 8, editors' round table (JA), https://jump-manga-school.hatenablog.com/entry/08: easy reading before all for newcomers. read
-- Jump manga school, lecture 6, mangaka Matsui Yusei (JA), https://jump-manga-school.hatenablog.com/entry/06: the reader's cost. read
+- Jump manga school, lecture 6, mangaka Matsui Yusei (JA), https://jump-manga-school.hatenablog.com/entry/06: the reader's cost, the list. read
 - Jump manga school, lecture 3, Saito Yu, deputy editor of Weekly Shonen Jump (JA), https://jump-manga-school.hatenablog.com/entry/03: the editor's question. read; his full list of five is a picture, not read
 - Interview with mangaka Oima Yoshitoki on staging (JA), https://www.clipstudio.net/oekaki/archives/152311: noting boredom. read
 - Manzemi lesson 4: name basics (JA), https://manzemi.net/lesson/407: copies, notes, going back. read

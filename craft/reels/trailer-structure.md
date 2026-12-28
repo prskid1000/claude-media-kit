@@ -6,11 +6,11 @@ steps: story, edit, release
 when: You cut a trailer, teaser or episode promo.
 gist: A trailer asks one question ever more strongly and never answers it: strong opening, calm world, trouble, rise, stop, title.
 words: trailer, teaser, promo, three act, cold open, escalation, montage, title card, stinger, spoiler, structure, cut a trailer, advert
-see: reels/trailer-sound, reels/flow, reels/hook, music/cue-in-and-out
+see: reels/trailer-timeline, reels/trailer-sound, reels/flow, reels/hook, music/cue-in-and-out
 ---
 ## Why
 A trailer sells a promise. The Kinetic editor's one rule without exception is to resolve nothing; three acts (who and where; what stands against it; pressure) are his usual shape, though he knows trailers of one act. Lieu puts a cold open before them and then lets the energy fall, or the rise has no room.
-Measured on 288 American trailers, 1970 to 2017: 138 s on average, 75 shots, about 9 changes of music, one text card. The build starts in the first third and the release lies in the last quarter; only about a quarter have a scene after the title. The large line climbs, but inside a part shots are often a list whose order could change.
+Measured on 288 American trailers: trouble starts in the first third, the release lies in the last quarter; about a quarter have a scene after the title. Seconds and shot counts: trailer-timeline. The large line climbs, but inside a part shots are often a list whose order could change.
 ### Our present trailers
 The tea stall trailer runs seven shots in film order over 20 s with rain, no music, no rise, no stop. It is a short version, not a trailer.
 ## Do
@@ -25,7 +25,7 @@ The tea stall trailer runs seven shots in film order over 20 s with rain, no mus
 9. Mark spoilers: the turn, the last third, the answer.
 ## By format
 ### Lengths
-Proposals in research/series.md 6. Lieu: length matters less than pace, unless a platform sets it. One series tested 6, 15 and 30 s: the 15 s teaser of only the strongest moments, with the trailer's own shape, was remembered best. At 6 s: one thought, faces.
+Proposals in research/series.md 6. Lieu: length matters less than pace, unless a platform sets it. One series tested 6, 15 and 30 s: the 15 s teaser of only the strongest moments, built like the 30 s trailer, was remembered best. At 6 s: one thought, faces.
 Teaser and trailer as a set: trailer-campaign.
 ## Avoid
 - Scenes in film order as a digest. The turn as the best picture. Five cards of text: after three the thread is lost. Constant loudness. All tricks of the program.

@@ -18,7 +18,8 @@ see: reader/look-for, reader/flow, reader/order
 7. "And/or", "etc.", "if necessary", "quickly", "properly": the writer left the decision to the reader. Ask for the number or the case.
 8. A rule that stands in two files will differ one day. One place, others point to it. A pointer that leads to another pointer = fault.
 9. Try each named command, as printed.
-10. Test by retelling, for texts that lock something or start costly work: give the text to a fresh agent without your explanation and ask "what would you do now, and what not?" Never "is it clear?"; everybody says yes.
+10. Test by retelling, for texts that lock something or start costly work: give the text to a fresh agent without your explanation and ask "what would you do now, and what not?" No question that yes or no can answer; never "is it clear?"; everybody says yes.
+11. A new rule must earn its place: which mistake did happen, how often, what does it cost to remember it at every start? What a script can enforce or lint can find needs no sentence.
 ## Decide
 | Case | Form |
 |---|---|
@@ -43,5 +44,5 @@ see: reader/look-for, reader/flow, reader/order
 - Did you search the same rule in the other files?
 ## Sources
 - [Federal Plain Language Guidelines](https://github.com/GSA/plainlanguage.gov), the whole guide: audience, active voice, must, conditions, same terms, if-then tables, cross-references, retelling test (read in full)
-- [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch10.html), ch. 10: one purpose, needs first, every action numbered, one true place (read)
+- [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch10.html), ch. 10: one purpose, needs first, every action numbered, one true place (read); [ch. 8](https://abseil.io/resources/swe-book/html/ch08.html): rules earn their place, tools enforce (read)
 - [ours] a fresh agent as test reader; lock before text

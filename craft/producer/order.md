@@ -6,7 +6,7 @@ steps: all
 when: You start a production or lost the thread of where it stands
 gist: Spend the time where change is cheap: idea, script and moving storyboard; every later step only carries out what these already prove.
 words: order, steps, workflow, start, pipeline, plan, gates, what next, process, production, begin, checklist, stage
-see: producer/idea, producer/script-gate, producer/schedule, producer/animatic-gate, producer/peak-first, producer/green-light, producer/dailies, producer/retakes, producer/test-screening, producer/lock, producer/release-pack
+see: producer/idea, producer/script-gate, producer/breakdown, producer/schedule, producer/animatic-gate, producer/peak-first, producer/green-light, producer/dailies, producer/retakes, producer/test-screening, producer/lock, producer/release-pack
 ---
 ## Why
 Money is given in stages, and after each stage a project may be dropped without shame. Finishing a weak idea is the dearest mistake.
@@ -14,7 +14,7 @@ Money is given in stages, and after each stage a project may be dropped without 
 1. Idea: the feeling at the end, who it is for, three similar works and what sets ours apart: `producer/idea`. Title: `rights/idea-title`. **May stop here.**
 2. Research question for the writer before the script: `researcher/order`.
 3. Script in stages: one page of story, read aloud, rewrite, lock. A reader who knows only the page: `producer/script-gate`. **May stop here.**
-4. Number the scenes. Breakdown, one row per scene; mark peak and hardest thing: `producer/peak-first`.
+4. Number the scenes. Breakdown, one row per scene: `producer/breakdown`; mark peak and hardest thing: `producer/peak-first`.
 5. Plan backwards from the date, hours by weight, a tenth kept free: `producer/schedule`, `producer/budget`.
 6. Crew talk: one page, what this film is and is not: `producer/brief`.
 7. Designs with a rights answer. List the 3 to 5 stills the release will need: `producer/release-pack`.
@@ -24,7 +24,7 @@ Money is given in stages, and after each stage a project may be dropped without 
 11. Whole scenes to one maker each; joined look daily: `producer/dailies`, `producer/tracking`. Repairs in rounds: `producer/retakes`.
 12. First cut without music, second with rough music, then people: `producer/test-screening`, `producer/tells`.
 13. Lock, then colour, sound, titles: `producer/lock`.
-14. Release pack, then rights for the place: `producer/release-pack`, `rights/publish-map`. Festival wanted: `producer/festival` BEFORE anything goes online.
+14. Release pack, then rights for the place: `producer/release-pack`, `rights/publish-map`. Festival wanted: `producer/festival` BEFORE anything goes online, and which countries at step 1.
 15. Archive in order. Look back: what cost most tries, what was refused, why nobody saw it earlier.
 ## Avoid
 Going to pictures because the script "works on paper". Our tea film passed every technical check and was refused as dull [ours].

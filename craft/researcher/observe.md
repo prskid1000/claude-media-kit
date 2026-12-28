@@ -13,11 +13,12 @@ see: researcher/flow, researcher/place, researcher/interview, director/blocking
 2. Describe, do not judge. Not "cosy": "two cushions, low yellow lamp, door half open".
 3. Watch the whole once without a pen. Then watch one person only. Then only hands.
 4. Process map: each move in order, with seconds, tool, which hand, where the eyes go, what is waited for.
-5. Map of the room: who uses which part? In one bar the old hand worked between the machines and the new one stood by the fridge. Rank shows in standing room.
+5. Map of the room: who uses which part? In one carpenter's shop the old hand held the room between the main tools; the beginner worked in the corner by the fridge, where nobody saw his mistakes. Rank shows in standing room.
 6. Where do they bump, squeeze past, wait? That is ready-made staging.
 7. Body: what is heavy, hot, far, slippery? Balance, tired shoulder, the pause to straighten the back. People feel weight and temperature as well as see.
 8. Look for what repeats, then for the one time it goes differently. The routine makes the world, the break makes the scene.
-9. Come back at another hour. Write out notes the same day.
+9. Go through the senses one by one: seen, heard, smelled, tasted, touched; then balance and movement. Who touches whom, when, and is it habit or feeling? What do people here never speak of?
+10. Come back at another hour. Write out notes the same day.
 ## Avoid
 - Noticing only what fits. One bad driver is not "all drivers".
 - Trusting behaviour for the camera: people who know they are watched work neater. The tenth minute is truer than the first.
@@ -36,4 +37,4 @@ A clip that may lawfully be on this PC: `look.py sheet F --every fps` for the or
 - Is there a move that surprised us?
 - Are guesses only in the right column?
 ## Sources
-- [Ethnography Made Easy, Guttman College](https://academicworks.cuny.edu/nc_oers/37/): chapters Ethnographic Mapping (room, process, bumping), Collecting Data and Taking Notes (columns, no judging), Observations (being watched, picking), Sensory Ethnography (weight, balance, heat), Participant Observation (routine) (read)
+- [Ethnography Made Easy, Guttman College](https://academicworks.cuny.edu/nc_oers/37/): chapters Ethnographic Mapping (room, process, bumping), Collecting Data and Taking Notes (columns, no judging, five senses), Observations (being watched, picking), Sensory Ethnography (weight, balance, heat), Participant Observation (routine), Analyzing Data (what is absent) (read)

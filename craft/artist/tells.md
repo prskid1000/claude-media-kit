@@ -6,14 +6,14 @@ steps: make, review
 when: You check whether a picture would be known as made by an AI.
 gist: Look for the average before the error: the middle pose, even light, new clothes and sameness betray us sooner than a sixth finger.
 words: AI look, tells, generated, fake, plastic skin, waxy, too perfect, hands, fingers, eyes, generic, real or AI, symmetrical, bokeh, distinguish
-see: artist/face-hands, artist/portrait-light, artist/faults, artist/background-detail, artist/lighting, artist/character-sheet, animator/tells, designer/tells, effects/tells, inker/tells
+see: artist/distinct-faces, artist/face-hands, artist/portrait-light, artist/faults, artist/background-detail, artist/lighting, artist/character-sheet, animator/tells, designer/tells, effects/tells, inker/tells
 ---
 ## Do
 What a professional sees → cure. Last word: can we avoid it today?
 Choice
 - Middle, chest up, eye level, blur → card composition. Yes.
 - Same finished pose, quiet face, looks past everything → act under way. Yes.
-- Everybody the same handsome: one age, one face, even features → still attractive, but each by other features, counted marks. Yes, against the pull of the model.
+- Everybody the same handsome: one age, one face, even features → still attractive, but each by other features, counted marks (distinct-faces). Yes, against the pull of the model.
 - Blue and orange, haze, rim light → named real source. Yes.
 Surface
 - Skin one smooth sheen, no pores at the nose, no red at knuckles → side light, age, sweat; do not smooth when upscaling. Partly.

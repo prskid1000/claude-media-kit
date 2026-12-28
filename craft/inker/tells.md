@@ -9,7 +9,7 @@ words: ai look, generated, fake ink, engraving, too detailed, uniform, melted, t
 see: mangaka/tells, inker/texture, inker/line-weight, inker/faces-and-hair
 ---
 ## Why
-Someone who inks reads a line as a movement: start, pressure, direction, end. Generated ink imitates the look of lines without the movement. Miyoshino saw the main sign in density: hair and eyes finished far beyond the ground and beyond what the form needs.
+Someone who inks reads a line as a movement: start, pressure, direction, end. Generated ink imitates the look of lines without the movement. Miyoshino's signs: hair and eyes overloaded, too many lines, fine shading, strong contrast, dense figures on a plainer ground, every part finished. Cure: simple shapes, fewer steps of grey, fewer lines, on purpose.
 
 ## Do
 Look at 100%, then at a tenth of the size.

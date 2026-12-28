@@ -6,11 +6,12 @@ steps: storyboard, make, edit, review
 when: Steam, smoke, dust, fog or haze is in the shot.
 gist: Smoke has a source, a wind and a size; it slides, rolls or hangs, and only one of these at a time tells the story.
 words: smoke, steam, fog, haze, dust, mist, cigarette, tea steam, clouds, atmosphere, volumetric, god rays, looks fake
-see: effects/fire, effects/flow, effects/sit-in, artist/figure-ground, animator/camera-moves
+see: effects/elements, effects/recipes, effects/fire, effects/flow, effects/sit-in, artist/figure-ground, animator/camera-moves, animator/loops
 ---
 ## Do
 - Three kinds: thin and sliding (tea, cigarette), thick and rolling (fire, blast, dust), hanging (haze, fog). Decide.
-- Source: narrow and quick at the start, wider and slower, then only a change of brightness.
+- Source: narrow and quick at the start, wider and slower, then only a change of brightness. It thins fast at first, the last rest hangs long.
+- Hot air also climbs from any hot thing without smoke: the haze above a stove bends.
 - One air in the scene: the window draws it left in all shots. People passing leave a swirl.
 - Size: fine quick threads are small; large rolls turn slowly. Speed gives the size away first.
 - Drive: heat lifts, own weight and cooling pull down. Cold mist and dust sink and creep; warm steam climbs, also over a hot road or stove.
@@ -24,7 +25,7 @@ see: effects/fire, effects/flow, effects/sit-in, artist/figure-ground, animator/
 ## Avoid
 - Fine detail upon a coarse slow motion: a huge cloud turns into a small one.
 - The same steam loop on each cup, straight up in wind.
-- Haze as general beauty, with beams from no window.
+- Haze as general beauty, with beams from no window. Flat haze of one colour: it has patches, warm toward the light, cool away from it.
 - Smoke without end: a room fills or it draws off.
 - White smoke with a hard, cut line (clear swirls are right, a cut mask is not).
 ## Decide
@@ -36,7 +37,8 @@ see: effects/fire, effects/flow, effects/sit-in, artist/figure-ground, animator/
 He waits. First shot: steam bends to the door. Third: weaker. Fifth: a skin on the tea, no steam, and the door opens: haze of the street rolls in along the floor. No clock was shown.
 ## With our tools
 `layers`: haze picture with soft alpha between place and person, slow slide. For a clip: name source, direction, amount. For drawn: `anime.py cycle`.
-MISSING: smoke and steam as moving layer with screen blend and depth; long loops without a visible repeat.
+Moving haze and fog without a model: card elements, laid behind the person by recipes 1.
+MISSING: steam and rolling smoke as ready loops.
 ## Checks
 - Where does it come from, where does it go?
 - Same draught in all shots?

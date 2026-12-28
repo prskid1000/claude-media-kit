@@ -6,7 +6,7 @@ steps: script, make, review
 when: A song or cue shall rest on a raga or an Indian rhythm cycle, or somebody plays Indian music in the scene.
 gist: A raga is a way of moving, not a scale: name its climb, fall, catch phrase and main note, and let the cycle's first beat be the meeting place.
 words: raga, raag, tala, taal, teentaal, dadra, keharwa, alap, sam, tabla, tanpura, drone, vadi, pakad, Yaman, Bhairavi, classical, ghazal, thumri
-see: music/indian-film-songs, music/bengal-songs, sound/indian-sound, music/tells
+see: music/raga-table, music/tala, music/indian-film-songs, music/bengal-songs, sound/indian-sound, music/tells
 ---
 ## Why
 Same notes, other raga: what counts is which note rests, which is only touched, and the phrase by which people know it. Ornaments belong to the note and are no decoration. A tune that runs up and down the scale is not in the raga, and anyone who grew up with it hears this at once.
@@ -34,6 +34,7 @@ Same notes, other raga: what counts is which note rests, which is only touched, 
 - Speeds: slow, middle, quick, each about double the one before.
 - Keep one mood through the piece; change comes from rhythm and grace.
 ## Decide
+- Notes, moods, hours of common ragas: raga-table. Drum syllables, claps, words: tala.
 - Hours: Bhairav dawn, Sarang noon, Yaman evening, Megh rain, Bhairavi morning or the end of a concert. Lists differ from school to school, so treat hours as custom, check with a knower, and do not put "wrong" in a character's mouth without that.
 - Light forms (thumri, ghazal, film song) mix and bend ragas: call ours "coloured by" a raga, not "in" it.
 - Musician in the picture: hands and sound must agree. Safest is a player heard next door, or seen from behind.
@@ -51,4 +52,4 @@ Music teacher, blind in one eye, hears the evening pupil through the wall. Tanpu
 - Is the first beat where the word is?
 ## Sources
 - [NIOS Hindustani Music 242, theory book 1](https://nios.ac.in/online-course-material/secondary-courses/hindustani-music.aspx) (lessons 2 to 4 read; study only): raga, tala, forms. [The Music of India, Popley, 1921](https://archive.org/details/musicofindia00popl_0): IV (in part), V, VI, VIII: ornaments, hours, drum, form.
-- "Common in", the 2+3+2+3 and 3+3 groupings, Bhairavi at the end, and the advice on players in the picture are [ours], common knowledge, not checked there.
+- "Common in", Bhairavi at the end, and the advice on players in the picture are [ours], common knowledge, not checked there.

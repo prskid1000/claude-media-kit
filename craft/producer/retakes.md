@@ -27,6 +27,18 @@ Endless repair comes from looking at everything every time. Anime studios separa
 | story not understood | no retake: change the scene or the cut |
 | only seen when stopped | leave it, unless it is a tell of AI |
 | repair at its limit | shorten, cover, or change the shot |
+
+Who repairs (the anime manual gives each kind of fault one owner; roles are ours):
+| Seen | Goes to |
+|---|---|
+| timing, order of actions, mouth against words, place of people to background, many parts at once | `director` (drawn: `animator`) |
+| face, body or dress off the design, a person missing | `artist` new still, then `director` |
+| flicker, seam, wrong object, dirt from the process | `effects` |
+| background wrong or another room | `artist` |
+| colour jumps between shots, look | `editor` |
+| state, side, light or prop against its neighbour | `continuity` names it, the maker repairs |
+| word, tone, noise, level | `sound` |
+More than one owner: the first in this list leads, and the row is not done before the last has marked it.
 ## Avoid
 - New wishes in round 3.
 - "Fix the hand and maybe the light too": two jobs, two rows.
@@ -35,13 +47,13 @@ Endless repair comes from looking at everything every time. Anime studios separa
 ## By format
 Manga: round 0 = rough pages at reading size, round 1 = finished pages, round 2 = the corrected ones. Series: a fault in a shared design goes to all episodes at once.
 ## With our tools
-`studio.py fault <name> "<shot: what is wrong>"`, `film.py pick`, `render.py add --why`, `film.py cut`.
+`studio.py fault <name> "<shot: what is wrong>"` and `fixed <name> <number>`, `look.py mark`, `film.py pick`, `render.py add --why`, `film.py cut`.
 MISSING: a table with the second mark, and a refusal to deliver while a row is open.
 ## Checks
 - Is each row a shot, a second and a person?
 - Did round 2 add no new wish?
 - Were all repaired shots seen between their neighbours?
 ## Sources
-- [AJA, Manual for anime production assistants](https://aja.gr.jp/jigyou/ikusei): rush checks take 0 to 3, retake table with two half marks, longest first, final check against the table (read)
+- [AJA, Manual for anime production assistants](https://aja.gr.jp/jigyou/ikusei): rush checks take 0 to 3, retake table with two half marks, longest first, who owns which fault, final check against the table (read)
 - [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, technical notes must be done, others are the maker's (read)
 - [ours] rows "only seen when stopped" and "repair at its limit"

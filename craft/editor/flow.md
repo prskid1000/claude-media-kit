@@ -30,7 +30,7 @@ Generated clips have a settling-in at the start and a dying-out at the end [ours
 Before: he sits down (5.0), she looks up (5.0), he speaks (5.0). After: he is half way down (1.4), chair sound runs on; she is already looking, his first word over her (2.2); him, second half of the line, until his hand moves to the cup (3.1); the cup, her hand is there first (1.0). Same clips, no rest. (Times invented.)
 ## With our tools
 `from`, `to` for the rest; `early`, `late` for sound; `sounds` with `loop_to` for the bed, at one level from the first to the last frame of the scene; `db` low or off for takes whose own room differs. Look at the frames on both sides of each cut: `look.py board`.
-`look.py seams <film>`: each cut as a row of four pictures (half a second before, last, first, half a second after) with the loudness on both sides.
+`look.py seams <film>`: each cut as a row of four pictures (half a second before, last, first, half a second after) with the loudness on both sides; a jump prints LISTEN. Pictures 1 and 2 alike, or 3 and 4 alike, in many rows: rest is left in. Then play each doubtful cut at full speed.
 MISSING: a warning when picture and sound change on the same frame in one scene; equal clip lengths.
 ## Checks
 - Does no clip show its start or its end pose, unless meant?

@@ -17,7 +17,8 @@ overlay: {"file","at","to","box":[x,y,w],"from":0,"h":0.5,"clear":1,"round":0,"h
 captions: file (beside the film), burn or plain (whole sentences), pop, one, sing (words light up when spoken), none. caption_up share of the height, caption_color, caption_scale, caption_font
 silent: true: this film is meant to have no sound.   open, close: seconds of fade from and to black.   match_to: "s01": every clip gets the colours of this one
 look: a name (warm, cool, night, faded, soft, noir) or {"light","contrast","color","warmth","grain","vignette","glow"}  light, warmth -1 to 1; contrast, color around 1; grain, vignette, glow 0 to 1
-Exit codes: 0 ok, 1 refused, 2 usage."""
+Exit codes: 0 ok, 1 refused, 2 usage.
+Sections: L45-98 basics · L99-243 faults · L244-295 picture · L296-335 shape · L336-541 build · L542-618 joins · L619-647 command line"""
 import re, subprocess, sys
 from pathlib import Path
 
@@ -41,6 +42,7 @@ TOP = {"size", "clips", "sounds", "titles", "captions", "caption_up", "caption_c
 OVER = {"file", "at", "to", "box", "from", "h", "clear", "round", "how", "note"}
 
 
+# ---- basics: boxes, layers, lengths
 def boxes(m):
     return isinstance(m, dict) and all(isinstance(m.get(k), list) and len(m[k]) == 3 and m[k][2] >= 1 and 0 <= m[k][0] <= 1 and 0 <= m[k][1] <= 1 for k in ("from", "to"))
 
@@ -94,6 +96,7 @@ def look_of(x):
     return x
 
 
+# ---- faults: what is wrong in edit.json
 def faults(h, e):
     """Everything that would stop the cut or spoil it, before the slow part."""
     out, cl = [], e.get("clips") or []
@@ -238,7 +241,7 @@ def faults(h, e):
     return out
 
 
-# ---- picture
+# ---- picture: movement, colour, light
 def moving(m, n):
     """The seen part as four moving corners: finer than a pixel, so a slow push does not shake."""
     a, b = (m["from"], m["to"]) if isinstance(m, dict) else MOVES[m]
@@ -264,6 +267,8 @@ def grade(l):
         f.append(f"colorbalance=rm={0.25 * w:.3f}:bm={-0.25 * w:.3f}:rh={0.12 * w:.3f}:bh={-0.12 * w:.3f}")   # never pl=1: it turned an orange shirt grey in patches
     if v := l.get("vignette"):
         f.append(f"vignette=a={0.25 + 0.55 * v:.3f}")
+    if l.get("color") == 0 and len(f) > 1:   # the vignette leaves a trace of colour in black and white
+        f.append("hue=s=0")
     return f
 
 
@@ -271,7 +276,7 @@ def finish(l, w, h, tag):
     """Look for the whole film, laid over the finished picture: glow, then colours, grain last."""
     g = ""
     if k := l.get("glow"):
-        g += f"split[{tag}g1][{tag}g2];[{tag}g2]gblur=sigma={min(w, h) / 40:.1f}[{tag}g3];[{tag}g1][{tag}g3]blend=c0_mode=screen:c0_opacity={0.45 * k:.3f},"   # brightness only: on the colour axes it adds purple
+        g += f"split[{tag}g1][{tag}g2];[{tag}g2]gblur=sigma={min(w, h) / 40:.1f},lutyuv=y=(val-minval)*1.16[{tag}g3];[{tag}g1][{tag}g3]blend=c0_mode=screen:c0_opacity={0.45 * k:.3f},"   # brightness only: on the colour axes it adds purple
     f = grade(l)
     if n := l.get("grain"):
         f.append(f"noise=c0s={round(4 + 14 * n)}:c0f=t+u")
@@ -288,6 +293,7 @@ def tone(f, a, b, still=False):
     return float(x[:, 0].mean()), float(x[:, 0].std()), float(x[:, 1].mean()), float(x[:, 2].mean())
 
 
+# ---- shape: speed, form, speech
 def matched(mine, want):
     """One change for the whole clip, never per picture (that flickers), and never far: a night shot must stay one."""
     k = min(max(want[1] / max(mine[1], 1), 0.85), 1.18)
@@ -327,6 +333,7 @@ def speech(e, said):
     return out
 
 
+# ---- build: the cut in parts and tracks
 def build(h, e, said, texts=None):
     """(ffmpeg inputs, filter graph, notes). The picture ends in [v], the sound in [a]."""
     w, hh = (int(x) for x in e["size"].split("x"))
@@ -532,6 +539,7 @@ def timed(said):
     return [(a, b, t, [[round(max(o + x / s, a), 3), round(min(o + y / s, b), 3), w] for x, y, w in words.times(r, full) if o + y / s > a + 0.02 and o + x / s < b - 0.02] if r else None) for a, b, t, r, o, s, full in said]
 
 
+# ---- joins: seams between shots
 def follow(f, what, shape="9:16", every=1.0):
     """[[second, center]]: where the middle of a person or thing is. Small moves are left out: a frame that trembles is worse than one that stands."""
     import argparse
@@ -608,6 +616,7 @@ def quiet_cuts(e):
     return hard, [tuple(x) for x in soft]
 
 
+# ---- command line: verbs
 def main(a):
     from lib import PROJECTS
     if len(a) in (2, 3) and a[0] == "check":

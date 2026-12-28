@@ -6,7 +6,7 @@ steps: story, edit, release
 when: One work gets more than one trailer, teaser, short advert or reel, and they must build on one another.
 gist: Plan the pieces as a small serial: each stands alone, each shows another quality of the work, and the last gives a shot we know a new meaning.
 words: teaser, campaign, several trailers, announcement, first look, main trailer, release plan, series of teasers, cutdown, 6 seconds, 15 seconds, posters
-see: reels/trailer-structure, reels/upright-version, reels/order, reels/vertical-serial
+see: reels/trailer-structure, reels/studies, reels/upright-version, reels/order, reels/vertical-serial
 ---
 ## Why
 Most viewers meet only one piece, some meet all. So each must be whole, and those who follow must be paid for it. A close reading of the three trailers of one large film (2023) shows how: they did not repeat the plot three times, they each told another version of it.
@@ -17,8 +17,9 @@ Most viewers meet only one piece, some meet all. So each must be whole, and thos
 4. **Main trailer**: want, trouble, rise. Let it take one step back, bring a picture people know from before, and turn its sense (the same gesture, now going wrong).
 5. Start each piece where the one before stopped; stop at the height, open.
 6. Same title design, colours and one sound in all.
-7. Short adverts: 6 s one thought and faces; 15 s only the strongest moments in the trailer's own shape.
-8. One list for all pieces: which line, picture and secret is used where, and what stays unseen until the work itself.
+7. Short adverts: 6 s one thought and faces, to remind; 15 s only the strongest moments in the trailer's own shape, to be remembered; 30 s and more, to be liked (studies).
+8. The example film: teaser 74 s, second 104 s, main trailer 161 s, the last about five months after the first. Each new one retold the last act of the one before and went one step further.
+9. One list for all pieces: which line, picture and secret is used where, and what stays unseen until the work itself.
 ## Avoid
 - The same best shot as the high point of every piece.
 - Each piece telling a little more of the plot until the film is told.

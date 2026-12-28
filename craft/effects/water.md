@@ -6,7 +6,7 @@ steps: storyboard, make, review
 when: Water splashes, waves, pours, or something hits, breaks or falls.
 gist: Weight shows in the timing: a hit is sudden, the rise slows, the fall quickens, and small parts are later than large ones.
 words: water, splash, wave, pour, impact, hit, falling, debris, gravity, sea, puddle, weight, too slow, floaty, water column
-see: effects/rain, effects/smoke, animator/timing, effects/fire
+see: effects/elements, effects/rain, effects/smoke, animator/timing, effects/fire, animator/loops
 ---
 ## Do
 - Say cause, direction, size of the hit. A stone gives a crown and then a column in the middle; a flat hand a sheet to the sides.
@@ -15,10 +15,12 @@ see: effects/rain, effects/smoke, animator/timing, effects/fire
 - A wave runs out in front; after it calm with rings. The end is as important as the hit.
 - Small water falls fast in the picture, large water seems slow. A sea wave that breaks in half a second is a bath tub.
 - Nothing is lost: what goes in pushes the level up; what a body displaces goes aside or up.
+- Large water: chaotic, much spray in the air. Small water: calm, few drops.
+- A lake is not one wave: long low waves with small ones over them, from several directions.
 - Three parts in rough water, each on its own: spray in the air, foam on top, bubbles below. They come from crests, trapped air and high speed.
 - Small water is round and holds together; sheets tear into threads, then drops.
 - Rings run out to all sides, come back from the wall, get weaker step by step.
-- Thickness: honey folds and creeps, oil is slow, water never.
+- Thickness, times water: engine oil 500, honey 10,000, chocolate syrup 30,000, ketchup 100,000; warm honey and syrup run much easier. Water leaps and breaks, oil runs smooth and closes at once, honey folds in ropes and lies in a heap for a moment, ketchup comes in one lump.
 - Water shows what lies around: sky, lamp, dark bank; it is not blue by itself.
 - Pour: stream gets thinner while falling; the glass fills, foam and tone of sound rise with it.
 - Falling thing: goes on to the ground, bounces less each time, turns, and lies. Picture the way down to the floor.

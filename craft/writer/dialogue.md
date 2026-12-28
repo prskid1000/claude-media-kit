@@ -6,7 +6,7 @@ steps: script, sound
 when: you write or repair spoken lines in any language, or speech sounds written, stiff or slow
 gist: Speech is somebody thinking while busy: short, broken, late, answering something else; selected, not recorded from life.
 words: lines, spoken, stiff, wooden, bookish, unnatural, same voice, too long, interruption, pause, words per second, talk
-see: writer/subtext, writer/hindi-dialogue, writer/bengali-dialogue, writer/scene-for-takes
+see: writer/subtext, writer/hindi-dialogue, writer/bengali-dialogue, writer/dub-lines, writer/scene-for-takes
 ---
 ## Why
 Ray: if the dialogue is not natural the acting can hardly be. A voice model reads clean sentences cleanly, so stiffness on the page is heard at once.
@@ -19,7 +19,7 @@ Ray: if the dialogue is not natural the acting can hardly be. A voice model read
 - Put the hesitation before the word that matters: "He is ... at his sister's."
 - Give each person a pattern: one never finishes, one repeats the other's word, one uses the trade's words.
 - End a line on its strongest word if the language allows.
-- One thought a speech. A second one waits until the other person has pushed.
+- One thought a speech. A second one waits until the other person has pushed. After three or four spoken lines something must change: a question, a deed, a new tactic. Small peaks, each a little higher.
 - Lines will not come: you know the person too little. Write their life from childhood on a page, longer for a lead, then listen.
 - Speech for thoughts, a deed for feelings. A line that only agrees flattens the scene.
 - Record real people of that place and class; use their detours and broken sentences, not their length.
@@ -35,7 +35,7 @@ Ray: if the dialogue is not natural the acting can hardly be. A voice model read
 - One line, one shot, next line, next shot.
 
 ## Decide
-- Time: the kit plans 2.5 words a second. In the captions of a real English drama pilot (558 captions) we counted 3.35 words a second while a caption stands, and 47% of captions under 7 words; a short science fiction film gave 2.45 and 82% [ours, measured]. So 2.5 is the slow end: use it for heavy lines, let quick people be quicker. Measure Hindi and Bengali on the recorded voice, not by word count.
+- Time: the kit plans 2.5 words a second. In the captions of a real English drama pilot (558 captions) we counted 3.35 words a second while a caption stands, and 47% of captions under 7 words; a short science fiction film (76 captions) gave 2.45 and 82% [ours, counted twice from the caption files]. So 2.5 is the slow end: use it for heavy lines, let quick people be quicker. Measure Hindi and Bengali on the recorded voice, not by word count.
 - Vertical episodes: one guide says at most 15 words a line, a writer quoted in another says about 10 lines an episode.
 
 ## Example
@@ -54,8 +54,8 @@ Spoken: (Anu, shoes off, one still in her hand) "You eat?" "Anu." "He asked for 
 - Do line lengths vary, with at least one line of one or two words?
 
 ## Sources
-- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 14: life sketch, recorded talk, voices that merge, deed for feeling (read)
-- George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. VIII: one idea a speech, swapping speakers, acting notes as a crutch (the author's text read, most quoted scenes skipped)
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 14: life sketch, recorded talk, voices that merge, deed for feeling (read); https://egyankosh.ac.in/handle/123456789/107967, unit 16: three or four lines, then a change (read)
+- George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. VII and VIII: one idea a speech as a fairly safe rule, lines anyone could say, acting notes are no help to bad lines (the author's text read, most quoted scenes skipped)
 - Satyajit Ray interviewed by James Blue, Film Comment, https://www.filmcomment.com/article/interview-satyajit-ray/: realistic, not naturalistic; pauses before words; speech joined with action (read)
 - Chinmoy Guha on Ray's dialogue (Bengali; reports Ray's 1963 essay), https://robbar.in/mixed-bag/a-series-about-satyajits-dialogue-writing-in-films/: the same thing said differently by state; natural lines first (read)
 - Chi Odogwu, How to Write a Vertical Drama Script, https://verticalwriters.com/articles/how-to-write-a-vertical-drama-script/: 15 words (read)

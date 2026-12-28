@@ -1,10 +1,11 @@
 """mail: messages between agents and events for the producer. They reach an agent by themselves, after its next tool call.
 Usage: python -X utf8 mail.py send <to> "<text>" --from <who> [--project P] [--kind note|question|blocked|handoff|done]
-           to: producer, or a role (writer artist inker designer mangaka director animator sound music effects editor critic continuity rights keeper researcher)
+           to: producer, crew (everyone at work on that project), or a role (writer artist inker designer mangaka director animator sound music effects editor critic continuity rights keeper researcher)
        python -X utf8 mail.py inbox <reader>           unread ones, then they count as read
        python -X utf8 mail.py wait [--minutes 55]      producer, in the background: ends when something arrives, which wakes the session
        python -X utf8 mail.py log [n]                  the last ones, read or not
 Events the kit sends itself: a job failed, the queue is empty, an asset has a new version, a setting changed, downloads ended.
+Files: .state/: mail.jsonl, mail-seen.json, wait.json, quiet.json, gone.txt.
 Exit codes: 0 ok (wait: something came), 1 nothing or refused, 2 usage."""
 import json, os, re, sys, time
 from pathlib import Path
@@ -14,8 +15,9 @@ from lib import No, ROOT, lines, load, locked, save   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 WAIT = STATE / "wait.json"
+ON = STATE / "context"   # <agent id>.on: the productions an agent works for
 BOX, SEEN = STATE / "mail.jsonl", STATE / "mail-seen.json"
-ROLES = ("producer", "writer", "artist", "inker", "designer", "mangaka", "director", "animator", "sound", "music", "effects", "editor", "critic", "continuity", "rights", "keeper", "researcher", "reader")
+ROLES = ("producer", "writer", "artist", "inker", "designer", "mangaka", "director", "animator", "sound", "music", "effects", "editor", "critic", "continuity", "rights", "keeper", "researcher", "reader", "reversy")
 KINDS = ("note", "question", "blocked", "handoff", "done", "event")
 KEEP = 12 * 3600   # an older message to a role is history: a new agent does not get it
 
@@ -24,8 +26,13 @@ def rows():
     return lines(BOX)
 
 
+def works(agent):
+    f = ON / f"{re.sub(r'[^A-Za-z0-9-]', '', str(agent))}.on"
+    return f.read_text("utf-8").split() if f.is_file() else []
+
+
 def send(to, text, who, project="", kind="note"):
-    if to not in ROLES or kind not in KINDS or not text.strip() or not who:
+    if to not in (*ROLES, "crew") or kind not in KINDS or not text.strip() or not who:
         raise No(f"send <{'|'.join(ROLES)}> \"<text>\" --from <who> [--kind {'|'.join(KINDS[:-1])}]")
     with locked("mail"):
         all_ = rows()
@@ -54,7 +61,9 @@ def unread(role, reader=None, take=True):
     with locked("mail"):
         seen = load(SEEN) if SEEN.exists() else {}
         last = seen.get(reader, seen.get(role, [0]) if role == "producer" else [0])[0]   # a side session starts where the producer is and takes nothing away
-        out = [r for r in rows() if r["n"] > last and r["to"] == role and (role == "producer" or time.time() - r["at"] < KEEP)]
+        on = works(reader)
+        mine = lambda r: r["to"] == role or r["to"] == "crew" and role != "producer" and (not r["project"] or not on or r["project"] in on)
+        out = [r for r in rows() if r["n"] > last and mine(r) and (role == "producer" or time.time() - r["at"] < KEEP)]
         if out and take:
             seen[reader] = [out[-1]["n"], time.time()]
             save(SEEN, {k: v for k, v in seen.items() if k in ROLES or time.time() - v[1] < 7 * 86400})
@@ -72,11 +81,11 @@ def quiet():
         event(g + ": ask the owner once, then render.py start --owner-said")
     f = STATE / "quiet.json"
     told = load(f) if f.exists() else []
-    for role, task, state, minutes, last in studio.crew(3):
-        if state == "stopped" and minutes >= 20 and [role, task] not in told:
+    for role, task, state, minutes, last in studio.crew():
+        if (state == "cut" or state == "stopped" and minutes >= 20) and [role, task] not in told:
             told.append([role, task])
             save(f, told[-50:])
-            event(f"{role} has been silent for {minutes:.0f} min in '{task}', last step: {last}. ROUTER Events: agent stopped")
+            event(f"{role} was CUT OFF in '{task}': {last}. It gave no report: go on later or with another model, from studio.py handover {role}" if state == "cut" else f"{role} has been silent for {minutes:.0f} min in '{task}', last step: {last}. ROUTER Events: agent stopped")
 
 
 def text(rs):
@@ -92,7 +101,14 @@ def main(a):
             o[k] = a[i + 1]
             del a[i:i + 2]
     if len(a) == 3 and a[0] == "send":
-        print("sent", send(a[1], a[2], o.get("--from"), o.get("--project", ""), o.get("--kind", "note")))
+        n = send(a[1], a[2], o.get("--from"), o.get("--project", ""), o.get("--kind", "note"))
+        import studio   # late: it needs mail
+        if a[1] not in ("producer", "crew") and not any(r == a[1] and s == "working" for r, _, s, _, _ in studio.crew(1)):
+            if not any(r["kind"] == "event" and f"waits for a {a[1]}," in r["text"] and time.time() - r["at"] < 1800 for r in rows()[-60:]):
+                event(f"message {n} from {o.get('--from')} waits for a {a[1]}, and none works now: start one or answer yourself: {a[2][:200]}", o.get("--project", ""))
+            print(f"sent {n}, but no {a[1]} works now: the producer is told. Do not wait for an answer, go on with what does not need it")
+        else:
+            print("sent", n)
     elif len(a) == 2 and a[0] == "inbox" and re.split(r"-\d", a[1])[0] in ROLES:
         rs = unread(re.split(r"-\d", a[1])[0], a[1])
         print(text(rs) or "nothing new")
@@ -107,7 +123,12 @@ def main(a):
             if load(WAIT) != me:
                 print("another, newer wait gets the events now: do not start this one again")
                 return 1
-            if rs := unread("producer", take=False):
+            if rs := unread("producer", take=False):   # a burst is one waking: 15 quiet seconds, one minute at most; what is broken or blocked comes at once
+                t0, n = time.time(), 0
+                while n != len(rs) and time.time() - t0 < 60 and not os.environ.get("MEDIA_NOWAIT") and not any(r["kind"] in ("blocked", "question") or re.search(r"\bfailed\b|stopped|CUT OFF", r["text"]) for r in rs):
+                    n = len(rs)
+                    time.sleep(15)
+                    rs = unread("producer", take=False)
                 print(text(rs), flush=True)
                 unread("producer")   # counted as read only after it was told
                 return 0

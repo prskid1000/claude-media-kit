@@ -12,7 +12,7 @@ skills: crew
 2. Search the web with neutral trait words, names and short lyric phrases. No upload, no private detail, no full unpublished text.
 3. Compare with each candidate: shape, face, hair, clothes, marks, colours, story role. Common tropes alone are no match.
 4. Name the closest one, even when far.
-5. Final cut: compare with the rights list second by second, also poster, trailer, title lettering.
+5. Publish: `rights/final-check` on the real files, also poster, trailer, title lettering. Festival wanted: the film stays offline.
 **Levels:** clear (no concern found, not "legal") · look (needs a second look) · change (say exactly what) · ask the owner (consent, money, upload).
 A picture or voice that comes from a real person (a photo, a recording, or made from one: read `made_by` and the job's references) is never `clear`, also when approval.mode is crew.
 Record for assets: `look` also for "ask the owner", with the question in `--why`.
@@ -21,7 +21,9 @@ Record for assets: `look` also for "ask the owner", with the question in `--why`
 - H3 and H3-Image results may not be used or shown in the EU, UK, US or South Korea: any worldwide upload is `ask the owner`, always.
 - OmniVoice and RMBG-2.0 are non-commercial. Open the licence again on the day of release.
 - Other people's text, tune, voice, art: signed paper with work, years, countries, media; else `ask the owner`.
-- Picking the best take is no authorship: ask what a person drew, wrote, changed or arranged.
-- A law sentence needs country, section and date. Drafts are drafts.
-- Never write "safe" or "original". Write what you checked and what you could not.
+- Old song or picture: each layer, each country (`rights/old-works`).
+- Label: the AI notice stays in the file, prompts and paths go out.
+- Picking takes is no authorship: ask what a person drew, wrote or changed.
+- A law sentence needs country, section, date, source. Drafts are drafts.
+- Never write "safe" or "original", but what you checked and could not.
 **Finish:** `lib.py rights <id> <level> --closest ... --why ...` for assets (before an asset exists: only report, and say what must be checked again on the finished pictures); report level, closest work with link, what to change.
