@@ -22,7 +22,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Debate before a split question | `studio.py split`, `say`: two blind answers, one reply each, a third voice; taste and rights go to the owner | new |
 | Modes manual, semi-auto, autonomous | `studio.py mode` full, main, final | new |
 | Agents on a local model | not needed now | later |
-| Heartbeat and supervise | the queue runs alone; dashboard shows it | new |
+| Heartbeat and supervise | the queue runs alone; dashboard shows it; `serve.py`: a Windows task every 5 minutes starts dashboard and ComfyUI for an open media session, frees the memory after 15 idle minutes, stops both when nobody needs them | new |
 | Approval bound to the content, only a plain yes counts | `studio.py approve`, `lib.py approve`: hashes, "CHANGED since the owner's yes" | new |
 | Owner's stop and crash question hold until their word | `render.py start --owner-said` | new |
 | A wait has a waker, one wait at a time, dead worker reported | Stop hook, `mail.py wait` | new |
@@ -106,7 +106,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Kit lint and tests | `care.py lint`, `kitlib/tests` | new |
 | Cleanup and disk care | `care.py disk`, `clean` | new |
 | Dashboard on this PC only | `dash.py`, with queue buttons and settings | new |
-| Settings with checked values, also on the dashboard | `conf.py`, 13 settings | new |
+| Settings with checked values, also on the dashboard | `conf.py`, every switch in one list | new |
 | Kit in git | private GitHub repository, kit files only; `README.md` has the setup steps | have |
 | A second reader for each change | `reader` agent, `care.py change`, `reviewed`, `save`: git keeps only a state the reader found clean | new |
 | Marked fault pictures (red boxes) | place in the critic's answer, or `look.py mark` | new |

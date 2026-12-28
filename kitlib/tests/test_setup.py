@@ -29,7 +29,7 @@ class T(unittest.TestCase):
         self.s.LOCK = r / "lock.txt"
         self.s.LOCK.write_text("a==1\n")
         self.s.freeze = lambda: "a==1\n"
-        self.s.engine.stop = lambda: False
+        self.s.engine.stop = lambda hold=True: False
         self.s.clone("plug", {"url": str(self.up), "commit": self.one})
         self.f = self.s.folder("plug") / "a.py"
 
@@ -101,6 +101,36 @@ class T(unittest.TestCase):
         self.edit(b"line3\n", b"THREE\n"); self.upstream(b"line15\n", b"F\n")
         self.assertRaises(self.s.Problem, self.s.update)
         self.assertIn(b"THREE", self.f.read_bytes())
+
+    def test_any_failure_puts_the_old_version_back(self):
+        import urllib.error
+        for bad in (urllib.error.URLError("gone"), PermissionError("in use"), KeyboardInterrupt()):
+            for where in ("test", "put_on"):
+                self.tearDown(); self.setUp(); self.edit(b"line3\n", b"THREE\n"); self.s.save_patch("plug", "x"); self.upstream(b"line15\n", b"F\n"); old = getattr(self.s, where); n = []
+                def boom(*a, **k):
+                    n.append(1)
+                    if len(n) == 1: raise bad
+                    return old(*a, **k)
+                setattr(self.s, where, boom)
+                with self.assertRaises(self.s.Problem): self.s.update()
+                self.back(); self.assertNotIn(b"F\n", self.f.read_bytes())
+
+    def test_a_job_at_work_is_never_cut(self):
+        import contextlib; from unittest import mock; e = self.s.engine; did = []
+        def gpu(wait=0): did.append(f"wait {wait}"); raise e.Busy("x")
+        with mock.patch.dict(os.environ), mock.patch.object(e, "stop", lambda hold=True: did.append("stop")):
+            os.environ.pop("MEDIA_COMFY")
+            with mock.patch.object(e, "gpu", gpu):
+                with self.assertRaises(e.Busy):
+                    with self.s.quiet(): did.append("touched")
+                self.assertEqual(did, ["wait 0"])
+                with self.s.quiet(9, must=True): did.append("put back")
+                self.assertEqual(did, ["wait 0", "wait 9", "stop", "put back"])
+            did.clear()
+            @contextlib.contextmanager
+            def held(wait=0): did.append("held"); yield; did.append("free")
+            with mock.patch.object(e, "gpu", held), self.s.quiet(): did.append("touched")
+            self.assertEqual(did, ["held", "stop", "touched", "free"])
 
 
 unittest.main()

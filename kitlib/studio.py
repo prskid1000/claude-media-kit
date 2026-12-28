@@ -319,6 +319,10 @@ def hook(kind):
     elif kind == "before":
         print(KEEP + "\n\nState on disk now:\n" + (status() or "no project yet") + "\n" + render.brief())
     elif kind in ("start", "after"):
+        if kind == "start" and "MEDIA_STATE" not in os.environ:   # beside the session: it must not wait for ComfyUI. Not from a test
+            import engine   # late: only this hook needs it
+            engine.session()
+            engine.detach([sys.executable, "-X", "utf8", str(Path(__file__).with_name("serve.py")), "session"])
         s = status(few=3)
         r = "\n".join(l for l in show().splitlines() if " RULE " in l)[:3000]
         fresh = "" if (ROOT / ".comfyui" / ".ready").exists() else "This PC is not set up yet: /setup before anything else.\n"

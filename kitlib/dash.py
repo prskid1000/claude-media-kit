@@ -2,12 +2,12 @@
 Usage: python -X utf8 dash.py [--port 8210]     then open http://127.0.0.1:8210
        python -X utf8 dash.py print             the page as HTML
 Exit codes: 0 ok, 2 usage."""
-import hmac, html, http.server, json, secrets, socket, sys, time, urllib.parse
+import hmac, html, http.server, json, os, secrets, socket, sys, time, urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import care, conf, learn, mail, render, studio, tune   # noqa: E402
-from lib import No, PROJECTS, ROOT, assets, entry, load   # noqa: E402
+from lib import No, PROJECTS, ROOT, assets, entry, load, save   # noqa: E402
 
 CSS = """:root{color-scheme:light dark}body{font:15px/1.5 system-ui;max-width:1080px;margin:24px auto;padding:0 16px}h1{font-size:22px}h2{font-size:16px;margin:28px 0 6px}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid #8884;vertical-align:top}th{font-weight:600;color:#777}
@@ -134,7 +134,10 @@ def main(a):
         port = int(a[1]) if a else 8210
         print(f"http://127.0.0.1:{port}", flush=True)
         try:
-            One(("127.0.0.1", port), H).serve_forever()
+            one = One(("127.0.0.1", port), H)
+            if port == 8210:   # serve.py finds and stops it by this
+                save(render.STATE / "dash.json", {"pid": os.getpid(), "born": render.born(os.getpid()), "at": BORN})
+            one.serve_forever()
         except OSError:
             print(f"NO: port {port} is taken, most likely by an older dashboard: stop that one first")
             return 1

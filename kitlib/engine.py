@@ -9,6 +9,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 BASE = KIT.parent / ".comfyui"
 STATE = KIT / ".state"
+OFF = STATE / "engine.off"   # stopped by hand: serve.py leaves it off until the next session or job
 PORT = int(os.environ.get("MEDIA_PORT", 8199))
 URL = f"http://127.0.0.1:{PORT}"
 PY = BASE / ".venv" / "Scripts" / "python.exe"
@@ -57,11 +58,51 @@ def up():
         return False
 
 
-def start(wait=180):
+def detach(cmd, **more):
+    """A program that outlives whoever starts it: a hook, a closed session, a Windows task."""
+    more = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, **more}
+    flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    try:
+        return subprocess.Popen(cmd, creationflags=flags | getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0), **more)
+    except PermissionError:   # the caller's job lets nobody out
+        return subprocess.Popen(cmd, creationflags=flags, **more)
+
+
+def session():
+    """This Claude session uses the media kit, wherever it was opened: serve.py keeps things up for it."""
+    pid = os.environ.get("CLAUDE_PID", "")
+    if pid.isdigit():
+        import render, serve   # late: both need the engine
+        born = str(render.born(pid))
+        if born != "0" and str(serve.read(serve.SESSIONS / f"{pid}.json").get("procStart")) == born:   # a dashboard keeps this number longer than the session lives
+            d = render.STATE / "sessions"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / pid).write_text(born)
+
+
+def start(wait=180, holder=False, patience=220):
+    """holder: the caller has the lock "setup" itself. patience: seconds to wait for that lock."""
+    OFF.unlink(missing_ok=True)
+    session()
     if up():
         return False
+    from lib import No, locked
+    if not holder and "MEDIA_SETUP" not in os.environ:
+        try:
+            with locked("setup", patience):
+                pass
+        except No:
+            raise Busy("the setup is changing ComfyUI, or serve.py is still starting it: try again in a few minutes") from None
+    try:
+        with locked("comfy", wait + 20):   # two that start it at once: the second finds it up
+            return False if up() else launch(wait)
+    except No as e:
+        raise EngineError(str(e)) from None
+
+
+def launch(wait):
     STATE.joinpath("logs").mkdir(parents=True, exist_ok=True)
-    held = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"], capture_output=True, text=True).stdout.strip()
+    held = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=30).stdout.strip()
     if held.isdigit() and int(held) > 3000:
         import mail
         mail.event(f"other programs hold {int(held) / 1000:.1f} GB of the graphics card (game, browser, editor): jobs will be slow or fail. Ask the owner to close them")
@@ -69,9 +110,8 @@ def start(wait=180):
     if log.exists():
         log.replace(log.with_suffix(".old.log"))
     with log.open("wb") as h:
-        p = subprocess.Popen([str(PY), "-X", "utf8", str(BASE / "ComfyUI" / "main.py"), "--base-directory", str(BASE), *FLAGS],
-                             stdout=h, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=BASE, env={**os.environ, "TORCH_HOME": str(BASE / "models" / "torch")},   # the splitter's model lies with the others
-                             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+        p = detach([str(PY), "-X", "utf8", str(BASE / "ComfyUI" / "main.py"), "--base-directory", str(BASE), *FLAGS],
+                   stdout=h, stderr=subprocess.STDOUT, cwd=BASE, env={**os.environ, "TORCH_HOME": str(BASE / "models" / "torch")})   # the splitter's model lies with the others
     import render   # late: render needs lib, not the engine
     (STATE / "engine.pid").write_text(f"{p.pid} {render.born(p.pid)}")
     t = time.time()
@@ -84,15 +124,24 @@ def start(wait=180):
     raise EngineError(f"ComfyUI did not start, see {log}\n" + "\n".join(log.read_text("utf-8", "replace").splitlines()[-8:]))
 
 
-def stop():
+def ours():
+    """The process number of the ComfyUI this kit started, while it runs; "" for none or somebody else's."""
     f = STATE / "engine.pid"
-    if not f.exists():
-        return False
-    pid, born = (f.read_text().split() + ["0"])[:2]
-    f.unlink()
+    pid, born = (f.read_text().split() + ["0", "0"])[:2] if f.exists() else ("0", "0")
     import render
-    if born != "0" and render.born(pid) != int(born):
-        return False   # the number now belongs to something else
+    return pid if pid != "0" and (now := render.born(pid)) and born in ("0", str(now)) else ""
+
+
+def stop(hold=True):
+    """hold: it stays off until the next session or job. serve.py's own stop does not."""
+    pid = ours()
+    if hold:
+        import serve   # late: serve needs the engine
+        OFF.parent.mkdir(parents=True, exist_ok=True)
+        OFF.write_text(json.dumps({"sessions": serve.sessions()}))
+    (STATE / "engine.pid").unlink(missing_ok=True)
+    if not pid:
+        return False
     name = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True).stdout
     if "python" not in name.lower():
         return False   # the number now belongs to something else
@@ -217,7 +266,7 @@ def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **f
     import learn
     late = learn.slow(tag, size)
     with gpu(wait or WAIT):
-        start()
+        start(180, False, 15)   # short: this job holds the graphics card, and setup's own test waits for that
         w = Watch()
         w.start()
         t = time.time()

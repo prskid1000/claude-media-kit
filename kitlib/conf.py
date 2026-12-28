@@ -19,6 +19,8 @@ ALL = {
     "limits.sfx": ("Tries", 4, (1, 10), "Takes per sound effect"),
     "limits.song": ("Tries", 8, (1, 10), "Takes per song"),
     "queue.autostart": ("Queue", False, [True, False], "Start working as soon as a job is added"),
+    "server.auto": ("Server", True, [True, False], "Dashboard and ComfyUI start with a media session and stop when none is open and no job runs. Switched off, what is up stays up"),
+    "server.free": ("Server", 15, (0, 600), "Minutes without a job until ComfyUI gives its memory back; 0 = never"),
     "power.pause": ("Queue", 15, (0, 90), "Laptop: the queue waits below this battery percent, and unplugged below 40"),
     "power.resume": ("Queue", 30, (5, 100), "Laptop: after such a wait the queue goes on by itself at this battery percent"),
     "learn.tune": ("Learning", True, [True, False], "Use the settings that gave the best results so far"),

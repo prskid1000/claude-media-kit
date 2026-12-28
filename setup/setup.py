@@ -1,14 +1,14 @@
 """setup: build, check, update and patch the local ComfyUI in one fixed way. The repos stay clean; our changes are files in patches/<name>/*.patch.
 Usage: python -X utf8 setup.py questions                what this PC has and lacks, and the few things to ask its owner before the install
        python -X utf8 setup.py check                    what is installed, missing, changed; which patches are on
-       python -X utf8 setup.py install                  make what is missing: folders, Python, repos at the pinned commits, patches, packages, plugin links
+       python -X utf8 setup.py install                  make what is missing: folders, Python, repos at the pinned commits, patches, packages, plugin links, the Windows task of serve.py
        python -X utf8 setup.py patch                    put the patches on (safe to repeat)
        python -X utf8 setup.py save-patch <name> <title>   turn your edits in a repo into the next patch file
        python -X utf8 setup.py update [<name>] [--to <tag|commit>] [--dry]   newest version, patches on again, tested; anything fails: put back
        python -X utf8 setup.py test                     start ComfyUI once and run one small real job
 Models: kitlib/fetch.py. Pins: stack.json (written only after a passed test). Packages: requirements.lock.
 Exit codes: 0 ok, 1 problem, 2 usage, 3 GPU busy."""
-import hashlib, json, os, re, shutil, subprocess, sys, time
+import contextlib, hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -235,6 +235,10 @@ def facts():
     v = stack()["python"]
     there = (BASE / "python" / v / "python.exe").exists() or bool(shutil.which("uv")) and sh("uv", "python", "find", "--no-python-downloads", v, ok=False).returncode == 0
     out.append((there, f"Python {v}: {'there' if there else 'missing (pyenv install ' + v + ')'}"))
+    import conf, serve
+    if READY.exists() and conf.get("server.auto"):
+        t = serve.installed()
+        out.append((t, "Windows task that starts ComfyUI and the page with a media session: " + ("there" if t else "missing: setup.py install, or serve.py install")))
     out.append((READY.exists(), "ComfyUI: " + ("installed" if READY.exists() else "begun, not finished: setup.py install goes on" if PY.exists() else "not installed yet: setup.py install")))
     return out
 
@@ -247,6 +251,7 @@ def questions():
     print("\nAsk the owner, all in one message; store each answer that differs with conf.py set <key> <value> --owner-said \"<their words>\":")
     ask = [("approval.mode", "Which steps should wait for your yes: every step (full), the main ones (main), or only the finished work (final)?"),
            ("queue.autostart", "May slow jobs start as soon as they are added (true), or only when told (false)?"),
+           ("server.auto", "May a small Windows task start the dashboard and ComfyUI when you open a media session, and stop them after (true or false)?"),
            ("disk.warn", "Below how many GB of free disk shall I warn you?"),
            ("learn.owner", "May I keep your messages on this PC, so that corrections are not forgotten (true or false)?")]
     if laptop:
@@ -291,11 +296,29 @@ def test():
     failed = re.findall(r"IMPORT FAILED\)?:?\s*(\S.*)", log)
     if r.returncode or failed:
         raise Problem("start test: " + ("; ".join(failed) or log[-700:]))
-    engine.stop()
-    out = engine.run({"1": {"class_type": "EmptyImage", "inputs": {"width": 512, "height": 512, "batch_size": 1, "color": 0x3366AA}},
+    with quiet(200):
+        pass
+    out = engine.run(wait=200, graph={"1": {"class_type": "EmptyImage", "inputs": {"width": 512, "height": 512, "batch_size": 1, "color": 0x3366AA}},
                       "2": {"class_type": "RMBG", "inputs": {"image": ["1", 0], "model": "RMBG-2.0"}},
                       "3": {"class_type": "PreviewImage", "inputs": {"images": ["2", 0]}}}, tag="setup.test")
     print(f"test passed: start and one GPU job, {time.time() - t:.0f} s (job {out['seconds']} s)")
+
+
+@contextlib.contextmanager
+def quiet(wait=0, must=False):
+    """ComfyUI down, and no job can start it while its files change. A job at work is not cut: Busy after wait; must: then go on all the same, a rollback cannot stay half done."""
+    if "MEDIA_COMFY" in os.environ:   # a test on throwaway folders
+        engine.stop()
+        yield
+        return
+    with contextlib.ExitStack() as x:
+        try:
+            x.enter_context(engine.gpu(wait))
+        except engine.Busy:
+            if not must:
+                raise
+        engine.stop(hold=False)
+        yield
 
 
 def newest(name):
@@ -341,34 +364,40 @@ def update(only=None, to=None, dry=False):
         return
     if dry:
         return
-    engine.stop()
-    before = freeze()
+    before, bad = freeze(), None
+    with quiet():   # Busy ends it here, before anything is touched
+        try:
+            for n, h in plan.items():
+                clean(n)
+                git(folder(n), "checkout", "-q", "--detach", h)
+                put_on(n)
+            reqs = needs(plan)
+            if reqs:
+                f = BASE / "temp" / "needs.txt"
+                hold = BASE / "temp" / "hold.txt"
+                f.write_text("\n".join(reqs), "utf-8")
+                hold.write_text("\n".join(x for x in before.splitlines() if KEEP.match(x)), "utf-8")
+                sh("uv", "pip", "install", "--python", PY, "-r", f, "-c", hold, *INDEX, timeout=3600)
+        except BaseException as e:   # whatever it was, Ctrl+C too: the old version comes back
+            bad = e
     try:
-        for n, h in plan.items():
-            clean(n)
-            git(folder(n), "checkout", "-q", "--detach", h)
-            put_on(n)
-        reqs = needs(plan)
-        if reqs:
-            f = BASE / "temp" / "needs.txt"
-            hold = BASE / "temp" / "hold.txt"
-            f.write_text("\n".join(reqs), "utf-8")
-            hold.write_text("\n".join(x for x in before.splitlines() if KEEP.match(x)), "utf-8")
-            sh("uv", "pip", "install", "--python", PY, "-r", f, "-c", hold, *INDEX, timeout=3600)
-        test()
-    except (Problem, engine.EngineError, subprocess.TimeoutExpired) as e:
-        engine.stop()
-        print("FAILED, putting everything back:", str(e)[:900])
-        for n in plan:
-            git(folder(n), "reset", "-q", "--hard")
-            git(folder(n), "clean", "-fdq")
-            git(folder(n), "checkout", "-q", "--detach", s["repos"][n]["commit"])
-            note(n)
-            put_on(n)
-        if freeze() != before:
-            f = BASE / "temp" / "before.txt"
-            f.write_text(before, "utf-8")
-            packages(f)
+        if not bad:
+            test()
+    except BaseException as e:
+        bad = e
+    if bad is not None:
+        print("FAILED, putting everything back:", (str(bad) or type(bad).__name__)[:900])
+        with quiet(900, must=True):
+            for n in plan:
+                git(folder(n), "reset", "-q", "--hard")
+                git(folder(n), "clean", "-fdq")
+                git(folder(n), "checkout", "-q", "--detach", s["repos"][n]["commit"])
+                note(n)
+                put_on(n)
+            if freeze() != before:
+                f = BASE / "temp" / "before.txt"
+                f.write_text(before, "utf-8")
+                packages(f)
         raise Problem("the update was undone, the old version is back") from None
     for n, h in plan.items():
         s["repos"][n]["commit"] = h
@@ -385,8 +414,16 @@ def main(a):
         questions()
         return 0
     if v == "install":
-        install()
-        return 0 if check() else 1
+        with quiet():
+            install()
+        if not check():
+            return 1
+        if "MEDIA_COMFY" not in os.environ:   # not from a test
+            import conf, serve
+            if conf.get("server.auto"):
+                serve.install()
+                print("Windows task: dashboard and ComfyUI come and go with a media session (serve.py uninstall takes it away)")
+        return 0
     if v == "patch":
         for n in stack()["repos"]:
             print(f"{n}: {len(patches(n)) if is_on(n) else put_on(n)} patches on")
@@ -406,9 +443,22 @@ def main(a):
     return 0
 
 
+def alone(a):
+    """serve.py starts nothing while ComfyUI is being changed or tested."""
+    if a[:1] and a[0] in ("install", "update", "patch", "test"):
+        from lib import No, locked
+        try:
+            with locked("setup", 240):
+                os.environ["MEDIA_SETUP"] = "1"   # engine.start waits for this lock, but not for its own holder
+                return main(a)
+        except No as e:
+            raise Problem(str(e)) from None
+    return main(a)
+
+
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(alone(sys.argv[1:]))
     except engine.Busy as e:
         print("BUSY:", e)
         sys.exit(3)
