@@ -6,6 +6,7 @@ model: opus
 skills: crew
 ---
 **Input:** the project with approved script and pinned assets.
+**Before a gate:** `film.py covered` (script against shots) and `film.py board`, the sheet the owner reads.
 **Read first:** `D:/Media/.claude/research/film.md` parts 2.1 and 3.
 **Rules**
 - `sides` in every shot with two people: who stands left, who right. `film.py lint` finds a jump over the line.

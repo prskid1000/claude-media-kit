@@ -138,6 +138,29 @@ class T(unittest.TestCase):
             media.ff("-f", "lavfi", "-i", "sine=f=220:r=48000:d=2", d / "s.flac"); media.main(["audio", "pitch", str(d / "s.flac"), "--by", "12", "--out", str(d / "h")])
         x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(d / "h.flac"), "-ac", "1", "-f", "f32le", "-"], capture_output=True).stdout, np.float32); self.assertAlmostEqual(len(x) / 48000, 2, delta=0.05); self.assertAlmostEqual(np.abs(np.fft.rfft(x)).argmax() * 48000 / len(x), 440, delta=4)
 
+    def test_a_person_stays_and_the_place_changes(self):
+        d = self.d; ff_ = media.ff; ff_("-f", "lavfi", "-i", "color=red:s=320x180:r=24:d=2", "-f", "lavfi", "-i", "sine=d=2", "-shortest", d / "ap.mp4"); ff_("-f", "lavfi", "-i", "color=black:s=320x180:r=24:d=2,drawbox=x=100:y=40:w=120:h=120:c=white:t=fill", d / "ap-m.mp4"); ff_("-f", "lavfi", "-i", "color=blue:s=200x200", "-frames:v", 1, d / "new.png")
+        px = lambda x, y: tuple(subprocess.run(["ffmpeg", "-v", "error", "-ss", "1", "-i", str(d / "o1.mp4"), "-frames:v", "1", "-vf", f"crop=4:4:{x}:{y},scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout)
+        with contextlib.redirect_stdout(io.StringIO()):
+            media.main(["video", "apart", str(d / "ap.mp4"), "--back", str(d / "new.png"), "--mask", str(d / "ap-m.mp4"), "--out", str(d / "o1")]); self.assertTrue(px(160, 100)[0] > 200 and px(20, 20)[2] > 200 and px(20, 20)[0] < 60); p = media.probe(d / "o1.mp4"); self.assertTrue(p["audio"] and abs(p["seconds"] - 2) < 0.06)
+            media.main(["video", "apart", str(d / "ap.mp4"), "--back", "grey", "--mask", str(d / "ap-m.mp4"), "--out", str(d / "o1")]); a, b = px(160, 100), px(20, 20); self.assertTrue(a[0] - a[2] > 150 and abs(b[0] - b[2]) < 12, (a, b))
+            media.ff("-f", "lavfi", "-i", "color=c=0x3060ff:s=1280x720:r=24:d=2", "-pix_fmt", "yuv420p", d / "bl.mp4"); media.main(["video", "apart", str(d / "bl.mp4"), "--back", str(d / "new.png"), "--mask", str(d / "ap-m.mp4"), "--out", str(d / "o1")]); a = px(160, 100); self.assertGreater(a[2] - a[0], 120)   # blue inside stays blue
+            row = subprocess.run(["ffmpeg", "-v", "error", "-i", str(d / "o1.mp4"), "-frames:v", "1", "-vf", "crop=iw:2:0:360", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout; blue = lambda x: row[x * 3 + 2] - row[x * 3]; self.assertLess(min(blue(x) for x in range(400, 408)), 60); self.assertGreater(blue(430), 120)
+            for w in ("blur", "dark", str(d / "ap.mp4")): media.main(["video", "apart", str(d / "ap.mp4"), "--back", w, "--mask", str(d / "ap-m.mp4"), "--out", str(d / "o1")])
+            ff_("-f", "lavfi", "-i", "color=red:s=720x576:r=24:d=1", "-vf", "setsar=64/45", d / "tv.mp4"); media.main(["video", "apart", str(d / "tv.mp4"), "--back", "grey", "--mask", str(d / "ap-m.mp4"), "--out", str(d / "o1")]); v = media.probe(d / "o1.mp4")["video"]; self.assertEqual((v["width"], v["height"], v["sample_aspect_ratio"]), (1024, 576, "1:1"))
+            ff_("-f", "lavfi", "-i", "sine=d=1", d / "only.wav"); ff_("-f", "lavfi", "-i", "color=white:s=320x180:r=24:d=1", d / "short.mp4")
+            for f, m in (("only.wav", "ap-m.mp4"), ("ap.mp4", "short.mp4"), ("ap.mp4", "only.wav")):
+                with self.assertRaises(media.EngineError): media.main(["video", "apart", str(d / f), "--back", "grey", "--mask", str(d / m), "--out", str(d / "o2")])
+        with self.assertRaises(SystemExit): media.main(["video", "apart", str(d / "ap.mp4"), "--back", "pink", "--mask", str(d / "ap-m.mp4"), "--out", str(d / "o1")])
+        with self.assertRaises(SystemExit): media.main(["video", "mask", str(d / "ap.mp4"), "--out", str(d / "o1")])
+
+    def test_a_stuck_listener_hears_again_in_pieces(self):
+        from unittest import mock; f = self.d / "long.wav"; media.ff("-f", "lavfi", "-i", "sine=f=300:r=48000:d=27,volume=0.3", f); asked = []
+        said = "one two three four five six seven eight nine ten"
+        def hear(f, language=None, pieces=False): asked.append(pieces); return {"text": said if pieces else said + " go on" * 40, "words": []}
+        with mock.patch.object(media, "hear", hear): num, found = {}, []; o = mock.Mock(script=said, silent=False); look.sound_checks(f, media.probe(f), o, lambda *a: found.append(a), num, [])
+        self.assertEqual(asked, [False, True]); self.assertEqual(num["heard"], said); self.assertFalse([x for x in found if "words" in x[1]])
+
     def test_a_face_sheet_from_one_master(self):
         d = self.d; from PIL import Image; from unittest import mock; m = d / "master.png"; Image.new("RGB", (300, 400), "white").save(m); asked = []
         def one(o): asked.append((o.files, o.text)); f = Path(o.out + ".png"); Image.new("RGB", (300, 396), "red").save(f); return {"files": [f]}
@@ -168,7 +191,7 @@ class T(unittest.TestCase):
         media.main(["audio", "trim", str(s), "--from", "0", "--to", "0.3", "--out", str(d / "sh")])
         for w in media.HEARD: media.main(["audio", "through", str(d / "sh.flac"), "--what", w, "--out", str(d / "th")]); self.assertAlmostEqual(media.dense(d / "th.flac", 0.3), media.dense(d / "sh.flac", 0.3), delta=2, msg=w)
         with self.assertRaises(SystemExit): media.main(["audio", "through", str(s), "--what", "moon", "--out", str(d / "th")])
-        self.assertEqual(media.unsaid("[sigh] So [laughter] go."), "So go."); self.assertEqual(media.unsaid("Wait [sigh], no."), "Wait, no."); self.assertEqual([media.unsaid(x) for x in ("\u3042[sigh]\u3044", "\u3042[sigh]\u3001\u3044", "(so [sigh]) go", "a [sigh][laughter] b")], ["\u3042\u3044", "\u3042\u3001\u3044", "(so) go", "a b"]); self.assertEqual(media.strange("[sigh] a [B EY1 S] b [crying] [OK] [SIGH]"), ["crying", "OK", "SIGH"])
+        self.assertEqual(media.unsaid("[sigh] So [laughter] go."), "So go."); self.assertEqual(media.unsaid("Wait [sigh], no."), "Wait, no."); self.assertEqual([media.unsaid(x) for x in ("\u3042[sigh]\u3044", "\u3042[sigh]\u3001\u3044", "(so [sigh]) go", "a [sigh][laughter] b", "so[sigh]go", "\u3048\uff01[sigh]\u305d\u3046", "\u3042[sigh][laughter]\u3044", "\u305d\u3046\u2026[sigh]\u306d")], ["\u3042\u3044", "\u3042\u3001\u3044", "(so) go", "a b", "so go", "\u3048\uff01\u305d\u3046", "\u3042\u3044", "\u305d\u3046\u2026\u306d"]); self.assertEqual(media.strange("[sigh] a [B EY1 S] b [crying] [OK] [SIGH]"), ["crying", "OK", "SIGH"])
 
     def test_a_clip_goes_on_or_changes(self):
         import argparse

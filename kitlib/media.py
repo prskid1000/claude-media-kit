@@ -23,6 +23,8 @@ video  make [REF picture ...] --text "..."|@file [--seconds 5] [--size 864x480] 
             new clip with sound, 5 to 15 s. References are <Picture 1>, <Picture 2>; --say: this exact recording is spoken in the clip, then silence; --ref: only the voice's sound
        extend F [REF picture ...] --text "what happens next" [--seconds 5]     the take goes on where it ends, picture and sound; the result is the old and the new part in one clip
        edit F [REF picture ...] --text "Change ..." [--sound new|old] [--say VOICE --say-at 0.6]     one thing in a finished clip changes (clothes, an object, the weather), the movement stays; the whole picture is made again, 15 s at most. --say: the lips speak this recording instead, --text "<who> says <d>[English] the words</d>"
+       mask F --what "man" [--count 1]     a mask clip that goes along with a person or thing, up to 15 s
+       apart F --what "man" --back blur|grey|dark|PICTURE|CLIP [--mask M]     the person stays, everything around changes (one thing in colour, another place); light and shadow stay as they were: for a real change of place use edit
        upscale F [--by 2]     finished takes only, up to 15 s; slow: about 100 s of work for 1 s of picture
        trim F --from s --to s   crop F --aspect 9:16 [--center 0.5]   join A B ...   frame F --at s   sound F (take the sound out)
        dub F --audio A [--keep dB]   speed F --by 0.5   resize F --height N   captions F --srt S   loop F --times N   steady F (takes the shaking out, a little narrower)   shake F [--by 1.0] (a hand-held camera)
@@ -498,9 +500,10 @@ FEEL = ("laughter", "sigh", "confirmation-en", "question-en", "question-ah", "qu
 
 def unsaid(t):
     """The words without the marks for a sigh or a laugh: what stands in a caption."""
-    bare = re.sub(r"\s*\[(" + "|".join(FEEL) + r")\]\s*", lambda m: "\0" if re.search(r"^\s|\s$", m[0]) else "\1", t)   # \1: no space stood there, as in Japanese
-    bare = re.sub("[\0\1]+", lambda m: "\0" if "\0" in m[0] else "\1", bare)
-    return re.sub(r"\s+", " ", re.sub("[\0\1](?=[,.;:!?)\u0964\u2026\u3001\u3002])", "", bare).replace("\0", " ").replace("\1", "")).strip()   # "Wait [sigh], no" is "Wait, no"
+    def gap(m):   # Japanese and Chinese have no spaces
+        return "\1" if m[0] == m[0].strip() and re.search("[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]\u2026*$", t[:m.start()]) else "\0"
+    bare = re.sub(r"\s*(?:\[(?:" + "|".join(FEEL) + r")\]\s*)+", gap, t)
+    return re.sub(r"\s+", " ", re.sub("[\0\1](?=[,.;:!?)\u0964\u2026\u3001\u3002\uff01\uff09\uff0c\uff1f])", "", bare).replace("\0", " ").replace("\1", "")).strip()   # "Wait [sigh], no" is "Wait, no"
 
 
 def strange(t):
@@ -772,6 +775,68 @@ def h3_run(g, o, pos, lat, vae, avae, size, text, out, final=None):
     return engine.run(g, out=out, tag=f"video.{o.verb}", size=size, final=final, seed=o.seed, prompt=text, settings=dict(FAST))
 
 
+def track(o):
+    """A mask that goes along with a person or thing, picture by picture: white = found. SAM3 follows it, it does not search anew in every picture."""
+    f = o.files[0]
+    p = probe(f)
+    if not o.what:
+        raise SystemExit("--what is missing: \"man\", \"red cup\"")
+    if not p["video"] or seen(p) > 15.5:
+        raise EngineError("a clip with a picture, 15 s at most: cut it first (video trim)")
+    g = Graph()
+    c = g.add("GetVideoComponents", video=g.add("LoadVideo", file=engine.put(f)))
+    k = g.add("CheckpointLoaderSimple", ckpt_name="sam3.1_multiplex_fp16.safetensors")
+    n = o.count if o.count != 20 else 1
+    t = g.add("SAM3_VideoTrack", images=c, model=k, conditioning=g.add("CLIPTextEncode", clip=Graph.out(k, 1), text=sam3_words(o.what, n)), detection_threshold=max(o.sure, 0.5), max_objects=n, detect_interval=4)
+    m = g.add("SAM3_TrackToMask", track_data=t, object_indices="")
+    g.add("SaveVideo", video=g.add("CreateVideo", images=g.add("MaskToImage", mask=m), fps=Graph.out(c, 2)), filename_prefix="kit/m", **{"format": "auto", "format.codec": "auto"})
+    r = engine.run(g, out=o.out, tag="video.mask", size=f"{p['video']['width']}x{p['video']['height']}x{round(seen(p) * 24)}", prompt=o.what)
+    share = [float(x) / 255 for x in re.findall(r"YAVG=([\d.]+)", subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-i", str(r["files"][0]), "-vf", "scale=in_range=tv:out_range=pc,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-", "-f", "null", "-"], capture_output=True, text=True, errors="replace").stdout)]
+    none = sum(s < 0.001 for s in share)
+    if not share or none == len(share):
+        raise EngineError(f"nothing found for '{o.what}': a simpler noun")
+    print(f"found in {len(share) - none} of {len(share)} pictures, {sum(share) / len(share):.0%} of the frame")
+    return r
+
+
+BACKS = {"blur": "gblur=sigma={s}", "grey": "hue=s=0", "dark": "eq=brightness=-0.28:saturation=0.7"}
+
+
+def apart(o):
+    """The person or thing stays, what is around it changes: blurred, grey, dark, or another place."""
+    f, back = o.files[0], o.back
+    if back not in BACKS and not (back and Path(back).is_file()):
+        raise SystemExit("--back blur, grey, dark, or a picture or clip for the new place")
+    if back not in BACKS and not probe(back)["video"]:
+        raise EngineError(f"--back {back} has no picture")
+    p = probe(f)
+    if not p["video"]:
+        raise EngineError(f"{f} has no picture")
+    if o.mask:
+        m, q = o.mask, probe(o.mask)
+        if not q["video"] or Path(m).suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp") and seen(q) < seen(p) - 0.1:
+            raise EngineError(f"the mask ends after {seen(q) if q['video'] else 0:.1f} s, the clip after {seen(p):.1f}: make one for this clip (video mask)")
+    else:
+        import copy
+        n = copy.copy(o)
+        n.out = f"{o.out}-mask"
+        m = track(n)["files"][0]
+    w, h = square(p["video"])
+    even = EVEN if w == p["video"]["width"] // 2 * 2 else f"scale={w}:{h}"
+    sec, soft = seen(p), max(1.0, h / 540)   # a soft edge, a little inside: no rim of the old place
+    size = f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h}"
+    if back in BACKS:
+        ins, behind = [], f"[b0]{BACKS[back].format(s=round(h / 45, 1))}[back]"
+    else:
+        still = Path(back).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")
+        ins, behind = (["-loop", 1, "-framerate", 24] if still else ["-stream_loop", -1]) + ["-i", back], f"[b0]nullsink;[2:v]{size},fps=24,format=gbrp[back]"
+    out, rim = Path(f"{o.out}.mp4"), max(2, round(h / 110))
+    edge = "[a0]null[a];[m0]null[m1];" if back in BACKS else f"[m0]split[m1][mi];[mi]{','.join(['erosion'] * rim)},gblur=sigma={rim / 2:.1f},format=gbrp,setsar=1[in];[a0]split[a1][a2];[a2]huesaturation=colors=b+c+g:saturation=-1:strength=3,format=gbrp[pale];[pale][a1][in]maskedmerge[a];"   # the old sky or leaves colour the rim of the hair: in a new place the rim loses blue and green, skin keeps its colour
+    ff("-i", f, "-i", m, *ins, "-filter_complex", f"[0:v]fps=24,{even},setsar=1,format=gbrp,split[a0][b0];{behind};[1:v]fps=24,scale={w}:{h},format=gray[m0];{edge}[m1]erosion,gblur=sigma={soft:.2f},format=gbrp,setsar=1[m];[back]setsar=1,format=gbrp[bk];[bk][a][m]maskedmerge,format=yuv420p[v]",
+       "-map", "[v]", *(["-map", "0:a"] if p["audio"] else []), "-t", f"{sec:.4f}", *X264, out)
+    return {"files": [out]}
+
+
 def small(w, h):
     """The size a source clip is worked on: near 864x480 pixels, its own shape as near as steps of 32 allow, so nothing is cut off."""
     return min(((a, b) for a in range(256, 1377, 32) for b in range(256, 1377, 32) if 0.8 <= a * b / (864 * 480) <= 1.15), key=lambda s: (round(abs(s[0] / s[1] / (w / h) - 1), 2), abs(s[0] * s[1] - 864 * 480)))
@@ -887,6 +952,8 @@ def video(o):
         return h3_source(o)
     if o.verb == "upscale":
         return upscale(o)
+    if o.verb in ("mask", "apart"):
+        return track(o) if o.verb == "mask" else apart(o)
     v, F, out = o.verb, o.files, Path(f"{o.out}.mp4")
     p = probe(F[0])
     if not p["video"]:
@@ -962,7 +1029,7 @@ def parser():
     p.add_argument("kind", choices=["image", "voice", "sfx", "song", "audio", "video"])
     p.add_argument("verb")
     p.add_argument("files", nargs="*")
-    for n in ("--out", "--aspect", "--size", "--at", "--way", "--color", "--ref", "--ref-text", "--text", "--voice", "--what", "--mask", "--style", "--abc", "--ref-mask", "--first", "--last", "--say", "--gains", "--audio", "--srt"):
+    for n in ("--out", "--aspect", "--size", "--at", "--way", "--color", "--ref", "--ref-text", "--text", "--voice", "--what", "--mask", "--style", "--abc", "--ref-mask", "--first", "--last", "--say", "--gains", "--audio", "--back", "--srt"):
         p.add_argument(n)
     p.add_argument("--mode", default="normal")
     p.add_argument("--sound", choices=["old", "new"], default="old")

@@ -7,6 +7,7 @@ skills: crew
 ---
 **Input:** the file, what must change, what must stay, the asset pictures for anything put in.
 **Rules**
+- One thing in colour, a blurred or other background: `media.py video apart`, a minute a clip. The light on the person stays: a new place needs the same light, else `video edit`. Blue or green light on the rim of the hair is taken out in a new place; look at hair and hands.
 - The cheapest way first: crop or cut, then mask and composite, then an edit by the model, then a new take.
 - Mask first and look at it. Paste back only the masked part, with a soft edge.
 - Measure that the part outside the mask stayed the same. For video also look at the edge over time.

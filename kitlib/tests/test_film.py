@@ -154,6 +154,48 @@ class T(unittest.TestCase):
         lib("new", "prop/key", "an old key"); self.assertIn("main side", lib("put", "prop/key", f"main={pic}", f"side={pic}"))
         self.assertIn("image.make h3i seed 4 job j1", lib("show", "prop/key")); self.assertNotIn("side", lib("drop", "prop/key", "side")); lib("drop", "prop/key", "side", code=1)
 
+    def test_a_storyboard_to_print(self):
+        ff("-f", "lavfi", "-i", "color=red:s=864x480:r=24:d=3", self.p / "takes" / "s01-v1.mp4"); x = json.loads((self.p / "shots/s01.json").read_text("utf-8")); (self.p / "shots/s01.json").write_text(json.dumps({**x, "take": "takes/s01-v1.mp4", "action": "{mira} lifts <b>it</b>"}), "utf-8")
+        t = self.go("board", "f"); self.assertTrue((self.p / "out/f-board.pdf").read_bytes().startswith(b"%PDF")); h = (self.p / "out/f-board.html").read_text("utf-8")
+        for w in ("mira lifts &lt;b&gt;it", "\u091a\u093e\u092f", "no picture yet", "2 shots, 4.0 s, page 1 of 1", "background:#f"): self.assertIn(w, h)
+
+    def test_another_shape_follows_who_speaks(self):
+        sys.path.insert(0, str(KIT)); import film; from unittest import mock
+        for i in ("s01", "s02", "s03"): ff("-f", "lavfi", "-i", "color=red:s=864x480:r=24:d=3", self.p / "takes" / f"{i}-v1.mp4")
+        ff("-f", "lavfi", "-i", "color=red:s=480x864:r=24:d=1", "-frames:v", 1, self.p / "tall.png"); two = {"id": "s02", "assets": ["character/mira", "character/tom"], "line": {"who": "character/tom"}}; (self.p / "shots/s02.json").write_text(json.dumps(two)); (self.p / "shots/s03.json").write_text(json.dumps({"id": "s03", "assets": ["place/shop"]}))
+        e = {"size": "1344x768", "caption_up": 0.1, "clips": [{"shot": s, "file": f"takes/{s}-v1.mp4", "from": 0, "to": 2, "center": 0.1, "move": {"from": [0, 0, 1], "to": [1, 1, 1.2]}} for s in ("s01", "s02", "s03")] + [{"file": "tall.png", "seconds": 1}, {"card": "#000000", "seconds": 1}]}; (self.p / "edit.json").write_text(json.dumps(e)); asked = []
+        def follow(f, what, shape): asked.append((f.name, what, shape)); return [[0, 0.3], [1, 0.7]]
+        with mock.patch.object(film, "home", lambda p: self.p), mock.patch.object(film.cutting, "follow", follow), mock.patch.object(film, "pictures", lambda p, s: [("character/mira", "a tall woman", []), ("character/tom", "a small boy in red", [])]):
+            f, notes = film.shape("f", "9:16", what={"s03": "red cup"}); n = json.loads(f.read_text()); self.assertEqual([x[1] for x in asked], ["head", "boy", "red cup"]); self.assertEqual((n["size"], n["clips"][0]["center"], "caption_up" in n, "move" in n["clips"][0]), ("768x1344", [[0, 0.3], [1, 0.7]], False, False)); self.assertNotIn("center", n["clips"][3]); self.assertEqual(film.cutting.faults(self.p, n), []); self.assertTrue(any("more than one person" in x for x in notes))
+            self.assertRaises(film.No, film.shape, "f", "9:16"); self.assertRaises(film.No, film.shape, "f", "2:1"); self.assertRaises(film.No, film.shape, "f", "1:1", what={"s09": "x"}); self.assertRaises(film.No, film.shape, "f", "16:9"); f, notes = film.shape("f", "1:1"); self.assertTrue(any("nobody in it" in x for x in notes)); self.assertFalse(any("fits more than one" in x for x in notes)); (self.p / "edit-1x1.json").unlink()
+        with mock.patch.object(film, "home", lambda p: self.p), mock.patch.object(film.cutting, "follow", follow), mock.patch.object(film, "pictures", lambda p, s: [("character/mira", "an old man", []), ("character/tom", "a young man", [])]): self.assertTrue(any("'man' fits more than one" in x for x in film.shape("f", "1:1")[1]))
+
+    def test_the_script_is_covered(self):
+        f = self.p / "script.md"; w = lambda more="", l="| L1 | 1 | Mira | \u091a\u093e\u092f\u0964 |": f.write_text(f"## Mira (id: mira)\n## Shop (id: tea-shop)\n\n| Line | Shot | Speaker | Hindi |\n|---|---|---|---|\n{l}\n\n| Shot | Seconds | Time | Action |\n|---|---|---|---|\n| 1 | 2 | 0-2 | she lifts it |\n| 2 | 2 | 2-4 | she waits |\n{more}", "utf-8")
+        w(); self.assertIn("compared: 1 lines, 2 shots, 2 names: nothing is missing", self.go("covered", "f"))
+        w("| 2b | 3 | 4-7 | a drop falls down |\n\nA key (id: brass-key)\n", "| L1 | 1 | Ravi | \u091a\u093e\u092f |\n| L2 | 2 | Mira | one two three |"); t = self.go("covered", "f", code=1)
+        for x in ("line L2 (Mira) is in no shot: one two three", "Ravi in the script", "shot 2b of the plan does not exist", "brass-key: named"): self.assertIn(x, t)
+        w(l="| L1 | 1 | Mira | \u092a\u093e\u0928\u0940 |"); self.assertIn("other words", self.go("covered", "f", code=1)); w()
+        ff("-f", "lavfi", "-i", "color=red:s=320x192:r=24:d=3", self.p / "takes" / "s01-v1.mp4"); (self.p / "edit.json").write_text(json.dumps({"size": "320x192", "clips": [{"shot": "s01", "file": "takes/s01-v1.mp4", "from": 0, "to": 2, "db": -99}], "sounds": []}))
+        t = self.go("covered", "f", code=1); self.assertIn("s02: not in edit.json", t); self.assertIn("line L1: nobody says it", t)
+
+    def test_covered_never_says_all_there_without_looking(self):
+        f = self.p / "script.md"; go = lambda t, *a, code=0: (f.write_text(t, "utf-8"), self.go("covered", "f", *a, code=code))[1]; say = "| Line | Speaker | Words |\n|---|---|---|\n"; plan = "| Shot | Action |\n|---|---|\n"; tea = "\u091a\u093e\u092f"
+        self.assertIn("NOTHING COMPARED", go("A story without a table.", code=1)); self.assertIn("shot 9 of the plan", go(plan + "| 1 | x |\n| 9 | x |\n", code=1)); go(plan + "| 1 | x |\n", "rel", code=1)
+        self.assertIn("NOT compared", go(plan + "| **1-2** | both |\n")); self.assertIn("shot 3 of", go(plan + "| 1-3 | all |\n", code=1)); self.assertIn("shot B1 of", go(plan + "| s01 | x |\n| B1 | y |\n", code=1))
+        t = go(say + f"| **L1** | \u092e\u0940\u0930\u093e | {tea} |\n"); self.assertIn("the same person?", t); self.assertNotIn("same person", go(f"### \u092e\u0940\u0930\u093e (id: mira)\n\n" + say + f"| L1 | \u092e\u0940\u0930\u093e | {tea} |\n"))
+        self.assertIn("mi: named", go(f"Mi (id: mi)\n\n" + plan + "| 1 | x |\n", code=1)); self.assertIn("is it place/shop?", go(f"Shop (id: tea-shop)\n\n" + plan + "| 1 | x |\n"))
+        import film; self.assertNotEqual(film.letters("\u0995\u09bf \u0996\u09be\u09ac\u09c7"), film.letters("\u0995\u09c0 \u0996\u09be\u09ac\u09cb")); k = film.shot_key; self.assertEqual(k("sc1-s01"), ("sc", 1, 1)); self.assertEqual(len({k(x) for x in ("s01", "1", "Shot 1", "sh_001")}), 1); self.assertEqual(len({k(x) for x in ("1", "1b", "A1", "B1", "street-1", "kitchen-1", "s01-wide", "s01-close", "\u0938\u0940\u0928 1")}), 9)
+        self.assertIn("shot B1 of", go(plan + "| B1-B2 | x |\n", code=1)); self.assertIn("compared: 2 shots", go(plan + "| s01\u2013s02 | x |\n")); go(plan + "| 1 (2 takes) | x |\n"); self.assertIn("shot 1b of", go(plan + "| 1a-1c | x |\n", code=1)); self.assertIn("ghost-key: named", go("Mira (id: mira) gives Tom the key (id: ghost-key)\n\n" + plan + "| 1 | x |\n", code=1))
+        long_ = "one two three four"; x = json.loads((self.p / "shots/s01.json").read_text("utf-8")); x["line"].update(text=long_, who="narrator"); (self.p / "shots/s01.json").write_text(json.dumps(x), "utf-8"); ff("-f", "lavfi", "-i", "sine=r=48000:d=2", self.p / "sound/L1.flac"); ff("-f", "lavfi", "-i", "color=red:s=320x192:r=24:d=4", self.p / "takes/s01-v1.mp4")
+        def cut(name, a, b, **more): (self.p / f"{name}.json").write_text(json.dumps({"size": "320x192", "clips": [{"shot": "s01", "file": "takes/s01-v1.mp4", "from": a, "to": b, "db": 0}, {"shot": "s02", "card": "#000000", "seconds": 1}], **more})); return go(say + f"| L1 | narrator | {long_} |\n", name, code=int(name.startswith("x")))
+        self.assertIn("cut off in xa.json", cut("xa", 0, x["line"]["at"] + 1)); self.assertNotIn("MISSING", cut("ok", 0, 4)); s = {"file": "sound/L1.flac", "at": 0, "text": long_}
+        self.assertIn("before its last word", cut("xb", 3.5, 4, sounds=[{**s, "seconds": 1}])); self.assertIn("before its last word", cut("xc", 3.5, 4, sounds=[s])); self.assertNotIn("MISSING", cut("fine", 3, 4, sounds=[s]))
+        self.assertIn("nobody says it", cut("xe", 3.5, 4, sounds=[{**s, "db": -99}])); two = lambda b: [{**s, "seconds": 0.5}, {**s, "at": 0.5, "from": b}]; self.assertIn("is not heard", cut("xf", 1, 4, sounds=two(1.2))); self.assertNotIn("MISSING", cut("fine2", 1, 4, sounds=two(0.5)))
+        self.assertNotIn("MISSING", cut("fine3", 0, 4, clips=[{"shot": "s01", "file": "takes/s01-v1.mp4", "from": 0, "to": y - 0.4, "db": 0, "into": "dissolve", "into_s": 1}, {"shot": "s02", "card": "#000000", "seconds": 3}]) if (y := x["line"]["at"] + 2) else "")
+        self.assertIn("compared: 1 shots", go(plan + "| \u0936\u0949\u091f 1 | x |\n| - | y |\n")); self.assertIn("after its first word", cut("xd", 0.1, 0.2, sounds=[{**s, "from": 0.6}])); y = x["line"]["at"]; self.assertNotIn("MISSING", cut("ok-cut", 0, y + 1, clips=[{"shot": "s01", "file": "takes/s01-v1.mp4", "from": 0, "to": y + 1, "db": 0, "late": 1.1}, {"shot": "s02", "card": "#000000", "seconds": 2}]))
+        (self.p / "lines").mkdir(exist_ok=True); (self.p / "lines/en.json").write_text('{"L1": "uno dos"}'); [self.assertNotIn("MISSING", cut(n, 3, 4, sounds=[{**s, "text": "uno dos"}])) for n in ("ok-en", "ok-en-9x16", "ok-9x16-en")]; self.assertIn("narrator: one two", (self.go("board", "f"), (self.p / "out/f-board.html").read_text("utf-8"))[1])
+
     def test_a_sigh_is_said_and_not_written(self):
         l = {"id": "L1", "who": "character/mira", "text": "\u091a\u093e\u092f", "language": "Hindi", "file": "sound/L1.flac", "at": 0.8}
         for say, want in (("[sigh] \u091a\u093e\u092f", None), ("[crying] \u091a\u093e\u092f", "aloud"), ("[sigh] tea", "other words")):

@@ -137,6 +137,29 @@ class T(unittest.TestCase):
         n = json.loads((p / "edit.json").read_text()); self.assertAlmostEqual(cutting.starts(n)[0][1], 1.8, delta=0.05); self.assertAlmostEqual(n["sounds"][1]["at"], 2.4, delta=0.05); self.assertEqual(n["sounds"][0]["at"], 0); self.assertIn("->", t)
         self.assertEqual(json.loads((p / "edit.before-beat.json").read_text()), e)
 
+    def test_a_line_over_a_soft_change_is_said_once(self):
+        p = self.h / "once"; (p / "shots").mkdir(parents=True, exist_ok=True); ff("-f", "lavfi", "-i", "color=red:s=320x192:r=24:d=4", p / "t.mp4"); ff("-f", "lavfi", "-i", "sine=d=1", p / "l.flac"); (p / "shots/s01.json").write_text(json.dumps({"id": "s01", "line": {"id": "L1", "who": "character/x", "text": "one two three four five six", "file": "l.flac", "at": 0.8}}))
+        c = lambda a, b, **m: {"shot": "s01", "file": "t.mp4", "from": a, "to": b, **m}
+        for one, two in (({"into": "dissolve"}, {}), ({"late": 0.1}, {"early": 0.3}), ({}, {}), ({"late": 0.4}, {}), ({"late": 0.55}, {}), ({"into": "dissolve", "into_s": 0.3}, {})):
+            q = cutting.spoken(p, {"size": "320x192", "clips": [c(0.5, 1.3, **one), c(1.3, 2.5, center=0.2, **two)]}); self.assertEqual(" ".join(x[2] for x in q), "one two three four five six", (one, two)); self.assertAlmostEqual(q[0][0], 0.3, delta=0.03); self.assertAlmostEqual(q[-1][1], 1.3, delta=0.16); self.assertTrue(all(a[1] <= b[0] + 0.01 for a, b in zip(q, q[1:])), q)
+        self.assertEqual(len(cutting.spoken(p, {"size": "320x192", "clips": [c(0.5, 2), c(0.5, 2)]})), 2)   # shown twice is said twice
+        for back in (1.55, 1.64, 1.68, 1.7, 1.74, 1.9):
+            q = cutting.spoken(p, {"size": "320x192", "clips": [c(0.5, 1.2, late=0.5), {"card": "#000000", "seconds": 0.5}, c(back, 2.5)]}); self.assertEqual(" ".join(x[2] for x in q), "one two three four five six", back)
+        self.assertEqual(len(cutting.spoken(p, {"size": "320x192", "clips": [c(0.5, 2), {"card": "#000000", "seconds": 0.5}, c(0.5, 2)]})), 2)
+        q = cutting.spoken(p, {"size": "320x192", "clips": [c(0.5, 1.2, into="dissolve"), c(1.5, 2.5)]}); self.assertEqual(" ".join(x[2] for x in q), "one two three four five six")
+
+    def test_overlays_go_with_the_beat(self):
+        self.clicks("m2.flac", 100, 12); p = self.h / "proj2"; p.mkdir(exist_ok=True); from PIL import Image; Image.new("RGB", (80, 40), "blue").save(p / "l.png")
+        for f in ("red.mp4", "green.mp4"): (p / f).write_bytes((self.h / f).read_bytes())
+        (p / "m2.flac").write_bytes((self.h / "m2.flac").read_bytes()); e = self.edit({**self.RED, "to": 2.4}, self.GREEN, {"card": "#000000", "seconds": 2}, sounds=[{"file": "m2.flac", "at": 0}]); at, end = cutting.starts(e); e["overlays"] = [{"file": "l.png", "at": 0, "to": end, "box": [0, 0, 0.2]}, {"file": "l.png", "at": round(at[1], 3), "to": round(at[1] + 0.5, 3), "box": [0, 0, 0.2]}]; (p / "edit.json").write_text(json.dumps(e))
+        with mock.patch.object(beats, "PROJECTS", self.h): beats.snap("proj2", "edit")
+        n = json.loads((p / "edit.json").read_text()); at2, end2 = cutting.starts(n); self.assertNotAlmostEqual(end, end2, places=2); a, b = n["overlays"]; self.assertAlmostEqual(a["to"], end2, places=2); self.assertAlmostEqual(b["at"], at2[1], places=2); self.assertAlmostEqual(b["to"] - b["at"], 0.5, places=2)
+        long_ = end + 0.02; ff("-f", "lavfi", "-i", f"color=white:s=80x40:r=24:d={long_}", p / "c.mp4"); e["overlays"] = [{"file": "c.mp4", "at": 0, "to": end, "box": [0, 0, 0.2]}]; (p / "edit.json").write_text(json.dumps(e))
+        with mock.patch.object(beats, "PROJECTS", self.h): t = beats.snap("proj2", "edit")
+        n = json.loads((p / "edit.json").read_text()); self.assertEqual("LOOK c.mp4" in t, n["overlays"][0]["to"] < cutting.starts(n)[1] - 0.02)
+        ff("-f", "lavfi", "-i", "color=white:s=720x576:r=24:d=1", "-vf", "setsar=64/45", p / "tv.mp4"); e = {"size": "640x360", "clips": [{"card": "#000000", "seconds": 1}], "silent": True, "overlays": [{"file": "tv.mp4", "at": 0, "to": 1, "box": [0, 0, 0.5], "how": "none"}, {"file": 5, "at": 0, "to": 1, "box": [0, 0, 0.5]}]}
+        self.assertTrue(any("no such file" in x for x in cutting.faults(p, e))); e["overlays"].pop(); self.assertEqual(cutting.faults(p, e), []); (self.h / "tv.mp4").write_bytes((p / "tv.mp4").read_bytes()); out = self.make(e); v = subprocess.run(["ffmpeg", "-v", "error", "-ss", "0.5", "-i", str(out), "-frames:v", "1", "-vf", "format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout; self.assertAlmostEqual(sum(v[y * 640 + 100] > 128 for y in range(360)), 180, delta=3)
+
     def test_a_stuck_listener(self):
         import look
         self.assertEqual(look.compare("एक चाय", "एक चाय " + "कर दो " * 40)[0], 0); self.assertIn("40 times", look.compare("एक चाय", "एक चाय " + "कर दो " * 40)[1][0]); self.assertGreater(look.compare("एक चाय", "एक चाय कर दो")[0], 0.5)
@@ -210,6 +233,15 @@ class T(unittest.TestCase):
         song = words.phrases([[1, 2, "one"], [2, 3, "two\u200b"], [9, 10, "three\u200b"]]); self.assertEqual(song, [(1, 3, "one two"), (9, 10, "three")]); self.assertEqual(words.phrases([[0, 1, "x" * 60]])[0][2], "x" * 42 + "\n" + "x" * 18)
         import film
         r = film.rows([(0, 1, "ok", None), (1.1, 1.3, "no", None), (1.5, 9, say, None)], 9.5); self.assertTrue(all(x[1] <= y[0] and x[1] > x[0] for x, y in zip(r, r[1:])), r); self.assertLessEqual(r[-1][1], 9.5)
+
+    def test_a_picture_on_top_of_the_film(self):
+        from PIL import Image
+        Image.new("RGBA", (100, 50), (0, 0, 255, 255)).save(self.h / "logo.png"); o = {"file": "logo.png", "at": 1, "to": 2, "box": [0.7, 0.1, 0.2], "how": "none"}
+        v = pictures(self.make(self.edit({**self.RED, "to": 2.5}, overlays=[o]))); self.assertEqual(len(v), 48); p = lambda f, x, y: v[f][round(y * 18), round(x * 32)]
+        self.assertGreater(p(36, .8, .17)[2], 200); self.assertLess(p(36, .5, .5)[2], 60); self.assertLess(p(12, .8, .17)[2], 60);
+        v = pictures(self.make(self.edit(self.RED, overlays=[{"file": "green.mp4", "at": 0, "to": 2, "from": 0.5, "box": [0.5, 0, 0.5], "h": 1, "how": "none"}, {**o, "at": 0, "clear": 0.5, "box": [0.1, 0.6, 0.2]}]))); self.assertTrue(p(20, .75, .9)[1] > 90 > p(20, .75, .9)[0] and p(20, .3, .2)[0] > 200); self.assertTrue(90 < p(20, .2, .7)[2] < 170)
+        v = pictures(self.make(self.edit(self.RED, overlays=[{**o, "at": 0, "box": [0.25, 0, 0.5], "h": 1, "round": 0.5}])), 320, 180); self.assertGreater(v[24][90, 160][2], 200); self.assertLess(v[24][3, 84][2], 60)
+        bad = lambda **k: " ".join(cutting.faults(self.h, self.edit(self.RED, overlays=[{**o, **k}]))); self.assertEqual(bad(), ""); self.assertIn("edge", bad(box=[0.9, 0, 0.2])); self.assertIn("inside the film", bad(to=9)); self.assertIn("no such file", bad(file="x.png")); self.assertIn("too short", bad(file="green.mp4", **{"from": 2.5})); self.assertIn("unknown word", bad(size=3)); self.assertIn("box is", bad(box=3)); self.assertIn("no picture", bad(file="talk.flac"))
 
     def test_two_at_once_and_signs(self):
         import film

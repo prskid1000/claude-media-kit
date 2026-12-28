@@ -186,9 +186,9 @@ def sound_checks(f, p, o, say, num, skipped):
         say("HARD", f"clipping at {np.flatnonzero(run.any(1))[0] / int(p['audio']['sample_rate']):.2f}s")
     if o.script is not None or o.silent:
         heard = media.hear(f, media.language(o.script))
-        if o.script and p["seconds"] > 25 and compare(o.script, heard["text"])[0] > 0.2:   # a long intro or music can catch the listener: once more in short parts, the better one counts
+        if o.script and p["seconds"] > 25 and ((c := compare(o.script, heard["text"]))[0] > 0.2 or any("in a row" in d for d in c[1])):   # a long intro or music can catch the listener: once more in short parts, the better one counts
             again = media.hear(f, media.language(o.script), True)
-            heard = min(heard, again, key=lambda h: compare(o.script, h["text"])[0])
+            heard = min(heard, again, key=lambda h: (compare(o.script, h["text"])[0], sum("in a row" in d for d in compare(o.script, h["text"])[1])))
         num["heard"] = heard["text"]
         if o.silent and len(words(heard["text"])) > 2:
             say("HARD", f"someone speaks in a silent shot: '{heard['text'][:80]}'")

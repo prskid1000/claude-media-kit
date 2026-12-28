@@ -429,7 +429,7 @@ def other(p, lang):
     for i, j, n in difflib.SequenceMatcher(None, [old[i]["from"] for i in a], [now[i] for i in b], autojunk=False).get_matching_blocks():   # in the order of the book, so that a text that stands twice keeps each its own words
         for k in range(n):
             new[b[j + k]] = left.pop(a[i + k])
-    for i in b:
+    for i in sorted(b, key=lambda i: now[i] not in [x["from"] for x in left.values()]):   # moved texts first, so that nobody takes their words as "was"
         if i not in new:
             same = [k for k, x in left.items() if x["from"] == now[i]]
             if same and len({left[k].get("to") for k in same}) == 1:   # moved to another place

@@ -84,6 +84,11 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Twelve page layouts with their use, page numbers, the same book in another language | `manga.py plan`, `words`, `--lang` | new |
 | Heads in a drawn panel found by themselves, for bubbles and tails | `manga.py heads` | new |
 | Face sheet (six feelings) and turned views from one master, with a board to judge them | `media.py image set` | new |
+| Script breakdown: every line, planned shot, person and thing of the script is in the shots, in the assets and in the cut | `film.py covered` | new |
+| The whole film upright, square or 4:5, the frame follows who speaks; two people it cannot tell apart are named | `film.py shape` | new |
+| Storyboard to print, with the colours of the film from first to last shot | `film.py board` | new |
+| Logo, picture in picture, split screen, round or half clear | `"overlays"` in edit.json | new |
+| A mask that goes along with a person through a clip; everything around them blurred, grey, dark or another place | `media.py video mask`, `apart` | new |
 | Covers with a phone view, a vertical frame that follows a person | `words.py cover`, `cutting.py follow` | new |
 | **Guard** | | |
 | Protected files, deletes, uploads | guard hook, every delete in a command | have, repaired |

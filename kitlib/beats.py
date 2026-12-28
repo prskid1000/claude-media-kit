@@ -116,7 +116,7 @@ def snap(p, name, most=0.35):
         raise No(f"the beat of {m['file']} is not steady ({q['steady']:.0%}): cut by ear")
     long, off = media.probe(h / m["file"])["seconds"], m["at"] - m.get("from", 0)
     grid = [t + off + k * long for k in range(1 + int((m.get("loop_to") or 0) // long)) for t in q["beats"]]
-    old, _ = cutting.starts(e)
+    old, total = cutting.starts(e)
     said = cutting.spoken(h, e)
     out, shift = [], 0.0
     before = json.loads(json.dumps(e))
@@ -155,6 +155,16 @@ def snap(p, name, most=0.35):
         shift += d
     for x in (*ss, *(e.get("titles") or [])):
         x.pop("_at", None)
+    new, end = cutting.starts(e)
+    for o in e.get("overlays") or []:   # each end goes with the clip it lies in: a logo over the whole film stays over the whole film
+        moved = lambda t: end if t >= total - 0.02 else t + next(n - a for a, n in zip(reversed(old), reversed(new)) if a <= t + 1e-3)
+        a, b = moved(o["at"]), moved(o["to"])
+        long = o["to"] - o["at"]
+        if b - a < 0.1 or Path(o["file"]).suffix.lower() not in cutting.STILL and media.seen(media.probe(h / o["file"])) + 0.05 < o.get("from", 0) + b - a:   # turned round, or a clip that has no more pictures
+            b = a + long
+        if o["to"] >= total - 0.02 and b < end - 0.02:
+            out.append(f"LOOK {o['file']}: it went to the end of the film and has no more pictures, the last {end - b:.2f} s are without it")
+        o.update(at=round(a, 3), to=round(min(b, end), 3))
     if e.get("sounds") and m.get("loop_to"):
         m["loop_to"] = round(m["loop_to"] + shift, 3)
     if bad := cutting.faults(h, e):

@@ -13,6 +13,7 @@ clip: {"shot","file","from","to"}  a take; or {"file":"stills/x.png","seconds":3
    look: as below, only this clip; match false: keeps its own colours
 sound: {"file","at","db","text","from","seconds","in","out","loop_to","duck","beat","part"}  part: voice, music or effects, for the separate tracks of film.py deliver (else: text is voice, duck or beat is music, the rest effects); beat true: beats.py snap cuts to this music; text: words spoken in it, for captions; in, out: fades; duck -10: that much quieter while someone speaks
 title: {"kind":"title|top|lower|credits","text","small","at","to","how":"fade|none|roll","color","scale","font"}  credits: "lines":[["Story","Name"],...]
+overlay: {"file","at","to","box":[x,y,w],"from":0,"h":0.5,"clear":1,"round":0,"how":"fade|none"}  in "overlays":[...]: a picture or clip on top of the film: a logo, picture in picture, half of a split screen. x, y (left top) and w (width) as shares of the frame, h too when it is cropped to a shape; its sound is off (lay it in "sounds"); clear 0 to 1; round: corners as a share of its height
 captions: file (beside the film), burn or plain (whole sentences), pop, one, sing (words light up when spoken), none. caption_up share of the height, caption_color, caption_scale, caption_font
 silent: true: this film is meant to have no sound.   open, close: seconds of fade from and to black.   match_to: "s01": every clip gets the colours of this one
 look: a name (warm, cool, night, faded, soft, noir) or {"light","contrast","color","warmth","grain","vignette","glow"}  light, warmth -1 to 1; contrast, color around 1; grain, vignette, glow 0 to 1
@@ -36,7 +37,8 @@ CLIP = {"layers", "every", "shot", "file", "from", "to", "card", "seconds", "cen
 SOUND = {"file", "at", "db", "beat", "text", "from", "seconds", "in", "out", "loop_to", "duck", "part", "note"}
 PARTS = ("voice", "music", "effects")
 TITLE = {"kind", "text", "small", "at", "to", "how", "color", "scale", "font", "lines", "note"}
-TOP = {"size", "clips", "sounds", "titles", "captions", "caption_up", "caption_color", "caption_scale", "caption_font", "open", "close", "match_to", "look", "joined", "silent", "note"}
+TOP = {"size", "clips", "sounds", "titles", "captions", "caption_up", "caption_color", "caption_scale", "caption_font", "open", "close", "match_to", "look", "joined", "silent", "overlays", "note"}
+OVER = {"file", "at", "to", "box", "from", "h", "clear", "round", "how", "note"}
 
 
 def boxes(m):
@@ -156,6 +158,35 @@ def faults(h, e):
         out.append(str(x))
     if len(good) < len(cl):
         return out
+    total_ = starts(e)[1]
+    for k, o in enumerate(e.get("overlays") or []):
+        n = f"overlay {k + 1}"
+        if not isinstance(o, dict):
+            out.append(f"{n}: written {{\"file\", \"at\", \"to\", \"box\": [x, y, w]}}")
+            continue
+        n += f" {o.get('file')}"
+        out += [f"{n}: unknown word {x}" for x in sorted(set(o) - OVER)]
+        num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+        if not isinstance(o.get("file"), str) or not (h / o["file"]).is_file():
+            out.append(f"{n}: no such file")
+        elif not (num(o.get("at")) and num(o.get("to")) and 0 <= o["at"] < o["to"] <= total_ + 0.05):
+            out.append(f"{n}: at before to, both inside the film ({total_:g} s)")
+        elif not (isinstance(o.get("box"), list) and len(o["box"]) == 3 and all(num(v) for v in o["box"]) and 0.01 <= o["box"][2] <= 1):
+            out.append(f"{n}: box is [x, y, w], shares of the frame")
+        elif any(not (num(o.get(x, a)) and lo <= o.get(x, a) <= hi) for x, a, lo, hi in (("h", 0.5, 0.01, 1), ("clear", 1, 0, 1), ("round", 0, 0, 0.5), ("from", 0, 0, 1e6))) or o.get("how", "fade") not in ("fade", "none"):
+            out.append(f"{n}: h and clear 0 to 1, round 0 to 0.5, how fade or none")
+        else:
+            v = media.probe(h / o["file"])
+            if not v["video"]:
+                out.append(f"{n}: has no picture")
+                continue
+            if Path(o["file"]).suffix.lower() not in STILL and media.seen(v) + 0.05 < o.get("from", 0) + o["to"] - o["at"]:
+                out.append(f"{n}: the clip ends after {media.seen(v):.1f} s, too short for its time")
+            x, y, ww = o["box"]
+            a, b = media.square(v["video"])
+            hh_ = o.get("h") or ww * w * b / a / hh
+            if x < -0.001 or y < -0.001 or x + ww > 1.001 or y + hh_ > 1.001:
+                out.append(f"{n}: stands over the edge of the frame")
     total = starts(e)[1]
     for i, c in enumerate(cl):
         n, before, after = f"clip {i + 1} {c.get('shot') or c.get('file') or 'card'}", over(cl[i - 1]) if i else 0.0, over(c)
@@ -373,6 +404,34 @@ def build(h, e, said, texts=None):
         last.append(f"fade=t=out:st={total - e['close']:.3f}:d={e['close']}")
     if texts:
         last.append(words.burn(texts))
+    for k, o in enumerate(e.get("overlays") or []):
+        x, y, ww = o["box"]
+        W, a, b, f = max(2, round(ww * w / 2) * 2), float(o["at"]), float(o["to"]), h / o["file"]
+        pic = f.suffix.lower() in STILL
+        if pic:
+            inp += ["-loop", 1, "-framerate", R, "-t", f"{b - a:.3f}", "-i", f]
+        else:
+            inp += ["-i", f]
+        H = max(2, round(o["h"] * hh / 2) * 2) if o.get("h") else None
+        c = [] if pic else [f"trim={o.get('from', 0)}:{o.get('from', 0) + b - a:.4f}", "setpts=PTS-STARTPTS"]
+        v = media.probe(f)["video"]
+        if media.square(v)[0] != v["width"] // 2 * 2:   # pixels that are not square
+            c.append("scale={}:{},setsar=1".format(*media.square(v)))
+        c += [f"fps={R}", f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}" if H else f"scale={W}:-2:flags=lanczos", "format=yuva420p"]
+        if o.get("round"):
+            r = f"({min(o['round'], 0.5)}*min(W,H))"
+            c.append(f"geq=lum='p(X,Y)':cb='p(X,Y)':cr='p(X,Y)':a='alpha(X,Y)*lte(hypot(max(max({r}-X,X-W+1+{r}),0),max(max({r}-Y,Y-H+1+{r}),0)),{r})'")
+        if o.get("clear", 1) < 1:
+            c.append(f"colorchannelmixer=aa={o['clear']}")
+        if o.get("how", "fade") == "fade":
+            d = min(0.4, (b - a) / 4)
+            c.append(f"fade=t=in:d={d:.3f}:alpha=1,fade=t=out:st={b - a - d:.3f}:d={d:.3f}:alpha=1")
+        g.append(f"[{wide}:v]" + ",".join(c) + f",setpts=PTS+{a:.4f}/TB[o{k}]")
+        base = f"[{cur}]{last[0]}[u{k}];" if k == 0 else ""
+        g.append(f"{base}[u{k}][o{k}]overlay=x={round(x * w)}:y={round(y * hh)}:eof_action=pass:enable='between(t,{a:.4f},{b - 0.5 / R:.4f})'[u{k + 1}]")
+        wide += 1
+    if e.get("overlays"):
+        cur, last = f"u{len(e['overlays'])}", last[1:] or ["null"]
     g.append(f"[{cur}]" + ",".join(last) + ",format=yuv420p[v]")
     talk = speech(e, said)
     for j, s in enumerate(e.get("sounds") or []):
@@ -431,23 +490,35 @@ def tracks(h, e, said):
 
 def spoken(h, e):
     """[(from, to, words, recording or None, its offset)] in film time: from the sounds with text, and from takes whose own line is heard."""
-    at, _ = starts(e)
+    at, total = starts(e)
     end = lambda s: min(s.get("loop_to") or 1e9, s["at"] + min(s.get("seconds") or 1e9, media.probe(h / s["file"])["said"] - s.get("from", 0)))
-    out = [(s["at"], end(s), s["text"], h / s["file"], s["at"] - s.get("from", 0), 1, s["text"]) for s in e.get("sounds") or [] if s.get("text")]
+    out = [(s["at"], end(s), s["text"], h / s["file"], s["at"] - s.get("from", 0), 1, s["text"]) for s in e.get("sounds") or [] if s.get("text") and s.get("db", 0) > -40]
     laid = [(x[0], x[1], x[2]) for x in out]
-    for c, a in zip(e["clips"], at):
+    before = {}   # take: (number of its last clip, its last second there, its last second heard, the words it said)
+    for k, (c, a) in enumerate(zip(e["clips"], at)):
         f = h / "shots" / f"{c.get('shot')}.json"
         l = load(f).get("line") if f.is_file() and c.get("file") and not is_still(c) and c.get("db", 0) > -40 else None
         if not l or not l.get("text") or any(t == l["text"] and y > a and x < a + length(c) for x, y, t in laid) or not (r := h / l.get("file", "-")).is_file():
             continue
         s, t0 = c.get("speed", 1), l.get("at", 0.6)
         t1 = t0 + media.probe(r)["said"]
-        if t1 > c["from"] and t0 < c["to"]:
+        early = min(max(float(c.get("early", 0)), over(e["clips"][k - 1]) if k else 0), c["from"] / s, a)   # its sound under the picture before or after it, as in build()
+        late = min(max(float(c.get("late", 0)), over(c)), max(media.probe(h / c["file"])["seconds"] - c["to"], 0) / s, max(total - a - length(c), 0))
+        x, y, take = c["from"] - early * s, c["to"] + late * s, c["file"]
+        prev = before.get(take)
+        on = prev[3] if prev and c["from"] >= (prev[1] if prev[0] == k - 1 else prev[2]) - 0.3 else ""   # shown from further back it is said again
+        if on:   # the same take goes on, at once or after a cutaway: what it let sound before is not said again
+            x = min(max(x, prev[2]), y)
+        before[take] = (k, c["to"], y, on)
+        a += (x - c["from"]) / s
+        c = {"from": x, "to": y}
+        if t1 > c["from"] and t0 < c["to"] and on != l["text"]:
             part = l["text"]
-            if t0 < c["from"] - 0.15 or t1 > c["to"] + 0.15:   # one sentence over two clips: each gets the words it says
+            if t0 < c["from"] - (0 if on else 0.15) or t1 > c["to"] + 0.15:   # one sentence over two clips: each gets the words it says
                 part = " ".join(w for x, y, w in words.spread(part, t0, t1) if c["from"] <= (x + y) / 2 < c["to"])
                 if not part:
                     continue
+            before[take] = (*before[take][:3], part if part == l["text"] else f"{on} {part}".strip())
             out.append((round(a + max(t0 - c["from"], 0) / s, 3), round(a + (min(t1, c["to"]) - c["from"]) / s, 3), part, r, a + (t0 - c["from"]) / s, s, l["text"]))
     return sorted(out, key=lambda x: x[:2])
 

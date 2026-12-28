@@ -55,6 +55,11 @@ class T(unittest.TestCase):
         im = Image.open(self.p / "out/001.png").convert("L"); corner = lambda x: im.crop((x, 2210, x + 90, 2262)).getextrema()[0]; self.assertLess(corner(1470), 90); self.assertGreater(corner(40), 240)   # 7 stands on the right, 8 on the left
         page("000", []); self.run_("page", "m", "000"); self.run_("book", "m", code=1); (self.p / "pages/000.json").unlink(); page("001", [{**words[0], "text": "\u092a\u093e\u0928\u0940?"}, words[1]]); self.run_("page", "m", "001", "--lang", "en", code=1); self.assertIn("1 texts", self.run_("words", "m", "en")); d = json.loads(L.read_text("utf-8")); self.assertEqual((d["001 a 1"]["to"], d["001 a 1"]["was"]["to"]), ("", "Tea?")); self.assertIn("film line", (self.p / "lines/en.json").read_text("utf-8"))
 
+    def test_a_moved_text_keeps_its_translation(self):
+        L = self.p / "lines" / "book-fr.json"; go = lambda t: (self.page([{"who": "character/x", "text": x} for x in t]), self.run_("words", "m", "fr"), json.loads(L.read_text("utf-8")))[2]; d = go("pqr")
+        for i, t in enumerate("PQR", 1): d[f"001 a {i}"]["to"] = t
+        L.write_text(json.dumps(d), "utf-8"); d = go("nqrp"); self.assertEqual([d[f"001 a {i}"]["to"] for i in (1, 2, 3, 4)], ["", "Q", "R", "P"])
+
     def test_no_translation_is_lost_or_mixed_up(self):
         yes = lambda: {"who": "character/x", "text": "\u0939\u093e\u0901"}; w = lambda t: {"who": "character/x", "text": t}; go = lambda ws: (self.page(ws), self.run_("words", "m", "fr"), json.loads(L.read_text("utf-8")))[2]; L = self.p / "lines" / "book-fr.json"
         d = go([yes(), w("a"), yes()]); d["001 a 1"].update(to="Oui", size=28); d["001 a 3"]["to"] = "Si"; d["001 a 2"]["to"] = "A"; L.write_text(json.dumps(d), "utf-8")

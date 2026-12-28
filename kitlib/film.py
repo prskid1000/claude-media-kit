@@ -1,5 +1,6 @@
 """film: from shot files to a finished film, episode, reel or anime. Every prompt and cut is built from files, so it can be made again.
 Usage: python -X utf8 film.py lint <project>                  faults in the shot files before any GPU time
+       python -X utf8 film.py covered <project> [<name>]      script against shots, and against the cut when there is one: lines nobody speaks, shots of the plan that do not exist, people and things without an asset. script.md: tables "| Line | Shot | Speaker | ... |" and "| Shot | Seconds | ... |", "(id: x)" behind each name. The last line says what was compared
        python -X utf8 film.py prompt <project> <shot>         the exact H3 text
        python -X utf8 film.py shoot <project> <shot> [--final] [--seed N] [--extra] [--why "<wrong -> different now>"]    puts one take into the queue: takes/<shot>-vN.mp4; a final needs a picked draft and keeps its seed
        python -X utf8 film.py pick <project> <shot> <n> "<yes @1.2; no @3 two puffs; ...>" --by <who looked>    one answer per question: yes, no or unsure, with the second where it is seen. Every "must" yes = this take goes into the film. A question that starts with "nice:" is noted and never costs a new take. Not by its maker
@@ -8,7 +9,9 @@ Usage: python -X utf8 film.py lint <project>                  faults in the shot
                                                               a new first or last picture must pass before its clip is queued: film.py pick <project> <shot> first|last "yes; no <what>; ..." --by critic, then go again
        python -X utf8 film.py start <project>                 writes edit.json from the shots and their picked takes (never overwrites one)
        python -X utf8 film.py cut <project> [<name>]          edit.json (or <name>.json, such as a reel) -> out/<project>-vN.mp4, checked; captions beside it
+       python -X utf8 film.py shape <project> 9:16|1:1|4:5 [<name>] [--what s03="red cup"]...     the same film in another shape: writes <name>-9x16.json, the frame follows who speaks (else who is in the shot); it says so when two people look alike to the finder. Some seconds of GPU a clip. Then film.py cut <project> <name>-9x16
        python -X utf8 film.py animatic <project>              the film before its clips exist: pictures or grey cards for each shot's real length, with the spoken lines. No GPU. Judge the story and the lengths here
+       python -X utf8 film.py board <project>                 the storyboard to read or print: every shot with picture, action, camera, line and seconds, above it the colours of the film from first to last shot: out/<project>-board.pdf, and .png with the first 16 pages
        python -X utf8 film.py subs <project> <language> [<name>]     captions in another language at the same times: <film>.<language>.srt. First write lines/<language>.json: {"L1":"...", ...}, one text for each line id
        python -X utf8 film.py dub <project> <language> [<name>]      the same lines spoken in that language by the same voices: puts missing recordings into the queue; when all are there it writes <name>-<language>.json for film.py cut
        python -X utf8 film.py deliver <project> [<name>]      what leaves the house, from the newest cut: out/<film>-vN/ with web.mp4, phone.mp4, master.mkv (no letters in the picture), voice, music and effects as separate files, the captions
@@ -24,7 +27,7 @@ A project of kind short is made vertical.
 edit.json: clips, pictures with a slow move, cards, changes between clips, titles, credits, music that goes down under speech, colours: python -X utf8 cutting.py prints all of it
    caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
 Exit codes: 0 ok, 1 refused or a fault, 2 usage."""
-import hashlib, json, re, shutil, subprocess, sys
+import hashlib, json, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -237,11 +240,153 @@ def go(p, only=None, extra=False, why=""):
     return out
 
 
+def letters(t):
+    """The words alone, small, one space between them. Vowel signs belong to the word: for \\w they are no letters, in any Indian script."""
+    t = unicodedata.normalize("NFC", re.sub("[\u200b-\u200d\u2060\ufeff]", "", t.lower()))
+    return " ".join("".join(c if unicodedata.category(c)[0] in "LMN" else " " for c in t).split())
+
+
 def script_has(p, text):
     """A spoken or lettered line must stand in script.md word for word; True without a script."""
     f = home(p) / "script.md"
-    plain = lambda t: re.sub(r"[\W_]+", " ", re.sub(r"[\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963]", lambda m: f"x{ord(m[0]):x}x", t.lower())).strip()   # vowel signs are no letters for \W
-    return not f.is_file() or f" {plain(text)} " in f" {plain(f.read_text('utf-8'))} "
+    return not f.is_file() or f" {letters(text)} " in f" {letters(f.read_text('utf-8'))} "
+
+
+def tables(text):
+    """[(names of the columns, rows)] of every table in a Markdown text."""
+    out = []
+    for block in re.findall(r"(?:^[ \t]*\|.*(?:\n|$))+", text, re.M):
+        rs = [[c.strip().strip("*`").strip() for c in re.split(r"(?<!\\)\|", l.strip().strip("|"))] for l in block.strip().splitlines()]
+        if len(rs) > 2 and all(re.fullmatch(r":?-+:?", c) for c in rs[1]):
+            out.append(([c.lower() for c in rs[0]], rs[2:]))
+    return out
+
+
+def shot_key(t):
+    """What a shot is called, however it is written: s01, 1, "Shot 1" are one; A1 and B1, street-1 and kitchen-1, s01-wide and s01-close are two; 1b is not 1."""
+    ks = re.findall(r"\d+|[^\d\s]+", letters(t))
+    return tuple(int(k) if k.isdecimal() else k for i, k in enumerate(ks) if not (k in ("s", "sh", "shot", "\u0936\u0949\u091f") and ks[i + 1:] and ks[i + 1].isdecimal()))
+
+
+def first_sound(f):
+    """The second in which a recording begins to sound."""
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(f), "-vn", "-af", "silencedetect=noise=-45dB:d=0.05", "-f", "null", "-"], capture_output=True, text=True, errors="replace").stderr
+    m = re.search(r"silence_start: (-?[\d.]+)[\s\S]*?silence_end: ([\d.]+)", log)
+    return float(m[2]) if m and float(m[1]) < 0.05 else 0.0
+
+
+def covered(p, name=None):
+    """(what is missing, what is only worth a look, what was compared)"""
+    f, h = home(p) / "script.md", home(p)
+    if not f.is_file():
+        raise No("no script.md")
+    if name and not (h / f"{name}.json").is_file():
+        raise No(f"no {name}.json")
+    text, ss, name = f.read_text("utf-8"), shots(p), name or "edit"
+    same = lambda a, b: letters(media.unsaid(a)) == letters(media.unsaid(b))
+    short = lambda x: letters(x).replace(" ", "")
+    who_of = lambda l: (l.get("who") or "?").split("/")[-1]
+    out, note, have, done = [], [], {shot_key(s["id"]): s for s in ss}, []
+    def found(cell):
+        """The shots a cell of the plan means, None for one that is not there."""
+        k = shot_key(cell)
+        if k in have:
+            return [(cell, have[k])]
+        if m := re.fullmatch(r"\s*(?:shots?\s+)?([^\W\d_]*)(\d+)([a-z]?)\s*(?:-|\u2013|\u2014|to)\s*(?:shots?\s+)?([^\W\d_]*)(\d+)([a-z]?)\s*", cell, re.I):   # 1-3, B1-B3, s01-s03, 2a-2c
+            pre, a, x, pre2, b, y = m.groups()
+            if pre2.lower() in ("", pre.lower()):
+                if not x and not y and 0 < int(b) - int(a) < 100:
+                    return [z for n in range(int(a), int(b) + 1) for z in found(f"{pre}{n}")]
+                if x and y and int(a) == int(b) and x.lower() < y.lower():
+                    return [z for n in range(ord(x.lower()), ord(y.lower()) + 1) for z in found(f"{pre}{a}{chr(n)}")]
+        if (bare := re.sub(r"\s*\([^)]*\)\s*$", "", cell)) not in ("", cell):   # 1 (2 takes)
+            return found(bare)
+        if len(ps := [x for x in re.split(r"\s*(?:[,/+&]|\band\b)\s*", cell) if x]) > 1:
+            return [x for y in ps for x in found(y)]
+        ends = [s for q, s in have.items() if len(q) == len(k) + 2 and q[2:] == k]   # sc1-s01 for 1, when only one shot ends so
+        return [(cell, ends[0] if len(ends) == 1 else None)]
+    lines = {l["id"]: (s, l) for s in ss if (l := s.get("line")) and l.get("id")}
+    named = [(x, l[:l.index("(id:")].strip(" *#-:") if k == 0 else "") for l in text.splitlines() for k, x in enumerate(re.findall(r"\(id: *([\w-]+)\)", l))]
+    n_lines = n_shots = 0
+    for head, rows in tables(text):
+        if head[0] == "line":
+            for r in rows:
+                i, row = r[0], dict(zip(head, r))
+                n_lines += 1
+                if i not in lines:
+                    out.append(f"line {i} ({row.get('speaker', '?')}) is in no shot: {next((c for c in r[1:] if len(c.split()) > 2), '')}")
+                    continue
+                s, l = lines[i]
+                if not any(same(c, l.get("text", "")) for c in r[1:]):
+                    out.append(f"line {i}: {s['id']} says '{l.get('text', '')}', the script has other words")
+                a, b = short(row.get("speaker") or ""), short(who_of(l))
+                if a and a not in b and b not in a and not any(short(x) == b and a in short(t) for x, t in named):
+                    if a.isascii():
+                        out.append(f"line {i}: {row['speaker']} in the script, {l.get('who')} in {s['id']}")
+                    elif (t := f"{row['speaker']} in the script, {l.get('who')} in the shots: the same person?") not in note:
+                        note.append(t)
+                if row.get("shot") and s["id"] not in [x["id"] for _, x in found(row["shot"]) if x]:
+                    note.append(f"line {i}: shot {row['shot']} in the script, {s['id']} in the film")
+        elif head[0] == "shot":
+            for r in rows:
+                row = dict(zip(head, r))
+                for cell, s in found(r[0]) if letters(r[0]) else []:   # "-": the shot of the row above
+                    n_shots += 1
+                    if not s:
+                        out.append(f"shot {cell} of the plan does not exist: {next((c for c in r[1:] if len(c.split()) > 2), '')[:90]}")
+                    elif cell == r[0] and re.fullmatch(r"[\d.]*\d", sec := row.get("seconds", "")) and abs(float(sec) - s["seconds"]) > 0.3 * float(sec):
+                        note.append(f"{s['id']}: {sec} s in the plan, {s['seconds']:g} s now")
+    if n_lines:
+        done.append(f"{n_lines} lines")
+    elif re.search(r"\bno (spoken )?(lines|words|dialogue)\b|silent film", text, re.I) and not lines:
+        done.append("no lines, as the script says")
+    else:
+        note.append("the script has no table of lines (| Line | Shot | Speaker | words |): spoken words were NOT compared")
+    if n_shots:
+        done.append(f"{n_shots} shots")
+    else:
+        note.append("the script has no table of shots (| Shot | Seconds | ... |): the plan was NOT compared")
+    pins = load(h / "project.json").get("assets", {})
+    parts = lambda x: set(letters(x.split("/")[-1]).split())
+    ids = list(dict.fromkeys(x for x, _ in named))
+    for x in ids:
+        if any(short(x) == short(a.split("/")[1]) for a in pins):
+            continue
+        near = [a for a in pins if parts(x) <= parts(a) or parts(a) <= parts(x)]
+        (note if near else out).append(f"{x}: named in the script, " + (f"no asset of that name; is it {' or '.join(near)}?" if near else "no asset pinned"))
+    if ids:
+        done.append(f"{len(ids)} names")
+    used = {a for s in ss for a in s.get("assets", [])}
+    note += [f"{a}: pinned, in no shot" for a in pins if a not in used and a.split("/")[0] in ("character", "place", "prop")]
+    if (h / f"{name}.json").is_file():
+        e, words_ = load(h / f"{name}.json"), {i: l.get("text", "") for i, (s, l) in lines.items()}
+        if (m := re.search(r"-([a-z]{2,3})(?:-\d+x\d+)?$", name)) and (t := h / "lines" / f"{m[1]}.json").is_file():   # a dubbed cut speaks the other language
+            words_ |= {i: x for i, x in load(t).items() if i in words_}
+        cut_ = {c.get("shot") for c in e.get("clips", [])}
+        out += [f"{s['id']}: not in {name}.json" for s in ss if s["id"] not in cut_]
+        said, total = cutting.spoken(h, e), cutting.starts(e)[1]
+        for i, t in words_.items():
+            mine = [x for x in said if same(t, x[6])]
+            if not mine:
+                out.append(f"line {i}: nobody says it in {name}.json")
+            elif not any(same(t, x[2]) for x in mine) and not same(t, got := " ".join(x[2] for x in mine)):
+                out.append(f"line {i}: cut off in {name}.json, only '{got}' is heard")
+            else:
+                laid = [o for o in e.get("sounds") or [] if o.get("text") and o.get("db", 0) > -40 and same(o["text"], t) and not o.get("loop_to")]
+                if laid and len(laid) == len(mine):   # nobody but these says it: do they reach from its first word to its last?
+                    heard = sorted((o.get("from", 0), o.get("from", 0) + min(o.get("seconds") or 1e9, total - o["at"])) for o in laid)
+                    at, end = heard[0]
+                    for x, y in heard[1:]:
+                        if x > end + 0.15:
+                            out.append(f"line {i}: {laid[0]['file']} from {end:.1f} to {x:.1f} s is not heard in {name}.json")
+                        end = max(end, y)
+                    f = h / laid[0]["file"]
+                    if at > first_sound(f) + 0.15:
+                        out.append(f"line {i}: {laid[0]['file']} starts at {at:.1f} s in {name}.json, after its first word")
+                    if end < media.probe(f)["said"] - 0.15:
+                        out.append(f"line {i}: {laid[0]['file']} is stopped after {end:.1f} s in {name}.json, before its last word")
+        done.append(f"the cut {name}.json")
+    return out, note, done if n_lines or n_shots else []
 
 
 def same_place(a, b):
@@ -607,6 +752,8 @@ def sentences(ls, h, e):
         else:
             out.append((x, i))
         heard[i] = b
+    if not out:
+        raise No("nobody is heard in this cut: every take and recording with words is muted or missing")
     return out
 
 
@@ -722,9 +869,9 @@ def dub(p, lang, name="edit", extra=False, why=""):
             if k > 1.15:
                 raise No(f"{i}: the {lang} line takes {sec:.1f} s and has {room:.1f}: shorter words in lines/{lang}.json, remove {f.name} from sound/ and call this again")
             f = to[i].with_name(f"{i}.{lang}-fit.flac")
-            media.ff("-i", to[i], "-af", media.tempo(k), f)
+            media.ff("-i", to[i], "-af", media.tempo(k), "-metadata", f"comment=said={media.probe(to[i])['said'] / k:.3f}", f)
             notes.append(f"{i}: spoken {k - 1:.0%} faster to fit")
-        old = next((s for s in e.get("sounds") or [] if s.get("text") == x[6]), {})
+        old = next((s for s in e.get("sounds") or [] if s.get("text") == x[6] and s.get("db", 0) > -40), {})
         sounds.append({"file": f.relative_to(h).as_posix(), "at": round(x[0], 3), "db": old.get("db", 0), "text": media.unsaid(ls[i][1])})
     new = json.loads(json.dumps(e))
     for c in new["clips"]:
@@ -736,6 +883,133 @@ def dub(p, lang, name="edit", extra=False, why=""):
     save(h / f"{name}-{lang}.json", new)   # made new every time from <name>.json
     notes.append(f"the lips still speak the first language: film.py cut {p} {name}-{lang}, and look at the close shots. New lips for one of them: media.py video edit <take> --say <the new recording>")
     return h / f"{name}-{lang}.json", notes
+
+
+SHAPES = {"9:16": "768x1344", "1:1": "1024x1024", "4:5": "896x1120", "16:9": "1344x768"}
+BEING = re.compile(r"\b(old man|old woman|woman|man|girl|boy|child|baby|horse|dog|cat|bird|robot)\b", re.I)
+
+
+def subject(p, s):
+    """(the word a finder knows for the one the shot is about: who speaks, else the only person; whether that word means only them). None when the shot has nobody."""
+    who = [a for a in s.get("assets", []) if a.startswith("character/")]
+    a = (s.get("line") or {}).get("who") or (who[0] if who else None)
+    if not a or s.get("faces") is False:
+        return None, True
+    if len(who) == 1:   # the middle of a body that turns is not where the face is
+        return "head", True
+    word = {x: m[1].lower() if (m := BEING.search(t)) else "person" for x, t, _ in pictures(p, s) if x in who}
+    n = word.get(a, "person")
+    last = lambda w: w.split()[-1]   # an "old man" is a "man" too
+    return n, n != "person" and not any(last(w) in (last(n), "person") for x, w in word.items() if x != a)
+
+
+def shape(p, to, name="edit", what=None):
+    h, what = home(p), what or {}
+    if to not in SHAPES:
+        raise No(f"shape {', '.join(SHAPES)}")
+    if not (h / f"{name}.json").is_file():
+        raise No(f"no {name}.json: film.py start")
+    e, out = load(h / f"{name}.json"), h / f"{name}-{to.replace(':', 'x')}.json"
+    if out.exists():
+        raise No(f"{out.name} exists: change it by hand, or give it another name first")
+    if e["size"] == SHAPES[to]:
+        raise No(f"{name}.json has this shape already")
+    if odd := [k for k in what if k not in [c.get("shot") for c in e["clips"]]]:
+        raise No(f"--what {odd[0]}: no clip with that shot name")
+    w, hh = (int(x) for x in SHAPES[to].split("x"))
+    notes, known = [], {}
+    for c in e["clips"]:
+        i = c.get("shot") or c.get("file")
+        if not c.get("file"):
+            if c.get("layers"):
+                notes.append(f"{i}: layers, look whether the figure is still in the frame")
+            continue
+        v = media.probe(h / c["file"])["video"]
+        a, b = media.square(v)
+        if a / b <= w / hh * 1.01:   # nothing falls off at the sides
+            continue
+        f = h / "shots" / f"{c.get('shot')}.json"
+        s = load(f) if f.is_file() else {}
+        n, sure = (what[c["shot"]], True) if what.get(c.get("shot")) else subject(p, s)
+        if isinstance(c.get("move"), dict):
+            del c["move"]
+            notes.append(f"{i}: its own camera move was made for the old shape and is off")
+        if not n:
+            c.setdefault("center", 0.5)
+            notes.append(f"{i}: nobody in it, the middle is kept: look, or --what {i}=\"<the thing>\"")
+            continue
+        try:
+            key = (c["file"], n)
+            if key not in known:
+                known[key] = cutting.follow(h / c["file"], n, to)
+            c["center"] = known[key]
+        except (No, EngineError) as x:
+            if "nothing found" not in str(x) and "in none of the pictures" not in str(x):
+                raise
+            c.setdefault("center", 0.5)
+            notes.append(f"{i}: no '{n}' found, the middle is kept: --what {i}=\"...\"")
+            continue
+        if sum(x.startswith("character/") for x in s.get("assets", [])) > 1:
+            notes.append(f"{i}: more than one person, the frame holds the {n}: look whether the other is missed" if sure else f"{i}: LOOK, '{n}' fits more than one of them: the frame may hold the wrong one. Say what only the speaker has: --what {i}=\"man in the red sweater\"")
+    if e.get("overlays"):
+        notes.append(f"{len(e['overlays'])} overlays keep their shares of the frame: look at their place and size, one with \"h\" gets another shape")
+    e["size"] = SHAPES[to]
+    e.pop("caption_up", None)   # its place belongs to the old shape
+    save(out, e)
+    return out, notes
+
+
+def board(p):
+    from html import escape
+    from PIL import Image
+    import manga
+    h, ss, cells, tones, t = home(p), shots(p), [], [], 0.0
+    if not ss:
+        raise No("no shots")
+    d = h / "out" / "board"
+    d.mkdir(parents=True, exist_ok=True)
+    for f in d.glob("*.jpg"):
+        f.unlink()
+    for s in ss:
+        pic, sec, l = d / f"{s['id']}.jpg", float(s["seconds"]), s.get("line")
+        if s.get("take") and (h / s["take"]).is_file():   # the middle of what the film shows
+            media.ff("-ss", min(s.get("from", 0.0) + sec / 2, max(media.probe(h / s["take"])["seconds"] - 0.1, 0)), "-i", h / s["take"], "-frames:v", 1, "-vf", "scale=640:-2", "-update", 1, pic)
+        elif s.get("still") and (h / s["still"]).is_file():
+            media.ff("-i", h / s["still"], "-frames:v", 1, "-vf", "scale=640:-2", "-update", 1, pic)
+        img = '<div class="no">no picture yet</div>'
+        if pic.is_file():
+            im = Image.open(pic).convert("RGB")
+            strong = sorted(im.quantize(5).convert("RGB").getcolors(), reverse=True)   # the five colours it is made of, each as wide as its share
+            tones.append((sec, [(n / sum(k for k, _ in strong), "#%02x%02x%02x" % c) for n, c in strong]))
+            img = f'<img src="{pic.as_uri()}">'
+        else:
+            tones.append((sec, [(1, "#ddd")]))
+        who = l["who"].split("/")[-1] if l and l.get("who") else ""
+        cells.append(f'<div class="c">{img}<b>{escape(s["id"])}</b><i>{t:.1f} to {t + sec:.1f} s ({sec:g} s)</i><p>{escape(re.sub(r"[{}]", "", s.get("action", "")))}</p><p class="cam">{escape(re.sub(r"[{}]", "", s.get("camera", "")))}</p>' + (f'<p class="say">{escape(who)}: {escape(l["text"])}</p>' if l and l.get("text") else "") + "</div>")
+        t += sec
+    tall_ = size(p, False).split("x")
+    tall_ = int(tall_[1]) > int(tall_[0])
+    strip = "".join(f'<div style="flex:{sec}">' + "".join(f'<u style="flex:{n:.3f};background:{c}"></u>' for n, c in cs) + "</div>" for sec, cs in tones)
+    most, title = 8 if tall_ else 6, load(h / "project.json").get("title") or p
+    css = f"""@page{{size:1400px 990px;margin:0}}body{{margin:0;font:15px 'Segoe UI','Nirmala UI',sans-serif;color:#111}}.pg{{width:1400px;height:990px;box-sizing:border-box;padding:28px 36px;overflow:hidden;page-break-after:always}}
+h1{{font-size:20px;margin:0 0 8px;display:flex;justify-content:space-between}}.s{{display:flex;height:34px;margin-bottom:14px}}.s div{{display:flex;flex-direction:column;border-right:1px solid #fff}}u{{display:block}}
+.g{{display:grid;grid-template-columns:repeat({4 if tall_ else 3},1fr);gap:16px 20px}}.c{{height:416px;overflow:hidden;font-size:13px}}.c img,.no{{width:100%;height:220px;object-fit:contain;background:#eee;display:block}}.no{{line-height:220px;text-align:center;color:#777}}
+i{{float:right;font-style:normal;color:#555}}p{{margin:3px 0;line-height:17px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}}.cam{{color:#666;-webkit-line-clamp:2}}.say{{font-weight:600;-webkit-line-clamp:4}}"""
+    pages = [cells[i:i + most] for i in range(0, len(cells), most)]
+    html = f'<!doctype html><meta charset="utf-8"><style>{css}</style>' + "".join(f'<div class="pg"><h1><span>{escape(title)}</span><span>{len(ss)} shots, {t:.1f} s, page {i} of {len(pages)}</span></h1><div class="s">{strip}</div><div class="g">{"".join(c)}</div></div>' for i, c in enumerate(pages, 1))
+    f = h / "out" / f"{p}-board.html"
+    f.write_text(html, "utf-8")
+    pdf, png = f.with_suffix(".pdf"), f.with_suffix(".png")
+    for x in (pdf, png):
+        try:
+            x.unlink(missing_ok=True)
+        except PermissionError:
+            raise No(f"{x.name} is open in another program: close it there") from None
+    manga.chrome(f"--print-to-pdf={pdf}", "--no-pdf-header-footer", f.as_uri())
+    manga.chrome(f"--screenshot={png}", f"--window-size=1400,{990 * min(len(pages), 16)}", f.as_uri())
+    if not pdf.is_file() or not png.is_file():
+        raise No("the browser made no page")
+    return pdf, png
 
 
 def animatic(p):
@@ -777,13 +1051,27 @@ def main(a):
     o = {k: k in a for k in ("--final", "--extra")}
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a[:-1] else None
     why = a[a.index("--why") + 1] if "--why" in a[:-1] else ""
-    r = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--seed", "--why", "--by", "--owner-said"))]
+    r = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--seed", "--why", "--by", "--owner-said", "--what"))]
     if o["--extra"] and "--owner-said" not in a[:-1]:
         raise No("--extra needs --owner-said \"<their words>\"")
     if len(r) == 2 and r[0] == "lint":
         bad = lint(r[1])
         print("\n".join(bad) or f"{len(shots(r[1]))} shots OK, {sum(s['seconds'] for s in shots(r[1])):g} s")
         return 1 if bad else 0
+    if len(r) in (3, 4) and r[0] == "shape":
+        ws = [a[i + 1] for i, x in enumerate(a[:-1]) if x == "--what"]
+        if bad := [w for w in ws if not re.fullmatch(r"[^=]+=.+", w)]:
+            raise No(f"--what is written s03=\"red cup\", not {bad[0]}")
+        f, notes = shape(*r[1:], what=dict(w.split("=", 1) for w in ws))
+        print(f, *notes, f"film.py cut {r[1]} {f.stem}", sep="\n")
+        return 0
+    if len(r) == 2 and r[0] == "board":
+        print(*board(r[1]), sep="\n")
+        return 0
+    if len(r) in (2, 3) and r[0] == "covered":
+        out, note, done = covered(*r[1:])
+        print(*(f"MISSING {x}" for x in out), *(f"look: {x}" for x in note), "compared: " + ", ".join(done) + ("" if out else ": nothing is missing") if done else "NOTHING COMPARED: the script has neither a table of lines nor one of shots", sep="\n")
+        return 1 if out or not done else 0
     if len(r) == 3 and r[0] == "prompt":
         t, f = prompt(r[1], shot(r[1], r[2]))
         print(t, *f, sep="\n")
