@@ -139,11 +139,26 @@ class Data(unittest.TestCase):
 
     def test_flags_open_and_close(self):
         sea(); queued(9, "failed", T0, T0 + 50, 5, "s02", "takes/s02-v1", code=1); put(S / "queue" / "00009.log", "x\nFAILED: no such file\n"); fs = {f["id"]: f for f in D.flags()}
-        self.assertEqual({i: f["level"] for i, f in fs.items()}, {"ask-sea-1": "ACT", "job-9": "ACT"})   # a fault stands in its production, open points
+        self.assertEqual({i: f["level"] for i, f in fs.items()}, {"ask-sea-1": "ACT", "job-9": "CREW"})   # a fault stands in its production, open points
         self.assertIn("s01: hand", " ".join(D.points("sea")))
         self.assertIn("no such file", fs["job-9"]["what"])
         was = {}; self.assertEqual({r["do"] for r in D.note_flags(D.flags(), was)}, {"opened"}); self.assertEqual(D.note_flags(D.flags(), was), [])
         queued(10, "done", T0, T0 + 90, 5, "s02", "takes/s02-v1"); self.assertEqual([(r["do"], r["id"]) for r in D.note_flags(D.flags(), was)], [("closed", "job-9")])   # made again since
+        for i in (11, 12):   # a check that says no is an answer: one flag for all of them, with the fault and not the last line
+            queued(i, "failed", T0, T0 + 50, 5, f"L{i}", "", code=1); j = json.loads((S / "queue" / f"{i:05d}.json").read_text("utf-8")); j["cmd"] = ["look.py", "check", f"sound/L{i}.flac"]; put(S / "queue" / f"{i:05d}.json", j)
+            put(S / "queue" / f"{i:05d}.log", f"L{i}.flac: FIX\n HARD loudness -18\n HARD words 33% off: 'a' -> 'b'\n not checked: how it sounds")
+        f = {x["id"]: x for x in D.flags()}["checks-sea"]; self.assertEqual((f["level"], len(f["list"])), ("CREW", 2)); self.assertIn("2 checks said no: L12.flac: words 33% off", f["what"]); self.assertNotIn("not checked", f["what"])
+        self.assertIn("checks said no", D.flag_news()); self.assertEqual(D.flag_news(), "")   # bossy is told once
+        (S / "queue/00011.json").unlink(); self.assertEqual(D.flag_news(), "")   # fewer is no news
+        j["id"] = 13; put(S / "queue/00013.json", j); put(S / "queue/00013.log", " HARD words 9% off"); self.assertIn("L12", D.flag_news()); self.assertEqual(D.flag_news(), "")   # as many as before, but another one
+        for x in ("5", "null", "[[1]]", "{"): put(S / "flags-told.json", x); self.assertIn("checks said no", D.flag_news())
+        h = V.flags({}); self.assertIn("<details class=fbox", h); self.assertIn("1 needs you", h); self.assertIn("1 for the crew", h)
+
+    def test_a_weak_charger(self):
+        t = time.time(); r = lambda m, b, p=1: {"t": t - m * 60, "bat": b, "plug": p}
+        self.assertEqual(D.weak_charger([r(39, 38), r(20, 34), r(0, 31)])[:2], (38, 31))
+        for rs in ([], [r(39, 38), r(0, 38)], [r(5, 38), r(0, 34)], [r(39, 60, 0), r(12, 40), r(0, 41)], [r(39, 60, 0), r(0, 40, 0)]):
+            self.assertIsNone(D.weak_charger(rs))
 
     def test_disk_steps_tokens(self):
         t = time.time(); r = lambda h, g: {"t": t - h * 3600, "disk": g}

@@ -27,6 +27,17 @@ class T(unittest.TestCase):
     def hook(self, kind, agent=None, code=0, **j):
         return self.go("studio.py", "hook", kind, code=code, stdin=json.dumps({"transcript_path": str(self.r / "s.jsonl"), "session_id": "s", **({"agent_id": agent, "agent_type": "toony"} if agent else {}), **j}))
 
+    def test_new_flags_reach_the_producer_once(self):
+        q = self.s / "queue"; q.mkdir(parents=True, exist_ok=True)
+        def bad(i):
+            (q / f"{i:05d}.json").write_text(json.dumps({"id": i, "state": "failed", "project": "sea", "shot": "s01", "cmd": ["media.py", "image", "make"], "added": "2026-12-28T20:00:00", "cwd": ""})); (q / f"{i:05d}.log").write_text("FAILED: no such file")
+        bad(1); self.env["CLAUDE_CODE_ENTRYPOINT"] = "sdk-py"; self.assertEqual(self.hook("stop"), ""); self.env["CLAUDE_CODE_ENTRYPOINT"] = "cli"   # a script's session does not use it up
+        self.assertEqual(self.hook("stop", "a1"), ""); self.assertEqual(self.hook("stop", stop_hook_active=True), "")
+        t = self.hook("stop"); self.assertIn("block", t); self.assertIn("no such file", t); self.assertEqual(self.hook("stop"), "")
+        bad(2); (self.s / "stops.json").write_text('{"*": "x"}'); self.assertEqual(self.hook("stop"), "")   # the owner said stop
+        (self.s / "stops.json").unlink(); (self.s / "flags-told.json").write_text("5"); self.assertIn("block", self.hook("stop"))
+        d = self.r / "projects/odd"; d.mkdir(parents=True); (d / "project.json").write_text('{"name": "odd", "faults": 5}'); bad(3); self.hook("stop")   # never a crash
+
     def claim(self, agent, shot="s01", code=0, n="sea"):
         c = f'python -X utf8 D:/Media/.claude/kitlib/studio.py claim {n} {shot} toony "try 2, takes/s01-v2.mp4, next: rain"'
         t = self.hook("guard", agent, code, tool_name="Bash", tool_input={"command": c})
@@ -100,7 +111,10 @@ class T(unittest.TestCase):
         self.assertIn("no verdict", self.go("learn.py", "retro", "done", "--rest", "later", code=1)); self.go("learn.py", "judge", "g-i11", "reject", "a test"); self.go("learn.py", "retro", "done")
 
     def test_the_first_error_line_is_kept(self):
-        self.hook("failed", tool_input={"command": "python D:/Media/.claude/kitlib/film.py cut x"}, error="film.py: error: no such shot s99\nUsage: film.py ...\n  more\nExit codes: 2 usage"); self.assertIn("no such shot s99", (self.s / "signals.jsonl").read_text("utf-8"))
+        self.hook("failed", tool_input={"command": "python D:/Media/.claude/kitlib/film.py cut x"}, error="film.py: error: no such shot s99\nUsage: film.py ...\n  more\nExit codes: 2 usage"); self.assertIn("no such shot s99", (self.s / "signals.jsonl").read_text("utf-8")); n = (self.s / "signals.jsonl").read_text("utf-8")
+        for c in ("look.py", "look.py --help 2>&1 | head -40", "film.py pick", "media.py audio -h"):   # reading the help is no fault
+            self.hook("failed", tool_input={"command": f"python D:/Media/.claude/kitlib/{c}"}, error="look: x\nUsage: look.py ...\nExit codes: 2 usage")
+        self.assertEqual((self.s / "signals.jsonl").read_text("utf-8"), n)
 
 
 if __name__ == "__main__":

@@ -208,7 +208,7 @@ def quick():
             if now - kept >= 60:
                 kept = now
                 g, r = D.LIVE["gpu"], D.LIVE["ram"]
-                keep("machine.jsonl", [{"t": round(now), "gpu": g.get("busy"), "vram": g.get("used"), "temp": g.get("temp"), "watt": g.get("watt"), "ram": r and round(r[0], 1), "disk": round(D.care.free(), 1)}])
+                keep("machine.jsonl", [{"t": round(now), "gpu": g.get("busy"), "vram": g.get("used"), "temp": g.get("temp"), "watt": g.get("watt"), "ram": r and round(r[0], 1), "disk": round(D.care.free(), 1), **(dict(zip(("bat", "plug"), p)) if (p := D.render.power()) else {})}])
         time.sleep(0.5)
 
 

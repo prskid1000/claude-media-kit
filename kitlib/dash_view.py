@@ -2,8 +2,8 @@
 Usage: python -X utf8 dash_view.py <section>     prints one section; sections: flags now productions work quality machine kit library settings
 In code: part(name, query) -> HTML or None; frame(key, version, theme, note, full) -> the page around them.
 Colours stand for one thing each: green = amount, five colours = kind of work, blue, red and yellow with a sign = passed, refused, out of date. Exit codes: 0 ok, 2 usage.
-Sections: L22-135 words · L136-149 flags · L150-219 now · L220-329 productions · L330-375 work · L376-473 machine · L474-549 quality · L550-610 kit · L611-629
-library · L630-672 settings"""
+Sections: L22-135 words · L136-157 flags · L158-227 now · L228-337 productions · L338-383 work · L384-481 machine · L482-557 quality · L558-618 kit · L619-637
+library · L638-680 settings"""
 import html, json, sys, time
 from pathlib import Path
 from urllib.parse import quote, urlencode
@@ -136,13 +136,21 @@ signs = lambda *ks: "<span class=lg>" + "".join(f"<span><i class='sg s-{k}'>{SIG
 # ---- flags: the strip over every tab
 def flags(q):
     fs = D.flags()
-    a, w = [f for f in fs if f["level"] == "ACT"], [f for f in fs if f["level"] == "WATCH"]
-    one = lambda f: (f"<li class='flag {f['level']}' data-fk data-k='{e(f['id'])}'{tip(f['what'] + chr(10) + f['help'])}>{chip('needs you' if f['level'] == 'ACT' else 'to know', 'bad' if f['level'] == 'ACT' else 'warn')}"
-                     f"{f'<b>{e(f_p)}</b>' if (f_p := f['project']) else ''}<span class=w>{e(f['what'])}</span><span class=hp>{e(f['help'])}</span>{ago(f['since']) if f['since'] else ''}</li>")
-    h = f"<i hidden data-act={len(a)} data-watch={len(w)}></i><ul class=flags>{''.join(map(one, a))}</ul>"
+    kinds = {"ACT": ("needs you", "need you", "bad"), "CREW": ("for the crew", "for the crew", "warn"), "WATCH": ("to know", "to know", "")}
+    n = {k: sum(f["level"] == k for f in fs) for k in kinds}
+    def one(f):
+        row = (f"{chip(kinds[f['level']][0], kinds[f['level']][2])}{f'<b>{e(f_p)}</b>' if (f_p := f['project']) else ''}<span class=w>{e(f['what'])}</span><span class=hp>{e(f['help'])}</span>{ago(f['since']) if f['since'] else ''}")
+        t = tip(f["what"] + chr(10) + f["help"])
+        if f["list"]:
+            return f"<li class='flag {f['level']}' data-fk data-k='{e(f['id'])}'><details data-k='{e(f['id'])}'><summary{t}>{row}</summary><ol>{''.join(f'<li>{e(x)}</li>' for x in f['list'])}</ol></details></li>"
+        return f"<li class='flag {f['level']}' data-fk data-k='{e(f['id'])}'{t}>{row}</li>"
+    h = f"<i hidden data-act={n['ACT']} data-watch={len(fs)}></i>"
+    if fs:   # one line when folded: how many of each, and the first of them
+        h += (f"<details class=fbox data-k=flagbox{' open' if n['ACT'] else ''}><summary><h3>Flags</h3>{''.join(chip(f'{n[k]} {t[n[k] > 1]}', t[2]) for k, t in kinds.items() if n[k])}"
+              f"<span class=w>{e(fs[0]['what'])}</span></summary><ul class=flags>{''.join(map(one, fs))}</ul></details>")
     if q.get("history"):
         rs = [r for r in D.rows("flags.jsonl") if D.NOW() - D.num(r.get("t")) < D.DAY][::-1]
-        h += f"<ul class=flags>{''.join(map(one, w))}</ul>" + ("" if a or w else "<p class=calm>✓ Nothing needs you</p>")
+        h += "" if fs else "<p class=calm>✓ Nothing needs you or the crew</p>"
         h += fold("fhist", "Last 24 hours", table("flags", [("Time", ""), ("What", "opened: it began; closed: it is over"), ("Level", ""), ("Production", ""), ("Text", "")], [((clock(r["t"]), r["t"]), e(r.get("do")), e(r.get("level")), e(r.get("project")), e(r.get("what"))) for r in rs[:200]]) if rs else empty("Nothing opened or closed"), many(len(rs), "change"), False)
     return h
 
@@ -662,7 +670,7 @@ def frame(key, version, theme="", note="", full=False):
     secs = "".join(f"<section class='tab{' pack' if k == 'kit' else ''}' id=tab-{k} data-min=600 aria-label='{t}'>{stage() if k == 'now' else ''}{''.join(map(one, ps))}</section>" for k, (t, ps) in TABS.items())
     return (f"<!doctype html><html lang=en{f' data-theme={theme}' if theme in ('dark', 'light') else ''}><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{NAME}</title><link rel=icon type=image/svg+xml href=/icon.svg><link rel=icon type=image/png sizes=64x64 href=/favicon.ico><link rel=stylesheet href='/dash.css?{version}'><script src='/dash.js?{version}' defer></script><script src='/dash_live.js?{version}' defer></script><script src='/dash_pack.js?{version}' defer></script></head><body data-version='{version}' data-tab=now>"
             f"<form id=k hidden><input type=hidden name=key value='{key}'></form><header class=top><div class=brand><img src=/icon.svg width=28 height=28 alt=''><span>{NAME}</span></div><nav class=jl aria-label=Sections>{nav}</nav><span class=sp></span>"
-            f"<div class=tb><button type=button class='chip warn' id=watch data-set='flags.history=1' data-tip='Good to know, and what opened and closed in the last 24 hours'>–</button><span class='chip ok' id=live data-tip='When this page last heard from the kit'>starting</span><input type=search id=q placeholder='Filter ( / )' aria-label='Filter all rows'><button type=button class=ib id=again aria-label='Refresh now' data-tip='Refresh now'>{TURN}</button><button type=button class=ib id=theme aria-label='Dark or light' data-tip='Dark or light'>{SUN}</button></div></header>"
+            f"<div class=tb><button type=button class='chip warn' id=watch data-set='flags.history=1' data-tip='Flags that opened and closed in the last 24 hours'>–</button><span class='chip ok' id=live data-tip='When this page last heard from the kit'>starting</span><input type=search id=q placeholder='Filter ( / )' aria-label='Filter all rows'><button type=button class=ib id=again aria-label='Refresh now' data-tip='Refresh now'>{TURN}</button><button type=button class=ib id=theme aria-label='Dark or light' data-tip='Dark or light'>{SUN}</button></div></header>"
             f"<p id=note role=status{'' if note else ' hidden'}>{e(note)}</p><main class=wrap><div class=sec id=sec-flags data-part=flags><div class=bd>{part('flags') if full else ''}</div></div>{secs}</main><dialog id=view aria-label='Large view'><div class=vb><button type=button id=prev aria-label=Previous>←</button><span class=cnt id=vpos></span><button type=button id=next aria-label=Next>→</button><span class=sp></span><button type=button id=vclose>Close</button></div><div id=vin></div></dialog><div id=pop role=dialog aria-label='More about this' hidden></div><div id=tip role=tooltip hidden></div><noscript><p class=empty>This page needs JavaScript.</p></noscript></body></html>")
 
 

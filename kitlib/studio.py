@@ -28,7 +28,7 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py hook start|before|after|guard|owner|tool|failed|stop|agent-end     (settings.json)
 Files: projects/<name>/project.json; .state/: owner.jsonl, stops.json, context/. Reads Claude Code's own logs of this folder.
 Exit codes: 0 ok, 1 refused, 2 usage (guard: 2 = blocked).
-Sections: L46-79 production · L80-148 agents · L149-232 state · L233-258 words · L259-428 overview · L429-580 after a step · L581-739 command line · L740-825
+Sections: L46-79 production · L80-148 agents · L149-232 state · L233-258 words · L259-428 overview · L429-593 after a step · L594-752 command line · L753-838
 discussions"""
 import collections, hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
@@ -438,6 +438,18 @@ def unwatched(j):
     return f"{n} of your jobs are still in the queue and nothing will wake you when they end: run `python -X utf8 D:/Media/.claude/kitlib/mail.py wait` in the background, then end your turn. Nothing to do with them later: just end."
 
 
+def news(j):
+    """New flags for the crew, told once at the end of a turn of the owner's own session. Never a reason to fail, and quiet after the owner's stop."""
+    if j.get("stop_hook_active") or j.get("agent_id") or side(j) or render.stopped():
+        return ""
+    try:
+        import dash_data   # late: only this hook needs the flags
+        t = dash_data.flag_news()
+    except Exception:   # noqa: BLE001  the page's code or a record is broken: the session must still be able to end
+        return ""
+    return f"New flags for you, act on them or say why they can wait:\n{t}" if t else ""
+
+
 def after_tool(j, event="PostToolUse"):
     care.snapshot()
     holds(j)
@@ -504,7 +516,7 @@ def hook(kind):
     if kind == "after":
         learn.forget(j.get("agent_id") or j.get("session_id", ""))
     if kind == "stop":
-        if why := unwatched(j):
+        if why := unwatched(j) or news(j):
             print(json.dumps({"decision": "block", "reason": why}, ensure_ascii=False))
     elif kind == "agent-end":
         if why := left(j):
@@ -522,7 +534,8 @@ def hook(kind):
     elif kind == "failed":
         c, e = str((j.get("tool_input") or {}).get("command", "")), str(j.get("error") or "")
         m = re.search(r"kitlib[\\/](\w+\.py)((?: +[a-z-]+){0,2})", c)
-        if m and not re.search(r"^(NO|FAILED|BUSY|BLOCKED|STOPPED once)\b", e, re.M) and "interrupt" not in e.lower():   # the script noted those itself
+        asked = "Usage:" in e and re.search(r"kitlib[\\/]\w+\.py(?: +[a-z-]+)?(?: +(?:--help|-h))? *(?:$|[|;&\n]|2>)", c)   # reading the help is no fault
+        if m and not asked and not re.search(r"^(NO|FAILED|BUSY|BLOCKED|STOPPED once)\b", e, re.M) and "interrupt" not in e.lower():   # the script noted those itself
             ls = [l for l in e.splitlines() if l.strip()]
             t = [l for l in ls if re.search(r"\berror\b|\w+Error\b|no such|not found|cannot|invalid", l, re.I)][:1] or ls[-1:] or ["no message"]   # what went wrong stands first, the usage after it
             learn.signal("friction", ("usage: " if "Usage:" in e else "") + t[0], m[1] + m[2], who=str(j.get("session_id") or "")[:8])

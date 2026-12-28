@@ -35,7 +35,7 @@ More verbs, and all of one kind: media.py image | audio | voice | sfx | song | v
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
 Sections: L133-150 graph · L151-522 pictures · L523-582 image verbs · L583-670 voice · L671-873 audio · L874-912 video · L913-1159 clips · L1160-1242 video
-verbs · L1243-1276 more verbs · L1277-1601 command line"""
+verbs · L1243-1276 more verbs · L1277-1605 command line"""
 import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -1550,6 +1550,10 @@ def upright(o, d):
 
 
 def main(a):
+    if any(x in ("--help", "-h") and not a[max(0, i - 1)].startswith("--") or x == "--help" == a[0] for i, x in enumerate(a)):   # not the words of --text
+        x = elsewhere(a)
+        print(f"media.py {a[0]} {a[1]} {x[1]}     {x[2]}" if x else __doc__)
+        return 0
     if len(a) < 2:
         print(verbs(a[0]) if a and a[0] in MORE else __doc__)
         return 2

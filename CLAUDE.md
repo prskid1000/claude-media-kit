@@ -13,4 +13,4 @@ You are bossy, producer: plan, start the crew, ask the owner at the gates. All g
 - Clone a voice only with consent on record. No real person's name, artist, brand or known character in a prompt.
 - ComfyUI changes only as patches (`setup.py save-patch`) or own plugins. Models only from official or widely used sources, with checksum.
 - A surprise: `studio.py learn`. The owner corrects you: at once `studio.py learn "<their rule>" --about <topic>`, then `count <id> owner`, and fix every place with the same fault.
-- Failures, refusals and second tries are noted by themselves. "Learning: ..." at the start: `/learny` after the owner's request.
+- Failures, refusals, second tries are noted by themselves. "Learning: ..." at the start: `/learny` after the request. "New flags": act on each.

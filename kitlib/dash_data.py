@@ -2,8 +2,9 @@
 Usage: python -X utf8 dash_data.py <part>     its figures as JSON; parts: flags now productions work machine speed library crew engine settings
 In code: the same names as functions. What the machine says this moment (graphics card, memory, ComfyUI) lies in LIVE; dash.py fills it.
 A record that is damaged is left out, a figure that nobody recorded is None and the page says so. Exit codes: 0 ok, 2 usage.
-Sections: L24-134 reading · L135-215 records · L216-273 answers · L274-338 time · L339-483 now · L484-734 productions · L735-786 work · L787-920 machine ·
-L921-1008 speed · L1009-1030 library · L1031-1093 crew · L1094-1125 engine · L1126-1133 settings · L1134-1193 flags · L1194-1237 live"""
+Files: reads .state, projects, library; writes only .state/flags-told.json (flags bossy was told).
+Sections: L25-135 reading · L136-216 records · L217-274 answers · L275-339 time · L340-484 now · L485-735 productions · L736-787 work · L788-921 machine ·
+L922-1009 speed · L1010-1031 library · L1032-1094 crew · L1095-1126 engine · L1127-1134 settings · L1135-1236 flags · L1237-1280 live"""
 import ctypes, json, os, re, shutil, statistics, subprocess, sys, time
 from collections import Counter
 from datetime import datetime
@@ -1133,12 +1134,12 @@ def settings():
 
 # ---- flags: what needs somebody
 def flags():
-    """[{id, level, what, since, help, project}]: ACT needs somebody now, WATCH may."""
+    """[{id, level, what, since, help, project, list}]: ACT needs the owner, CREW needs bossy, WATCH is good to know. list: what one flag stands for."""
     out, js, t = [], queue(), NOW()
     ps = productions()["rows"]
     rest = {p["name"] for p in ps if p["rest"]}
-    def add(level, i, what, since=None, help_="", project=""):
-        out.append({"id": i, "level": level, "what": what, "since": since, "help": help_, "project": project})
+    def add(level, i, what, since=None, help_="", project="", list_=(), of=()):
+        out.append({"id": i, "level": level, "what": what, "since": since, "help": help_, "project": project, "list": [*list_], "of": [*of] or [i]})
     for p in ps:
         for a in p["asks"]:
             add("ACT", f"ask-{p['name']}-{a.get('n')}", f"Question for you: {a.get('q', '')} {a.get('options', '')}".strip(), ts(a.get("at")) or None, f"Recommended: {a.get('recommend') or 'nothing'}. Tell bossy your answer", p["name"])
@@ -1147,9 +1148,16 @@ def flags():
             if x.get("owner") and not x.get("end"):
                 add("ACT", f"split-{d['name']}-{x.get('n')}", f"Two judges disagree and it is your choice: {x.get('q', '')}", None, "Tell bossy yes or no", d["name"])
     again = {target(j): j["id"] for j in js if j["state"] in ("done", "waiting", "running") and target(j)}
+    no = {}
     for j in js:
         if j["state"] == "failed" and again.get(target(j), 0) < j["id"] and j["project"] not in rest:
-            add("ACT", f"job-{j['id']}", f"Job {j['id']} failed: {words_of(j)} {j['shot']}. {last_line(j['id'])}".replace(" .", "."), j["end"], f"Bossy runs render.py retry {j['id']}, or drops it", j["project"])
+            if Path(j["cmd"][0]).name == "look.py":   # the check worked, its answer is no: one flag for all of them
+                no.setdefault(j["project"], []).append(j)
+                continue
+            add("CREW", f"job-{j['id']}", f"Job {j['id']} failed: {words_of(j)} {j['shot']}. {last_line(j['id'])}".replace(" .", "."), j["end"], f"Bossy runs render.py retry {j['id']}, or drops it", j["project"])
+    for p, xs in no.items():
+        rows_ = [f"{Path(x['cmd'][2]).name if len(x['cmd']) > 2 else x['id']}: {last_line(x['id'])} (job {x['id']})" for x in reversed(xs)]
+        add("CREW", f"checks-{p}", f"{len(xs)} check{'s' * (len(xs) > 1)} said no: {rows_[0]}", max(x["end"] for x in xs), "Bossy has it made again, then render.py drop <job>", p, rows_ if len(xs) > 1 else (), [f"job-{x['id']}" for x in xs])
     n = now()
     wait, r = len(n["next"]), n["run"]
     lose = [j for j in js if j["state"] == "running" and isinstance(j.get("child"), dict) and not render.alive(j["child"])]
@@ -1158,27 +1166,62 @@ def flags():
     elif not n["on"] and lose:
         add("ACT", "cut", f"A crash or restart cut job {lose[0]['id']} in the middle, {wait} more wait", num(lose[0].get("started")) or None, "Press Start queue under NOW: the cut job runs again")
     elif not n["on"] and wait and not n["charge"]:
-        add("ACT", "worker", f"{wait} jobs wait and nobody works on them", max(j["end"] for j in js), "Press Start queue under NOW")
+        add("CREW", "worker", f"{wait} jobs wait and nobody works on them", max(j["end"] for j in js), "Bossy runs render.py start, or press Start queue under NOW")
     if n["held"]:
         add("WATCH", "held", f"Stopped by your word: {', '.join(x or 'everything' for x in n['held'])}", None, "Tell bossy to go on")
     if w := care.free() <= conf.get("disk.warn"):
         add("ACT", "disk", f"Only {care.free():.0f} GB free on the disk" + (", the queue starts nothing big" if care.free() < care.STOP else ""), None, "Ask bossy what may go (care.py disk)")
     c = LIVE.get("comfy") or {}
     if r and n["on"] and c and not c.get("up") and t - num(c.get("since"), t) > 60 and r["gone"] > 60:
-        add("ACT", "engine", "ComfyUI does not answer while a job runs", c.get("since"), "Bossy runs engine.py stop, then engine.py start")
+        add("CREW", "engine", "ComfyUI does not answer while a job runs", c.get("since"), "Bossy runs engine.py stop, then engine.py start")
     if r and r["usual"] and r["gone"] > 2 * r["usual"] and r["gone"] > 60:
         hang = r["limit"] and r["gone"] > r["limit"]
-        add("ACT" if hang else "WATCH", "slow", f"Job {r['id']} ({r['words']} {r['shot']}) runs {r['gone'] / 60:.0f} min, usual are {r['usual'] / 60:.1f}", r["started"], "It may hang, or another program uses the graphics card" , r["project"])
+        add("CREW" if hang else "WATCH", "slow", f"Job {r['id']} ({r['words']} {r['shot']}) runs {r['gone'] / 60:.0f} min, usual are {r['usual'] / 60:.1f}", r["started"], "It may hang, or another program uses the graphics card" , r["project"])
     if LIVE.get("code"):
-        add("ACT", "code", f"New kit code cannot be read, this page still runs the old one: {LIVE['code']}", None, "Bossy repairs that file")
+        add("CREW", "code", f"New kit code cannot be read, this page still runs the old one: {LIVE['code']}", None, "Bossy repairs that file")
     if n["charge"]:
-        add("WATCH", "battery", f"The queue waits for the battery ({n['power'][0]}%)" if n["power"] else "The queue waits for the battery", (stamp(render.CHARGE) or (0, 0))[1] / 1e9 or None, "Plug in the laptop's own charger")
-    return sorted(out, key=lambda f: (f["level"] != "ACT", -(f["since"] or 0)))
+        add("ACT", "battery", f"The queue waits for the battery ({n['power'][0]}%)" if n["power"] else "The queue waits for the battery", (stamp(render.CHARGE) or (0, 0))[1] / 1e9 or None, "Plug in the laptop's own charger")
+    elif w := weak_charger():
+        add("ACT", "charger", f"The charger does not keep up: battery {w[0]:.0f} to {w[1]:.0f}% in {w[2]:.0f} min although plugged in", None, "Plug the laptop's own charger straight into the wall; Fn+Q for performance")
+    return sorted(out, key=lambda f: (("ACT", "CREW", "WATCH").index(f["level"]), -(f["since"] or 0)))
+
+
+def weak_charger(rs=None):
+    """(from, to, minutes) when the battery went down on the charger, else None. A USB-C charger once kept the card at 45 of 140 W for a whole night."""
+    rs = [r for r in (rows("machine.jsonl") if rs is None else rs) if NOW() - num(r.get("t")) < 2400 and r.get("bat") is not None]
+    for i in range(len(rs) - 1, -1, -1):   # only since it was plugged in
+        if not r_plug(rs[i]):
+            rs = rs[i + 1:]
+            break
+    if len(rs) < 2 or rs[-1]["t"] - rs[0]["t"] < 600 or rs[0]["bat"] - rs[-1]["bat"] < 2:
+        return None
+    return rs[0]["bat"], rs[-1]["bat"], (rs[-1]["t"] - rs[0]["t"]) / 60
+
+
+def r_plug(r):
+    return bool(r.get("plug"))
+
+
+def flag_news(levels=("CREW",)):
+    """The flags of these levels that no session was told yet, one line each: for the hooks of bossy. Each is told once, and again when it opens anew."""
+    f = render.Q.parent / "flags-told.json"
+    try:
+        had = {x for x in json.loads(f.read_text("utf-8")) if isinstance(x, str)}
+    except (OSError, ValueError, TypeError):
+        had = set()
+    fs = [x for x in flags() if x["level"] in levels and not render.stopped(x["project"])]
+    of = {k for x in fs for k in x["of"]}   # each job by itself: one check dropped and another failed is news
+    new = [x for x in fs if not had >= {*x["of"]}]
+    if of != had:
+        f.write_text(json.dumps(sorted(of)), "utf-8")
+    return "\n".join(f"- {x['project'] + ': ' if x['project'] else ''}{x['what'][:200]}. {x['help']}" for x in new)
 
 
 def last_line(i):
-    ls = [l for l in (kept(str(render.Q / f"{i:05d}.log"), lambda p: Path(p).read_text("utf-8", "replace")[-3000:]) or "").strip().splitlines() if l.strip()]
-    return ls[-1].strip()[:240] if ls else "It left no message"
+    """What a job said at its end; of a check the faults, not its last line about what nobody checked."""
+    ls = [l.strip() for l in (kept(str(render.Q / f"{i:05d}.log"), lambda p: Path(p).read_text("utf-8", "replace")[-3000:]) or "").strip().splitlines() if l.strip()]
+    hard = [l[5:] for l in ls if l.startswith("HARD ")]
+    return (" · ".join(sorted(hard, key=lambda l: not l.startswith("words"))) or ls[-1])[:240] if ls else "It left no message"
 
 
 def note_flags(fs, was, now=None):

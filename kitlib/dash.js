@@ -61,7 +61,7 @@ function load(p) {
   return get(query(p), $('.bd', s), b => {
     const c = $(':scope > [data-cnt]', b), o = $('summary .cnt', s); if (c && o) o.textContent = c.dataset.cnt
     const f = $('[data-act]', b)
-    if (f) { const w = +f.dataset.watch, on = (ask.flags || {}).history, x = $('#watch'); x.textContent = on ? 'less' : w + ' to know'; x.classList.toggle('zero', !w); x.setAttribute('aria-pressed', String(!!on)); document.title = (+f.dataset.act ? '(' + f.dataset.act + ') ' : '') + 'Claude Media Crew' }
+    if (f) { const w = +f.dataset.watch, on = (ask.flags || {}).history, x = $('#watch'); x.textContent = on ? 'less' : w + (w === 1 ? ' flag' : ' flags'); x.classList.toggle('zero', !w); x.setAttribute('aria-pressed', String(!!on)); document.title = (+f.dataset.act ? '(' + f.dataset.act + ') ' : '') + 'Claude Media Crew' }
     if (p === 'settings') setFilter()
     rove(b); motion(b)
   })
