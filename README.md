@@ -84,6 +84,9 @@ Every script prints its usage with no arguments.
 - **Learning:** failures, refusals and second tries are noted by themselves; `/learny` turns them into a fix or a lesson. A fault that no card answers sends the role to new courses (`/studdy`).
 - **Hooks:** a guard before every command (`guard.py`), state and lessons at the start and after a compaction (`keep.py`), messages between agents (`mail.py`).
 - **Page:** http://127.0.0.1:8210, on this PC only.
+
+  ![The page: work of the graphics card, hour by hour](assets/dashboard-dark.png)
+
 - **Starts and stops by itself:** one Windows task looks every 5 minutes, without a window. Claude Code open in `D:/Media` or a media job running: the page and ComfyUI are up; after 15 minutes without a job ComfyUI gives its memory back. Neither: both stop. `kitlib/serve.py status` shows it, `serve.py uninstall` takes the task away, the setting `server.auto` turns it off.
 
 ## Changing and updating

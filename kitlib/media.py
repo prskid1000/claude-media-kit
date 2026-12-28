@@ -35,7 +35,7 @@ More verbs, and all of one kind: media.py image | audio | voice | sfx | song | v
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
 Sections: L133-150 graph · L151-522 pictures · L523-582 image verbs · L583-670 voice · L671-873 audio · L874-912 video · L913-1159 clips · L1160-1242 video
-verbs · L1243-1276 more verbs · L1277-1526 command line"""
+verbs · L1243-1276 more verbs · L1277-1601 command line"""
 import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -1349,6 +1349,81 @@ def named(o):
     return out
 
 
+def only_tells(f):
+    """True for a file that only tells: text, a list, subtitles, notes, a colour table, a font. By its ending and its content: a photo named .txt is a photo, and so is a picture written in letters (PPM, SVG)."""
+    if (end := Path(f).suffix.lower()) not in (".txt", ".md", ".json", ".srt", ".vtt", ".ass", ".cube", ".abc", ".mid", ".midi", ".ttf", ".otf", ".ttc"):
+        return False
+    b = Path(f).read_bytes()
+    if end in (".ttf", ".otf", ".ttc", ".mid", ".midi"):
+        return b[:4] in (b"\0\1\0\0", b"OTTO", b"true", b"ttcf", b"MThd")
+    head = b[:4000].lstrip(b"\xef\xbb\xbf \t\r\n").lower()
+    return b"\0" not in b and not re.match(rb"p[1-7f]\s|%|#extm3u|ffconcat|/\* xpm|#define|<", head) and b"<svg" not in head
+
+
+def pieces(t):
+    """Everything in an option that could be a file: the whole, "file=a b.png at=0,0", "--mask=photo.png" in a command, the strings and keys of a list."""
+    import shlex
+    seen, todo = set(), [(t, 0)]
+    def inside(d):
+        return [d] if isinstance(d, str) else [s for x in ([*d, *d.values()] if isinstance(d, dict) else d if isinstance(d, list) else ()) for s in inside(x)]
+    while todo:
+        t, deep = todo.pop()
+        if not t or t in seen:
+            continue
+        seen.add(t)
+        if deep > 5 or not re.search(r"""[\s=,;|"'@:]""", t):   # one plain word
+            continue
+        with contextlib.suppress(ValueError, RecursionError):
+            if t.lstrip("\ufeff \t\r\n")[:1] in ("{", "[") and (d := json.loads(t.lstrip("\ufeff"))) is not None:
+                todo += [(x, deep + 1) for x in inside(d)]
+                continue
+        t = re.sub(r"\s{9,}", " ", t)   # a long run of blanks took minutes
+        more = {t.strip().strip("\"'"), t.removeprefix("@"), t.removeprefix("file:"), *re.split(r"(?:^|[\s,;]+)-{0,2}[\w.-]{1,40}=", t), *re.split(r"[,;|\n]", t), *t.split()}
+        with contextlib.suppress(ValueError):   # an open quote: the plain words above
+            lex = shlex.shlex(t, posix=True)   # as image batch reads --do
+            lex.whitespace_split, lex.escape, lex.commenters = True, "", ""
+            more |= {*lex}
+        more |= {w.partition("=")[2] for w in more}
+        todo += [(w.strip(), deep + 1) for w in more]
+    return seen
+
+
+def sources(o, src):
+    """The sums of everything a result is made from, for engine.seal, taken before the work. Whatever is named and is a file counts, unless it only tells; what cannot be read counts as unknown ("?")."""
+    import lib
+    fs, seen = [], set()
+    def look(t, base):
+        for w in pieces(t):
+            with contextlib.suppress(OSError, ValueError):
+                if re.fullmatch(r"[a-z]+/[a-z0-9][a-z0-9-]*(@\d+)?", w) and w.split("/")[0] in lib.KINDS:
+                    fs.extend(lib.home(w).rglob("*"))
+                fs.extend(b / w for b in {base, Path()} if (b / w).is_file())
+    for k, v in vars(o).items():
+        for x in (v if isinstance(v, (list, tuple)) else [v]) if k not in ("out", "kind", "verb") else []:
+            if isinstance(x, str) and x:
+                look(x, Path())
+                if k in ("start", "folder") and Path(x).is_dir():   # image batch takes the folder itself, a search also what lies below
+                    fs.extend(Path(x).rglob("*") if k == "start" and o.verb != "batch" else Path(x).glob("*"))
+    if o.verb == "no-voices":   # one file of a delivered folder stands for the folder
+        fs += [f.with_name(n) for f in src for n in ("music.flac", "effects.flac") if f.with_name(n).is_file()]
+    fs += src
+    sums = {}
+    while fs:
+        f = Path(fs.pop()).resolve()
+        if f in seen or f.is_dir():
+            continue
+        seen.add(f)
+        try:
+            if only_tells(f):
+                if f.suffix.lower() in (".json", ".txt", ".md"):
+                    look(f.read_text("utf-8", "replace"), f.parent)
+            else:
+                sums[engine.sha(f)] = 1
+        except OSError:
+            sums["?"] = 1
+    return [*sums]
+
+
 def ready(a, coming=()):
     """What would waste GPU time in this command: found before it waits or runs."""
     try:
@@ -1442,9 +1517,9 @@ def other(do, o):
         src += [p for w in strings(t) if len(w) < 300 and "\n" not in w and FILE.search(w) for p in [(f.parent / w).resolve()] if p.is_file()]
     if any(f.parent == to.parent and (f.name.lower() == to.name.lower() or f.stem.lower() == to.name.lower()) for f in src):
         raise EngineError("--out would overwrite the source file")
+    given = sources(o, src)   # before the work: a folder may be the one the results go to
     r = guarded(lambda: do(o), src, to)
-    if r.get("job"):
-        engine.seal(r["job"], r["files"])
+    engine.seal(r.get("job"), r["files"], f"{o.kind}.{o.verb}", given)
     print(*r["files"], *r.get("say", []), sep="\n")
     if "seconds" in r:
         print(f"job {r['job']}: {r['seconds']} s, peak {r['peak_mb']} MB")
@@ -1503,11 +1578,11 @@ def main(a):
     more = [".mix.wav", *(f"-{n}.flac" for n in ("karaoke", *STEMS))] if (o.kind, o.verb) == ("audio", "stems") else ["-guide.mp4", ".guide.mp4"] if o.guide else []
     if any(str(Path(o.out + e).resolve()).lower() in {str(f).lower() for f in src} for e in ("", ".png", ".mp4", ".wav", ".flac", ".mp3", *more)):
         raise EngineError("--out would overwrite the source file")
+    given = sources(o, src)
     with tempfile.TemporaryDirectory(prefix="upright-", ignore_cleanup_errors=True) as d:
         upright(o, d)
         r = guarded(lambda: {"image": image, "voice": voice, "sfx": sfx, "song": song, "audio": audio, "video": video}[o.kind](o), src, Path(o.out).resolve())
-    if r.get("job"):
-        engine.seal(r["job"], r["files"])
+    engine.seal(r.get("job"), r["files"], f"{o.kind}.{o.verb}", given)
     print(*r["files"], sep="\n")
     if "seconds" in r:
         print(f"job {r['job']}: {r['seconds']} s, peak {r['peak_mb']} MB")

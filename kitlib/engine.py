@@ -4,7 +4,7 @@ In code: from engine import run; r = run(graph, out="folder/name", tag="image.ma
 Graph = ComfyUI API format {id: {class_type, inputs}}. Local files: use put(path) for the name a Load node wants.
 Files: writes .state/jobs.jsonl, made.jsonl (sums of what the kit made), engine.pid, preview.jpg and .json (the picture as it forms, for the page); the results go to the caller's folder.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU busy.
-Sections: L25-56 door · L57-160 server · L161-424 run · L425-441 record · L442-493 command line"""
+Sections: L25-56 door · L57-160 server · L161-424 run · L425-449 record · L450-501 command line"""
 import base64, contextlib, hashlib, json, os, re, shutil, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, uuid, zlib
 from pathlib import Path
 
@@ -432,11 +432,19 @@ def record(tag, size, sec, peak, ok, **more):
     return row["id"]
 
 
-def seal(job, files):
-    """The finished files by their content: a name can be given to any file, this shows that a job of this PC made it (lib.py approve --by picky)."""
-    import hashlib
-    with (STATE / "made.jsonl").open("a", encoding="utf-8") as h:
-        h.write(json.dumps({"job": job, "sha": [hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in files if Path(f).is_file()]}) + "\n")
+def sha(f):
+    with open(f, "rb") as h:
+        return hashlib.file_digest(h, "sha256").hexdigest()
+
+
+def seal(job, files, tag, given):
+    """The finished files by their content, and the sums of what they were made from (media.sources): a name can be given to any file, this shows that the whole way was made on this PC (lib.py approve --by picky). No job: a retouch without ComfyUI."""
+    if not (made := [sha(f) for f in files if Path(f).is_file()]):
+        return
+    state = Path(os.environ.get("MEDIA_STATE", STATE))   # where lib.proven reads
+    state.mkdir(parents=True, exist_ok=True)
+    with (state / "made.jsonl").open("a", encoding="utf-8") as h:
+        h.write(json.dumps({"job": job, "tag": tag, "sha": made, "from": given}) + "\n")
 
 
 # ---- command line: verbs

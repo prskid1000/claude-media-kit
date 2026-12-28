@@ -10,7 +10,7 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage.
-Sections: L24-126 basics · L127-255 assets · L256-332 approval · L333-364 overview · L365-441 command line"""
+Sections: L24-126 basics · L127-258 assets · L259-335 approval · L336-367 overview · L368-444 command line"""
 import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
@@ -209,11 +209,14 @@ def maker(f):
 
 
 def proven(f):
-    """The kind of job on this PC that made exactly this content, or "unknown". Names and labels do not count."""
+    """The kind of job on this PC that made exactly this content, or "unknown". Names and labels do not count, and what was made from a file of unknown origin is unknown too: a retouched photo stays a photo."""
     s = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
     want = hashlib.sha256(Path(f).read_bytes()).hexdigest()
-    ids = {r["job"] for r in lines(s / "made.jsonl") if want in r["sha"]}
-    return next((r["tag"] for r in reversed(lines(s / "jobs.jsonl")) if r["id"] in ids), "unknown")
+    tags, ours = {r["id"]: r["tag"] for r in lines(s / "jobs.jsonl") if r.get("id")}, {}
+    for r in lines(s / "made.jsonl"):   # in the order of the work, so every source comes before its result; rows before 29 Dec 2026 name no sources, so a cloned voice among them counts as unknown
+        if (tag := r.get("tag") or tags.get(r["job"])) and ("from" in r or tag != "voice.clone") and all(x in ours for x in r.get("from", [])):
+            ours.update(dict.fromkeys(r["sha"], tag))
+    return ours.get(want, "unknown")
 
 
 def drop(i, roles):
@@ -315,7 +318,7 @@ def approve(i, said, test=False, by=None):
     if k == "voice" and not data.get("consent"):
         raise No("a voice needs consent on record: lib.py set <id> consent=\"designed\" or whose voice, who said yes, when")
     if by is not None:   # what came from outside may be a real person: the job log tells, not a word somebody typed
-        own = {"voice": ("voice.design",), "sound": ("sfx.", "song.")}.get(k, ("image.", "video.", "voice.design", "sfx.", "song."))
+        own = {"voice": ("voice.design",), "sound": ("sfx.", "song.", "audio.")}.get(k, ("image.", "video.", "voice.design", "sfx.", "song."))
         odd = [f"{r} ({m})" for r, f in data["files"].items() if not (m := proven(d / f)).startswith(own)]
         if odd or (k == "voice" and str(data["consent"]).strip().lower() != "designed"):
             raise No(f"{i}: {', '.join(odd) or 'its consent is not designed'}: not made here from words alone as far as the job log shows, maybe a real person: only the owner approves it")

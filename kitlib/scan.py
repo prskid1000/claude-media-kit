@@ -138,7 +138,7 @@ def sheet(f, part):
 def get(link, for_, rights):
     if not re.match(r"https?://", link) or len(for_.split()) < 3 or not rights.strip():
         raise No('get <address> --for "<what to learn, three words or more>" --rights "<why we may, or: study only>"')
-    d = care.WORK / "kit" / "researcher-films" / (time.strftime("%m%d-%H%M%S-") + "-".join(re.findall(r"[a-z0-9]+", for_.lower())[:4]))
+    d = care.WORK / "kit" / "rechy-films" / (time.strftime("%m%d-%H%M%S-") + "-".join(re.findall(r"[a-z0-9]+", for_.lower())[:4]))
     d.mkdir(parents=True)
     r = subprocess.run([sys.executable, "-m", "yt_dlp", "--no-playlist", "--no-exec", "--ignore-config", "-f", "bv*[height<=1080]+ba/b[height<=1080]/b", "--merge-output-format", "mp4", "--write-info-json", "-o", str(d / "film.%(ext)s"), "--", link], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600)
     fs = [f for f in d.glob("film.*") if f.suffix in (".mp4", ".mkv", ".webm")]

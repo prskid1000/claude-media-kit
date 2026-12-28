@@ -1,5 +1,5 @@
 """Library, productions, lessons and the guard on a throwaway root. Run: python -X utf8 test_studio.py"""
-import hashlib, json, os, re, stat, subprocess, sys, tempfile, time, unittest
+import hashlib, json, os, re, shutil, stat, subprocess, sys, tempfile, time, unittest
 os.environ["MEDIA_PORT"] = "1"   # never the real ComfyUI
 from pathlib import Path
 K = Path(__file__).resolve().parents[1]
@@ -73,6 +73,35 @@ class T(unittest.TestCase):
         self.go("lib.py", "set", "voice/a", 'made_by={"sample":"voice.design"}', code=1)
         log("q.png", "voice.design"); self.go("lib.py", "put", "voice/a", f"sample={self.r / 'q.png'}"); self.go("lib.py", "rights", "voice/a", "clear", "--closest", "none", "--why", "ok"); by("voice/a")
         mode("full"); self.go("conf.py", "set", "approval.mode", "crew", "--owner-said", "crew", code=1); self.go("conf.py", "set", "learn.owner", "false", "--owner-said", "x"); self.go("conf.py", "set", "approval.mode", "crew", "--owner-said", "all of it yours", code=1)
+
+    def test_a_retouched_photo_stays_a_photo(self):
+        from PIL import Image
+        st = self.r / "state"; st.mkdir(exist_ok=True); self.env["MEDIA_NO_SERVE"] = "1"
+        photo, ours, lay = self.r / "photo.png", self.r / "ours.png", self.r / "lay.json"
+        Image.effect_noise((64, 64), 60).convert("RGB").save(photo); Image.effect_noise((64, 64), 60).convert("RGB").save(ours)
+        (st / "jobs.jsonl").write_text('{"tag":"voice.clone"}\n{"id":"j1","tag":"image.make"}\n')   # a line of the first day without an id once stopped every approval
+        (st / "made.jsonl").write_text(json.dumps({"job": "j1", "sha": [hashlib.sha256(ours.read_bytes()).hexdigest()]}) + "\n")
+        do = lambda verb, f, *o: Path(self.go("media.py", "image", verb, str(f), *o).splitlines()[0])
+        kind = lambda f: subprocess.run([sys.executable, "-X", "utf8", "-c", "import lib,sys; print(lib.proven(sys.argv[1]))", str(f)], cwd=K, env=self.env, capture_output=True, text=True).stdout.strip()
+        good = do("invert", ours, "--out", str(self.r / "g1")); bad = do("invert", photo, "--out", str(self.r / "b1"))
+        self.assertEqual((kind(ours), kind(photo), kind(good), kind(bad)), ("image.make", "unknown", "image.invert", "unknown"))
+        self.assertEqual(kind(do("mask-edit", bad, "--grow", "1", "--out", str(self.r / "b2"))), "unknown")   # not at the second step either
+        self.assertEqual(kind(do("recolour", good, "--mask", str(photo), "--color", "#2060c0", "--out", str(self.r / "b3"))), "unknown")   # nor through an option
+        for f, want in ((ours, "image.layers"), (photo, "unknown")):
+            lay.write_text(json.dumps([{"file": str(good)}, {"file": f.name, "at": "4,4", "width": 20}]))
+            self.assertEqual(kind(do("layers", lay, "--size", "64x64", "--out", str(self.r / f"l-{f.stem}"))), want)   # nor from inside a list
+        sys.path.insert(0, str(K)); import media, engine; from types import SimpleNamespace as N
+        sub = self.r / "pics dir"; sub.mkdir(); here = lambda n, f=photo: Path(shutil.copy(f, self.r / n)); it = engine.sha(photo)
+        here("music.flac"); jp, dat, txt, odd = here("x.jfif"), here("x.dat"), here("x.txt"), shutil.copy(photo, sub / "a b.png"); lst = self.r / "l.txt"; lst.write_text(json.dumps([{"file": "x.jfif"}])); (self.r / "in").mkdir(); shutil.copy(photo, self.r / "in/deep.png")
+        ppm = self.r / "p.txt"; ppm.write_text("P3 1 1 255 1 2 3"); note = self.r / "n.txt"; note.write_text("a quiet lake, x=3")
+        took = lambda src=(), **k: media.sources(N(**{"kind": "image", "verb": "x", "out": str(photo), **k}), [Path(f) for f in src])
+        for k in ({"src": [jp]}, {"src": [dat]}, {"src": [txt]}, {"mask": str(jp)}, {"layer": [f"file={odd} at=0,0 mask={ours}"]}, {"do": f"recolour --mask={photo} --color red"}, {"do": f'layers --layer "file={jp} at=1,1"'}, {"do": f'match --to="{odd}"'},
+                  {"text": "@" + str(lst)}, {"files": [str(lst)]}, {"start": str(sub)}, {"folder": str(sub)}, {"start": str(self.r / "in"), "verb": "batch"}, {"start": str(self.r), "verb": "twins"}, {"put": f"don't={jp}"},
+                  {"src": [ours], "verb": "no-voices"}, {"text": json.dumps({str(jp): 1})}):
+            self.assertIn(it, took(**k), k)
+        self.assertEqual(took(text="a red lake at=dawn", src=[note], verb="in", what="warm", size="64x64"), []); self.assertNotIn(it, took(start=str(self.r / "none"), verb="batch"))
+        self.assertEqual(took(src=[ppm]), [engine.sha(ppm)]); self.assertEqual(took(src=[self.r / "gone.png"]), ["?"])   # letters can be a picture; what is gone is unknown
+        t = time.time(); took(text="a woman walks, slow and tired, k=v " * 600); took(text=" " * 2_000_000 + "x y"); took(text=json.dumps([{"word": f"w{i}", "at": i} for i in range(12000)])); self.assertLess(time.time() - t, 8)
 
     def test_agents_of_a_session_opened_above_the_folder(self):
         slug = lambda p: re.sub(r"[^A-Za-z0-9]", "-", str(p)); base = self.r / "home/.claude/projects" / slug(self.r.parent)
