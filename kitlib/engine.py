@@ -334,6 +334,13 @@ def record(tag, size, sec, peak, ok, **more):
     return row["id"]
 
 
+def seal(job, files):
+    """The finished files by their content: a name can be given to any file, this shows that a job of this PC made it (lib.py approve --by critic)."""
+    import hashlib
+    with (STATE / "made.jsonl").open("a", encoding="utf-8") as h:
+        h.write(json.dumps({"job": job, "sha": [hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in files if Path(f).is_file()]}) + "\n")
+
+
 def main(a):
     if not a or a[0] not in ("start", "stop", "status", "free", "nodes", "node", "run"):
         print(__doc__)

@@ -1,5 +1,5 @@
 """Library, productions, lessons and the guard on a throwaway root. Run: python -X utf8 test_studio.py"""
-import json, os, re, stat, subprocess, sys, tempfile, unittest
+import hashlib, json, os, re, stat, subprocess, sys, tempfile, time, unittest
 os.environ["MEDIA_PORT"] = "1"   # never the real ComfyUI
 from pathlib import Path
 K = Path(__file__).resolve().parents[1]
@@ -46,6 +46,46 @@ class T(unittest.TestCase):
         self.go("lib.py", "put", "character/mira", f"face={self.r / 'q.png'}")      # changed after the answer
         self.assertIn("exact draft", self.go("lib.py", "approve", "character/mira", "--owner-said", "yes", code=1))
         self.assertIn("@1 approved", self.ok())
+
+    def test_the_crew_approves_only_in_its_mode(self):
+        by = lambda i="character/mira", *o, **k: self.go("lib.py", "approve", i, "--by", "critic", *o, **k)
+        mode = lambda m: self.go("conf.py", "set", "approval.mode", m, "--owner-said", "the crew decides all of it")
+        st = self.r / "state"; st.mkdir(exist_ok=True)
+        def log(f, tag):
+            with (st / "jobs.jsonl").open("a") as h:
+                h.write(json.dumps({"id": tag, "tag": tag, "made": [str((self.r / f).resolve())]}) + "\n")
+            with (st / "made.jsonl").open("a") as h:
+                h.write(json.dumps({"job": tag, "sha": [hashlib.sha256((self.r / f).read_bytes()).hexdigest()]}) + "\n")
+        self.go("conf.py", "set", "approval.mode", "crew", "--owner-said", "the crew decides", code=1)   # nobody wrote that
+        (st / "owner.jsonl").write_text('{"text":"no, not yet"}\n{"text":"ok, the crew decides all of it"}\n{"text":"do not let the crew decide that"}\n')
+        for t in ("ok . .", "all of it", "let the crew decide that"):
+            self.go("conf.py", "set", "approval.mode", "crew", "--owner-said", t, code=1)
+        self.go("conf.py", "set", "approval.mode", "crew", "--owner-said", "no, not yet", code=1)
+        self.mira(); r = lambda l: self.go("lib.py", "rights", "character/mira", l, "--closest", "none", "--why", "looked")
+        r("clear"); self.assertIn("only the owner approves", by(code=1))
+        mode("crew"); self.assertIn("own work", self.go("lib.py", "approve", "character/mira", "--by", "artist", code=1)); by("character/mira", "--owner-said", "yes", code=1); by("character/mira", "--test", code=1)
+        r("look"); self.assertIn("for the owner", by(code=1)); r("clear"); self.assertIn("unknown", by(code=1)); log("p.png", "image.make"); self.go("lib.py", "drop", "character/mira", "face", "front", "side", "back"); p = self.r / "p.png"; self.go("lib.py", "put", "character/mira", f"face={p}", f"front={p}", f"side={p}", f"back={p}"); r("clear"); self.assertIn("@1 approved", by())
+        v = json.loads((self.r / "library/characters/mira/asset.json").read_text("utf-8"))["versions"]["1"]
+        self.assertEqual(v["passed_by"], "critic"); self.assertNotIn("owner_said", v)
+        self.go("lib.py", "new", "voice/a", "warm"); self.go("lib.py", "put", "voice/a", f"sample={self.r / 'q.png'}"); self.go("lib.py", "set", "voice/a", "consent=my uncle, he said yes")
+        self.go("lib.py", "rights", "voice/a", "clear", "--closest", "none", "--why", "ok"); self.assertIn("real person", by("voice/a", code=1))
+        self.go("lib.py", "set", "voice/a", "consent=designed"); self.go("lib.py", "rights", "voice/a", "clear", "--closest", "none", "--why", "ok"); self.assertIn("real person", by("voice/a", code=1))   # a label alone changes nothing
+        self.go("lib.py", "set", "voice/a", 'made_by={"sample":"voice.design"}', code=1)
+        log("q.png", "voice.design"); self.go("lib.py", "put", "voice/a", f"sample={self.r / 'q.png'}"); self.go("lib.py", "rights", "voice/a", "clear", "--closest", "none", "--why", "ok"); by("voice/a")
+        mode("full"); self.go("conf.py", "set", "approval.mode", "crew", "--owner-said", "crew", code=1); self.go("conf.py", "set", "learn.owner", "false", "--owner-said", "x"); self.go("conf.py", "set", "approval.mode", "crew", "--owner-said", "all of it yours", code=1)
+
+    def test_agents_of_a_session_opened_above_the_folder(self):
+        slug = lambda p: re.sub(r"[^A-Za-z0-9]", "-", str(p)); base = self.r / "home/.claude/projects" / slug(self.r.parent)
+        for n, text in (("a", str(self.r / ".claude")), ("b", "another project")):
+            d = base / n / "subagents"; d.mkdir(parents=True); (base / f"{n}.jsonl").write_text(json.dumps({"type": "user", "message": {"content": text}}))
+            (d / "agent-1.meta.json").write_text(json.dumps({"agentType": "general-purpose", "description": f"Repair film {n}"}))
+            (d / "agent-1.jsonl").write_text(json.dumps({"type": "user", "message": {"content": f"order {n}"}}) + "\n" + json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "done"}]}}) + "\n")
+        self.env.update(USERPROFILE=str(self.r / "home"), HOME=str(self.r / "home"))
+        out = self.go("studio.py", "crew"); self.assertIn("Repair film a", out); self.assertNotIn("film b", out)
+        self.assertIn("order a", self.go("studio.py", "handover", "film a")); self.go("studio.py", "handover", "film b", code=1)
+        (base / "a/subagents/agent-2.meta.json").write_text(json.dumps({"agentType": "writer", "description": "x"})); (base / "a/subagents/agent-2.jsonl").write_text(json.dumps({"type": "user", "message": {"content": "order of the writer"}}) + "\n")
+        (base / "a/subagents/agent-1.meta.json").write_text(json.dumps({"agentType": "critic", "description": "Judge the writer script"})); os.utime(base / "a/subagents/agent-2.jsonl", (time.time() - 60,) * 2)
+        self.assertIn("order of the writer", self.go("studio.py", "handover", "writer"))   # the role itself first
 
     def test_voice_needs_consent(self):
         self.go("lib.py", "new", "voice/a", "warm"); self.go("lib.py", "put", "voice/a", f"sample={self.r / 'p.png'}")

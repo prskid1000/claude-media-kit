@@ -513,7 +513,12 @@ def strange(t):
     return [m for m in re.findall(r"\[([^\]]*)\]", t) if m not in FEEL and not (re.fullmatch(r"[A-Z]+[0-2]?( [A-Z]+[0-2]?)*", m) and re.search(r"[0-2]", m))]
 
 
+VOICE = {"male", "female", "child", "teenager", "young adult", "middle-aged", "elderly", "very low pitch", "low pitch", "moderate pitch", "high pitch", "very high pitch", "whisper"}
+
+
 def voice(o):
+    if o.verb == "design" and (bad := [w for w in (x.strip().lower() for x in re.split("[,\uff0c]", o.voice or "")) if w and w.isascii() and w not in VOICE and not w.endswith(" accent")]):
+        raise EngineError(f"the voice model does not know '{bad[0]}': it takes {', '.join(sorted(VOICE))} and '... accent'")
     if bad := strange(o.text or ""):
         raise EngineError(f"the voice reads [{bad[0]}] aloud: it knows [" + "], [".join(FEEL) + "]")
     g = Graph()
@@ -1214,6 +1219,8 @@ def main(a):
     if any(str(Path(o.out + e).resolve()).lower() in src for e in ("", ".png", ".mp4", ".wav", ".flac", ".mp3", *more)):
         raise EngineError("--out would overwrite the source file")
     r = {"image": image, "voice": voice, "sfx": sfx, "song": song, "audio": audio, "video": video}[o.kind](o)
+    if r.get("job"):
+        engine.seal(r["job"], r["files"])
     print(*r["files"], sep="\n")
     if "seconds" in r:
         print(f"job {r['job']}: {r['seconds']} s, peak {r['peak_mb']} MB")

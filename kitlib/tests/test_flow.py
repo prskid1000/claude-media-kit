@@ -123,6 +123,8 @@ class T(unittest.TestCase):
     def test_modes(self):
         self.go("studio.py", "new", "film", "sea", "x"); self.go("studio.py", "mode", "sea", "final")
         self.assertIn("yes: final |", self.go("studio.py", "status")); self.go("studio.py", "mode", "sea", "x", code=1)
+        self.go("studio.py", "mode", "sea", "crew", code=1); self.s.mkdir(parents=True, exist_ok=True); (self.s / "owner.jsonl").write_text('{"text":"the crew decides, go on"}\n')
+        self.go("studio.py", "mode", "sea", "crew", "--owner-said", "all fine", code=1); self.go("studio.py", "mode", "sea", "crew", "--owner-said", "the crew decides"); self.assertIn("approved: nothing | waits for the owner's yes: nothing", self.go("studio.py", "status"))
 
     def jobs(self, rows):
         self.s.mkdir(parents=True, exist_ok=True)

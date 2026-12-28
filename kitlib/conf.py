@@ -12,7 +12,7 @@ LOG = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state")) / "settin
 FILE = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude")) / "kit.json"
 # key: (area, default, allowed: list of values or (lowest, highest), what it does)
 ALL = {
-    "approval.mode": ("Approvals", "full", ["full", "main", "final"], "New productions wait for your yes: at every gate, at the main ones, or only at the end"),
+    "approval.mode": ("Approvals", "full", ["full", "main", "final", "crew"], "New productions wait for your yes: at every gate, at the main ones, only at the end, or never: the crew decides with an independent critic, and asks only about money, rights, privacy, deleting and publishing"),
     "limits.video": ("Tries", 3, (1, 10), "Video takes per shot before the queue refuses more"),
     "limits.image": ("Tries", 6, (1, 20), "Pictures per shot or panel"),
     "limits.voice": ("Tries", 4, (1, 10), "Takes per spoken line"),
@@ -82,6 +82,14 @@ def put(k, text, said="on the dashboard"):
             h.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "key": k, "old": old, "new": get(k), "said": said}, ensure_ascii=False) + "\n")
 
 
+def crew(said):
+    """No gate waits any more: only on a plain yes that the owner wrote here."""
+    from lib import heard, yes
+    yes(said, "crew mode")
+    if not heard(said, whole=True):   # "ok" stands in many messages
+        raise No("crew mode: quote the owner's stored message itself (three words or more, at least half of it), or the owner sets it on the dashboard")
+
+
 def main(a):
     said = a[a.index("--owner-said") + 1] if "--owner-said" in a[:-1] else ""
     if said:
@@ -95,6 +103,8 @@ def main(a):
         for k, (_, d, _, what) in ALL.items():
             print(f"{k} = {get(k)}{'' if get(k) == d else f' (default {d})'}: {what}")
     elif len(a) == 3 and a[0] == "set":
+        if a[1] == "approval.mode" and a[2].lower() == "crew" and get(a[1]) != "crew":
+            crew(said)
         put(a[1], a[2], said)
         print(a[1], "=", get(a[1]))
     elif len(a) == 2 and a[0] == "reset":

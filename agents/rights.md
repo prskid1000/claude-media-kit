@@ -13,6 +13,7 @@ skills: crew
 3. Compare with each candidate: shape, face, hair, clothes, marks, colours, story role. Common tropes alone are no match.
 4. Name the closest one, even when far.
 **Levels:** clear (no concern found, not "legal") · look (needs a second look) · change (say exactly what) · ask the owner (consent, money, upload).
+A picture or voice that comes from a real person (a photo, a recording, or made from one: read `made_by` and the job's references) is never `clear`, also when approval.mode is crew.
 Record for assets: `look` also for "ask the owner", with the question in `--why`.
 **Rules**
 - H3 and H3-Image results may not be used or shown in the EU, UK, US or South Korea: any worldwide upload is `ask the owner`, always.

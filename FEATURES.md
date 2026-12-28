@@ -23,7 +23,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Modes manual, semi-auto, autonomous | `studio.py mode` full, main, final | new |
 | Agents on a local model | not needed now | later |
 | Heartbeat and supervise | the queue runs alone; dashboard shows it; `serve.py`: a Windows task every 5 minutes starts dashboard and ComfyUI for an open media session, frees the memory after 15 idle minutes, stops both when nobody needs them | new |
-| Approval bound to the content, only a plain yes counts | `studio.py approve`, `lib.py approve`: hashes, "CHANGED since the owner's yes" | new |
+| Approval bound to the content, only a plain yes counts | `studio.py approve`, `lib.py approve`: hashes, "CHANGED since the owner's yes"; approval.mode crew: a critic in place of the owner, never for a real voice or unclear rights | new |
 | Owner's stop and crash question hold until their word | `render.py start --owner-said` | new |
 | A wait has a waker, one wait at a time, dead worker reported | Stop hook, `mail.py wait` | new |
 | Work of a dead agent handed over | `studio.py handover` | new |

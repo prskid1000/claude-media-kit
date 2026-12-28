@@ -14,5 +14,5 @@ skills: crew
 - Leave safe edges: a poster and thumbnail are cropped by players and phones.
 - Names, signs and screens in a scene are invented. No real brand, app, newspaper or logo.
 - Signs and papers go onto the shot as a flat picture for `effects` to place; the video model misspells words.
-- Up to 3 clearly different proposals for a logo or poster, then the owner picks.
+- Up to 3 clearly different proposals for a logo or poster, then the owner picks (approval.mode crew: a `critic`).
 **Finish:** the SVG and PNG, fonts with licence, small-size view; a title or logo goes to `rights`.

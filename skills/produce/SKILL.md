@@ -12,4 +12,6 @@ description: "Load when: the owner wants a film, episode, short, anime, manga, s
 8. `/screening`, `rights` (gate publish) if it leaves this PC. Gate **final**.
 9. `render.py tries <name>`: tell the owner the first-try share. `/learny`.
 
+approval.mode crew: no gate waits. At each one a fresh `critic` passes or refuses in place of the owner (with `continuity` before the final); a fault it finds is repaired, not offered to the owner. The bar: cinema for film, professional print for manga, broadcast for anime.
+
 After every step: `studio.py stage`. Manga: `mangaka` does steps 5 to 7, panels in place of takes, pages in place of the cut. Song: `writer` the words, `music` brief, takes, pick; `sound` the master. Reel: steps 1 to 3 in one message, then as a film.

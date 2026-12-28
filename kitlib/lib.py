@@ -5,6 +5,7 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
        lib.py set <id> <field>=<value> ...      change the draft (value may be JSON)
        lib.py rights <id> clear|look|change --closest "<work or none>" --why "<text>"      the rights agent's answer, needed before approve
        lib.py approve <id> --owner-said "<the owner's words>"      locks the draft as the next version; --test: only for a test production, recorded as not judged
+       lib.py approve <id> --by critic      the same without the owner, only when the setting approval.mode is crew, the rights answer is clear and the job log shows that every file was made here (a voice: designed)
        lib.py show <id>[@n] · list [word] · check · where <id>[@n] · impact <id>
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage."""
@@ -172,6 +173,14 @@ def maker(f):
     return "unknown"
 
 
+def proven(f):
+    """The kind of job on this PC that made exactly this content, or "unknown". Names and labels do not count."""
+    s = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
+    want = hashlib.sha256(Path(f).read_bytes()).hexdigest()
+    ids = {r["job"] for r in lines(s / "made.jsonl") if want in r["sha"]}
+    return next((r["tag"] for r in reversed(lines(s / "jobs.jsonl")) if r["id"] in ids), "unknown")
+
+
 def drop(i, roles):
     d = draft(i)
     data = load(d / "data.json")
@@ -188,7 +197,7 @@ def change(i, pairs):
     data = load(d / "data.json")
     for p in pairs:
         k, eq, v = p.partition("=")
-        if not eq or k in ("id", "files", "rights"):
+        if not eq or k in ("id", "files", "rights", "made_by"):
             raise No(f"cannot set {p}")
         try:
             v = json.loads(v)
@@ -218,12 +227,14 @@ def yes(said, what):
     return said
 
 
-def heard(said):
-    """Did the owner write these words here? The hook keeps their messages."""
+def heard(said, whole=False):
+    """Did the owner write these words here? The hook keeps their messages. whole: at least three words, half of that message or more, and no 'not' or 'but' in the rest of it."""
     import os
     plain = lambda t: " ".join(re.findall(r"\w+", t.lower()))
     f = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state")) / "owner.jsonl"
-    return any(r.get("by", "owner") == "owner" and plain(said) in plain(r["text"]) for r in lines(f)) if plain(said) else False
+    if not (q := plain(said)) or whole and len(q.split()) < 3:
+        return False
+    return any(r.get("by", "owner") == "owner" and f" {q} " in f" {(t := plain(r['text']))} " and (not whole or len(q) * 2 >= len(t) and not NOT_YES.search(r['text'])) for r in lines(f))
 
 
 def rights(i, level, closest, why):
@@ -237,12 +248,20 @@ def rights(i, level, closest, why):
     save(d / "data.json", data)
 
 
-def approve(i, said, test=False):
+def approve(i, said, test=False, by=None):
     k, n, _ = split(i)
     e, d = entry(i), home(i) / "draft"
+    if by is not None:
+        import conf   # late: conf needs lib
+        if said is not None or test:
+            raise No("--by stands alone: never together with the owner's words or --test")
+        if by.rstrip("-0123456789") != "critic":
+            raise No("--by critic: nobody passes their own work")
+        if conf.get("approval.mode") != "crew":
+            raise No(f"only the owner approves {i}: the setting approval.mode is not crew")
     if test and not said:
         raise No("--test needs --owner-said \"<their words that allow a test>\"")
-    if not test:
+    if not test and by is None:
         yes(said, i)
     if not d.exists():
         raise No(f"{i} has no draft")
@@ -255,12 +274,19 @@ def approve(i, said, test=False):
         raise No(f"{i} has no rights answer for this exact draft: the rights agent looks first")
     if r["level"] == "change":
         raise No(f"{i} must change first: {r['why']}")
+    if by is not None and r["level"] != "clear":
+        raise No(f"{i}: the rights answer is '{r['level']}', that is for the owner: {r['why']}")
     if k == "voice" and not data.get("consent"):
         raise No("a voice needs consent on record: lib.py set <id> consent=\"designed\" or whose voice, who said yes, when")
+    if by is not None:   # what came from outside may be a real person: the job log tells, not a word somebody typed
+        own = {"voice": ("voice.design",), "sound": ("sfx.", "song.")}.get(k, ("image.", "video.", "voice.design", "sfx.", "song."))
+        odd = [f"{r} ({m})" for r, f in data["files"].items() if not (m := proven(d / f)).startswith(own)]
+        if odd or (k == "voice" and str(data["consent"]).strip().lower() != "designed"):
+            raise No(f"{i}: {', '.join(odd) or 'its consent is not designed'}: not made here from words alone as far as the job log shows, maybe a real person: only the owner approves it")
     v = max([0, *map(int, e["versions"])]) + 1
     t = home(i) / f"v{v:03d}"
     d.rename(t)
-    e["versions"][str(v)] = {"on": time.strftime("%Y-%m-%d"), "owner_said": said, **({"test": "locked for a test, the owner has not judged it"} if test else {} if heard(said) else {"unconfirmed": "these words are in no stored message of the owner"}), "rights": r["level"], "files": hashes(t)}
+    e["versions"][str(v)] = {"on": time.strftime("%Y-%m-%d"), **({"passed_by": by} if by is not None else {"owner_said": said}), **({} if by is not None else {"test": "locked for a test, the owner has not judged it"} if test else {} if heard(said) else {"unconfirmed": "these words are in no stored message of the owner"}), "rights": r["level"], "files": hashes(t)}
     e["current"] = v
     save(home(i) / "asset.json", e)
     for f in t.iterdir():
@@ -305,7 +331,7 @@ def main(a):
         return 2
     opt = {"--test": 1} if "--test" in a else {}
     a = [x for x in a if x != "--test"]
-    for k in ("--tags", "--closest", "--why", "--owner-said"):
+    for k in ("--tags", "--closest", "--why", "--owner-said", "--by"):
         if k in a:
             j = a.index(k)
             opt[k] = a[j + 1] if j + 1 < len(a) else ""
@@ -333,16 +359,17 @@ def do(v, r, opt):
         rights(r[0], r[1], opt.get("--closest"), opt.get("--why"))
         print(f"{r[0]}: rights {r[1]} recorded")
     elif v == "approve" and len(r) == 1:
-        n = approve(r[0], opt.get("--owner-said"), "--test" in opt)
+        n = approve(r[0], opt.get("--owner-said"), "--test" in opt, opt.get("--by"))
         print(f"{r[0]}@{n} approved and locked")
-        import mail   # late: mail needs lib
+        import conf, mail   # late: both need lib
+        crew = conf.get("approval.mode") == "crew"
         for p, o, s in where(r[0]):
             if o != n:
                 for to in ("producer", "director"):
-                    mail.event(f"{r[0]} has version {n}; {p} still uses {o} in {len(s)} shots: {' '.join(s[:12])}. Nothing changes before the owner decides.", p, to)
+                    mail.event(f"{r[0]} has version {n}; {p} still uses {o} in {len(s)} shots: {' '.join(s[:12])}. Nothing changes before {'the director' if crew else 'the owner'} decides.", p, to)
         for p, o, s in where(r[0]):
             if o != n:
-                print(f" {p} still uses @{o} in {len(s)} shots: impact {r[0]}, then ask the owner")
+                print(f" {p} still uses @{o} in {len(s)} shots: impact {r[0]}, then {'the director chooses' if crew else 'ask the owner'}")
     elif v == "show" and len(r) == 1:
         n, d, data = version(r[0]) if entry(r[0])["current"] or "@" in r[0] else ("draft", home(r[0]) / "draft", load(home(r[0]) / "draft" / "data.json"))
         print(f"{r[0].split('@')[0]}@{n} {d}\n{json.dumps(data, ensure_ascii=False)}")

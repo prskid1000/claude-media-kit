@@ -249,7 +249,7 @@ def questions():
         print("ok     " if ok else "MISSING", t)
     laptop = render.power() is not None
     print("\nAsk the owner, all in one message; store each answer that differs with conf.py set <key> <value> --owner-said \"<their words>\":")
-    ask = [("approval.mode", "Which steps should wait for your yes: every step (full), the main ones (main), or only the finished work (final)?"),
+    ask = [("approval.mode", "Which steps should wait for your yes: every step (full), the main ones (main), only the finished work (final), or none, because the crew decides the craft and asks only about money, rights, privacy, deleting and publishing (crew)?"),
            ("queue.autostart", "May slow jobs start as soon as they are added (true), or only when told (false)?"),
            ("server.auto", "May a small Windows task start the dashboard and ComfyUI when you open a media session, and stop them after (true or false)?"),
            ("disk.warn", "Below how many GB of free disk shall I warn you?"),

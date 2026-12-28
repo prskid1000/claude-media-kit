@@ -169,7 +169,7 @@ class T(unittest.TestCase):
                 if x["class_type"] == "SaveAudio": n = x["inputs"]["filename_prefix"].split("/")[1]; f = d / f"{n}_1_.flac"; f.write_bytes((d / "v.flac").read_bytes()); out.append(f)
             return {"job": "j", "files": out[::-1], "texts": [], "seconds": 1, "peak_mb": 1}
         level = lambda f, hz: (lambda x: abs(np.dot(x, np.exp(-2j * np.pi * hz * np.arange(len(x)) / 48000))) / len(x))(np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "48000", "-f", "f32le", "-"], capture_output=True).stdout, np.float32))
-        with mock.patch.object(media.engine, "run", run), mock.patch.object(media.engine, "put", lambda f: Path(f).name), contextlib.redirect_stdout(io.StringIO()):
+        with mock.patch.object(media.engine, "run", run), mock.patch.object(media.engine, "put", lambda f: Path(f).name), mock.patch.object(media.engine, "seal"), contextlib.redirect_stdout(io.StringIO()):
             media.main(["audio", "stems", str(d / "song.wav"), "--out", str(d / "k")]); k = d / "k-karaoke.flac"; self.assertGreater(level(k, 1500), 20 * level(k, 300)); self.assertAlmostEqual(media.probe(k)["seconds"], 3, delta=0.02)
             media.main(["audio", "stems", str(d / "song.wav"), "--what", "all", "--out", str(d / "a")]); self.assertEqual(sorted(x.name for x in d.glob("a-*.flac")), [f"a-{n}.flac" for n in ("bass", "drums", "karaoke", "other", "voice")]); self.assertEqual([len([y for y in x if y == "SaveAudio"]) for x in asked], [1, 4])
             with self.assertRaises(SystemExit): media.main(["audio", "stems", str(d / "song.wav"), "--what", "guitar", "--out", str(d / "a")])
@@ -207,7 +207,7 @@ class T(unittest.TestCase):
     def test_a_clip_that_moves_like_another(self):
         d = self.d; from unittest import mock; media.ff("-f", "lavfi", "-i", "color=red:s=720x576:r=30:d=1", "-vf", "setsar=64/45", d / "g.mp4"); asked = []
         def run(g, **k): asked.append(g); f = d / "o.mp4"; f.write_bytes(b"x"); return {"job": "j", "files": [f], "texts": [], "seconds": 1, "peak_mb": 1}
-        with mock.patch.object(media.engine, "run", run), mock.patch.object(media.engine, "put", lambda f: Path(f).name), contextlib.redirect_stdout(io.StringIO()) as t:
+        with mock.patch.object(media.engine, "run", run), mock.patch.object(media.engine, "put", lambda f: Path(f).name), mock.patch.object(media.engine, "seal"), contextlib.redirect_stdout(io.StringIO()) as t:
             for k in ("pose", "line", "ready"): media.main(["video", "make", "--text", "a man walks", "--guide", str(d / "g.mp4"), "--guide-as", k, "--out", str(d / "o")])
             with self.assertRaisesRegex(media.EngineError, "belongs to video make"): media.main(["video", "edit", str(d / "g.mp4"), "--text", "red", "--guide", str(d / "g.mp4"), "--out", str(d / "o")])
             for name, out in (("g", "g"), ("t-guide", "t")):   # the guide is never written over

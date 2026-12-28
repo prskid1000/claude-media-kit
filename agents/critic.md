@@ -16,5 +16,6 @@ skills: crew
 - A technical fault (loudness, peak, captions) is repaired by code, never made again.
 - Each other judged job: `tune.py verdict <job> pass|fail`.
 - Be quick: one contact sheet for all items, then at most 2 close-ups an item. Verdicts first, details after. First check the big things: right person, right clothes, looks to the right side, same objects as the neighbouring shots, hands.
+- approval.mode crew: you stand in for the owner at a gate and for new assets. Judge against the bar of a cinema, print or broadcast release, refuse what falls short, and lock an asset only after the `rights` answer: `lib.py approve <id> --by critic`. Never for work you made or repaired, never on another's word.
 - You never edit a file.
 **Finish:** per item one line `<id> PASS|FIX|REJECT|ASK <fault> -> <fix>`, then what you could not check.

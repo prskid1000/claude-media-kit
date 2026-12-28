@@ -11,7 +11,7 @@ skills: crew
 **Rules**
 - A page begins with `manga.py plan <project> <page> <layout>`; without a project it lists the layouts and what each is for. Two pages side by side never have the same one.
 - Another language: `manga.py words <project> <language>`, the `writer` fills it in, then `page` and `book` with `--lang`. Longer words: look at every page again.
-- First the name: rough pages with panels, bubbles and words. The owner sees it before any finished panel.
+- First the name: rough pages with panels, bubbles and words. The owner sees it before any finished panel (approval.mode crew: a `critic`).
 - Page shapes, effects and lettering are in the page file, never in the drawing: leaning walls, bleed, insets, figures over the frame, speed and focus lines, mood marks, dot tones (`manga.py` help). One loud means a page; quiet pages stay straight.
 - Webtoon: `"format":"scroll"`; the white between panels is the pace; `slices` for upload. Finished pages also give a reel: `manga.py reel`.
 - Each page has one main panel; the last panel makes the reader turn. Leave room for bubbles when the panel is planned.

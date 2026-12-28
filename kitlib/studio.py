@@ -3,7 +3,7 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py status [name]        stage, approvals, open faults, next step
        studio.py stage <name> <stage> ["<next step>"]
        studio.py approve <name> <gate> --owner-said "<their words>"      gates: script design storyboard rough final
-       studio.py mode <name> full|main|final      gates that wait for the owner: all, or script design storyboard final, or only final
+       studio.py mode <name> full|main|final|crew      gates that wait for the owner: all, or script design storyboard final, or only final, or none (the crew decides; needs --owner-said unless approval.mode is crew)
        studio.py pin <name> <asset id>@<version> ...
        studio.py fault <name> "<shot: what is wrong>" | fixed <name> <number>
        studio.py ask <name> "<question>" --options "A ...; B ..." --recommend A [--blocks s03,s04] [--from <your role>]     a question for the owner; only these shots wait
@@ -19,7 +19,7 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py estimate <tag> [size] [times]     from this PC's own jobs
        studio.py stop [name] | go [name] --owner-said "<their words>"      the owner's stop word for everything or one production, and the way back
        studio.py find "<words>"     what was said in earlier sessions, after a compaction or a restart
-       studio.py handover <role>     order, files, commands and last words of the last agent of that role: for the one that takes over its work
+       studio.py handover <role or words of its task>     order, files, commands and last words of the last agent of that role: for the one that takes over its work
        studio.py crew          which agents work now, on what, and their last step
        studio.py hook start|before|after|guard|owner|tool|failed|stop     (settings.json)
 Exit codes: 0 ok, 1 refused, 2 usage (guard: 2 = blocked)."""
@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import No, PROJECTS, ROOT, heard, lines, load, locked, mask, save, version, yes   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
-OFF = {"full": [], "main": ["rough"], "final": ["script", "design", "storyboard", "rough"]}   # gates each mode skips
+OFF = {"full": [], "main": ["rough"], "final": ["script", "design", "storyboard", "rough"], "crew": ["script", "design", "storyboard", "rough", "final"]}   # gates each mode skips
 GATES = ("script", "design", "storyboard", "rough", "final")
 KINDS = ("film", "series", "episode", "short", "anime", "manga", "song", "other")
 
@@ -87,12 +87,30 @@ def record(f, cap=1500):
     return mask(f"Its order: {brief[:cap]}\nFiles it wrote: {', '.join(map(str, files[-20:])) or 'none'}\nIts last commands:\n" + "\n".join(cmds[-6:]) + f"\nIts last words: {last[-800:]}")
 
 
+def sessions(home=None, hours=24 * 14):
+    """Claude Code's logs of the sessions that work with this kit: those opened in this folder, and those opened above it that name the kit."""
+    base, slug = Path(home or Path.home() / ".claude" / "projects"), lambda p: re.sub(r"[^A-Za-z0-9]", "-", str(p))
+    out, names = list((base / slug(ROOT)).glob("*.jsonl")), [n.encode() for n in (f"{ROOT.as_posix()}/.claude", str(ROOT / ".claude").replace("\\", "\\\\"))]
+    for f in (f for p in ROOT.parents for f in (base / slug(p)).glob("*.jsonl")):
+        if time.time() - f.stat().st_mtime < hours * 3600:
+            with f.open("rb") as h:
+                h.seek(max(0, f.stat().st_size - 3000000))
+                t = h.read()
+            if any(n in t for n in names):
+                out.append(f)
+    return out
+
+
+def agents(home=None, hours=24 * 14):
+    base = Path(home or Path.home() / ".claude" / "projects") / re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))
+    fs = {*base.glob("*/subagents/agent-*.jsonl"), *(g for f in sessions(home, hours) for g in (f.with_suffix("") / "subagents").glob("agent-*.jsonl"))}
+    return sorted(fs, key=lambda f: -f.stat().st_mtime)
+
+
 def handover(role, home=None):
-    d = Path(home or Path.home() / ".claude" / "projects") / re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))
-    for f in sorted(d.glob("*/subagents/agent-*.jsonl"), key=lambda f: -f.stat().st_mtime)[:60]:
-        m = f.with_name(f.stem + ".meta.json")
-        if m.exists() and load(m).get("agentType") == role:
-            return f"{role}, last seen {(time.time() - f.stat().st_mtime) / 60:.0f} min ago, '{load(m).get('description', '')}'\n{record(f, 6000)}"
+    ms = [(f, load(m)) for f in agents(home)[:120] if (m := f.with_name(f.stem + ".meta.json")).exists()]
+    for f, m in [x for x in ms if x[1].get("agentType") == role] or [x for x in ms if role.lower() in str(x[1].get("description", "")).lower()]:
+        return f"{role}, last seen {(time.time() - f.stat().st_mtime) / 60:.0f} min ago, '{m.get('description', '')}'\n{record(f, 6000)}"
     raise No(f"no log of a {role}")
 
 
@@ -191,11 +209,11 @@ EVERY = 50000   # tokens between two reminders; the first: conf context.first
 
 def find(q, home=None, n=12):
     """Lines of this folder's sessions that hold all the words, newest first."""
-    d, w, out = Path(home or Path.home() / ".claude" / "projects") / re.sub(r"[^A-Za-z0-9]", "-", str(ROOT)), q.lower().split(), []
+    w, out = q.lower().split(), []
     def said(b):
         k = b.get("type")
         return b.get("text", "") if k == "text" else json.dumps(b.get("input"), ensure_ascii=False) if k == "tool_use" else (b["content"] if isinstance(b.get("content"), str) else " ".join(x.get("text", "") for x in b.get("content") or [] if isinstance(x, dict))) if k == "tool_result" else ""
-    for f in sorted([*d.glob("*.jsonl"), *d.glob("*/subagents/*.jsonl")], key=lambda f: -f.stat().st_mtime)[:40]:
+    for f in sorted([*sessions(home), *agents(home)], key=lambda f: -f.stat().st_mtime)[:40]:
         for r in reversed(lines(f)):
             c = (r.get("message") or {}).get("content") if r.get("type") in ("user", "assistant") else None
             for t in [c] if isinstance(c, str) else [said(b) for b in c or [] if isinstance(b, dict)]:
@@ -209,9 +227,8 @@ def find(q, home=None, n=12):
 
 def crew(hours=12, home=None):
     """[(agent, task, state, minutes since its last step, last step)], newest first: read from Claude Code's own logs of sessions in this folder."""
-    d = Path(home or Path.home() / ".claude" / "projects") / re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))
     out = []
-    for f in d.glob("*/subagents/agent-*.jsonl"):
+    for f in agents(home, hours):
         age = time.time() - f.stat().st_mtime
         m = f.with_name(f.stem + ".meta.json")
         if age > hours * 3600 or not m.exists():
@@ -390,10 +407,12 @@ def main(a):
         yes(said, f"{r[0]} {r[1]}")
         of = content(r[0], r[1])
         edit(r[0], lambda d: d["approved"].update({r[1]: {"on": time.strftime("%Y-%m-%dT%H:%M:%S"), "owner_said": said, "of": of, **({} if heard(said) else {"unconfirmed": True})}}))
-    elif v == "mode" and len(r) == 2:
+    elif v == "mode" and len(r := [x for x in r if x not in ("--owner-said", said)]) == 2:
+        if r[1] == "crew" and conf.get("approval.mode") != "crew":
+            conf.crew(said)
         off = OFF.get(r[1])
         if off is None:
-            raise No("mode <name> full|main|final")
+            raise No("mode <name> full|main|final|crew")
         edit(r[0], lambda d: d.update(gates_off=off))
     elif v == "pin" and len(r) >= 2:
         for x in r[1:]:
