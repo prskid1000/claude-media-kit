@@ -833,6 +833,11 @@ def frames(sec):
     return n
 
 
+def told(f):
+    """All tags of a file, as text: what anybody who gets it can read."""
+    return subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags:stream_tags", "-of", "json", str(f)], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
+
+
 def says(o):
     """[(second, recording)] that are spoken in a clip, in order; no two at the same time."""
     out = [(o.say_at, o.say)] if o.say else []

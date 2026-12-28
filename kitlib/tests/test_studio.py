@@ -172,6 +172,33 @@ class T(unittest.TestCase):
         s("split", "sea", "s04", "One cup?"); s("claim", "sea", "s04", "continuity-2"); s("say", "sea", "4", "continuity", "yes", E, code=1); s("say", "sea", "4", "animator", "yes", E, code=1)
         (self.r / "projects/sea/shots").mkdir(); (self.r / "projects/sea/shots/s01.json").write_text("{}"); self.assertIn("no shot, page or panel s1", s("split", "sea", "s1", "One cup?", code=1))
 
+    def test_the_save_refuses_what_is_broken(self):
+        """A change read clean is still refused: a fault in the files, a red test, an edit while the tests run."""
+        k = self.r / "kit"
+        (k / "kitlib" / "tests").mkdir(parents=True)
+        for n in K.glob("*.py"):
+            (k / "kitlib" / n.name).write_bytes(n.read_bytes())
+        g = lambda *a: subprocess.run(["git", "-C", str(k), *a], check=True, capture_output=True, text=True).stdout.strip()
+        suite = k / "kitlib" / "tests" / "all.sh"
+        suite.write_text("exit 0\n")
+        g("init", "-q"), g("config", "user.name", "t"), g("config", "user.email", "t@t"), g("add", "-A"), g("commit", "-qm", "one")
+        self.env["MEDIA_KIT"] = str(k)
+
+        def save(code):
+            state = re.search(r"state (\w+)", self.go("care.py", "change"))[1]
+            self.go("care.py", "reviewed", "clean", "--by", "reader", "--state", state)
+            return self.go("care.py", "save", "two", code=code)
+        bad = k / "kitlib" / "broken.py"
+        bad.write_text("def (:\n")
+        self.assertIn("lint: broken.py", save(1))
+        bad.unlink()
+        suite.write_text("echo FAIL the planted one\nexit 1\n")
+        self.assertIn("tests: FAIL the planted one", save(1))
+        suite.write_text('echo late > "$(dirname "$0")/../late.txt"\nexit 0\n')
+        self.assertIn("changed while the tests ran", save(1))
+        self.assertEqual(g("log", "-1", "--format=%s"), "one")
+        self.assertIn("saved", save(0))   # late.txt is part of it now
+
     def test_kit_change_needs_a_second_reader(self):
         k = self.r / "kit"; (k / "kitlib").mkdir(parents=True); g = lambda *a: subprocess.run(["git", "-C", str(k), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, text=True).stdout
         for n in K.glob("*.py"): (k / "kitlib" / n.name).write_bytes(n.read_bytes())

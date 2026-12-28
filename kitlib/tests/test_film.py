@@ -281,11 +281,15 @@ class T(unittest.TestCase):
         self.shot("s01", after={"cup": "full"}, line={**l, "text": "[sigh] \u091a\u093e\u092f"}); self.assertIn("put it into", self.go("lint", "f", code=1))
 
     def test_deliver(self):
-        for i, c in (("s01", "red"), ("s02", "blue")): ff("-f", "lavfi", "-i", f"testsrc2=s=320x192:r=24:d=3", "-f", "lavfi", "-i", "sine=f=400:r=48000:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", self.p / "takes" / f"{i}-v1.mp4")
+        for i, c in (("s01", "red"), ("s02", "blue")): ff("-f", "lavfi", "-i", f"testsrc2=s=320x192:r=24:d=3", "-f", "lavfi", "-i", "sine=f=400:r=48000:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-metadata", 'prompt={"1":{"class_type":"X"}}', "-movflags", "use_metadata_tags", self.p / "takes" / f"{i}-v1.mp4")
         e = {"size": "320x192", "clips": [{"shot": s, "file": f"takes/{s}-v1.mp4", "from": 0.5, "to": 2.5, "db": -99 if s == "s01" else -6} for s in ("s01", "s02")], "sounds": [{"file": "sound/L1.flac", "at": 0.3, "text": "\u091a\u093e\u092f"}], "titles": [{"kind": "title", "text": "F", "at": 2.2, "to": 3.5}]}
         f = self.p / "edit.json"; f.write_text(json.dumps(e), "utf-8"); self.go("deliver", "f", code=1); subprocess.run([sys.executable, "-X", "utf8", str(self.k / "film.py"), "cut", "f"], capture_output=True, env=self.env)
         c = self.p / "out" / "f-v1.mp4.cut.json"; k = json.loads(c.read_text("utf-8")); k["found"] = [["HARD", "a planted fault"]]; c.write_text(json.dumps(k)); self.go("deliver", "f", code=1); k["found"] = []; c.write_text(json.dumps(k))
         t = self.go("deliver", "f"); d = self.p / "out" / "f-v1"; self.assertEqual(sorted(x.name for x in d.iterdir()), ["captions.srt", "effects.flac", "master.mkv", "phone.mp4", "voice.flac", "web.mp4"], t); self.assertIn("music: nothing", t)
+        tags = lambda x: subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags:stream_tags", "-of", "json", str(x)], capture_output=True, text=True).stdout
+        self.assertIn("class_type", tags(self.p / "takes" / "s01-v1.mp4"))
+        for x in d.iterdir():
+            self.assertNotIn("class_type", tags(x), x.name)
         kinds = lambda x: subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(d / x)], capture_output=True, text=True).stdout.split(); self.assertEqual(sorted(kinds("web.mp4")), ["audio", "subtitle", "video"]); self.assertEqual(sorted(kinds("master.mkv")), ["audio", "video"])
         head = (d / "web.mp4").read_bytes(); self.assertLess(head.index(b"moov"), head.index(b"mdat")); self.go("deliver", "f", code=1); shutil.rmtree(d); f.write_text(json.dumps({**e, "close": 0.5}), "utf-8"); self.go("deliver", "f", code=1)
         mute = {"size": "320x192", "clips": [{**c, "db": -99} for c in e["clips"]], "silent": True}; (self.p / "mute.json").write_text(json.dumps(mute), "utf-8"); self.assertNotIn("silent", self.go("cut", "f", "mute").replace("--silent", "")); (self.p / "out" / "f-mute.gu.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\nx\n", "utf-8"); self.go("deliver", "f", "mute")

@@ -811,6 +811,9 @@ def subs(p, lang, name="edit"):
     return f, notes
 
 
+LEAK = re.compile(r"class_type|\"(?:prompt|workflow)\"", re.I)   # a ComfyUI graph in the tags of a file
+
+
 def deliver(p, name="edit"):
     """The newest checked cut as the files other people need."""
     h, tag = home(p), p if name == "edit" else f"{p}-{name}"
@@ -852,8 +855,8 @@ def deliver(p, name="edit"):
     # picture without letters
     inp, g, _ = cutting.build(h, e, said)
     graph.write_text(g + ";[a]anullsink", "utf-8")
-    media.ff(*inp, "-/filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "8", "-preset", "medium", tmp / "picture.mkv")
-    media.ff("-i", tmp / "picture.mkv", "-i", film, "-map", "0:v", "-map", "1:a", "-c", "copy", tmp / "master.mkv")
+    media.ff(*inp, "-/filter_complex", graph, "-map", "[v]", "-c:v", "libx264", "-crf", "8", "-preset", "medium", "-map_metadata", -1, tmp / "picture.mkv")
+    media.ff("-i", tmp / "picture.mkv", "-i", film, "-map", "0:v", "-map", "1:a", "-map_metadata", -1, "-c", "copy", tmp / "master.mkv")   # a take holds its whole prompt as a tag: it stays in the house
     # captions of every language, unless the letters are in the picture
     caps, old = [], []
     if e.get("captions", "file") == "file" and film.with_suffix(".srt").is_file():
@@ -876,6 +879,9 @@ def deliver(p, name="edit"):
         x = media.probe(tmp / f)
         if not x["video"] or not x["audio"] or abs(media.seen(x) - want) > 0.1:
             raise No(f"{f} came out wrong ({x['seconds']:.2f} s, not {want:.2f}): nothing was delivered, see {tmp}")
+    for f in ("web.mp4", "phone.mp4", "master.mkv", *(f"{k}.flac" for k in cutting.PARTS if what[k])):
+        if LEAK.search(media.told(tmp / f)):
+            raise No(f"{f} still holds our prompt or workflow: nothing was delivered, see {tmp}")
     for f in (graph, tmp / "picture.mkv", tmp / "all.wav", *(tmp / f"{k}.wav" for k in cutting.PARTS)):
         f.unlink(missing_ok=True)
     tmp.rename(d)
