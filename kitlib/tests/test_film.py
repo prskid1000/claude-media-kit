@@ -196,6 +196,16 @@ class T(unittest.TestCase):
         self.assertIn("nothing at 9", self.go("pick", "f", "s01", "1", "yes @1; yes @1; no @9 cup [0.1,0.2,0.3,0.3]", "--by", "picky", code=1))
         self.go("pick", "f", "s01", "1", "yes @1; yes @1; no @1.5 hand -> claw [0.1,0.2,0.3,0.3].", "--by", "picky", code=1); self.assertTrue((self.p / "faults" / "s01-v1-1.5s.png").is_file())
 
+    def test_a_word_nobody_asked_for(self):
+        """29 Dec 2026: the woman said something before her line, and only a critic's eye saw the mouth move."""
+        from unittest import mock; sys.path.insert(0, str(KIT)); import film
+        d = self.p / "sound"; d.mkdir(exist_ok=True); ff("-f", "lavfi", "-i", "sine=300:d=1", d / "L1.flac"); q = self.p / "shots" / "s01.json"; x = {**json.loads(q.read_text("utf-8")), "seconds": 3, "from": 0.2, "line": {"id": "L1", "who": "character/mira", "text": "Yes", "file": "sound/L1.flac", "at": 1.5}}
+        def take(burst): ff("-f", "lavfi", "-i", "color=blue:s=96x64:d=4", "-f", "lavfi", "-i", f"aevalsrc='0.2*sin(1900*t)*(between(t,1.5,2.5)+between(t,{burst},{burst}+0.3))+0.001*sin(3000*t)':d=4", self.p / "takes" / "s01-v7.mp4")
+        def told(**k): q.write_text(json.dumps({**x, **k}), "utf-8"); return film.unasked("f", "s01", self.p / "takes" / "s01-v7.mp4")
+        with mock.patch.object(film, "home", lambda p: self.p):
+            take(0.5); self.assertIn("0.50 to 0.80 s", told()); self.assertEqual(told(**{"from": 0.9}), ""); self.assertIn("no line to compare", told(line=None)); self.assertIn("no recording", told(line={**x["line"], "file": "sound/none.flac"})); take(5); self.assertEqual(told(), "")
+            (self.p / "takes" / "s01-v7.mp4").write_bytes(b"x"); self.assertIn("not checked", told())
+
     def test_the_owners_word_settles_a_discussion(self):
         ff("-f", "lavfi", "-i", "color=blue:s=864x480:d=3", self.p / "takes" / "s01-v1.mp4"); st = Path(self.env["MEDIA_STATE"]); st.mkdir(exist_ok=True); ok = ("pick", "f", "s01", "1", "yes @1; yes @1; yes @2", "--by", "picky")
         with (st / "jobs.jsonl").open("a") as h: h.write(json.dumps({"id": "zz", "at": "2026-12-28T10:00:00", "tag": "video.make", "size": "1", "seconds": 1, "ok": True, "made": [str((self.p / "takes" / "s01-v1.mp4").resolve())]}) + "\n")

@@ -34,8 +34,8 @@ edit.json: clips, pictures with a slow move, cards, changes between clips, title
    caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
 Files: projects/<name>/: reads script.md, shots/*.json, edit.json; writes shots, stills, takes, out/<cut>.mp4 with .cut.json and .verdict.json, release/.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L53-92 shots · L93-137 prompt · L138-421 first pictures · L422-522 lint · L523-666 takes · L667-703 shoot · L704-811 cut · L812-881 subtitles ·
-L882-1037 verdict · L1038-1211 cards · L1212-1290 command line"""
+Sections: L53-92 shots · L93-137 prompt · L138-421 first pictures · L422-522 lint · L523-707 takes · L708-744 shoot · L745-852 cut · L853-922 subtitles ·
+L923-1078 verdict · L1079-1252 cards · L1253-1332 command line"""
 import difflib, hashlib, json, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -633,6 +633,47 @@ def pick(p, s, n, seen, by=""):
     return f
 
 
+def loudness(f):
+    """Level in dB of every 50 ms, only the range of voices."""
+    import numpy as np
+    b = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", str(f), "-vn", "-af", "highpass=f=150,lowpass=f=4000", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True).stdout
+    x = np.frombuffer(b[:len(b) // 3200 * 3200], np.float32).reshape(-1, 800)
+    return 20 * np.log10(np.sqrt((x ** 2).mean(1)) + 1e-6)
+
+
+def unasked(p, s, f):
+    """The model likes to add a word of its own, and the mouth moves with it: sound about as loud as the line, in the used part, where no line is spoken.
+    Measured 29 Dec 2026 on 22 takes of one film: both bad ones were named, and one old take whose line had moved since. A door or a loud hum may be named too: it says look, it refuses nothing."""
+    try:
+        import numpy as np
+        x = shot(p, s)
+        said = [l for l in talk(x) if l.get("file") and (home(p) / l["file"]).is_file()]
+        if not said or len(said) < len(talk(x)):
+            return "not checked for sound nobody asked for: " + ("a line has no recording" if talk(x) else "no line to compare with, so listen whether somebody speaks")
+        e, top = loudness(f), -99.0
+        if not len(e):
+            return "not checked for sound nobody asked for: the take has none"
+        line = np.zeros(len(e), bool)
+        for l in said:
+            v = loudness(home(p) / l["file"])
+            k = int(l.get("at", 0.6) * 20) + np.where(v > v.max() - 35)[0]
+            k = np.unique(np.concatenate([k + n for n in range(-4, 6)]))   # lips and echo reach a little further than the word
+            k = k[(k >= 0) & (k < len(e))]
+            if len(k):
+                line[k], top = True, max(top, float(np.percentile(e[k], 85)))
+        a = x.get("from", 0)
+        t = np.arange(len(e)) / 20
+        loud = [*(~line & (e > top - 12) & (t >= a - 0.01) & (t < a + x["seconds"])), False]
+        out, b = [], None
+        for n, on in enumerate(loud):
+            b = n if on and b is None else b
+            if not on and b is not None:
+                out, b = out + ([f"{b / 20:.2f} to {n / 20:.2f} s"] if n - b >= 3 else []), None
+        return f"LOOK: sound about as loud as the line where no line is spoken, {', '.join(out[:5])}: does a mouth move there? Then cut it off with \"from\" or \"seconds\", or shoot again" if out and top > -60 else ""
+    except Exception as x:   # the verdict is written already
+        return f"not checked for sound nobody asked for: {type(x).__name__}: {x}"
+
+
 def plan(p):
     """Minutes left as a range: everything right at once, or as many tries as this PC needed so far."""
     pr, js = load(home(p) / "project.json"), render.jobs()
@@ -986,7 +1027,7 @@ def deliver(p, name="edit"):
         if gate.LEAK.search(media.told(tmp / f)):
             raise No(f"{f} still holds our prompt or workflow: nothing was delivered, see {tmp}")
     for f in (graph, tmp / "picture.mkv", tmp / "all.wav", *(tmp / f"{k}.wav" for k in cutting.PARTS)):
-        f.unlink(missing_ok=True)
+        patient(lambda: f.unlink(missing_ok=True))
     patient(lambda: tmp.rename(d))
     gate.listed(p, sorted(d.iterdir()))
     return d, [f"{f.name}  {f.stat().st_size / 1e6:.1f} MB" for f in sorted(d.iterdir())] + notes
@@ -1249,7 +1290,8 @@ def main(a):
         print(f"job {j}: {r[2]} take {n}. render.py start")
     elif len(r) == 5 and r[0] == "pick":
         by = signed(a, r[4])
-        print((pick_picture if r[3] in ("first", "last") else pick)(*r[1:], by=by))
+        f = (pick_picture if r[3] in ("first", "last") else pick)(*r[1:], by=by)
+        print(f, *filter(None, [r[3] not in ("first", "last") and unasked(r[1], r[2], f)]), sep="\n")
     elif len(r) in (2, 3) and r[0] == "go":
         print(*go(r[1], r[2] if len(r) == 3 else None, o["--extra"], why), "render.py start", sep="\n")
     elif len(r) == 2 and r[0] == "plan":
