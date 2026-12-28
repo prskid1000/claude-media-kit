@@ -161,6 +161,24 @@ class T(unittest.TestCase):
         with mock.patch.object(media, "hear", hear): num, found = {}, []; o = mock.Mock(script=said, silent=False); look.sound_checks(f, media.probe(f), o, lambda *a: found.append(a), num, [])
         self.assertEqual(asked, [False, True]); self.assertEqual(num["heard"], said); self.assertFalse([x for x in found if "words" in x[1]])
 
+    def test_a_long_opening_gets_short(self):
+        v = lambda n, i="c4|": "V: Vocal\n" + "z32|" * n + "\nV: Ins\n" + i * n + "\n"
+        t = "X:1\nK:C\n% intro\n" + v(4) + v(4) + v(1) + "% verse\n" + v(4); s, was, now = media.short_intro(t)
+        self.assertEqual((was, now), (9, 3)); self.assertEqual(s, "X:1\nK:C\n% intro\n" + v(2) + v(1) + "% verse\n" + v(4))
+        self.assertEqual(media.short_intro(t, 99), (t, 9, 9)); self.assertEqual(media.short_intro("X:1\n% verse\n" + v(4))[1:], (0, 0)); self.assertNotIn("intro", media.short_intro(t, 0)[0])
+        s = media.short_intro("X:1\nK:C\n% intro\nV: Vocal\nZ8|\nK:G\nV: Ins\nZ2|a|b|c|d|e|f|\n% verse\n" + v(2))[0]; self.assertIn("V: Vocal\nZ|Z|Z|\nV: Ins\nd|e|f|\n% verse", s); self.assertIn("K:G", s)
+        odd = "X:1\n% intro\nV: Vocal\nZ8|\nV: Ins\na|b|\n% verse\n"; self.assertEqual(media.short_intro(odd)[0], odd)
+
+    def test_a_song_makes_its_score_first(self):
+        from unittest import mock; d = self.d; ran = []; score = "X:1\n% intro\nV: Vocal\nZ9|\n% verse\nV: Vocal\nc|\n"
+        def run(g, **k): ran.append((k["tag"], [x["inputs"].get("abc") for x in g.values() if x["class_type"] == "YuE2GenerateMusic"])); return {"job": "j", "files": [], "texts": [score], "seconds": 1, "peak_mb": 1}
+        (d / "s.abc").write_text(score)
+        with mock.patch.object(media.engine, "run", run), mock.patch.object(media.engine, "seal"), contextlib.redirect_stdout(io.StringIO()):
+            go = lambda text, *a: (ran.clear(), media.main(["song", "make", "--style", "folk", "--text", text, "--out", str(d / "o"), *a]), list(ran))[2]
+            x = go("[Verse] la la"); self.assertEqual([t for t, _ in x], ["song.score", "song.make"]); self.assertIn("Z|Z|Z|", x[1][1][0]); self.assertIn("Z|Z|Z|", (d / "o.abc").read_text())
+            self.assertEqual([t for t, _ in go("[Instrumental]")], ["song.make"])   # its opening is the music
+            self.assertEqual(go("la", "--abc", str(d / "s.abc"))[0][1], [score]); self.assertIn("Z|Z|", go("la", "--abc", str(d / "s.abc"), "--intro", "2")[0][1][0])
+
     def test_a_song_is_taken_apart(self):
         d = self.d; from unittest import mock; import numpy as np; ff_ = media.ff; ff_("-f", "lavfi", "-i", "sine=f=300:r=44100:d=3", d / "v.flac"); ff_("-f", "lavfi", "-i", "sine=f=1500:r=44100:d=3", d / "m.flac"); ff_("-i", d / "v.flac", "-i", d / "m.flac", "-filter_complex", "amix=normalize=0,aresample=48000", d / "song.wav"); asked = []
         def run(g, **k):
@@ -301,7 +319,7 @@ class T(unittest.TestCase):
         self.assertEqual(look.compare("मुट्ठी में क्या छुपा रही है", "मुठी में क्या छुपआ रही है")[0], 0.0)
         self.assertEqual(look.words("ह\u0941" + "\u0902" * 90 + " छत"), ["हुं", "छत"])
         self.assertEqual(look.compare("एक दुआ", "एक दुआ" + " लाइज" * 50)[0], 0.5)
-        self.assertEqual([media.language(t) for t in ("छत पक्की है", "お茶", "hello", None)], ["hi", "ja", None, None])
+        self.assertEqual([media.language(t) for t in ("छत पक्की है", "お茶", "hello", None, "কাল থেকে বন্ধ।", "।")], ["hi", "ja", None, None, "bn", None])
 
     def test_words(self):
         self.assertEqual(look.compare("It's twenty years, old.", "its twenty years old")[1] and 1 or 0, 1)

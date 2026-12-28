@@ -13,7 +13,7 @@ image  crop F --aspect 9:16 | --size WxH [--at x,y]   resize F --width N | --hei
 voice  clone --ref F --text "..." [--ref-text "..."] [--seconds N] [--speed 1.0] [--seed N]   design --voice "female, low pitch" --text "..."
        in the text, where it is heard: [sigh] [laughter] [question-ah] [surprise-oh] [dissatisfaction-hnn]
 sfx    make --text "..." [--seconds 8] [--seed N]
-song   make --style "Hindi, warm female voice, folk, 92 BPM, ..." --text "[Verse] ..."|@file [--seconds 60] [--abc SCORE] [--seed N]     writes the score beside the song (.abc)
+song   make --style "Hindi, warm female voice, folk, 92 BPM, ..." --text "[Verse] ..."|@file [--seconds 60] [--abc SCORE] [--intro 3] [--seed N]     writes the score beside the song (.abc); with sung words a long opening is cut to its last 3 bars, or --intro bars (99 leaves it); a given --abc only with --intro
        score --style "..." --text "..." [--seed N]     only the score, quick
 audio  trim F --from s --to s   join A B ...   mix A B ... [--gains 0,-12]   gain F --db N   fade F [--in s] [--out-fade s]   speed F --by 1.1   pitch F --by 2 (half tones, the length stays)
        through F --what phone|radio|room|hall|cave|wall|far     as heard through or in it, with a real echo; as loud as before
@@ -312,6 +312,41 @@ def upscale(o):
     return engine.run(g, out=o.out, tag=f"{o.kind}.upscale", size=f"{v['width']}x{v['height']}{n}x{by:g}", seed=o.seed, settings={"model": "seedvr2_3b_nvfp4"})
 
 
+def short_intro(abc, bars=3):
+    """A score whose opening is long keeps only its last bars, so that the words fit into the asked seconds. (score, bars before, bars now)"""
+    ls = abc.splitlines()
+    a = next((i for i, l in enumerate(ls) if l.strip().lower() == "% intro"), None)
+    b = next((i for i in range((a if a is not None else len(ls)) + 1, len(ls)) if ls[i].startswith("% ")), None)
+    if a is None or b is None:
+        return abc, 0, 0
+    parts, fields, first = [], {}, None   # one part = the same bars for each voice: {voice: its bars}
+    for l in ls[a + 1:b]:
+        if l.startswith("V:"):
+            v = l.split()[1] if len(l.split()) > 1 else l
+            first = first or v
+            if v == first or not parts:
+                parts.append({})
+            parts[-1][v] = []
+        elif re.match(r"[A-Za-z]:", l):   # a new key, tempo or measure counts on for the verse
+            fields[l[0]] = l
+        elif l.strip() and not l.startswith("%"):
+            if not parts:
+                return abc, 0, 0
+            for x in (x.strip() for x in l.split("|") if x.strip()):
+                m = re.fullmatch(r"Z(\d*)", x)
+                parts[-1][v] += ["Z"] * int(m[1] or 1) if m else [x]
+    long = [max(map(len, p.values()), default=0) for p in parts]
+    n = sum(long)
+    if n <= bars + 1 or any(len(x) not in (0, k) for p, k in zip(parts, long) for x in p.values()):   # voices that do not run together: hands off
+        return abc, n, n
+    keep, left = [], max(bars, 0)
+    for p, k in reversed(list(zip(parts, long))):
+        if left > 0:
+            keep = [y for v, x in p.items() for y in (f"V: {v}", "|".join(x[-left:]) + "|") if x] + keep
+            left -= min(k, left)
+    return "\n".join([*ls[:a], *fields.values(), *(["% intro", *keep] if keep else []), *ls[b:]]) + "\n", n, max(bars, 0)
+
+
 def song(o):
     if o.verb not in ("make", "score") or not o.style or not o.text:
         raise SystemExit("song make|score --style ... --text ...")
@@ -319,8 +354,20 @@ def song(o):
     g = Graph()
     m = g.add("CheckpointLoaderSimple", ckpt_name="yue2_3b_int8_convrot.safetensors")
     clip = Graph.out(m, 1)
-    abc = Path(o.abc).read_text("utf-8") if o.abc else g.add("YuE2GenerateABC", clip=clip, style=o.style, lyrics=words, seed=o.seed, mode="full")
-    if not o.abc:
+    cut = None
+    sung = re.sub(r"\[[^\]]*\]", "", words).strip()
+    if o.verb == "make" and o.abc and o.intro is not None:
+        cut = short_intro(Path(o.abc).read_text("utf-8"), o.intro)[0]
+    elif o.verb == "make" and not o.abc and sung:   # the model likes openings of 10 bars: 26 to 31 of 40 seconds without a word
+        s = Graph()
+        s.add("PreviewAny", source=s.add("YuE2GenerateABC", clip=Graph.out(s.add("CheckpointLoaderSimple", ckpt_name="yue2_3b_int8_convrot.safetensors"), 1), style=o.style, lyrics=words, seed=o.seed, mode="full"))
+        t = engine.run(s, out=o.out, tag="song.score", size=f"{o.seconds or 90:g}s", seed=o.seed, prompt=f"{o.style}\n{words}")["texts"]
+        if t:
+            cut, was, now = short_intro(t[0], 3 if o.intro is None else o.intro)
+            if was != now:
+                print(f"the opening had {was} bars, now {now} (--intro 99 leaves it)")
+    abc = cut or (Path(o.abc).read_text("utf-8") if o.abc else None) or g.add("YuE2GenerateABC", clip=clip, style=o.style, lyrics=words, seed=o.seed, mode="full")
+    if not o.abc and not cut:
         g.add("PreviewAny", source=abc)
     if o.verb == "make":
         c = g.add("YuE2GenerateMusic", clip=clip, style=o.style, lyrics=words, abc=abc, seed=o.seed, mode="full", max_duration=o.seconds or 90.0)
@@ -328,9 +375,9 @@ def song(o):
                   seed=o.seed, steps=32, cfg=1.0, sampler_name="dpm_2", scheduler="sgm_uniform", denoise=1.0)
         g.add("SaveAudio", audio=g.add("VAEDecodeAudio", samples=s, vae=Graph.out(m, 2)), filename_prefix="kit/m")
     r = engine.run(g, out=o.out, tag=f"song.{o.verb}", size=f"{o.seconds or 90:g}s", seed=o.seed, prompt=f"{o.style}\n{words}", settings={"model": "yue2_3b_int8"})
-    if not o.abc and r["texts"]:
+    if not o.abc and (cut or r["texts"]):
         f = Path(f"{o.out}.abc")
-        f.write_text(r["texts"][0], "utf-8")
+        f.write_text(cut or r["texts"][0], "utf-8")
         r["files"] = [*r["files"], f]
     for f in r["files"]:
         if f.suffix == ".flac":
@@ -572,7 +619,7 @@ SCRIPTS = (("\u0900", "\u097f", "hi"), ("\u0980", "\u09ff", "bn"), ("\u0a00", "\
 
 def language(text):
     """The language the letters show, or None. Whisper alone writes spoken Hindi in Urdu letters now and then."""
-    return next((l for a, b, l in SCRIPTS if any(a <= c <= b for c in text or "")), None)
+    return next((l for a, b, l in SCRIPTS if any(a <= c <= b for c in text or "" if c not in "\u0964\u0965")), None)   # the sentence marks of Hindi stand in Bengali, Odia and more
 
 
 def hear(f, language=None, pieces=False):
@@ -1125,6 +1172,7 @@ def parser():
     p.add_argument("--fill", action="store_true")
     p.add_argument("--hold", action="store_true")
     p.add_argument("--times", type=int, default=2)
+    p.add_argument("--intro", type=int)
     for n, d in (("--by", 1.0), ("--center", 0.5), ("--mix", 0.5), ("--brightness", 1.0), ("--contrast", 1.0), ("--radius", 8.0), ("--speed", 1.0), ("--seconds", 0.0),
                  ("--db", 0.0), ("--low", 0.0), ("--mid", 0.0), ("--high", 0.0), ("--lufs", -16.0), ("--pause", 0.35), ("--keep", None), ("--mp", 0.0), ("--say-at", 0.6), ("--wait", 100.0)):
         p.add_argument(n, type=float, default=d)
