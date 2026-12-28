@@ -5,15 +5,18 @@ image  crop F --aspect 9:16 | --size WxH [--at x,y]   resize F --width N | --hei
        adjust F [--brightness 1.0] [--contrast 1.0]   sharpen F   blur F [--radius 8]   cutout F [--color #ffffff]
        make [REF ...] --text "..." [--aspect 16:9] [--mp 4] [--seed N]     new picture; the files are references, <Picture 1>, <Picture 2> in the text
        edit F [REF ...] --text "Change ..." [--mp 2] [--seed N]     2 MP at most; a reference with another view can take over the view: then use words only. The whole picture is made again in the source's shape; --hold: same view, only one thing changes, the rest stays the source's own pixels
-       mask F --what "red cup" [--count 20] [--grow 0]     white = found, all of them up to --count; or by place, for what is too small or only a line: mask F --size WxH --at x,y (top left corner)    inpaint F [REF ...] --mask M --text "..." [--fill]     only the masked part changes; --fill hides the old content first
+       mask F --what "red cup" [--count 20] [--grow 0] [--sure 0.5: up to 1, higher finds less that is wrong]     white = found, all of them up to --count; or by place, for what is too small or only a line: mask F --size WxH --at x,y (top left corner)    inpaint F [REF ...] --mask M --text "..." [--fill]     only the masked part changes; --fill hides the old content first
        outpaint F --left N --right N --top N --bottom N --text "what is there"     the source stays as it is
        match F --to REF --mask M --ref-mask N     the masked part gets the colours of the masked part of REF (clothes that drifted)
+       set F [--what faces|turns|joy,anger,...] [--text "more"]     from one master picture: six expressions, or 3/4, side and back, and one board to judge them; a shot then names one: "pictures": {"character/x": ["face_anger"]}
        upscale F [--by 2]     sharper and larger; look at faces before and after
 voice  clone --ref F --text "..." [--ref-text "..."] [--seconds N] [--speed 1.0] [--seed N]   design --voice "female, low pitch" --text "..."
+       in the text, where it is heard: [sigh] [laughter] [question-ah] [surprise-oh] [dissatisfaction-hnn]
 sfx    make --text "..." [--seconds 8] [--seed N]
 song   make --style "Hindi, warm female voice, folk, 92 BPM, ..." --text "[Verse] ..."|@file [--seconds 60] [--abc SCORE] [--seed N]     writes the score beside the song (.abc)
        score --style "..." --text "..." [--seed N]     only the score, quick
 audio  trim F --from s --to s   join A B ...   mix A B ... [--gains 0,-12]   gain F --db N   fade F [--in s] [--out-fade s]   speed F --by 1.1   pitch F --by 2 (half tones, the length stays)
+       through F --what phone|radio|room|hall|cave|wall|far     as heard through or in it, with a real echo; as loud as before
        tight F [--pause 0.35]     long pauses become this short; also video tight, picture and sound together
        eq F --low dB --mid dB --high dB   denoise F   loudness F [--lufs -16]   convert F --to wav|mp3|flac
 video  make [REF picture ...] --text "..."|@file [--seconds 5] [--size 864x480] [--first PICTURE] [--last PICTURE] [--say VOICE [--say-at 0.6]] [--ref VOICE] [--seed N]
@@ -69,7 +72,9 @@ def probe(f):
     if v and any(abs(int(x.get("rotation", 0) or 0)) % 180 == 90 for x in v.get("side_data_list") or []):   # a phone clip lies on its side in the file; FFmpeg turns it upright when it reads it
         v["width"], v["height"] = v["height"], v["width"]
         v["sample_aspect_ratio"] = ":".join(reversed(str(v.get("sample_aspect_ratio") or "1:1").split(":")))
-    return {"file": str(f), "video": v, "audio": a, "seconds": float(d["format"].get("duration", 0) or 0)}
+    said = re.search(r"said=([\d.]+)", " ".join(map(str, (d["format"].get("tags") or {}).values())))   # written by "through"
+    sec_ = float(d["format"].get("duration", 0) or 0)
+    return {"file": str(f), "said": min(float(said[1]), sec_) if said else sec_, "video": v, "audio": a, "seconds": float(d["format"].get("duration", 0) or 0)}
 
 
 EVEN = "crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0"   # H.264 takes even sides only
@@ -223,7 +228,7 @@ def h3(o):
     fit = lambda im, a, b: g.add("ImageScale", image=im, width=a, height=b, upscale_method="lanczos", crop="disabled")
     if v == "mask":
         c = g.add("CheckpointLoaderSimple", ckpt_name="sam3.1_multiplex_fp16.safetensors")
-        m = g.add("SAM3_Detect", model=c, image=load(F[0]), conditioning=g.add("CLIPTextEncode", clip=Graph.out(c, 1), text=sam3_words(o.what, o.count)), threshold=0.5)
+        m = g.add("SAM3_Detect", model=c, image=load(F[0]), conditioning=g.add("CLIPTextEncode", clip=Graph.out(c, 1), text=sam3_words(o.what, o.count)), threshold=o.sure)
         out = g.add("MaskToImage", mask=g.add("GrowMask", mask=m, expand=o.grow) if o.grow else m)
         W, H = w, h
     elif v == "make":
@@ -356,6 +361,57 @@ def sam3_words(what, count):
     return names[0] if len(names) == 1 and count == 1 else ", ".join(f"{x}:{count}" for x in names)
 
 
+FACES = {"joy": "a warm open smile, cheeks raised, small folds at the outer corners of the eyes", "anger": "brows pulled down and together, eyes narrow and hard, jaw tight, lips pressed", "sadness": "inner ends of the brows raised, eyes wet and lowered, corners of the mouth down",
+         "fear": "eyes wide with white above the iris, brows raised and drawn together, lips parted and pulled back a little", "surprise": "brows high, eyes round, mouth open in a small oval", "calm": "face at rest, eyes looking straight ahead, mouth closed and relaxed"}
+TURNS = {"threequarter": "turned halfway to the left, both eyes seen", "side": "in exact side view, facing left, one eye seen", "back": "seen from behind, the back of the head and the clothes"}
+
+
+def series_of(o):
+    """One master picture, one change each: a face sheet or a turn. Never made from the last result, so nothing drifts."""
+    if len(o.files) != 1:
+        raise SystemExit("image set needs one master picture")
+    kinds = {"faces": FACES, "turns": TURNS}
+    want = [x.strip() for x in (o.what or "faces").split(",") if x.strip()]
+    todo = {k: v for x in want for k, v in (kinds[x] if x in kinds else {x: FACES.get(x) or TURNS.get(x)}).items()}
+    if bad := [k for k, v in todo.items() if not v]:
+        raise SystemExit(f"--what faces, turns, or some of {', '.join([*FACES, *TURNS])}: not {bad[0]}")
+    import copy, hashlib
+    made, done = Path(f"{o.out}-set.json"), []
+    if Path(o.files[0]).resolve() in [Path(f"{o.out}-{k}.png").resolve() for k in (*todo, "board")]:
+        raise EngineError("--out would overwrite the master picture")
+    from_ = json.loads(made.read_text("utf-8")) if made.is_file() else {}
+    way, new = {}, []
+    for k, v in todo.items():
+        n = copy.copy(o)
+        n.verb, n.out = "edit", f"{o.out}-{k}"
+        n.text = (f"Change only the expression of the person in <Picture 1>: {v}. " if k in FACES else f"Show the person of <Picture 1> {v}. ") + "The same person: same age, face shape, nose, hair, skin and clothes. Same drawing or photo style, same light, same framing, same plain background." + (f" {o.text}" if o.text else "")
+        way[k] = hashlib.sha256(Path(o.files[0]).read_bytes() + repr((n.text, o.seed, o.mp, o.hold)).encode()).hexdigest()[:16]
+        new.append((k, n))
+    if bad := [k for k, n in new if Path(f"{n.out}.png").is_file() and from_.get(k) != way[k]]:   # before anything is drawn: an old face must not pass as the new one
+        raise EngineError(f"{o.out}-{bad[0]}.png is there and was made from another master, text or seed: give another --out")
+    for k, n in new:
+        if Path(f"{n.out}.png").is_file():   # a stopped run goes on
+            print(f"{k}: there already, from the same master, text and seed")
+            done.append((k, Path(f"{n.out}.png")))
+            continue
+        done.append((k, Path(image(n)["files"][0])))
+        from_[k] = way[k]
+        made.write_text(json.dumps(from_), "utf-8")
+    from PIL import Image, ImageDraw, ImageFont
+    pics = [("master", Path(o.files[0])), *done]
+    w, cols = 380, min(4, len(pics))
+    ims = [(k, (lambda i: i.resize((w, round(i.height * w / i.width))))(Image.open(f).convert("RGB"))) for k, f in pics]
+    hh = max(i.height for _, i in ims) + 34
+    b = Image.new("RGB", (w * cols, hh * -(-len(ims) // cols)), "white")
+    for n, (k, i) in enumerate(ims):
+        b.paste(i, (n % cols * w, n // cols * hh + 34))
+        ImageDraw.Draw(b).text((n % cols * w + 8, n // cols * hh + 4), k, fill="black", font=ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 22))
+    f = Path(f"{o.out}-board.png")
+    b.save(f)
+    print("into the asset: lib.py put <id> " + " ".join(f"{'face_' if k in FACES else ''}{k}={p}" for k, p in done))
+    return {"files": [f]}
+
+
 def place(o):
     """A mask by position: a drawn mouth is one thin line, and SAM3 does not see it."""
     from PIL import Image, ImageDraw
@@ -383,6 +439,8 @@ def image(o):
         return place(o)
     if v == "match":
         return match(o)
+    if v == "set":
+        return series_of(o)
     if v == "upscale":
         return upscale(o)
     if v in ("make", "edit", "mask", "inpaint", "outpaint"):
@@ -435,7 +493,24 @@ def image(o):
 
 
 # ---- voice and sound effects
+FEEL = ("laughter", "sigh", "confirmation-en", "question-en", "question-ah", "question-oh", "question-ei", "question-yi", "surprise-ah", "surprise-oh", "surprise-wa", "surprise-yo", "dissatisfaction-hnn")   # what OmniVoice does; any other word in brackets it reads aloud
+
+
+def unsaid(t):
+    """The words without the marks for a sigh or a laugh: what stands in a caption."""
+    bare = re.sub(r"\s*\[(" + "|".join(FEEL) + r")\]\s*", lambda m: "\0" if re.search(r"^\s|\s$", m[0]) else "\1", t)   # \1: no space stood there, as in Japanese
+    bare = re.sub("[\0\1]+", lambda m: "\0" if "\0" in m[0] else "\1", bare)
+    return re.sub(r"\s+", " ", re.sub("[\0\1](?=[,.;:!?)\u0964\u2026\u3001\u3002])", "", bare).replace("\0", " ").replace("\1", "")).strip()   # "Wait [sigh], no" is "Wait, no"
+
+
+def strange(t):
+    """Marks in brackets that the voice does not know. [B EY1 S] is a way to say a word, and right."""
+    return [m for m in re.findall(r"\[([^\]]*)\]", t) if m not in FEEL and not (re.fullmatch(r"[A-Z]+[0-2]?( [A-Z]+[0-2]?)*", m) and re.search(r"[0-2]", m))]
+
+
 def voice(o):
+    if bad := strange(o.text or ""):
+        raise EngineError(f"the voice reads [{bad[0]}] aloud: it knows [" + "], [".join(FEEL) + "]")
     g = Graph()
     same = dict(model="OmniVoice", text=o.text, seed=o.seed, speed=o.speed, duration=o.seconds or 0.0)
     if o.verb == "clone":
@@ -519,28 +594,67 @@ def tempo(x):
     return ",".join(out + [f"atempo={x:.6f}"])
 
 
+# a sound as it is heard through or in something: (before, seconds of echo or 0, how much of it, after)
+HEARD = {"phone": ("highpass=f=320:p=2,highpass=f=320:p=2,lowpass=f=3300:p=2,lowpass=f=3300:p=2,acompressor=threshold=0.05:ratio=6:attack=3:release=60:makeup=3,volume=6dB,asoftclip=type=tanh", 0, 0, "lowpass=f=3600"),
+         "radio": ("highpass=f=220:p=2,lowpass=f=4800:p=2,acompressor=threshold=0.06:ratio=5:attack=4:release=80:makeup=2.5,volume=4dB,asoftclip=type=atan", 0.12, 0.10, "highpass=f=200"),
+         "room": ("anull", 0.45, 0.22, "anull"), "hall": ("anull", 2.2, 0.40, "anull"), "cave": ("lowpass=f=6000", 3.5, 0.8, "anull"),
+         "wall": ("lowpass=f=420:p=2,lowpass=f=700:p=2", 0.4, 0.25, "highpass=f=70"), "far": ("highpass=f=180,lowpass=f=2600:p=1", 0.9, 0.6, "anull")}
+
+
+def dense(f, sec):
+    """Loudness of the first seconds, over and over: a short word is less than the meter needs."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(f), "-vn", "-af", f"aresample=48000,atrim=0:{sec:.4f},aloop=loop={int(3 / max(sec, 0.02)) + 1}:size={max(round(sec * 48000), 1)},ebur128", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    m = re.search(r"I:\s+(-?[\d.]+) LUFS", r[r.rfind("Summary:"):])
+    return float(m[1]) if m else -70.0
+
+
+def through(src, out, what):
+    """The echo is the sound folded with noise that dies away, as in a real room, not a row of repeats. As loud as before; the file remembers where the words end and only the echo goes on."""
+    if what not in HEARD:
+        raise SystemExit("--what " + ", ".join(HEARD))
+    import tempfile
+    pre, tail, wet, post = HEARD[what]
+    said = probe(src)["said"]
+    was = dense(src, said)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        raw = Path(d) / "raw.wav"
+        if tail:
+            k = 6.9 / tail   # 60 dB lower after this time
+            noise = "|".join(f"(random({n})*2-1)*exp(-{k:.3f}*t)*min(t/0.004,1)" for n in (0, 1))
+            ff("-i", src, "-filter_complex", f"[0:a]aresample=48000,aformat=channel_layouts=stereo,{pre},apad=pad_dur={tail},asplit[a][b];aevalsrc=exprs='{noise}':s=48000:d={tail},highpass=f=150,lowpass=f=7000[i];"
+               f"[b][i]afir=irnorm=2:irgain=1[w];[a]volume={1 - wet / 2}[x];[w]volume={wet}[y];[x][y]amix=inputs=2:duration=first:normalize=0,{post}[z]", "-map", "[z]", "-c:a", "pcm_f32le", raw)
+        else:
+            ff("-i", src, "-af", f"aresample=48000,{pre},{post}", "-c:a", "pcm_f32le", raw)
+        now = dense(raw, said)
+        gain = was - now if min(was, now) > -69 else 0.0
+        ff("-i", raw, "-af", f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000", "-metadata", f"comment=said={said:.3f}", out)
+
+
 def audio(o):
     v, F, sfxs = o.verb, o.files, Path(o.files[0]).suffix.lower()
+    bare = ["-map_metadata", "-1"]   # the note where the words end is wrong after a cut
     out = Path(f"{o.out}{'.' + o.to if v == 'convert' else sfxs if sfxs in ('.wav', '.flac', '.mp3') else '.flac'}")
     if v == "trim":
-        ff("-i", F[0], "-af", f"atrim={o.start}:{o.end or 1e6},asetpts=N/SR/TB,afade=t=in:d=0.005", out)
+        ff("-i", F[0], "-af", f"atrim={o.start}:{o.end or 1e6},asetpts=N/SR/TB,afade=t=in:d=0.005", *bare, out)
     elif v == "join":
         ff(*sum((["-i", f] for f in F), []), "-filter_complex", "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}];" for i in range(len(F))) +
-           "".join(f"[a{i}]" for i in range(len(F))) + f"concat=n={len(F)}:v=0:a=1", out)
+           "".join(f"[a{i}]" for i in range(len(F))) + f"concat=n={len(F)}:v=0:a=1", *bare, out)
     elif v == "mix":
         db = [float(x) for x in o.gains.split(",")] if o.gains else [0.0] * len(F)
         if len(db) != len(F):
             raise SystemExit("--gains needs one number per file")
         ff(*sum((["-i", f] for f in F), []), "-filter_complex", "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={d}dB[a{i}];" for i, d in enumerate(db)) +
-           "".join(f"[a{i}]" for i in range(len(F))) + f"amix=inputs={len(F)}:duration=longest:normalize=0,alimiter=limit=0.89:level=false:latency=true", out)
+           "".join(f"[a{i}]" for i in range(len(F))) + f"amix=inputs={len(F)}:duration=longest:normalize=0,alimiter=limit=0.89:level=false:latency=true", *bare, out)
     elif v == "pitch":
         if not -24 <= o.by <= 24:
             raise SystemExit("--by -24 to 24 half tones")
         ff("-i", F[0], "-af", f"rubberband=pitch={2 ** (o.by / 12):.6f}:pitchq=quality:formant=preserved,apad,atrim=0:{probe(F[0])['seconds']:.4f}", out)
     elif v == "tight":
         keep = talking(F[0], o.pause)
-        ff("-i", F[0], "-filter_complex", "".join(f"[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(b - a - 0.008, 0):.4f}:d=0.008[a{i}];" for i, (a, b) in enumerate(keep)) + "".join(f"[a{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1", out)
+        ff("-i", F[0], "-filter_complex", "".join(f"[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(b - a - 0.008, 0):.4f}:d=0.008[a{i}];" for i, (a, b) in enumerate(keep)) + "".join(f"[a{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1", *bare, out)
         print(f"{probe(F[0])['seconds']:.1f} s -> {sum(b - a for a, b in keep):.1f} s, {len(keep) - 1} pauses inside shortened, the ends too")
+    elif v == "through":
+        through(F[0], out, o.what)
     elif v == "loudness":
         loud(F[0], out, o.lufs)
     elif v == "fade":
@@ -551,7 +665,7 @@ def audio(o):
              "eq": f"bass=g={o.low}:f=120,equalizer=f=1200:t=q:w=0.8:g={o.mid},treble=g={o.high}:f=6000"}.get(v)
         if not f:
             raise SystemExit(f"audio has no verb {v}")
-        ff("-i", F[0], "-af", f, *(["-b:a", "320k"] if out.suffix == ".mp3" else []), out)
+        ff("-i", F[0], "-af", f, *(bare if v == "speed" else []), *(["-b:a", "320k"] if out.suffix == ".mp3" else []), out)
     return {"files": [out]}
 
 
@@ -859,6 +973,7 @@ def parser():
     for n in ("--width", "--height", "--left", "--right", "--top", "--bottom", "--grow", "--seed"):
         p.add_argument(n, type=int, default=0)
     p.add_argument("--count", type=int, default=20)
+    p.add_argument("--sure", type=float, default=0.5)
     p.add_argument("--fill", action="store_true")
     p.add_argument("--hold", action="store_true")
     p.add_argument("--times", type=int, default=2)

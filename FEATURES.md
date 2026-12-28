@@ -80,6 +80,10 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Subtitles and dubbing in other languages with the same voices | `film.py subs`, `dub` | new |
 | Captions parted where the sense parts: two lines of 42 letters, time to read, never over each other | `words.py phrases`, `film.py cut`, `subs` | new |
 | Files to hand out: web, phone, a master without letters, voice, music and effects as separate files | `film.py deliver` | new |
+| Sighs, laughs and surprise in a spoken line; a voice on the phone, on the radio, in a room, a hall, a cave, behind a wall, far away | `"say"` in a shot's line, `media.py audio through` | new |
+| Twelve page layouts with their use, page numbers, the same book in another language | `manga.py plan`, `words`, `--lang` | new |
+| Heads in a drawn panel found by themselves, for bubbles and tails | `manga.py heads` | new |
+| Face sheet (six feelings) and turned views from one master, with a board to judge them | `media.py image set` | new |
 | Covers with a phone view, a vertical frame that follows a person | `words.py cover`, `cutting.py follow` | new |
 | **Guard** | | |
 | Protected files, deletes, uploads | guard hook, every delete in a command | have, repaired |

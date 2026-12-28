@@ -85,7 +85,7 @@ def coming():
     return {str(Path(j["cwd"], c[c.index("--out") + 1]).resolve()).lower() for j in jobs() if j["state"] in ("waiting", "running") for c in [j["cmd"]] if "--out" in c[:-1]}
 
 
-MAKES = ("make", "edit", "extend", "inpaint", "clone", "design")   # what counts as a try; a painted-over part once went past the owner's limit unseen
+MAKES = ("make", "edit", "extend", "set", "inpaint", "clone", "design")   # what counts as a try; a painted-over part once went past the owner's limit unseen
 
 
 def add(argv, project="", shot="", first=False, extra=False, why="", step=""):

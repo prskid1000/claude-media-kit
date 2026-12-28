@@ -35,6 +35,61 @@ class T(unittest.TestCase):
         self.assertEqual(r.returncode, code, r.stdout + r.stderr)
         return r.stdout
 
+    def test_every_layout_is_a_good_page(self):
+        sys.path.insert(0, str(KIT)); import manga; self.assertIn("talk-5", self.run_("plan")); script = self.p / "script.md"; script.write_text("x", "utf-8")
+        for fmt in ("page", "scroll"):
+            for f in (self.p / "pages").glob("*.json"): f.unlink()
+            self.js("book.json", {"title": "t", "format": fmt}); mine = [k for k in manga.LAYOUTS if k.startswith("scroll") == (fmt == "scroll")]
+            for k in mine: self.run_("plan", "m", k, k)
+            self.assertIn("no picture text", self.run_("lint", "m", code=1))
+            for f in (self.p / "pages").glob("*.json"):
+                d = json.loads(f.read_text("utf-8")); [q.update(picture="rain on a roof") for r in d["rows"] for q in r["panels"]]; f.write_text(json.dumps(d), "utf-8")
+            self.assertIn(f"{len(mine)} pages OK", self.run_("lint", "m")); self.run_("plan", "m", mine[0], mine[0], code=1); self.run_("plan", "m", "z", "steady-3" if fmt == "scroll" else "scroll-talk", code=1)
+
+    def test_another_language_and_page_numbers(self):
+        words = [{"who": "character/x", "text": "\u091a\u093e\u092f?", "at": [.75, .15]}, {"text": "\u091f\u092a", "kind": "sfx", "at": [.3, .8]}]; page = lambda n, ws: self.js(f"pages/{n}.json", {"rows": [{"panels": [{"id": "a", "art": "panels/001-a-v1.png", "picture": "rain", "heads": self.heads, "words": ws}]}]})
+        self.js("book.json", {"title": "\u091a\u093e\u092f", "language": "hi", "numbers": 7}); page("001", words); page("002", []); self.run_("page", "m", "001", "--lang", "en", code=1); (self.p / "lines").mkdir(); (self.p / "lines/en.json").write_text('{"L1": "a film line"}'); self.assertIn("title, 001 a 1", self.run_("words", "m", "en")); L = self.p / "lines" / "book-en.json"
+        self.run_("page", "m", "001", "--lang", "en", code=1); d = json.loads(L.read_text("utf-8")); d["title"]["to"] = "Tea & rain"; d["001 a 1"]["to"] = "Tea?"; L.write_text(json.dumps(d, ensure_ascii=False), "utf-8"); self.assertIn("complete", self.run_("words", "m", "en"))
+        self.run_("page", "m", "--lang", "en"); self.run_("page", "m"); self.assertIn("Tea?", (self.p / "out/001.en.html").read_text("utf-8")); self.assertNotIn("Tea?", (self.p / "out/001.html").read_text("utf-8")); self.assertIn("\u091f\u092a", (self.p / "out/001.en.html").read_text("utf-8")); self.run_("book", "m", "--lang", "en"); self.run_("book", "m")
+        with zipfile.ZipFile(self.p / "out/m.en.cbz") as z: t = z.read("ComicInfo.xml").decode(); self.assertTrue("Tea &amp; rain" in t and "<LanguageISO>en" in t)
+        im = Image.open(self.p / "out/001.png").convert("L"); corner = lambda x: im.crop((x, 2210, x + 90, 2262)).getextrema()[0]; self.assertLess(corner(1470), 90); self.assertGreater(corner(40), 240)   # 7 stands on the right, 8 on the left
+        page("000", []); self.run_("page", "m", "000"); self.run_("book", "m", code=1); (self.p / "pages/000.json").unlink(); page("001", [{**words[0], "text": "\u092a\u093e\u0928\u0940?"}, words[1]]); self.run_("page", "m", "001", "--lang", "en", code=1); self.assertIn("1 texts", self.run_("words", "m", "en")); d = json.loads(L.read_text("utf-8")); self.assertEqual((d["001 a 1"]["to"], d["001 a 1"]["was"]["to"]), ("", "Tea?")); self.assertIn("film line", (self.p / "lines/en.json").read_text("utf-8"))
+
+    def test_no_translation_is_lost_or_mixed_up(self):
+        yes = lambda: {"who": "character/x", "text": "\u0939\u093e\u0901"}; w = lambda t: {"who": "character/x", "text": t}; go = lambda ws: (self.page(ws), self.run_("words", "m", "fr"), json.loads(L.read_text("utf-8")))[2]; L = self.p / "lines" / "book-fr.json"
+        d = go([yes(), w("a"), yes()]); d["001 a 1"].update(to="Oui", size=28); d["001 a 3"]["to"] = "Si"; d["001 a 2"]["to"] = "A"; L.write_text(json.dumps(d), "utf-8")
+        d = go([w("new"), yes(), w("a"), yes()]); self.assertEqual([d[f"001 a {i}"]["to"] for i in (1, 2, 3, 4)], ["", "Oui", "A", "Si"]); self.assertEqual(d["001 a 2"]["size"], 28)
+        d = go([yes()]); self.assertEqual(sorted(x["to"] for x in [d["001 a 1"], *d["unused"]]), ["A", "Oui", "Si"]); d = go([yes(), w("a")]); self.assertEqual(d["001 a 2"]["to"], "A"); d["001 a 1"].update(to="Oui", size=9); L.write_text(json.dumps(d), "utf-8"); self.run_("page", "m", "001", "--lang", "fr", code=1)
+        d["title"].update(to="Titre"); L.write_text(json.dumps(d), "utf-8")
+        for t in ("B", "C"): self.js("book.json", {"title": t, "numbers": None}); d = go([w(t)])   # changed twice before anybody translated it
+        self.assertEqual((d["title"]["from"], d["title"]["to"], d["title"]["was"]["to"]), ("C", "", "Titre")); self.assertEqual(d["001 a 1"]["was"]["to"], "Oui")
+        d["001 a 1"]["to"] = "Ce"; d["title"]["to"] = "Ct"; L.write_text(json.dumps(d), "utf-8"); self.js("book.json", {"title": "D"}); d = go([w("D")]); self.assertEqual((d["title"]["was"]["to"], d["001 a 1"]["was"]["to"]), ("Ct", "Ce")); self.assertTrue({"Titre", "Oui"} <= {x["to"] for x in d["unused"]})
+        self.page([{"who": "character/x"}]); self.assertNotIn("Traceback", self.run_("words", "m", "fr", code=1)); self.page([w("D")])
+        d["title"] = "Tea"; L.write_text(json.dumps(d), "utf-8"); self.assertNotIn("Traceback", self.run_("words", "m", "fr", code=1))
+        self.js("book.json", {"title": "t", "numbers": "yes"}); self.assertNotIn("Traceback", self.run_("page", "m", "001", code=1))
+
+    def test_a_browser_that_hangs(self):
+        sys.path.insert(0, str(KIT)); import manga; from unittest import mock; n = []
+        def hang(*a, **k): n.append(1); raise subprocess.TimeoutExpired("x", 1)
+        with mock.patch.object(manga.subprocess, "run", hang): self.assertRaises(manga.No, manga.chrome, "--version")
+        self.assertEqual(len(n), 2)
+
+    def test_heads_are_found_and_go_old(self):
+        sys.path.insert(0, str(KIT)); import film, manga, media; from PIL import ImageDraw; from unittest import mock
+        two = {"id": "a", "picture": "two people talk", "assets": ["character/x", "character/y"], "words": []}; page = lambda q: self.js("pages/001.json", {"rows": [{"panels": [q]}]}); q = lambda: json.loads((self.p / "pages/001.json").read_text("utf-8"))["rows"][0]["panels"][0]
+        spots = [(120, 200, 240, 400), (800, 100, 1000, 400), (600, 700, 606, 706)]   # the last is a crumb
+        def image(o):
+            f = self.p / "pages/001.json"; d = json.loads(f.read_text("utf-8")); d["rows"][0]["panels"][0]["note"] = "written meanwhile"; f.write_text(json.dumps(d), "utf-8")
+            if not spots: raise media.EngineError("nothing found for 'head'")
+            m = Image.new("L", (1200, 800)); [ImageDraw.Draw(m).rectangle(b, fill=255) for b in spots]; f = Path(o.out + ".png"); m.save(f); return {"files": [f]}
+        with mock.patch.object(film, "home", lambda p: self.p), mock.patch.object(media, "image", image):
+            page(two); out, bad = manga.heads("m", "001"); self.assertTrue(bad == 1 and "--order x,y" in out[0], out); self.assertNotIn("heads", q())
+            out, bad = manga.heads("m", "001", "a", ["y", "x"]); self.assertEqual(bad, 0); h = q()["heads"]; self.assertTrue(all(abs(v - w) < 0.01 for a, b in ((h["character/y"], [.1, .25, .2, .5]), (h["character/x"], [.667, .125, .833, .5])) for v, w in zip(a, b)), h); self.assertEqual((q()["heads_art"], q()["note"]), ("panels/001-a-v1.png", "written meanwhile"))
+            self.assertIn("has its heads", manga.heads("m", "001")[0][0]); self.assertRaises(manga.No, manga.heads, "m", "001", "a", ["y"]); self.assertRaises(manga.No, manga.heads, "m", "001", None, ["y", "x"]); self.assertRaises(manga.No, manga.heads, "m", "001", "zz")
+        self.assertNotIn("another drawing", self.run_("page", "m", "001", code=0)); Image.new("RGB", (1200, 800)).save(self.p / "panels" / "001-a-v2.png"); self.assertIn("another drawing", self.run_("page", "m", "001", code=1))
+        with mock.patch.object(film, "home", lambda p: self.p), mock.patch.object(media, "image", image):
+            manga.heads("m", "001", "a", ["x", "y"]); self.assertEqual(q()["heads_art"], "panels/001-a-v2.png"); spots.clear(); self.assertEqual(manga.heads("m", "001", "a", ["x", "y"], True)[1], 1); page({**two, "faces": False}); self.assertEqual(manga.heads("m", "001")[1], 0)
+
     def test_shapes_that_cannot_be(self):
         row = lambda **k: self.js("pages/001.json", {"rows": [{"panels": [{"id": "a", "w": 1, "picture": "rain"}, {"id": "b", "w": k.pop("b", 1), "picture": "rain"}], **k}, {"panels": [{"id": "c", "picture": "a cup"}]}]})
         row(slant=0.6, b=6); self.assertIn("leaning borders", self.run_("lint", "m", code=1)); row(h=0); self.assertIn("above 0", self.run_("lint", "m", code=1)); self.run_("page", "m", "001", code=1)

@@ -432,7 +432,7 @@ def tracks(h, e, said):
 def spoken(h, e):
     """[(from, to, words, recording or None, its offset)] in film time: from the sounds with text, and from takes whose own line is heard."""
     at, _ = starts(e)
-    end = lambda s: min(s.get("loop_to") or 1e9, s["at"] + min(s.get("seconds") or 1e9, media.probe(h / s["file"])["seconds"] - s.get("from", 0)))
+    end = lambda s: min(s.get("loop_to") or 1e9, s["at"] + min(s.get("seconds") or 1e9, media.probe(h / s["file"])["said"] - s.get("from", 0)))
     out = [(s["at"], end(s), s["text"], h / s["file"], s["at"] - s.get("from", 0), 1, s["text"]) for s in e.get("sounds") or [] if s.get("text")]
     laid = [(x[0], x[1], x[2]) for x in out]
     for c, a in zip(e["clips"], at):
@@ -441,7 +441,7 @@ def spoken(h, e):
         if not l or not l.get("text") or any(t == l["text"] and y > a and x < a + length(c) for x, y, t in laid) or not (r := h / l.get("file", "-")).is_file():
             continue
         s, t0 = c.get("speed", 1), l.get("at", 0.6)
-        t1 = t0 + media.probe(r)["seconds"]
+        t1 = t0 + media.probe(r)["said"]
         if t1 > c["from"] and t0 < c["to"]:
             part = l["text"]
             if t0 < c["from"] - 0.15 or t1 > c["to"] + 0.15:   # one sentence over two clips: each gets the words it says

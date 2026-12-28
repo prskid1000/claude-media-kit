@@ -19,7 +19,7 @@ shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},
    thread, spoiler: for a series (series.py)
    words: other text for an asset in this shot; pictures: which of its files the model gets; faces false: a close-up of a hand or thing
    assets: pinned in the project; "still" is the first frame; "end": a picture of the last frame, for a shot whose point is how it ends (a hand that closes, a door that shuts), or false when the end does not matter; "at" and "from" are seconds in the take.
-For go: "first": what the first frame shows, in full; with "first_from": a finished picture, only what changes in it (steadier). "then": what is different in the last frame. "line": {..., "voice": "sound/x-sample.flac", "voice_text": "its words"}.
+For go: "first": what the first frame shows, in full; with "first_from": a finished picture, only what changes in it (steadier). "then": what is different in the last frame. "line": {..., "voice": "sound/x-sample.flac", "voice_text": "its words", "say": "[sigh] the same words"}: "say" adds a sigh or a laugh where the voice makes it (media.py voice), captions keep "text".
 A project of kind short is made vertical.
 edit.json: clips, pictures with a slow move, cards, changes between clips, titles, credits, music that goes down under speech, colours: python -X utf8 cutting.py prints all of it
    caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
@@ -198,7 +198,7 @@ def go(p, only=None, extra=False, why=""):
     for s in todo:
         i, l, new = s["id"], s.get("line"), dict(s)
         if l and l.get("voice") and not (h / l["file"]).is_file() and not soon(h / l["file"]):
-            plan_.append((i, "line", ["media.py", "voice", "clone", "--ref", str(h / l["voice"]), *(["--ref-text", l["voice_text"]] if l.get("voice_text") else []), "--text", l["text"], "--out", str((h / l["file"]).with_suffix("")), "--wait", "1800"], None))
+            plan_.append((i, "line", ["media.py", "voice", "clone", "--ref", str(h / l["voice"]), *(["--ref-text", l["voice_text"]] if l.get("voice_text") else []), "--text", l.get("say") or l["text"], "--out", str((h / l["file"]).with_suffix("")), "--wait", "1800"], None))
         for k, w in (("still", "first"), ("end", "then")):   # a name for a picture nobody made yet: go names and makes it itself
             if s.get(k) and s.get(w) and not (h / s[k]).is_file() and not soon(h / s[k]):
                 s.pop(k)
@@ -274,6 +274,12 @@ def lint(p):
         if l := s.get("line"):
             if not script_has(p, l.get("text", "")):
                 out.append(f"{i}: the line '{l.get('text', '')}' is not in script.md word for word: change the one that is wrong")
+            if media.unsaid(l.get("text", "")) != " ".join(l.get("text", "").split()):
+                out.append(f"{i}: a sigh or laugh stands in \"text\": put it into \"say\", captions show \"text\"")
+            elif l.get("say") and (bad := media.strange(l["say"])):
+                out.append(f"{i}: the voice reads [{bad[0]}] aloud: it knows [" + "], [".join(media.FEEL) + "]")
+            elif l.get("say") and media.unsaid(l["say"]) != " ".join(l["text"].split()):
+                out.append(f"{i}: \"say\" has other words than \"text\"")
             a = home(p) / l.get("file", "-")
             if l["who"] not in s["assets"]:
                 out.append(f"{i}: the speaker {l['who']} is not in assets")
@@ -281,7 +287,7 @@ def lint(p):
                 pass
             elif not a.is_file():
                 out.append(f"{i}: no recording {l.get('file')}")
-            elif (e := l.get("at", 0) + media.probe(a)["seconds"]) > s.get("from", 0) + s["seconds"]:
+            elif (e := l.get("at", 0) + media.probe(a)["said"]) > s.get("from", 0) + s["seconds"]:
                 out.append(f"{i}: the line ends at {e:.1f} s, after the cut")
         try:
             pins = load(home(p) / "project.json")["assets"]
@@ -477,7 +483,7 @@ def stamp(t):
 
 def rows(parts, total):
     """Captions in reading pieces, none over the next: [(from, to, text)]. parts: [(from, to, text, [[from, to, word]] or None)]"""
-    raw, out = sorted(x for a, b, t, ws in parts for x in words.phrases(ws or words.spread(t, a, b))), []
+    raw, out = sorted((x for a, b, t, ws in parts for x in words.phrases(ws or words.spread(t, a, b))), key=lambda x: x[0]), []
     while raw:   # two who speak at once stand under each other; when that is too much, they share the time
         g = [raw.pop(0)]
         while raw and raw[0][0] < max(x[1] for x in g) - 0.15 and raw[0][0] - g[0][0] < max(0.8, min(1.2, sum(words.need(x[2]) for x in g))):
@@ -576,6 +582,8 @@ def tongue(p, lang, name):
         raise No(f"lines/{lang}.json has no text for {', '.join(gone)}")
     if odd := [i for i in new if i not in ls]:
         raise No(f"lines/{lang}.json: no line {', '.join(odd)} in the shots")
+    if bad := [(i, m[0]) for i in ls if (m := media.strange(new[i]))]:
+        raise No(f"lines/{lang}.json {bad[0][0]}: the voice reads [{bad[0][1]}] aloud: it knows [" + "], [".join(media.FEEL) + "]")
     return load(h / f"{name}.json"), {i: (l, new[i].strip()) for i, l in ls.items()}
 
 
@@ -606,7 +614,7 @@ def subs(p, lang, name="edit"):
     e, ls = tongue(p, lang, name)
     h, out = home(p), []
     for x, i in sentences(ls, h, e):
-        t = ls[i][1]
+        t = media.unsaid(ls[i][1])
         out.append((x[0], x[1], t, None))
     notes = []
     out = rows(out, cutting.starts(e)[1])
@@ -707,7 +715,7 @@ def dub(p, lang, name="edit", extra=False, why=""):
     notes, sounds = [], [s for s in e.get("sounds") or [] if not s.get("text")]
     ends = [x[0] for x, _ in parts][1:] + [cutting.starts(e)[1]]
     for (x, i), nxt in zip(parts, ends):
-        sec, room = media.probe(to[i])["seconds"], nxt - x[0] - 0.1
+        sec, room = media.probe(to[i])["said"], nxt - x[0] - 0.1
         f = to[i]
         if sec > room:
             k = sec / max(room, 0.1)
@@ -717,7 +725,7 @@ def dub(p, lang, name="edit", extra=False, why=""):
             media.ff("-i", to[i], "-af", media.tempo(k), f)
             notes.append(f"{i}: spoken {k - 1:.0%} faster to fit")
         old = next((s for s in e.get("sounds") or [] if s.get("text") == x[6]), {})
-        sounds.append({"file": f.relative_to(h).as_posix(), "at": round(x[0], 3), "db": old.get("db", 0), "text": ls[i][1]})
+        sounds.append({"file": f.relative_to(h).as_posix(), "at": round(x[0], 3), "db": old.get("db", 0), "text": media.unsaid(ls[i][1])})
     new = json.loads(json.dumps(e))
     for c in new["clips"]:
         s = h / "shots" / f"{c.get('shot')}.json"

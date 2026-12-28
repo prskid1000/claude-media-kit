@@ -1,13 +1,16 @@
 """manga: from page files to finished manga, comic or webtoon pages. The picture model draws panels without words; borders, bubbles and words are set by code, so text can change without a new picture.
 Usage: python -X utf8 manga.py lint <project>                    faults in the page files before any GPU time
+       python -X utf8 manga.py plan [<project> <page> <layout>]    a new page file from a ready layout, panels to be filled in; without a project: all layouts with their use
        python -X utf8 manga.py draw <project> <page> [<panel>] [--rest] [--seed N] [--extra] [--why "<wrong -> different now>"]    puts panels into the queue: panels/<page>-<panel>-vN.png
        python -X utf8 manga.py pick <project> <page> <panel> <n> "<yes; no what; ...>" --by <who looked>    one answer per question (panel "questions", else the four usual ones); all yes = this drawing goes into the page
+       python -X utf8 manga.py heads <project> <page> [<panel>] [--order bhairav,nalini] [--again]    finds the heads in the drawings and writes them into the page file; with several people say who stands where, left to right. Seconds of GPU a panel; look at the page after it
        python -X utf8 manga.py page <project> [<page>]           pages/<page>.json -> out/<page>.png and .html, with the lettering faults. Panels without art are drawn as boxes: that is the name (storyboard)
        python -X utf8 manga.py book <project>                    all pages -> out/<project>.pdf and .cbz
+       python -X utf8 manga.py words <project> <language>        the book in another language, same drawings: writes lines/book-<language>.json with every text; fill in "to" (a bubble may get its own "size" and "at"); again after a change in the pages, nothing filled in is lost ("was", "unused"). Then page, book and slices with --lang <language>
        python -X utf8 manga.py slices <project>                  a scroll in pictures 800 wide for upload by the owner, cut between panels, never through a bubble: out/scroll/
        python -X utf8 manga.py reel <project>                    every panel with its words as a moving vertical reel: writes reel.json, then film.py cut <project> reel
 book.json: {"title","direction":"ltr"|"rtl","format":"page"|"scroll","language":"hi","width":1600,"height":2263,"colour":false,"style":"...","font":"Nirmala UI","fonts":{"shout":"Impact"},
-   "scale": 2 for print (twice the pixels, same page), "inches": 7.17 (page width in the pdf), "paper":"#ffffff", "tone": {"dot":7,"angle":45,"steps":5} greys become printed dots,"drawn":{"character/x":["refs/x.png"]},"describe":{"character/x":"the look without colour words"}}
+   "scale": 2 for print (twice the pixels, same page), "inches": 7.17 (page width in the pdf), "paper":"#ffffff", "numbers": true for page numbers (or the first number), "tone": {"dot":7,"angle":45,"steps":5} greys become printed dots,"drawn":{"character/x":["refs/x.png"]},"describe":{"character/x":"the look without colour words"}}
    drawn: ink versions of the assets, made once with image edit. Without them photo references leave photo backgrounds in the panels. describe: colour words in an asset's text make a black and white panel coloured.
    A place in "assets" pulls every panel into its wide view: give it to wide shots only, and put the background of a close-up into "picture".
 pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/x"],"clothes":{},"picture":"what is seen, {x} for a person","shot":"close-up","art":null,"focus":[0.5,0.5],
@@ -18,7 +21,7 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    page: "insets":[{panel, "box":[x,y,w,h] in shares of the page}] lies on top. panel: "border": false; "front": the art's cut-out (media.py image cutout), its figure stands out over the frame.
    panel "effects":[{"kind":"focus","at":[0.5,0.4],"clear":0.42,"amount":0.5},{"kind":"speed","angle":20,"clear":0.5},{"kind":"dark"|"light","from":"top"},{"kind":"sweat"|"anger"|"spark"|"heart"|"shock"|"gloom"|"sigh","at":[0.6,0.2],"size":0.12}], "white": true for white lines
    words also: "join": true = one shape with the bubble before it (same speaker); "off": true = speaks outside the picture, no tail; "behind": true = a sound word behind the figure of "front"; "white", "dark"; kind "title" for a cover; {漢字/かんじ} sets the small reading above.
-   h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
+   h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage."""
 import json, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
@@ -26,11 +29,25 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film, render   # noqa: E402
+from engine import EngineError   # noqa: E402
 from lib import No, load, save, version   # noqa: E402
 
+LAYOUTS = {   # name: (use, rows as [height, [widths], more]); in the order they are read
+    "steady-3": ("three even rows: a quiet page, a walk, time that passes", [[1, [1]], [1, [1]], [1, [1]]]),
+    "steady-4": ("four even panels: talk at one pace, a small joke", [[1, [1, 1]], [1, [1, 1]]]),
+    "open": ("a wide view first, then two close, then the answer: a scene begins", [[1.35, [1]], [1, [1, 1]], [0.9, [1]]]),
+    "talk-5": ("two people talk, the last wide panel makes the reader turn", [[1, [3, 2]], [1, [2, 3]], [1.1, [1]]]),
+    "talk-6": ("a longer talk, six panels, no two walls in one line", [[1, [3, 2]], [1, [2, 3]], [1, [3, 2]]]),
+    "build-up": ("small, small, small, then the big one: something is coming", [[0.7, [1, 1, 1]], [2, [1]]]),
+    "impact": ("one big panel to the edge of the paper, two small ones after it: a blow, an entrance", [[2, [1], {"bleed": True}], [0.85, [1, 1]]]),
+    "action": ("leaning walls, fast: a chase, a fight", [[1, [3, 2], {"slant": 0.22, "tilt": 0.05}], [1.2, [1], {"tilt": -0.04}], [1, [2, 3], {"slant": -0.22}]]),
+    "breath": ("a strip, a big still panel, a strip: grief, a look, silence", [[0.8, [1]], [1.6, [1]], [0.8, [1]]]),
+    "detail-7": ("many small looks and one wide panel: a search, a kitchen, hands at work", [[1, [1, 1, 1]], [1.1, [1]], [1, [1, 1, 1]]]),
+    "splash": ("one picture is the page: at most once in a chapter", [[1, [1], {"bleed": True}]]),
+    "scroll-talk": ("webtoon: panels with white between them, a long wait before the last", [[0, [1], {"tall": 1.0, "gap": 0.25}], [0, [1], {"tall": 0.8, "gap": 0.25}], [0, [1], {"tall": 0.8, "gap": 0.7}], [0, [1], {"tall": 1.3, "gap": 0.3}]])}
 KINDS = ("speech", "shout", "whisper", "thought", "narration", "sfx", "title")
 EFFECTS = ("focus", "speed", "dark", "light", "sweat", "anger", "spark", "heart", "shock", "gloom", "sigh")
-PANEL = {"id", "w", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "words", "questions", "seen", "seen_by", "effects", "border", "front", "box", "faces", "note"}
+PANEL = {"id", "w", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "heads_art", "words", "questions", "seen", "seen_by", "effects", "border", "front", "box", "faces", "note"}
 WORDS = {"who", "text", "kind", "at", "size", "turn", "join", "off", "behind", "white", "dark"}
 TALLEST = 16000   # pixels: more the browser cannot draw in one picture
 MARGIN, ROW_GAP, GAP, SMALLEST = 60, 34, 18, 26   # at 1600 wide; below 26 it is unreadable on a phone
@@ -42,6 +59,8 @@ def book(p):
     b = {"direction": "ltr", "width": 1600, "height": 2263, "colour": False, "style": "", "font": "Nirmala UI", "title": p, "format": "page", "scale": 1, "paper": "#ffffff", **load(f)}
     if bad := [k for k in ("width", "height", "scale", "inches") if k in b and (not isinstance(b[k], (int, float)) or isinstance(b[k], bool) or b[k] <= 0)]:
         raise No(f"book.json: {bad[0]} is a number above 0")
+    if not isinstance(b.get("numbers") or 0, int) or (b.get("numbers") or 0) < 0:
+        raise No("book.json: numbers is true, false or the first number")
     return b
 
 
@@ -106,6 +125,87 @@ def shapes(b, d):
 def boxes(b, d):
     """[(panel, [x, y, w, h])] in reading order."""
     return [(q, x) for q, x, _ in shapes(b, d)]
+
+
+def blobs(m, least=0.0008):
+    """[(size, [left, top, right, bottom] in shares)] of the separate parts of a mask, without crumbs."""
+    import numpy as np
+    from PIL import Image
+    im = Image.open(m).convert("L")
+    w = 240
+    h = max(1, round(w * im.height / im.width))
+    a, out = np.asarray(im.resize((w, h), Image.BOX)) > 100, []
+    left = a.copy()
+    while left.any():
+        y, x = (int(v[0]) for v in np.nonzero(left))
+        todo, part = [(y, x)], []
+        left[y, x] = False
+        while todo:
+            y, x = todo.pop()
+            part.append((y, x))
+            for b, c in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= b < h and 0 <= c < w and left[b, c]:
+                    left[b, c] = False
+                    todo.append((b, c))
+        ys, xs = [p[0] for p in part], [p[1] for p in part]
+        if len(part) >= max(least * w * h, 4):
+            out.append((len(part), [round(min(xs) / w, 3), round(min(ys) / h, 3), round((max(xs) + 1) / w, 3), round((max(ys) + 1) / h, 3)]))
+    return out
+
+
+def heads(p, n, only=None, order=(), again=False):
+    """[what was found in each panel]; the page file gets the places."""
+    import media
+    f = film.home(p) / "pages" / f"{n}.json"
+    if not f.is_file():
+        raise No(f"no page {n}")
+    d, out, bad = load(f), [], 0
+    if only and only not in [q.get("id") for q in panels(d)]:
+        raise No(f"{n} has no panel {only}")
+    if order and not only:
+        raise No("--order is for one panel: name it")
+    for q in panels(d):
+        i, who = f"{n} {q.get('id')}", [a for a in q.get("assets", []) if a.startswith("character/")]
+        if only and q.get("id") != only or not who:
+            continue
+        a = art(p, n, q)
+        if q.get("faces") is False or not a:
+            out.append(f"{i}: " + ("no face in it" if a else "no drawing yet"))
+            continue
+        here = a.relative_to(film.home(p)).as_posix() if a.is_relative_to(film.home(p)) else a.as_posix()
+        if q.get("heads") and not again and not order and q.get("heads_art", here) == here:
+            out.append(f"{i}: has its heads (--again finds them anew)")
+            continue
+        names = [w for x in order for w in who if x in (w, w.split("/")[1])]
+        if order and sorted(names) != sorted(who):
+            raise No(f"{i}: --order names {', '.join(w.split('/')[1] for w in who)}, each once, left to right")
+        if len(who) > 1 and not order:
+            out.append(f"{i}: {len(who)} people: who stands where? manga.py heads {p} {n} {q['id']} --order {','.join(w.split('/')[1] for w in who)} (left to right)")
+            bad += 1
+            continue
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+            try:   # sure 0.8: at 0.5 a glass and a fist were heads, true heads are found at 0.9 too (measured on 9 drawings)
+                found = blobs(media.image(media.parser().parse_intermixed_args(["image", "mask", str(a), "--what", "head", "--count", str(len(who) + 1), "--sure", "0.8", "--out", str(Path(t) / "m")]))["files"][0])
+            except media.EngineError as x:
+                if "nothing found" not in str(x):
+                    raise
+                found = []
+        spots = len(found)
+        found = sorted((b for _, b in sorted(found, reverse=True)[:len(who)]), key=lambda b: b[0] + b[2])
+        if len(found) < len(who):
+            out.append(f"{i}: {len(found)} of {len(who)} heads found. \"faces\": false when none is seen; else measure them: \"heads\", and with them \"heads_art\": \"{here}\"")
+            bad += 1
+            continue
+        got = dict(zip(names or who, found))
+        d = load(f)   # someone may have written into the page meanwhile: only the heads are new
+        mine = next((x for x in panels(d) if x.get("id") == q["id"]), None)
+        if mine is None:
+            out.append(f"{i}: the panel is gone from the page file")
+            continue
+        mine.update({"heads": got, "heads_art": here})
+        save(f, d)
+        out.append(f"{i}: " + ", ".join(f"{w.split('/')[1]} {b}" for w, b in got.items()) + (f" ({spots} spots looked like a head: check who is who)" if spots > len(who) else ""))
+    return out or [f"{n}: nobody is drawn in it"], bad
 
 
 def panels(d):
@@ -265,6 +365,120 @@ def pick(p, n, i, v, seen, by=""):
     return f
 
 
+def plan(p, n, name):
+    b, f = book(p), film.home(p) / "pages" / f"{n}.json"
+    if name not in LAYOUTS:
+        raise No(f"no layout {name}: {', '.join(LAYOUTS)}")
+    if not re.fullmatch(r"[\w-]+", n):
+        raise No("a page name has letters, numbers and - only: 001")
+    if f.exists():
+        raise No(f"{f.name} exists: change it by hand, or give another page name")
+    if (b["format"] == "scroll") != name.startswith("scroll"):
+        raise No(f"book.json has format {b['format']}: take a layout " + ("that begins with scroll" if b["format"] == "scroll" else "that does not begin with scroll"))
+    rows, k = [], 0
+    for h, ws, *more in LAYOUTS[name][1]:
+        ps = []
+        for w in ws:
+            k += 1
+            ps.append({"id": f"p{k}", **({"w": w} if len(ws) > 1 else {}), "shot": "", "assets": [], "picture": "", "words": []})
+        rows.append({**({"h": h} if h else {}), **(more[0] if more else {}), "panels": ps})
+    f.parent.mkdir(exist_ok=True)
+    save(f, {"rows": rows})
+    return f, k
+
+
+def worded(w, f, q):
+    if not isinstance(w, dict) or not isinstance(w.get("text"), str):
+        raise No(f"page {f.stem}, panel {q.get('id')}: a bubble has no \"text\"")
+    return w
+
+
+def texts(p):
+    """{"001 a 1": the bubble}: every text of the book with its place."""
+    return {f"{f.stem} {q.get('id')} {k}": worded(w, f, q) for f in pages(p) for q in panels(load(f)) for k, w in enumerate(q.get("words", []), 1)}
+
+
+def tongue(p, lang):
+    if not re.fullmatch(r"[a-z]{2,3}", lang):
+        raise No("the language as two or three letters: en, hi, bn, ja")
+    return film.home(p) / "lines" / f"book-{lang}.json"   # lines/<language>.json belongs to film.py
+
+
+def entry(x, what="it"):
+    """One text of the language file: {"from", "to", ...}."""
+    if not isinstance(x, dict) or not isinstance(x.get("from"), str) or not isinstance(x.get("to", ""), str):
+        raise No(f"the language file: {what} is written {{\"from\": \"...\", \"to\": \"...\"}}")
+    return x
+
+
+def other(p, lang):
+    """The list for a translator, kept up to date: (file, texts still open). What was filled in once is never dropped: it follows its bubble, stands beside the new text as "was", or waits under "unused"."""
+    import difflib
+    spare = []
+    def changed(x, text):
+        """The entry for a text that is new here; the newest filled-in words beside it, older ones to "unused"."""
+        had = [y for y in ({k: v for k, v in x.items() if k != "was"}, x.get("was")) if y and y.get("to")]
+        spare.extend(had[1:])
+        return {"from": text, "to": "", **({"was": had[0]} if had else {})}
+    f = tongue(p, lang)
+    old = load(f) if f.is_file() else {}
+    unused = old.pop("unused", [])
+    old = {i: entry(x, i) for i, x in old.items()}
+    now, title = {i: w["text"] for i, w in texts(p).items()}, old.pop("title", {"from": book(p)["title"], "to": ""})
+    a, b, new, left = list(old), list(now), {}, {**old, **{f"unused {k}": entry(x, "unused") for k, x in enumerate(unused)}}
+    for i, j, n in difflib.SequenceMatcher(None, [old[i]["from"] for i in a], [now[i] for i in b], autojunk=False).get_matching_blocks():   # in the order of the book, so that a text that stands twice keeps each its own words
+        for k in range(n):
+            new[b[j + k]] = left.pop(a[i + k])
+    for i in b:
+        if i not in new:
+            same = [k for k, x in left.items() if x["from"] == now[i]]
+            if same and len({left[k].get("to") for k in same}) == 1:   # moved to another place
+                new[i] = left.pop(same[0])
+            else:
+                new[i] = changed(left.pop(i, {}), now[i])
+    if title["from"] != book(p)["title"]:
+        title = changed(title, book(p)["title"])
+    unused = [x for x in [*left.values(), *spare] if x.get("to") or x.get("was")]
+    f.parent.mkdir(exist_ok=True)
+    save(f, {"title": title, **{i: new[i] for i in b}, **({"unused": unused} if unused else {})})
+    kinds = {i: w.get("kind") for i, w in texts(p).items()}
+    return f, [i for i, x in (("title", title), *((i, new[i]) for i in b)) if not x.get("to") and kinds.get(i) != "sfx"]
+
+
+def said_in(p, n, d, lang):
+    """The page with the words of another language. A sound word without a translation stays."""
+    f = tongue(p, lang)
+    if not f.is_file():
+        raise No(f"no lines/{f.name}: manga.py words {p} {lang}")
+    t = load(f)
+    for q in panels(d):
+        for k, w in enumerate(q.get("words", []), 1):
+            x = t.get(f"{n} {q.get('id')} {k}")
+            if x is None or entry(x, f"{n} {q.get('id')} {k}")["from"] != w.get("text"):
+                raise No(f"lines/{f.name} does not know '{w.get('text')}' on page {n}: manga.py words {p} {lang}")
+            if not str(x.get("to") or "").strip():
+                if w.get("kind") == "sfx":
+                    continue
+                raise No(f"lines/{f.name}: '{w['text']}' on page {n} has no \"to\"")
+            if not isinstance(x.get("size", 34), (int, float)) or x.get("size", 34) < SMALLEST:
+                raise No(f"lines/{f.name}: '{x['to'][:20]}': size {x['size']}, {SMALLEST} is the smallest that is readable on a phone")
+            if "at" in x and not (isinstance(x["at"], list) and len(x["at"]) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in x["at"])):
+                raise No(f"lines/{f.name}: '{x['to'][:20]}': at is [across, down], each 0 to 1")
+            if len(x["to"].split()) > 25:
+                raise No(f"lines/{f.name}: '{x['to'][:20]}...' has more than 25 words, too many for a bubble")
+            w.update({"text": x["to"], **{a: x[a] for a in ("size", "at") if a in x}})
+    return d
+
+
+def number(p, n, d):
+    """The page number, or None: off, a scroll, a page that says "number": false, or one whose last row fills the paper's edge."""
+    b = book(p)
+    if b.get("numbers") in (None, "") or b["numbers"] is False or b["format"] == "scroll" or d.get("number") is False or d["rows"][-1].get("bleed"):
+        return None
+    first = 1 if b["numbers"] is True else int(b["numbers"])
+    return first + [f.stem for f in pages(p)].index(n)
+
+
 def draw(p, n, only=None, seed=None, extra=False, rest=False, why=""):
     if bad := [x for x in lint(p) if x.startswith(f"{n}")]:
         raise No("; ".join(bad))
@@ -294,8 +508,17 @@ def chrome(*a, scale=1):
     exe = next((b for b in BROWSERS if Path(b).exists()), None) or shutil.which("chrome") or shutil.which("msedge")
     if not exe:
         raise No("no Chrome or Edge found: it sets the words")
+    for again in (True, False):   # with ten browsers at once one hung for ever
+        try:
+            return browse(exe, a, scale, 40 if again else 90)
+        except subprocess.TimeoutExpired:
+            if not again:
+                raise No("the browser did not answer twice: is the PC very busy? Try again") from None
+
+
+def browse(exe, a, scale, wait):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
-        r = subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", f"--force-device-scale-factor={scale}", "--allow-file-access-from-files", "--virtual-time-budget=8000", f"--user-data-dir={t}", *a], capture_output=True, timeout=90)
+        r = subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", f"--force-device-scale-factor={scale}", "--allow-file-access-from-files", "--virtual-time-budget=8000", f"--user-data-dir={t}", *a], capture_output=True, timeout=wait)
     return r.stdout.decode("utf-8", "replace")
 
 
@@ -335,8 +558,11 @@ def screened(src, out, w, h, focus, t, scale):
     return out
 
 
-def build(p, n):
+def build(p, n, lang=None):
     b, d, h = book(p), page(p, n), film.home(p)
+    if lang:
+        d = said_in(p, n, d, lang)
+    name = f"{n}.{lang}" if lang else n
     (h / "out").mkdir(exist_ok=True)
     data, faults, W, H = [], [], b["width"], tall(b, d)
     if H * b["scale"] > TALLEST:
@@ -347,6 +573,8 @@ def build(p, n):
         f = art(p, n, q)
         if not f:
             faults.append(f"{q['id']}: no art yet, drawn as a box")
+        elif q.get("heads_art") and (h / q["heads_art"]).resolve() != f.resolve():
+            faults.append(f"{q['id']}: its heads were measured in another drawing: manga.py heads {p} {n} {q['id']}, or measure them and put the drawing's name into \"heads_art\"")
         elif b.get("tone") and not b["colour"]:
             (h / "out" / "tone").mkdir(exist_ok=True)
             f = screened(f, h / "out" / "tone" / f"{n}-{q['id']}.png", bx[2], bx[3], q.get("focus", [0.5, 0.5]), b["tone"], b["scale"])
@@ -358,10 +586,10 @@ def build(p, n):
                      "focus": q.get("focus", [0.5, 0.5]), "heads": q.get("heads"), "shot": q.get("shot"), "picture": q.get("picture", ""),
                      "words": [{"kind": "speech", "size": {"sfx": 90, "title": 150}.get(w.get("kind"), 34), **w} for w in q.get("words", [])]})
     face = lambda x: re.sub(r"[^\w \-]", "", x)
-    page_html, png = h / "out" / f"{n}.html", h / "out" / f"{n}.png"
+    page_html, png = h / "out" / f"{name}.html", h / "out" / f"{name}.png"
     t = Path(__file__).with_name("page.html").read_text("utf-8")
     for k, v in {"W": W, "H": H, "PAPER": b["paper"], "FONT": f"'{face(b['font'])}'", "GREY": "" if b["colour"] or b.get("tone") else "filter:grayscale(1) contrast(1.08)",
-                 "DATA": json.dumps({"rtl": b["direction"] == "rtl", "fonts": {k: face(v) for k, v in (b.get("fonts") or {}).items()}, "panels": data}, ensure_ascii=False).replace("<", "\\u003c")}.items():   # the words come last: an @ in them stays theirs
+                 "DATA": json.dumps({"rtl": b["direction"] == "rtl", "fonts": {k: face(v) for k, v in (b.get("fonts") or {}).items()}, "number": (no := number(p, n, d)), "panels": data}, ensure_ascii=False).replace("<", "\\u003c")}.items():   # the words come last: an @ in them stays theirs
         t = t.replace(f"@{k}@", str(v))
     page_html.write_text(t, "utf-8")
     m = re.search(r'id="report">(.*?)</script>', chrome("--dump-dom", page_html.as_uri()), re.S)
@@ -373,34 +601,39 @@ def build(p, n):
         raise No(f"{n}: no picture came out")
     said = json.loads(unescape(m[1]))
     faults += said["faults"]
-    save(h / "out" / f"{n}.faults.json", faults)
-    save(h / "out" / f"{n}.place.json", {"width": W, "height": H, "words": said["words"], "panels": [[q["id"], bx] for q, bx, _ in shapes(b, d)]})
+    save(h / "out" / f"{name}.faults.json", faults)
+    save(h / "out" / f"{name}.place.json", {"width": W, "height": H, "number": no, "words": said["words"], "panels": [[q["id"], bx] for q, bx, _ in shapes(b, d)]})
     return png, faults
 
 
-def ready(p):
+def ready(p, lang=None):
     """The finished pages, or why they are not."""
     b, h, fs = book(p), film.home(p), pages(p)
-    pics = [h / "out" / f"{f.stem}.png" for f in fs]
-    if gone := [f.stem for f, x in zip(fs, pics) if not x.exists() or x.stat().st_mtime < max(f.stat().st_mtime, (h / "book.json").stat().st_mtime)]:
-        raise No(f"pages not built, or older than their file or book.json (manga.py page): {', '.join(gone)}")
+    end = f".{lang}" if lang else ""
+    pics = [h / "out" / f"{f.stem}{end}.png" for f in fs]
+    if lang and not tongue(p, lang).is_file():
+        raise No(f"no lines/{tongue(p, lang).name}: manga.py words {p} {lang}")
+    newest = max(x.stat().st_mtime for x in (h / "book.json", *([tongue(p, lang)] if lang else [])))
+    if gone := [f.stem for f, x in zip(fs, pics) if not x.exists() or x.stat().st_mtime < max(f.stat().st_mtime, newest) or load(h / "out" / f"{f.stem}{end}.place.json").get("number") != number(p, f.stem, load(f))]:
+        raise No(f"pages not built, or older than their file, their words, their number or book.json (manga.py page{' --lang ' + lang if lang else ''}): {', '.join(gone)}")
     if not pics:
         raise No("no pages")
     if open_ := [f"{f.stem} {q['id']}" for f in pages(p) for q in panels(load(f)) if not q.get("art")]:
         raise No(f"panels nobody picked: {', '.join(open_)}. manga.py pick")
-    if bad := [f"{f.stem}: {x}" for f in fs if (y := h / "out" / f"{f.stem}.faults.json").exists() for x in load(y)]:
+    if bad := [f"{f.stem}: {x}" for f in fs if (y := h / "out" / f"{f.stem}{end}.faults.json").exists() for x in load(y)]:
         raise No("faults on the pages: " + "; ".join(bad[:6]))
     return b, h, fs, pics
 
 
-def slices(p, wide=800, most=1280):
+def slices(p, wide=800, most=1280, lang=None):
     """WEBTOON's limits: 800 wide, 1280 high, 2 MB a picture, 100 pictures and 20 MB an episode."""
     import numpy as np
     from PIL import Image
-    b, h, fs, pics = ready(p)
+    b, h, fs, pics = ready(p, lang)
+    end = f".{lang}" if lang else ""
     if b["format"] != "scroll":
         raise No("book.json has \"format\": \"page\": slices are for a scroll")
-    d = h / "out" / "scroll"
+    d = h / "out" / f"scroll{end}"
     d.mkdir(exist_ok=True)
     for f in d.glob("*.jpg"):
         f.unlink()
@@ -409,7 +642,7 @@ def slices(p, wide=800, most=1280):
         im = Image.open(x).convert("RGB")
         k = wide / im.width
         im = im.resize((wide, round(im.height * k)), Image.LANCZOS)
-        a, place = np.asarray(im, np.int16), load(h / "out" / f"{f.stem}.place.json")
+        a, place = np.asarray(im, np.int16), load(h / "out" / f"{f.stem}{end}.place.json")
         z = wide / place["width"]
         blank = (a.max(1) - a.min(1)).max(1) < 12   # rows of one colour: the white between two panels
         word = np.zeros(im.height, bool)
@@ -459,24 +692,33 @@ def reel(p):
     return h / "reel.json", sum(c["seconds"] for c in clips)
 
 
-def bind(p):
+def bind(p, lang=None):
     from PIL import Image
-    b, h, fs, pics = ready(p)
+    b, h, fs, pics = ready(p, lang)
+    title, tag = b["title"], f"{p}.{lang}" if lang else p
+    if lang:
+        x = entry(load(tongue(p, lang)).get("title"), "title")
+        if x["from"] != title:
+            raise No(f"the title has changed: manga.py words {p} {lang}")
+        title = x.get("to") or title
     ims = [Image.open(x).convert("RGB") for x in pics]
-    pdf, cbz = h / "out" / f"{p}.pdf", h / "out" / f"{p}.cbz"
+    pdf, cbz = h / "out" / f"{tag}.pdf", h / "out" / f"{tag}.cbz"
     ims[0].save(pdf, save_all=True, append_images=ims[1:], resolution=b["width"] * b["scale"] / b.get("inches", 7.17))   # B5 is 7.17 inches wide
     from xml.sax.saxutils import escape
     with zipfile.ZipFile(cbz, "w") as z:
         for i, x in enumerate(pics, 1):
             z.write(x, f"{i:03d}.png")
-        z.writestr("ComicInfo.xml", f'<?xml version="1.0" encoding="utf-8"?><ComicInfo><Title>{escape(b["title"])}</Title><PageCount>{len(pics)}</PageCount><Manga>{"YesAndRightToLeft" if b["direction"] == "rtl" else "No"}</Manga></ComicInfo>')
+        z.writestr("ComicInfo.xml", f'<?xml version="1.0" encoding="utf-8"?><ComicInfo><Title>{escape(title)}</Title><LanguageISO>{escape(str(lang or b.get("language") or ""))}</LanguageISO><PageCount>{len(pics)}</PageCount><Manga>{"YesAndRightToLeft" if b["direction"] == "rtl" else "No"}</Manga></ComicInfo>')
     return pdf, cbz
 
 
 def main(a):
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a[:-1] else None
     why = a[a.index("--why") + 1] if "--why" in a[:-1] else ""
-    r = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--seed", "--why", "--by", "--owner-said"))]
+    r = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--seed", "--why", "--by", "--owner-said", "--order", "--lang"))]
+    lang = a[a.index("--lang") + 1] if "--lang" in a[:-1] else None
+    if "--lang" in a and (not lang or r[:1] not in (["page"], ["book"], ["slices"])):
+        raise No("--lang <language> goes with page, book and slices")
     if "--extra" in a and "--owner-said" not in a[:-1]:
         raise No("--extra needs --owner-said \"<their words>\"")
     if len(r) == 2 and r[0] == "lint":
@@ -492,18 +734,30 @@ def main(a):
     elif len(r) in (2, 3) and r[0] == "page":
         code = 0
         for n in [r[2]] if len(r) == 3 else [f.stem for f in pages(r[1])]:
-            f, bad = build(r[1], n)
+            f, bad = build(r[1], n, lang)
             print(f, *(f" FAULT {x}" for x in bad), sep="\n")
             code = code or int(bool(bad))
         return code
+    elif len(r) in (3, 4) and r[0] == "heads":
+        out, bad = heads(r[1], r[2], r[3] if len(r) == 4 else None, [x.strip() for x in a[a.index("--order") + 1].split(",")] if "--order" in a[:-1] else (), "--again" in a)
+        print(*out, sep="\n")
+        return int(bool(bad))
     elif len(r) == 2 and r[0] == "slices":
-        out, notes = slices(r[1])
+        out, notes = slices(r[1], lang=lang)
         print(f"{len(out)} pictures: {out[0]} ...", *notes, sep="\n")
     elif len(r) == 2 and r[0] == "reel":
         f, sec = reel(r[1])
         print(f"{f}: {sec:.0f} s. Add music to \"sounds\", then film.py cut {r[1]} reel")
     elif len(r) == 2 and r[0] == "book":
-        print(*bind(r[1]), sep="\n")
+        print(*bind(r[1], lang), sep="\n")
+    elif r == ["plan"]:
+        print(*(f"{k:12} {u}: " + " / ".join(" ".join(f"{w:g}" for w in x[1]) for x in v) for k, (u, v) in LAYOUTS.items()), sep="\n")
+    elif len(r) == 4 and r[0] == "plan":
+        f, k = plan(*r[1:])
+        print(f"{f}: {k} panels. Fill in shot, assets, picture and words, then manga.py lint {r[1]}")
+    elif len(r) == 3 and r[0] == "words":
+        f, left = other(r[1], r[2])
+        print(f"{f}: " + (f"{len(left)} texts have no \"to\": {', '.join(left[:12])}{' ...' if len(left) > 12 else ''}" if left else f"complete: manga.py page {r[1]} --lang {r[2]}"))
     else:
         print(__doc__)
         return 2
@@ -513,7 +767,7 @@ def main(a):
 if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))
-    except No as e:
+    except (No, EngineError) as e:
         import learn
         learn.refused(e)
         sys.exit(1)

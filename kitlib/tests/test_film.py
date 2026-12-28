@@ -154,6 +154,12 @@ class T(unittest.TestCase):
         lib("new", "prop/key", "an old key"); self.assertIn("main side", lib("put", "prop/key", f"main={pic}", f"side={pic}"))
         self.assertIn("image.make h3i seed 4 job j1", lib("show", "prop/key")); self.assertNotIn("side", lib("drop", "prop/key", "side")); lib("drop", "prop/key", "side", code=1)
 
+    def test_a_sigh_is_said_and_not_written(self):
+        l = {"id": "L1", "who": "character/mira", "text": "\u091a\u093e\u092f", "language": "Hindi", "file": "sound/L1.flac", "at": 0.8}
+        for say, want in (("[sigh] \u091a\u093e\u092f", None), ("[crying] \u091a\u093e\u092f", "aloud"), ("[sigh] tea", "other words")):
+            self.shot("s01", after={"cup": "full"}, line={**l, "say": say}); t = self.go("lint", "f", code=1 if want else 0); self.assertIn(want or "OK", t)
+        self.shot("s01", after={"cup": "full"}, line={**l, "text": "[sigh] \u091a\u093e\u092f"}); self.assertIn("put it into", self.go("lint", "f", code=1))
+
     def test_deliver(self):
         for i, c in (("s01", "red"), ("s02", "blue")): ff("-f", "lavfi", "-i", f"testsrc2=s=320x192:r=24:d=3", "-f", "lavfi", "-i", "sine=f=400:r=48000:d=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", self.p / "takes" / f"{i}-v1.mp4")
         e = {"size": "320x192", "clips": [{"shot": s, "file": f"takes/{s}-v1.mp4", "from": 0.5, "to": 2.5, "db": -99 if s == "s01" else -6} for s in ("s01", "s02")], "sounds": [{"file": "sound/L1.flac", "at": 0.3, "text": "\u091a\u093e\u092f"}], "titles": [{"kind": "title", "text": "F", "at": 2.2, "to": 3.5}]}

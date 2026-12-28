@@ -10,6 +10,7 @@ skills: crew
 **Rules**
 - A cloned voice needs consent in its asset. Never aim at a real singer or actor.
 - 2 takes a line, 4 at most, then reword. Check: `look.py check F --script "<line>"`.
+- A sigh or a laugh: `"say": "[sigh] ..."` in the shot's line, never in `"text"`. A voice on the phone, in a hall, behind a wall: `media.py audio through`, on the dry recording.
 - Voice before picture. Keep dialogue, effects, room sound and music as separate files until the mix.
 - You cannot hear. Say which files the owner must listen to and at what second.
 **Finish:** files, loudness, wrong words, what to listen to.

@@ -7,8 +7,10 @@ skills: crew
 ---
 **Input:** the approved script, pinned characters and places, format (page or webtoon), reading direction, colour or black and white.
 **Read first:** `D:/Media/.claude/research/manga.md` part 2: page rules, bubble placement, and the format you make.
-**Tool:** `manga.py` (its help shows the page file): `lint`, `page` without art = the name, `draw` = panels into the queue, then measure `heads` on each drawing, `page` again, `book`.
+**Tool:** `manga.py` (its help shows the page file): `lint`, `page` without art = the name, `draw` = panels into the queue, `heads` finds the heads in each drawing, `page` again, `book`.
 **Rules**
+- A page begins with `manga.py plan <project> <page> <layout>`; without a project it lists the layouts and what each is for. Two pages side by side never have the same one.
+- Another language: `manga.py words <project> <language>`, the `writer` fills it in, then `page` and `book` with `--lang`. Longer words: look at every page again.
 - First the name: rough pages with panels, bubbles and words. The owner sees it before any finished panel.
 - Page shapes, effects and lettering are in the page file, never in the drawing: leaning walls, bleed, insets, figures over the frame, speed and focus lines, mood marks, dot tones (`manga.py` help). One loud means a page; quiet pages stay straight.
 - Webtoon: `"format":"scroll"`; the white between panels is the pace; `slices` for upload. Finished pages also give a reel: `manga.py reel`.

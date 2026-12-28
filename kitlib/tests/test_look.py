@@ -138,6 +138,38 @@ class T(unittest.TestCase):
             media.ff("-f", "lavfi", "-i", "sine=f=220:r=48000:d=2", d / "s.flac"); media.main(["audio", "pitch", str(d / "s.flac"), "--by", "12", "--out", str(d / "h")])
         x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(d / "h.flac"), "-ac", "1", "-f", "f32le", "-"], capture_output=True).stdout, np.float32); self.assertAlmostEqual(len(x) / 48000, 2, delta=0.05); self.assertAlmostEqual(np.abs(np.fft.rfft(x)).argmax() * 48000 / len(x), 440, delta=4)
 
+    def test_a_face_sheet_from_one_master(self):
+        d = self.d; from PIL import Image; from unittest import mock; m = d / "master.png"; Image.new("RGB", (300, 400), "white").save(m); asked = []
+        def one(o): asked.append((o.files, o.text)); f = Path(o.out + ".png"); Image.new("RGB", (300, 396), "red").save(f); return {"files": [f]}
+        with mock.patch.object(media, "h3", one), contextlib.redirect_stdout(io.StringIO()) as t:
+            media.main(["image", "set", str(m), "--what", "joy,back", "--out", str(d / "s")]); self.assertEqual([x[0] for x in asked], [[str(m)]] * 2); self.assertTrue("smile" in asked[0][1] and "behind" in asked[1][1]); self.assertIn("face_joy=", t.getvalue()); self.assertIn(" back=", t.getvalue())
+            media.main(["image", "set", str(m), "--what", "faces", "--out", str(d / "s")]); self.assertEqual(len(asked), 2 + len(media.FACES) - 1); self.assertEqual(Image.open(d / "s-board.png").width, 4 * 380)
+            for bad in ("glee", "faces,glee"):
+                with self.assertRaises(SystemExit): media.main(["image", "set", str(m), "--what", bad, "--out", str(d / "s2")])
+            n = len(asked); m2 = d / "m2.png"; Image.new("RGB", (300, 400), "blue").save(m2)
+            for f, *more in ((m2,), (m, "--seed", "9"), (m, "--text", "stronger")):   # an old face never passes as the new one
+                with self.assertRaises(media.EngineError): media.main(["image", "set", str(f), "--what", "calm,joy", "--out", str(d / "s"), *more])
+            (d / "s-set.json").unlink()
+            for f, out in ((m, "s"), (d / "s-board.png", "s"), (d / "s-joy.png", "s")):
+                with self.assertRaises(media.EngineError): media.main(["image", "set", str(f), "--what", "joy", "--out", str(d / out)])
+            self.assertEqual(len(asked), n); self.assertEqual(Image.open(d / "s-board.png").width, 4 * 380)
+        import render; self.assertIn("set", render.MAKES)
+
+    def test_heard_through_a_phone_or_in_a_hall(self):
+        import numpy as np
+        d = self.d; s = d / "say.flac"; media.ff("-f", "lavfi", "-i", "aevalsrc='0.3*sin(2*PI*150*t)+0.3*sin(2*PI*1000*t)+0.2*sin(2*PI*6000*t)':s=48000:d=1", s)
+        pcm = lambda f: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-af", "pan=mono|c0=c0", "-ar", "48000", "-f", "f32le", "-"], capture_output=True).stdout, np.float32); part = lambda x, hz: np.abs(np.fft.rfft(x[4800:43200]))[round(hz * 0.8)]
+        for w in media.HEARD:
+            media.main(["audio", "through", str(s), "--what", w, "--out", str(d / "th")]); x = pcm(d / "th.flac"); p = media.probe(d / "th.flac"); self.assertEqual(p["said"], 1); self.assertAlmostEqual(media.dense(d / "th.flac", 1), media.dense(s, 1), delta=1.5, msg=w); self.assertLess(np.abs(x).max(), 0.99, w)
+            if w == "phone": self.assertTrue(part(x, 1000) > 8 * part(x, 150) and part(x, 1000) > 8 * part(x, 6000))
+            if w == "wall": self.assertGreater(part(x, 150), 8 * part(x, 1000))
+            if w == "hall": self.assertGreater(len(x), 48000 * 3); a, b, c = (np.abs(x[int(48000 * t):int(48000 * (t + 0.2))]).mean() for t in (1.05, 1.6, 2.6)); self.assertTrue(a > 2 * b > 4 * c, (a, b, c))
+        media.main(["audio", "through", str(s), "--what", "hall", "--out", str(d / "th")]); media.main(["audio", "join", str(d / "th.flac"), str(s), "--out", str(d / "jo")]); self.assertGreater(media.probe(d / "jo.flac")["said"], 4)
+        media.main(["audio", "trim", str(s), "--from", "0", "--to", "0.3", "--out", str(d / "sh")])
+        for w in media.HEARD: media.main(["audio", "through", str(d / "sh.flac"), "--what", w, "--out", str(d / "th")]); self.assertAlmostEqual(media.dense(d / "th.flac", 0.3), media.dense(d / "sh.flac", 0.3), delta=2, msg=w)
+        with self.assertRaises(SystemExit): media.main(["audio", "through", str(s), "--what", "moon", "--out", str(d / "th")])
+        self.assertEqual(media.unsaid("[sigh] So [laughter] go."), "So go."); self.assertEqual(media.unsaid("Wait [sigh], no."), "Wait, no."); self.assertEqual([media.unsaid(x) for x in ("\u3042[sigh]\u3044", "\u3042[sigh]\u3001\u3044", "(so [sigh]) go", "a [sigh][laughter] b")], ["\u3042\u3044", "\u3042\u3001\u3044", "(so) go", "a b"]); self.assertEqual(media.strange("[sigh] a [B EY1 S] b [crying] [OK] [SIGH]"), ["crying", "OK", "SIGH"])
+
     def test_a_clip_goes_on_or_changes(self):
         import argparse
         d = self.d; clip = lambda n, c, s, t, snd=True: subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color={c}:s={s}:r=24:d={t}", *(["-f", "lavfi", "-i", f"sine=f=300:r=48000:d={t}"] if snd else []), "-c:v", "libx264", "-pix_fmt", "yuv420p", str(d / n)], check=True)
