@@ -136,10 +136,10 @@ class T(unittest.TestCase):
         self.assertEqual(media.ready(["image", "make", q, "--text", "the girl from <Picture 1> runs"]), []); self.assertEqual(media.ready(["image", "crop", q]), [])
 
     def test_failed_commands_and_prior(self):
-        h = lambda c, e: self.go("studio.py", "hook", "failed", stdin=json.dumps({"tool_name": "Bash", "tool_input": {"command": c}, "error": e, "session_id": "editor-1-x"}))
+        h = lambda c, e: self.go("studio.py", "hook", "failed", stdin=json.dumps({"tool_name": "Bash", "tool_input": {"command": c}, "error": e, "session_id": "agent-01-x"}))
         k = "python -X utf8 D:/Media/.claude/kitlib/film.py cut x"
         h(k, "Traceback\nKeyError: 'to'"); h(k, "NO: no edit.json"); h("ls nothing", "no such file")
-        self.assertEqual([(r["kind"], r["about"], r["who"]) for r in learn.rows(learn.SIGNALS)], [("friction", "film.py cut x", "editor-1")])
+        self.assertEqual([(r["kind"], r["about"], r["who"]) for r in learn.rows(learn.SIGNALS)], [("friction", "film.py cut x", "agent-01")])
         learn.teach("rain on cloth needs a dry close recording", "sfx")
         (S / "jobs.jsonl").write_text(json.dumps({"id": "a", "tag": "sfx.make", "prompt": "soft rain falling on cloth", "made": ["r.flac"]}) + "\n"); (S / "verdicts.jsonl").write_text('{"job": "a", "pass": false}\n')
         t = learn.prior("rain on cloth"); self.assertIn("lesson 1", t); self.assertIn("FAILED sfx.make", t); self.assertEqual(learn.prior("purple dragon"), "")
@@ -153,7 +153,7 @@ class T(unittest.TestCase):
 
     def test_damaged_files(self):
         import mail, render
-        mail.send("producer", "one", "x"); mail.BOX.open("a").write('{"n": 2, "to\n'); mail.send("producer", "two", "x"); self.assertEqual([r["text"] for r in mail.unread("producer")], ["one", "two"])
+        mail.send("bossy", "one", "x"); mail.BOX.open("a").write('{"n": 2, "to\n'); mail.send("bossy", "two", "x"); self.assertEqual([r["text"] for r in mail.unread("bossy")], ["one", "two"])
         for f in render.Q.glob("*") if render.Q.exists() else []:
             f.unlink()
         render.Q.mkdir(exist_ok=True); (render.Q / "00001.json").write_text("{"); self.assertEqual(render.jobs(), []); self.assertTrue((render.Q / "00001.broken").exists())
@@ -168,7 +168,7 @@ class T(unittest.TestCase):
         import tune
         self.jobs(*[(T0 - 100 + i, 100, True) for i in range(6)]); self.assertAlmostEqual(learn.slow("v", "s"), 180); self.assertIsNone(learn.slow("v", "other"))
         m = Path(TMP.name) / "t.mp4"; Path(str(m) + ".look.json").write_text('{"found": []}')
-        (S / "jobs.jsonl").write_text(json.dumps({"id": "a", "tag": "video.make", "made": [str(m)]})); (S / "verdicts.jsonl").write_text('{"job": "a", "pass": false}'); self.assertIn("critic rejected, look.py nothing seen: 1 (t.mp4)", tune.checkers())
+        (S / "jobs.jsonl").write_text(json.dumps({"id": "a", "tag": "video.make", "made": [str(m)]})); (S / "verdicts.jsonl").write_text('{"job": "a", "pass": false}'); self.assertIn("picky rejected, look.py nothing seen: 1 (t.mp4)", tune.checkers())
 
     def test_find(self):
         import re as r, studio

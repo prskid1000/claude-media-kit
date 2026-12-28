@@ -154,7 +154,7 @@ def due():
     n = sum(r["t"] > t and r["kind"] != "win" for r in rows(SIGNALS))
     q = issues()
     heavy = [g for s, g, x in q if (s == "again" or g["weight"] >= HEAVY) and g["last"] > t]
-    return f"Learning: {n} new signals, {len(q)} open issues" + (f", {len(heavy)} heavy or came back" if heavy else "") + " -> /learny, then /study for what the crew did not know" if n >= DUE or heavy else ""
+    return f"Learning: {n} new signals, {len(q)} open issues" + (f", {len(heavy)} heavy or came back" if heavy else "") + " -> /learny, then /studdy for what the crew did not know" if n >= DUE or heavy else ""
 
 
 # ---- lessons: taught, shown, retired

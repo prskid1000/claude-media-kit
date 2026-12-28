@@ -25,17 +25,17 @@ class T(unittest.TestCase):
         return r.stdout + r.stderr
 
     def hook(self, kind, agent=None, code=0, **j):
-        return self.go("studio.py", "hook", kind, code=code, stdin=json.dumps({"transcript_path": str(self.r / "s.jsonl"), "session_id": "s", **({"agent_id": agent, "agent_type": "animator"} if agent else {}), **j}))
+        return self.go("studio.py", "hook", kind, code=code, stdin=json.dumps({"transcript_path": str(self.r / "s.jsonl"), "session_id": "s", **({"agent_id": agent, "agent_type": "toony"} if agent else {}), **j}))
 
     def claim(self, agent, shot="s01", code=0, n="sea"):
-        c = f'python -X utf8 D:/Media/.claude/kitlib/studio.py claim {n} {shot} animator "try 2, takes/s01-v2.mp4, next: rain"'
+        c = f'python -X utf8 D:/Media/.claude/kitlib/studio.py claim {n} {shot} toony "try 2, takes/s01-v2.mp4, next: rain"'
         t = self.hook("guard", agent, code, tool_name="Bash", tool_input={"command": c})
         if not code:
-            self.go("studio.py", "claim", n, shot, "animator", "try 2"); t += self.hook("tool", agent, tool_name="Bash", tool_input={"command": c})
+            self.go("studio.py", "claim", n, shot, "toony", "try 2"); t += self.hook("tool", agent, tool_name="Bash", tool_input={"command": c})
         return t
 
     def test_one_shot_one_agent(self):
-        self.claim("a1"); self.claim("a1"); self.assertIn("another animator who is at work", self.claim("a2", code=2)); self.claim("a2", "s02")
+        self.claim("a1"); self.claim("a1"); self.assertIn("another toony who is at work", self.claim("a2", code=2)); self.claim("a2", "s02")
         add = {"tool_name": "Bash", "tool_input": {"command": "python D:/x/render.py add --project sea --shot s01 -- media.py image make"}}
         self.assertIn("belongs to another", self.hook("guard", "a2", 2, **add)); self.assertNotIn("belongs", self.hook("guard", "a1", **add)); self.assertNotIn("belongs", self.hook("guard", **add))
         os.utime(self.sub / "agent-a1.jsonl", (1, 1)); self.claim("a2")
@@ -54,7 +54,7 @@ class T(unittest.TestCase):
 
     def test_old_claims_stay_in_sight(self):
         self.claim("a1"); f = self.r / "projects/sea/project.json"; d = json.loads(f.read_text("utf-8")); d["working"]["s01"]["at"] = time.time() - 9 * 3600; f.write_text(json.dumps(d))
-        self.assertIn("LEFT OFF s01: animator, 9 h ago (try 2)", self.go("studio.py", "status", "sea"))
+        self.assertIn("LEFT OFF s01: toony, 9 h ago (try 2)", self.go("studio.py", "status", "sea"))
 
     def test_same_question_once(self):
         ask = lambda q, *x: self.go("studio.py", "ask", "sea", q, "--options", "A yes; B no", "--recommend", "A", *x)
@@ -62,7 +62,7 @@ class T(unittest.TestCase):
         self.assertEqual(len(json.loads((self.r / "projects/sea/project.json").read_text("utf-8"))["asks"]), 3)
 
     def test_message_to_nobody(self):
-        self.assertIn("no writer works now", self.go("mail.py", "send", "writer", "is the end fixed?", "--from", "editor")); self.assertIn("waits for a writer", self.go("mail.py", "inbox", "producer"))
+        self.assertIn("no scripty works now", self.go("mail.py", "send", "scripty", "is the end fixed?", "--from", "cutty")); self.assertIn("waits for a scripty", self.go("mail.py", "inbox", "bossy"))
 
     def test_queue_twice_wait_and_finished_before_the_cut(self):
         a = ["render.py", "add", "--", "media.py", "image", "make", "--text", "a red kite", "--out", "k"]
@@ -80,7 +80,7 @@ class T(unittest.TestCase):
     def test_cut_agents_are_seen(self):
         with mock.patch.dict(os.environ, self.env):
             import studio
-            f = self.sub / "agent-z.jsonl"; f.write_text(json.dumps({"type": "assistant", "isApiErrorMessage": True, "message": {"content": [{"type": "text", "text": "You've hit your limit, resets 5pm"}]}}) + "\n"); f.with_name("agent-z.meta.json").write_text('{"agentType": "artist", "description": "d"}'); os.utime(f, (time.time() - 60,) * 2)
+            f = self.sub / "agent-z.jsonl"; f.write_text(json.dumps({"type": "assistant", "isApiErrorMessage": True, "message": {"content": [{"type": "text", "text": "You've hit your limit, resets 5pm"}]}}) + "\n"); f.with_name("agent-z.meta.json").write_text('{"agentType": "arty", "description": "d"}'); os.utime(f, (time.time() - 60,) * 2)
             with mock.patch.object(studio, "agents", lambda *a: [f]):
                 self.assertEqual(studio.crew()[0][2::2], ("cut", "You've hit your limit, resets 5pm"))
 

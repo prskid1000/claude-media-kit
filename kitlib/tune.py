@@ -1,12 +1,12 @@
 """tune: settings and time limits learned from this PC's own jobs. A setting wins on results first, speed second.
 Usage: python -X utf8 tune.py verdict <job id>|last pass|fail    the judge's answer for one job
-       python -X utf8 tune.py checkers                          how often look.py agreed with the critic on real takes
-       python -X utf8 tune.py control <good clip>               a copy with a neutral name; most copies hide one planted fault. The critic judges it like any take
-       python -X utf8 tune.py answer <id> pass|"no @<second> <what>; ..."    the critic's words for it: only now you learn what was planted
-       python -X utf8 tune.py real <id> | unreal <id>           nothing was planted, yet the critic named a fault: somebody zoomed in, and it is there or not
+       python -X utf8 tune.py checkers                          how often look.py agreed with picky on real takes
+       python -X utf8 tune.py control <good clip>               a copy with a neutral name; most copies hide one planted fault. Picky judges it like any take
+       python -X utf8 tune.py answer <id> pass|"no @<second> <what>; ..."    picky's words for it: only now you learn what was planted
+       python -X utf8 tune.py real <id> | unreal <id>           nothing was planted, yet picky named a fault: somebody zoomed in, and it is there or not
        python -X utf8 tune.py best <tag>                         what each setting gave, the winner first
        python -X utf8 tune.py bench [show]                       before and after an update, a patch or a new setting: the same few jobs with the same seeds; show = the last two runs side by side: time, memory, likeness of the results
-       python -X utf8 tune.py miss <clip> <second> "<what>"      a fault the owner or a critic saw and look.py did not: its 3 seconds are kept as a test
+       python -X utf8 tune.py miss <clip> <second> "<what>"      a fault the owner or picky saw and look.py did not: its 3 seconds are kept as a test
        python -X utf8 tune.py misses                             look.py on all of them: what it finds by now, what it still misses
 In code: best(tag) -> settings or {}; limit(tag, size) -> seconds after which a job hangs.
 A setting needs 5 judged jobs before it can win.
@@ -79,7 +79,7 @@ def limit(tag, size=""):
 
 
 def checkers():
-    """The machine check against the critic's answers: what it misses is what people must look for."""
+    """The machine check against picky's answers: what it misses is what people must look for."""
     v, n = verdicts(), {}
     for r in rows("jobs.jsonl"):
         for m in r.get("made") or [] if r.get("id") in v else []:
@@ -87,7 +87,7 @@ def checkers():
             if f.is_file():
                 k = "fault seen" if load(f)["found"] else "nothing seen"
                 n.setdefault((v[r["id"]], k), []).append(Path(m).name)
-    return "\n".join(f"critic {'passed' if ok else 'rejected'}, look.py {k}: {len(x)} ({', '.join(x[-4:])})" for (ok, k), x in sorted(n.items()))
+    return "\n".join(f"picky {'passed' if ok else 'rejected'}, look.py {k}: {len(x)} ({', '.join(x[-4:])})" for (ok, k), x in sorted(n.items()))
 
 
 PLANTS = {"double": "a part of the picture is there twice", "smear": "a part of the picture is smeared", "mirror": "left and right are swapped", "colour": "the colours change"}
@@ -171,22 +171,22 @@ def answer(i, words):
     said = [t.strip() for t in words.split(";") if t.strip()]
     ok = [t.lower().rstrip(".") for t in said] == ["pass"]
     if not ok and not (said and all(re.match(r"no @ ?\d", t, re.I) for t in said)):   # anything looser was read wrongly in both directions
-        raise No('nothing recorded. Put the critic\'s words into this form: pass, or for each fault "no @<second> <what>", split by ";"')
+        raise No('nothing recorded. Put picky\'s words into this form: pass, or for each fault "no @<second> <what>", split by ";"')
     ts = [float(re.match(r"no @ ?(\d+(?:\.\d+)?)", t, re.I)[1]) for t in said] if not ok else []
     hit = any(c["a"] - 0.4 <= t <= c["b"] + 0.4 for t in ts)
     res = ("right" if ok else "unplanted") if c["kind"] == "clean" else "found" if hit else "missed"
     note({"id": i, "result": res, "words": words[:300]})
     what = "nothing was planted" if c["kind"] == "clean" else f"planted: {PLANTS[c['kind']]}, {c['a']} to {c['b']} s"
-    return f"{res.upper()}. {what}." + (" The critic's passes of this round are in doubt: a second, fresh critic looks at those takes before the cut." if res == "missed" else " The clip itself may have these faults: look.py zoom at each one. Really there: whoever passed the clip was too lenient, look at it again: tune.py real " + i + ". Not there: tune.py unreal " + i + ", and look at the critic's other refusals of this round before anything is made again." if res == "unplanted" else "")
+    return f"{res.upper()}. {what}." + (" Picky's passes of this round are in doubt: a second, fresh picky looks at those takes before the cut." if res == "missed" else " The clip itself may have these faults: look.py zoom at each one. Really there: whoever passed the clip was too lenient, look at it again: tune.py real " + i + ". Not there: tune.py unreal " + i + ", and look at picky's other refusals of this round before anything is made again." if res == "unplanted" else "")
 
 
 def settle(i, real):
-    """A fault nobody planted was looked at again: is it in the clip? The first "false alarm" was a real one that an earlier critic had passed."""
+    """A fault nobody planted was looked at again: is it in the clip? The first "false alarm" was a real one that an earlier picky had passed."""
     r = {r["id"]: r["result"] for r in rows("controls.jsonl") if "result" in r}.get(i)
     if r not in ("unplanted", "false alarm"):
         raise No(f"{i} has no unplanted fault to settle")
     note({"id": i, "result": "real fault" if real else "invented"})
-    return f"{i}: " + ("the critic was right" if real else "the critic saw what is not there")
+    return f"{i}: " + ("picky was right" if real else "picky saw what is not there")
 
 
 def controls():

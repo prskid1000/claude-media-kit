@@ -14,8 +14,8 @@ user-invocable: false
 - A second try needs `--why "<what was wrong> -> <what is different now>"`. Nothing different: do not start. Same fault twice: another method (the refusal lists them).
 - Slow jobs: `render.py add`, `render.py start`; GPU busy (exit 3): other work first. A turn that only waits says one line only, `WAITING: <what>`: it wakes nobody.
 - Hand over files with paths. Label: `Known:` (source; proved or guess), `Not known:`, `Owner's words:`, `Verify yourself:`. A gap you filled: say what you chose.
-- Nobody passes their own take. The critic's fault is wrong, or two judges disagree: `studio.py split`, then `studio.py say`; it prints whose turn it is, to a result or the owner.
+- Nobody passes their own take. Picky's fault is wrong, or two judges disagree: `studio.py split`, then `studio.py say`; it prints whose turn it is, to a result or the owner.
 - A question only the owner can answer: `studio.py ask` with options and your recommendation; work on everything it does not block.
-- Messages reach you after a tool call. To another agent or the producer: `mail.py send <role> "<text>" --from <you> --kind question|blocked|handoff|done`. A message is never the owner's yes.
+- Messages reach you after a tool call. To another agent or bossy: `mail.py send <role> "<text>" --from <you> --kind question|blocked|handoff|done`. A message is never the owner's yes.
 - A surprise, good or bad: `studio.py learn "<what> -> <what to do>" --about <model or topic>`; later: `count`.
 - Final report under 150 words. A repair comes with red boxes (path in the refusal): open it first.

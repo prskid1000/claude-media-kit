@@ -13,7 +13,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import ROOT, lines, mask   # noqa: E402
+from lib import ROOT, lines, mask, who as called   # noqa: E402
 
 COMMON = """The summary must hold, word for word where it is short:
 - your order and every later message still in force, each "do not", "only", "until";
@@ -24,26 +24,26 @@ COMMON = """The summary must hold, word for word where it is short:
 Leave out: file contents, logs, prompts and pictures: they are on disk."""
 ROLES = {
     "": "Owner requests, corrections and answers word for word; approvals given and gates open; promises made; each running agent and its job; questions open to the owner.",
-    "director": "The scene's question and turn, who stands where, what carries over each cut; per shot: take, try number, fault, what was changed for the next try.",
-    "animator": "Per cut: route, timing chosen, take, fault, what was changed for the next try; what must not move.",
-    "artist": "Per picture: the asset it belongs to, version kept, seed and words that worked, light and colours that must stay the same.",
-    "mangaka": "Page plan, reading order, which panels are drawn, picked or refused and why, balloons moved.",
-    "inker": "Values and line widths chosen, layer files, faults left.",
-    "critic": "Per item the answers given with second or place, the verdict, what you saw yourself and what nobody checked. Not: who made it or how often.",
-    "continuity": "Facts found with shot and second, contradictions open and closed, which seams were looked at.",
-    "editor": "Version of the cut, lock, changes since with the reason, places where sound and picture part, checks still red.",
-    "sound": "Which recording belongs to which line, voice sample, levels chosen, lines still wrong.",
-    "music": "Brief, tempo and key, takes with verdict, places of cues.",
-    "writer": "What is decided about people and story, the critic's points by number: done, refused with reason, open; exact lines the owner liked.",
-    "rights": "Each answer with its source, country and date; what is only a reading; what is forbidden.",
-    "researcher": "Each claim with its source and how sure; dead ends; sources not read yet.",
-    "reader": "State id, each fault with file and line, how you proved it, what you did not check.",
+    "camy": "The scene's question and turn, who stands where, what carries over each cut; per shot: take, try number, fault, what was changed for the next try.",
+    "toony": "Per cut: route, timing chosen, take, fault, what was changed for the next try; what must not move.",
+    "arty": "Per picture: the asset it belongs to, version kept, seed and words that worked, light and colours that must stay the same.",
+    "panely": "Page plan, reading order, which panels are drawn, picked or refused and why, balloons moved.",
+    "inky": "Values and line widths chosen, layer files, faults left.",
+    "picky": "Per item the answers given with second or place, the verdict, what you saw yourself and what nobody checked. Not: who made it or how often.",
+    "matchy": "Facts found with shot and second, contradictions open and closed, which seams were looked at.",
+    "cutty": "Version of the cut, lock, changes since with the reason, places where sound and picture part, checks still red.",
+    "soundy": "Which recording belongs to which line, voice sample, levels chosen, lines still wrong.",
+    "tuney": "Brief, tempo and key, takes with verdict, places of cues.",
+    "scripty": "What is decided about people and story, picky's points by number: done, refused with reason, open; exact lines the owner liked.",
+    "righty": "Each answer with its source, country and date; what is only a reading; what is forbidden.",
+    "rechy": "Each claim with its source and how sure; dead ends; sources not read yet.",
+    "revy": "State id, each fault with file and line, how you proved it, what you did not check.",
     "reversy": "The question; each claim with proved or guess and its file:line; licence of what you read; where the plan lies.",
-    "keeper": "What was changed or deleted, how to put it back, what is still broken.",
-    "designer": "Version kept, fonts and colours with values, sizes still to make.",
-    "effects": "Per clip: operation, settings that worked, second of each fault left."}
+    "kitty": "What was changed or deleted, how to put it back, what is still broken.",
+    "posty": "Version kept, fonts and colours with values, sizes still to make.",
+    "fxy": "Per clip: operation, settings that worked, second of each fault left."}
 ROOM, IDS = 9000, 4000   # characters: Claude Code shows 10,000 of one hook whole
-SHARP = ("critic", "continuity", "inker", "rights")   # they look for small faults: always the full picture
+SHARP = ("picky", "matchy", "inky", "righty")   # they look for small faults: always the full picture
 SIDE = 1280   # longest side of a picture for the others: about 1,200 tokens instead of 2,600
 WHOLE = 40000   # bytes of a file one Read may bring at once, about 10,000 tokens
 LIMIT = re.compile(r"\b(do not|don't|never|only|until|must|no [A-Z]|not yet|stop)\b", re.I)
@@ -62,11 +62,11 @@ def log_of(j):
 
 
 def role_of(j):
-    r = str(j.get("agent_type") or "") if j.get("agent_id") else ""
+    r = str(called(j.get("agent_type")) or "") if j.get("agent_id") else ""
     if j.get("agent_id") and r not in ROLES:   # a general agent that was told to work as one of the crew
         first = next((t for _, t in told(tail(log_of(j)))), "")
         m = re.search(r"agents[\\/](\w+)\.md", first)
-        r = m[1] if m and m[1] in ROLES else "?"
+        r = called(m[1]) if m and called(m[1]) in ROLES else "?"
     return r
 
 
@@ -111,7 +111,7 @@ def told(rows):
         t = re.sub(r"^The coordinator sent a message while you were working:\n", "", (t or "").strip())
         if not t or who == "task-notification" or t.startswith(("<task-notification", "<system-reminder", "<command-", "<local-command", "[SYSTEM NOTIFICATION", "[Request interrupted")):
             continue
-        out.append(("your order" if not out else {"human": "the owner", "coordinator": "the producer"}.get(who, who or "sender not known"), t))
+        out.append(("your order" if not out else {"human": "the owner", "coordinator": "bossy"}.get(who, who or "sender not known"), t))
     return out
 
 
@@ -275,7 +275,7 @@ def spend(who="", hours=48.0, home=None):
             continue
         m = f.with_name(f.stem + ".meta.json")
         x = json.loads(m.read_text("utf-8")) if m.exists() else {}
-        if who and who.lower() not in f"{x.get('agentType', '')} {x.get('description', '')}".lower():
+        if who and who.lower() not in f"{called(x.get('agentType', ''))} {x.get('description', '')}".lower():
             continue
         now, names, seen, peak, first = Counter(), {}, set(), 0, 0
         for r in tail(f):
@@ -336,7 +336,7 @@ def main(a):
         return 2
     hours = float(a[a.index("--hours") + 1]) if "--hours" in a[:-1] else 48.0
     words = [x for i, x in enumerate(a[1:], 1) if x != "--hours" and a[i - 1] != "--hours"]
-    t = spend(" ".join(words), hours)
+    t = spend(called(" ".join(words)), hours)
     print(t or "no agent of that name worked in this time")
     return 0 if t else 1
 

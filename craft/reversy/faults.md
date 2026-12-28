@@ -1,12 +1,12 @@
 ---
 id: reversy/faults
-roles: reversy, keeper, reader
+roles: reversy, kitty, revy
 formats: all
 steps: all
 when: You want to know how findings about foreign code or models usually go wrong
 gist: The usual mistake is a guess that sounds like a fact: a name, a comment or a page was read, not what the code does.
 words: faults, mistakes, wrong finding, guess, proof, misread, tensor, model does not load, wrong keys, plugin trap
-see: reversy/order, reversy/flow, keeper/nodes, keeper/comfyui
+see: reversy/order, reversy/flow, kitty/nodes, kitty/comfyui
 ---
 ## Do
 | How it looks | Cause | Cure |
@@ -26,7 +26,7 @@ see: reversy/order, reversy/flow, keeper/nodes, keeper/comfyui
 - One example as a proof: take a second one that would show the opposite.
 - Finding five other interesting things. One question, one answer; the rest is one line each.
 ## Decide
-Not solved after an hour: hand over what is proved, name the open point and the test that would settle it. The producer decides whether it is worth more.
+Not solved after an hour: hand over what is proved, name the open point and the test that would settle it. Bossy decides whether it is worth more.
 ## With our tools
 MISSING: a run that takes the numbers out of the middle of a foreign node; it would mean running it. We compare only what goes in and comes out of our own.
 ## Checks

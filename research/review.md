@@ -274,18 +274,18 @@ Run CCIP straight from its ONNX file. Its helper package `dghs-imgutils` require
 | Industry role | Ours |
 |---|---|
 | Producer, showrunner, line producer, post supervisor | main session with `studio.py`, `render.py` |
-| Writer, story editor, lyricist | `writer`; second opinion `critic` |
-| Script supervisor, script coordinator | `continuity` |
-| Director, camera, lighting, storyboard | `director` |
-| Production, costume, make-up, character, prop and background design | `artist` |
-| Penciller, inker, clean-up, flatter, colourist, colour stylist | `artist` draws, `inker` finishes |
-| Title, logo, poster, cover and in-scene graphics | `designer` |
-| Animation director, key animator, compositing | `animator` |
-| Mangaka, assistants, letterer | `mangaka`; the manga editor's part: `critic` and the owner |
-| Casting, voice director, sound designer, mix, mastering | `sound` |
-| Composer, arranger, music producer | `music` |
-| VFX supervisor, retouch | `effects` |
-| Editor, colourist, titles, reels, trailer | `editor` |
-| Music supervisor (licences), clearance | `rights` |
+| Writer, story editor, lyricist | `scripty`; second opinion `picky` |
+| Script supervisor, script coordinator | `matchy` |
+| Director, camera, lighting, storyboard | `camy` |
+| Production, costume, make-up, character, prop and background design | `arty` |
+| Penciller, inker, clean-up, flatter, colourist, colour stylist | `arty` draws, `inky` finishes |
+| Title, logo, poster, cover and in-scene graphics | `posty` |
+| Animation director, key animator, compositing | `toony` |
+| Mangaka, assistants, letterer | `panely`; the manga editor's part: `picky` and the owner |
+| Casting, voice director, sound designer, mix, mastering | `soundy` |
+| Composer, arranger, music producer | `tuney` |
+| VFX supervisor, retouch | `fxy` |
+| Editor, colourist, titles, reels, trailer | `cutty` |
+| Music supervisor (licences), clearance | `righty` |
 Design sources: animationclub.school (pipeline), versedb.com/blog/who-makes-comic-books-creator-roles-explained, en.wikipedia.org/wiki/Letterer, endcredits.pro/film-crew-roles/title-designer, clipstudio.net/how-to-draw/archives/164740 (model sheet views).
 Sources: kinter.media/blog/film-crew-roles, weclickk.com/learn/film-crew-roles, kanzenshuu.com/animation-production/positions-and-roles, blog.sakugabooru.com, tsumino-blog.com/what-is-a-tantou-manga-editor, bookriot.com/10-questions-manga-editor-viz-media, originalmachine.com/knowledge/music-credits-glossary, filmdaft.com/what-is-a-writers-room-definition-and-examples, arxiv.org/html/2501.12909 (FilmAgent: 4 roles).

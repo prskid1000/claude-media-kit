@@ -1,6 +1,6 @@
 ---
 id: reels/trailer-timeline
-roles: editor, director, music
+roles: cutty, camy, tuney
 formats: reel, film, series, anime
 steps: storyboard, edit, sound
 when: The lines and pictures of a trailer are chosen and you must decide what stands at which second.

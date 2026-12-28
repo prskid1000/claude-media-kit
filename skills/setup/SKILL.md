@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Load when: the kit is new on this PC, or the start text says it is not set up. Not when: one part broke later (keeper)."
+description: "Load when: the kit is new on this PC, or the start text says it is not set up. Not when: one part broke later (kitty)."
 ---
 1. `setup.py questions`: what this PC has, what is missing, what to ask.
 2. A MISSING line: say in plain words what it means. A smaller card or less memory was never tried: tell the owner, they decide. Missing programs: give the owner the install command, install nothing outside this folder without their yes.

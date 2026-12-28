@@ -20,7 +20,7 @@ from setup import BASE, KIT, PY, Problem, sh   # noqa: E402
 HOME = Path(os.environ.get("MEDIA_PLUGINS", KIT / "comfy_nodes"))
 LIVE = BASE / "custom_nodes"
 PASSED = setup.STATE.with_name("plugins.json")
-# A help against slips and carelessness: code that wants to hide can. Our own agents write these, a reader reads them.
+# A help against slips and carelessness: code that wants to hide can. Our own agents write these, `revy` reads them.
 MAY = {"torch", "numpy", "math", "typing", "typing_extensions", "comfy", "comfy_api", "comfy_extras", "comfy_execution", "node_helpers", "folder_paths", "nodes",
        "cv2", "PIL", "scipy", "kornia", "json", "re", "functools", "itertools", "contextlib", "dataclasses", "collections", "logging", "__future__"}
 NEVER = {"socket", "ssl", "urllib", "http", "requests", "httpx", "aiohttp", "websockets", "subprocess", "multiprocessing", "ctypes", "pickle", "marshal", "importlib", "runpy", "huggingface_hub", "pip"}

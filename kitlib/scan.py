@@ -3,8 +3,8 @@ Usage: python -X utf8 scan.py make <film> [--language hi] [--silent]     cuts, o
        python -X utf8 scan.py read <film> [10:00-12:00]                   one line for each shot: time, length, words. Without a range: rhythm of the whole, and the longest and shortest shots
        python -X utf8 scan.py find <film> "<words>"                       where it is said, with the times
        python -X utf8 scan.py sheet <film> 10:00-12:00                    the key pictures of that part on one sheet with their times, 24 at most; what is left out is said
-       python -X utf8 scan.py get <address> --for "<what to learn>" --rights "<why we may, or: study only>"     a public video into the desk of the researcher. Study only: no picture, voice or music of it goes into a production
-Files: writes .runtime/work/kit/scan/<name>-<sum>/: scan.json, one jpg for each shot; .runtime/work/kit/researcher-films/ for what was fetched, each with origin.json.
+       python -X utf8 scan.py get <address> --for "<what to learn>" --rights "<why we may, or: study only>"     a public video into the desk of rechy. Study only: no picture, voice or music of it goes into a production
+Files: writes .runtime/work/kit/scan/<name>-<sum>/: scan.json, one jpg for each shot; .runtime/work/kit/rechy-films/ for what was fetched, each with origin.json.
 Exit codes: 0 ok, 1 refused or not found, 2 usage, 3 GPU busy.
 Sections: L151-186 command line"""
 import hashlib, json, re, statistics, subprocess, sys, time

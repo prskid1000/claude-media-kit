@@ -17,7 +17,7 @@ RECORDS = ("owner.jsonl", "reviews.jsonl", "settings.jsonl", "photos.json", "ste
 LOGIN = re.compile(r"(^|[\\/\s\"'=])((client_secrets?|token(?!iz)|credentials)[\w.-]*\.json|\.env|id_(rsa|ed25519|ecdsa))(?![\w.-])", re.I)
 KEPT = r"takes|lines|stills|panels|shots|pages|sound|refs|out|release"
 TAKE = re.compile(r"(^|/)(takes|stills|panels|lines)/[^/]+(/.*)?\.(mp4|mkv|mov|webm|png|jpe?g|webp|wav|flac|mp3)$", re.I)
-SAY = {"record": "a record of what the owner or a reader said: nobody writes it by hand.",
+SAY = {"record": "a record of what the owner or revy said: nobody writes it by hand.",
        "library": "approved assets are never deleted or moved.",
        "production": "productions and takes are kept: the best one is often not the last. Ask the owner before clearing anything there.",
        "private": "a picture, film or voice from outside D:/Media may show a real person, and opening it sends it to Anthropic. The owner says yes for exactly this file: studio.py photo <file> --owner-said \"<their words>\".",
@@ -476,7 +476,7 @@ def why(j):
         if h:
             return SAY[h]
         if not i.get("run_in_background") and dozes(str(i.get("command", ""))):
-            return "this only waits and costs a turn. A job: render.py wait <id> (returns as it ends). The producer: mail.py wait in the background. Anything else: the same command with run_in_background."
+            return "this only waits and costs a turn. A job: render.py wait <id> (returns as it ends). Bossy: mail.py wait in the background. Anything else: the same command with run_in_background."
     return None
 
 

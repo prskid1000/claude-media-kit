@@ -291,7 +291,7 @@ Order to build [mine]: `status`, `lint`, `shoot`, `check`, `cut` first. That is 
 - Stems: dialogue, effects, room sound, music. Keep them separate until `mix`.
 - H3 delivers one mixed track. Use it for effects and room sound tied to the action. Where the clean voice replaces H3's voice, that stretch loses its H3 sound, so refill it with room sound and effects.
 - Loudness profiles: `home` -16 LUFS, `broadcast` -23 LUFS, both at most -1 dBTP [levels from S26; choosing -16 for home viewing is mine]. YouTube is commonly quoted at -14 LUFS, but I found no official figure [unverified].
-- Music under speech: start 6 to 10 dB below the voice (`sound/mix-and-loudness`). Then confirm Whisper still reads the words.
+- Music under speech: start 6 to 10 dB below the voice (`soundy/mix-and-loudness`). Then confirm Whisper still reads the words.
 - Measure first, then apply one steady gain where possible. `loudnorm`, `ebur128` and `sidechaincompress` are in the installed ffmpeg [local].
 
 **Subtitles**: words from the script, timing from Whisper. At most 42 characters per line, 2 lines, 20 characters per second [S27]. On screen for about 0.83 to 7 s with a gap of 2 frames [unverified: the page would not load]. Make titles and captions in ffmpeg, not in H3, so text is always correct.

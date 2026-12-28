@@ -1,12 +1,12 @@
 ---
 id: reels/flow
-roles: director, editor, sound
+roles: camy, cutty, soundy
 formats: reel
 steps: storyboard, edit, sound, review
 when: A reel or trailer feels like a slide show of clips.
 gist: Make each shot the answer to the shot before; a reel is one movement with one turn, not five nice pictures with a beat under them.
 words: reel flow, choppy, slideshow, montage of clips, continuity, connect shots, therefore, but, one take, pace, disconnected, momentum
-see: reels/pace-and-cuts, reels/sound-for-reels, sound/flow, editor/flow, editor/vertical
+see: reels/pace-and-cuts, reels/sound-for-reels, soundy/flow, cutty/flow, cutty/vertical
 ---
 ## Why
 The time is short, so each break in sense costs a larger share of it. Lieu puts it plainly for trailers: no transition saves a wrong order of scenes; and without a logical chain the viewer learns that no story will come and looks at something else.
@@ -19,7 +19,7 @@ The time is short, so each break in sense costs a larger share of it. Lieu puts 
 - Two pictures side by side make a third thought (hungry eyes, a full plate). Choose neighbours for that thought.
 - Carry one thing through all shots: an object, a direction, a voice, a sound.
 - Same place, light, clothes and screen side until the story leaves.
-- Let a line begin on one picture and end on the next: sound/flow.
+- Let a line begin on one picture and end on the next: soundy/flow.
 - Change of energy on purpose: a small quiet place before the turn.
 ## Avoid
 - Two neighbouring shots of one person from nearly the same place and size: it looks like a fault. Change both clearly, or stay in the shot.

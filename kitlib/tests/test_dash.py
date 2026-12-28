@@ -151,8 +151,8 @@ class Data(unittest.TestCase):
             self.assertAlmostEqual(D.disk([r(10, 200), r(0, 100)])[1], 10, places=1); self.assertIsNone(D.disk([r(1, 200), r(0, 100)])[1]); self.assertIsNone(D.disk([r(10, 100), r(0, 100)])[1])
         e = [{"t": iso(t), "m": "\r 10%| | 2/8 [00:01"}]; self.assertEqual(D.steps(e)[:2], (2, 8)); self.assertIsNone(D.steps(e + [{"t": iso(t), "m": "Prompt executed in 3 s"}])); self.assertIsNone(D.steps([]))
         u = lambda i, o: json.dumps({"message": {"id": f"msg_{i}", "usage": {"input_tokens": 2, "cache_creation_input_tokens": 10, "cache_read_input_tokens": 100, "output_tokens": o}}, "type": "assistant", "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())}, separators=(",", ":")) + "\n"
-        f = put(R / "claude" / "a.jsonl", u("a", 5) + u("a", 5) + u("b", 7) + '{"half'); b = D.count_tokens([(f, "critic")], {}); self.assertEqual(D.tokens(b)[0][2], [24, 200, 12])
-        f.write_text(u("a", 5) + u("a", 5) + u("b", 7) + u("c", 1)); self.assertEqual(D.tokens(D.count_tokens([(f, "critic")], b))[0][2], [36, 300, 13])
+        f = put(R / "claude" / "a.jsonl", u("a", 5) + u("a", 5) + u("b", 7) + '{"half'); b = D.count_tokens([(f, "picky")], {}); self.assertEqual(D.tokens(b)[0][2], [24, 200, 12])
+        f.write_text(u("a", 5) + u("a", 5) + u("b", 7) + u("c", 1)); self.assertEqual(D.tokens(D.count_tokens([(f, "picky")], b))[0][2], [36, 300, 13])
 
 
 class Preview(unittest.TestCase):
@@ -320,7 +320,7 @@ class Server(unittest.TestCase):
         self.assertEqual(self.ask("/set", "POST", urllib.parse.urlencode({"key": self.key, "name": "limits.video", "value": "5"}), Host="evil.example")[0], 403); self.assertEqual(self.do("approve", name="sea")[0], 404)
         self.assertEqual(self.do("set", name="limits.video", value="5")[1], {"ok": True, "note": "Saved: limits.video = 5"}); self.assertFalse(self.do("set", name="limits.video", value="500")[1]["ok"]); self.assertFalse(self.do("set", name="nothing", value="1")[1]["ok"])
         f = "projects/sea/takes/s01-v1.mp4"; self.assertTrue(self.do("say", file=f, sec="2.5", text="yes, approved")[1]["ok"]); m = mail.rows()[-1]
-        self.assertEqual((m["to"], m["kind"], m["project"]), ("producer", "note", "sea")); self.assertIn(f"Note on {f} at 2.5 s: yes, approved", m["text"]); self.assertIn("never an approval", m["text"]); self.assertFalse((S / "owner.jsonl").exists())
+        self.assertEqual((m["to"], m["kind"], m["project"]), ("bossy", "note", "sea")); self.assertIn(f"Note on {f} at 2.5 s: yes, approved", m["text"]); self.assertIn("never an approval", m["text"]); self.assertFalse((S / "owner.jsonl").exists())
         for bad in ({"file": "private.png", "text": "x"}, {"file": f, "text": " "}, {"file": f, "text": "x", "sec": "1;2"}): self.assertFalse(self.do("say", **bad)[1]["ok"])
 
     def test_no_empty_space(self):

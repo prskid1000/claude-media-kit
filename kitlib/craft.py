@@ -1,9 +1,9 @@
 """craft: how the work is really done, one topic per card, for every role. Find a card, read only the part you need.
 Usage: python -X utf8 craft.py list [<role>] [--format manga] [--step edit]     the cards of a role: id, when to open it; without a role: how many each has
-       python -X utf8 craft.py find <words> [--role editor] [--format film] [--n 6]     the best cards for a question or a fault, in plain words
+       python -X utf8 craft.py find <words> [--role cutty] [--format film] [--n 6]     the best cards for a question or a fault, in plain words
        python -X utf8 craft.py show <role/topic> ["<section>" ...]     the card, or only these sections of it
        python -X utf8 craft.py research [<file> ["<part of a heading>"]]     the long studies in research/: without a heading its parts with their sizes, with one only that part
-       python -X utf8 craft.py checks <role> [--format film]     every yes/no question of a role in one list: what a critic refuses with
+       python -X utf8 craft.py checks <role> [--format film]     every yes/no question of a role in one list: what picky refuses with
        python -X utf8 craft.py lint     each card: head complete, size, sections, links, sources, no two alike
 Cards: D:/Media/.claude/craft/<role>/<topic>.md (another folder: MEDIA_CRAFT). The index is read from the cards each time, so it is never old.
 Beside the cards of each role: _sources.md what was studied, with links; _kit.md wishes for the kit; _gaps.md. craft/_library.md: every work. setup/licences: the licence texts of our models as read on 28 Dec 2026.
@@ -11,6 +11,7 @@ Exit codes: 0 ok, 1 nothing found or a fault, 2 usage."""
 import argparse, math, os, re, sys
 from collections import Counter
 from pathlib import Path
+from lib import who as called, crew_args   # noqa: E402
 
 KIT = Path(__file__).resolve().parents[1]
 HEAD = ("id", "roles", "formats", "steps", "when", "gist", "words", "see")
@@ -96,7 +97,7 @@ def known(name):
 
 def lint():
     cs, bad = cards(), []
-    keys, crew = {c["key"] for c in cs}, {p.stem for p in (KIT / "agents").glob("*.md")} | {"producer"}
+    keys, crew = {c["key"] for c in cs}, {p.stem for p in (KIT / "agents").glob("*.md")} | {"bossy"}
     for c in cs:
         say = lambda t: bad.append(f"{c['key']}: {t}")
         if not c["head"]:
@@ -147,6 +148,10 @@ def main(a):
         print(__doc__)
         return 0 if a else 2
     o = p.parse_args(a)
+    o.role = called(o.role)
+    if o.verb in ("list", "show", "checks") and o.rest:   # critic/bar is picky/bar   # old names
+        r, s, x = o.rest[0].partition("/")
+        o.rest[0] = called(r) + s + x
     if o.verb == "lint":
         bad = lint()
         print("\n".join(bad) or f"{len(cards())} cards ok")
@@ -199,4 +204,4 @@ def main(a):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main(crew_args(sys.argv[1:])))

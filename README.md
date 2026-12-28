@@ -3,7 +3,7 @@
 
 # Claude Media Crew
 
-A kit for Claude Code that makes and edits pictures, clips, voices, music, films, series, anime, manga and reels. You talk to one main session, the producer; it gives each piece of work to the right agent of the crew. Every picture, clip and sound is generated on your own PC by a separate ComfyUI. Claude plans, writes and checks, so scripts and the pictures it looks at do go to Anthropic. A person decides about money, rights, privacy, deleting and publishing.
+A kit for Claude Code that makes and edits pictures, clips, voices, music, films, series, anime, manga and reels. You talk to one main session, bossy, the producer; it gives each piece of work to the right agent of the crew. Every picture, clip and sound is generated on your own PC by a separate ComfyUI. Claude plans, writes and checks, so scripts and the pictures it looks at do go to Anthropic. A person decides about money, rights, privacy, deleting and publishing.
 
 What it can do, compared with the kit it was modelled on: [FEATURES.md](FEATURES.md).
 
@@ -40,12 +40,12 @@ Every script prints its usage with no arguments.
 | Path | Holds |
 |---|---|
 | `CLAUDE.md` | rules every session loads |
-| `ROUTER.md` | which way for which request, and what the producer does at each event |
+| `ROUTER.md` | which way for which request, and what bossy does at each event |
 | `MAP.md` | job, command, model, plugin |
 | `agents/*.md` | one file per member of the crew |
 | `craft/<role>/` | what each member knows: one card per question, with sources; `craft.py` finds the right one |
 | `operations/` | every operation on pictures, clips, sound and songs: its command, what is missing, and a measure that proves it; `ops.py` finds, tries and counts them |
-| `skills/` | `/produce`, `/screening`, `/learny`, `/study`, `/setup`, and `crew`, the rules every agent shares |
+| `skills/` | `/makey`, `/screeny`, `/learny`, `/studdy`, `/setup`, and `crew`, the rules every agent shares |
 | `kitlib/` | the scripts, `kitlib/tests/` their tests |
 | `comfy_nodes/` | our own ComfyUI plugins; `setup/plugin.py` tests them and puts them into ComfyUI when a job needs one |
 | `setup/` | install, update, fixed versions, our patches to ComfyUI, licences of the models |
@@ -54,24 +54,26 @@ Every script prints its usage with no arguments.
 | `.runtime/work/` | everything temporary: `<production or kit>/<role>-<what for>/`, listed in its `INDEX.md`; may go when nothing runs (not in this repository) |
 
 ## Crew and skills
-| Agent | Job |
+| Name | Job |
 |---|---|
-| producer | the main session: plans, starts the crew, asks you at the gates |
-| writer | story, script, dialogue |
-| director | scenes, shots, camera, takes |
-| designer | titles, posters, look |
-| artist | characters, places, props, stills |
-| animator | drawn movement |
-| mangaka, inker | pages and panels; line, tone and lettering |
-| sound, music | voices, noises, mix; songs and score |
-| effects | repairs, compositing, upscaling |
-| editor | cut, rhythm, finish |
-| critic | judges what others made, never its own |
-| continuity | contradictions between shots, pages and episodes |
-| rights | likeness, copyright, licences |
-| researcher | facts and references |
-| reader | reads every change of the kit before it is saved |
-| keeper | the kit itself, disk, updates, our own ComfyUI plugins |
+| bossy | producer, the main session: plans, starts the crew, asks you at the gates |
+| scripty | writer: story, script, dialogue |
+| camy | director: scenes, shots, camera, takes |
+| posty | designer: titles, posters, look |
+| arty | artist: characters, places, props, stills |
+| toony | animator: drawn movement |
+| panely | manga artist: pages and panels, lettering |
+| inky | inker: line, tone, colour |
+| soundy | sound: voices, noises, mix |
+| tuney | composer: songs and score |
+| fxy | effects: repairs, compositing, upscaling |
+| cutty | editor: cut, rhythm, finish |
+| picky | critic: judges what others made, never its own |
+| matchy | continuity: contradictions between shots, pages and episodes |
+| righty | rights: likeness, copyright, licences |
+| rechy | researcher: facts and references |
+| revy | reviewer: reads every change of the kit before it is saved |
+| kitty | keeper: the kit itself, disk, updates |
 | reversy | how a foreign plugin, model or workflow works, without running it |
 
 ## How it runs
@@ -79,14 +81,14 @@ Every script prints its usage with no arguments.
 - **Gates:** script, design, storyboard, rough cut, final. The setting `approval.mode` says which of them wait for you.
 - **One GPU, one queue:** slow jobs wait in `render.py`; the queue goes on after a crash, waits on a low battery and never draws a finished picture twice.
 - **Nothing good without a judge:** each take answers fixed questions, judged by an agent that did not make it. Every take is kept.
-- **Learning:** failures, refusals and second tries are noted by themselves; `/learny` turns them into a fix or a lesson. A fault that no card answers sends the role to new courses (`/study`).
+- **Learning:** failures, refusals and second tries are noted by themselves; `/learny` turns them into a fix or a lesson. A fault that no card answers sends the role to new courses (`/studdy`).
 - **Hooks:** a guard before every command (`guard.py`), state and lessons at the start and after a compaction (`keep.py`), messages between agents (`mail.py`).
 - **Page:** http://127.0.0.1:8210, on this PC only.
 - **Starts and stops by itself:** one Windows task looks every 5 minutes, without a window. Claude Code open in `D:/Media` or a media job running: the page and ComfyUI are up; after 15 minutes without a job ComfyUI gives its memory back. Neither: both stop. `kitlib/serve.py status` shows it, `serve.py uninstall` takes the task away, the setting `server.auto` turns it off.
 
 ## Changing and updating
 - Every operation has a test: `ops.py try` runs the commands on made samples and measures the result; `ops.py table` shows what was never tried.
-- Before a save: `sh kitlib/tests/all.sh`, `care.py lint`, a second agent (`reader`) reads the change, then `care.py save`.
+- Before a save: `sh kitlib/tests/all.sh`, `care.py lint`, a second agent (`revy`) reads the change, then `care.py save`.
 - `setup/setup.py update` takes the newest ComfyUI and plugins, puts our patches on again, tests, and goes back if anything fails.
 - Changes to ComfyUI: `setup/setup.py save-patch <name> <title>`, never by hand in the repo.
 

@@ -1,6 +1,6 @@
 ---
 id: reels/studies
-roles: producer, critic, editor, director
+roles: bossy, picky, cutty, camy
 formats: reel
 steps: story, review, release
 when: You need the figure itself, how it was measured and how far it may be trusted, or you compare our own numbers with others.

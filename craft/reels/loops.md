@@ -1,12 +1,12 @@
 ---
 id: reels/loops
-roles: editor, director, writer, sound
+roles: cutty, camy, scripty, soundy
 formats: reel
 steps: story, storyboard, edit, sound
 when: You want a reel to run into itself, or you judge if a loop is worth it.
 gist: Loop meaning, not only pixels: the last moment should make the first one read differently, and sound must close as well.
 words: loop, seamless, replay, endless, rewatch, last frame first frame, repeat, cycle, circular story, seam, join end to start
-see: reels/story-in-60, reels/evidence, sound/sound-bridges, reels/hook
+see: reels/story-in-60, reels/evidence, soundy/sound-bridges, reels/hook
 ---
 ## Why
 Feeds start a finished reel again by themselves. A good join gives the second run a new sense. That loops raise reach is claimed by blogs only; YouTube counts each start and each replay of a Short as a view since 31 March 2025, with no least time; so a high count does not show that new viewers liked it. "Engaged views" is the figure to read there.
@@ -32,7 +32,7 @@ Start: "...and that is why I never open the door." Knock. She opens. A salesman,
 ## With our tools
 - Last picture made from the first frame: `end` in the shot. `film.py go` gives H3 both; the match must reach 23 dB (MAP.md), look at the seam all the same.
 - Test: `media.py video loop F --times 3`, then `look.py seams <tripled file> --cuts <length>,<2 x length>`: pictures before and after each join, with the loudness on both sides. A doubled frame: `look.py close` there.
-- Let a fresh `critic` see the tripled file and say where it began.
+- Let a fresh `picky` see the tripled file and say where it began.
 - Bed: end and start from one long file so that they meet: file part 2 at the start, part 1 at the end.
 ## Checks
 - In three runs: is no jump seen, no gap or click in the sound?

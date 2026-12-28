@@ -2,7 +2,7 @@
 Usage: python -X utf8 dash_pop.py hour [p=<production>]     prints one; dash.py serves them as /part/pop?w=<what>&...
 In code: part(query, lock) -> HTML or None. What: hour shot pace why first job agent role model lesson use file mem.
 Every figure comes from dash_data. Files: reads what dash_data and keep.py read, writes nothing. Exit codes: 0 ok, 2 usage.
-Sections: L19-43 panel · L44-136 work · L137-192 queue and crew · L193-249 things"""
+Sections: L20-44 panel · L45-137 work · L138-193 queue and crew · L194-250 things"""
 import contextlib, re, statistics, sys, time
 from collections import Counter
 from pathlib import Path
@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dash_data as D, dash_view as V   # noqa: E402
+from lib import who as called   # noqa: E402
 
 e, dur, many = V.e, V.dur, V.many
 short = lambda f: f.rsplit("/", 1)[-1]
@@ -90,7 +91,7 @@ def shot(q):
 
 
 def pace(q):
-    t, c, by = q.get("t", ""), q.get("c", ""), "day" if q.get("by") == "day" else "size"
+    t, c, by = q.get("t", ""), q.get("c", ""), "day" if called(q.get("by")) == "day" else "size"
     js = D.by_col(by, True)[0].get(t, {}).get(c)
     if not js:
         return None
@@ -111,7 +112,7 @@ def pace(q):
 
 
 def why(q):
-    """The pictures and the critic's words behind a reason; p "?" = the place is not sure, p "" = all."""
+    """The pictures and picky's words behind a reason; p "?" = the place is not sure, p "" = all."""
     w, p, mk = q.get("r", ""), q.get("p", ""), D.makers()
     xs = [(t, n, a or b, f) for t, n, qa, f in D.refused() for b, a in qa if D.why_of(b, a) == w and (not p or (f.split("/")[1] if f else "?") == p)][::-1]
     if not xs:
@@ -177,7 +178,7 @@ def agent(q):
 
 def role(q):
     r, h = q.get("r", ""), q.get("h", "")
-    xs = [(b, c) for b in D.BOOK.values() if b["role"] == r for k, c in b["hours"].items() if (k == h if h else int(k) > D.NOW() // 3600 - 24)]
+    xs = [(b, c) for b in D.BOOK.values() if called(b["role"]) == r for k, c in b["hours"].items() if (k == h if h else int(k) > D.NOW() // 3600 - 24)]
     if not xs:
         return None
     a = [sum(c[i] for _, c in xs) for i in range(3)]

@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import film, gate, render   # noqa: E402
 from engine import EngineError   # noqa: E402
-from lib import No, load, save, version   # noqa: E402
+from lib import No, load, save, version, crew_args   # noqa: E402
 
 LAYOUTS = {   # name: (use, rows as [height, [widths], more]); in the order they are read
     "steady-3": ("three even rows: a quiet page, a walk, time that passes", [[1, [1]], [1, [1]], [1, [1]]]),
@@ -836,7 +836,7 @@ def main(a):
         f, sec = reel(r[1])
         print(f"{f}: {sec:.0f} s. Add music to \"sounds\", then film.py cut {r[1]} reel")
     elif len(r) == 2 and r[0] == "book":
-        print(*bind(r[1], lang), *(f"OPEN {x}" for x in gate.points(r[1])), f"Then: a critic reads all of it, gate.py verdict {r[1]} {r[1]}.pdf, gate.py release", sep="\n")
+        print(*bind(r[1], lang), *(f"OPEN {x}" for x in gate.points(r[1])), f"Then: picky reads all of it, gate.py verdict {r[1]} {r[1]}.pdf, gate.py release", sep="\n")
     elif r == ["plan"]:
         print(*(f"{k:12} {u}: " + " / ".join(" ".join(f"{w[0]:g}(" + " over ".join(f"{z:g}" for z in w[1:]) + ")" if isinstance(w, list) else f"{w:g}" for w in x[1]) for x in v) for k, (u, v) in LAYOUTS.items()), sep="\n")
     elif len(r) == 4 and r[0] == "plan":
@@ -853,7 +853,7 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(main(crew_args(sys.argv[1:])))
     except (No, EngineError) as e:
         import learn
         learn.refused(e)

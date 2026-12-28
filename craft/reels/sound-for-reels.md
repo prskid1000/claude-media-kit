@@ -1,12 +1,12 @@
 ---
 id: reels/sound-for-reels
-roles: sound, music, editor
+roles: soundy, tuney, cutty
 formats: reel
 steps: sound, edit
 when: You make voice, music and effects of a reel or teaser.
 gist: Voice or one telling sound from the first frame, one bed to the last, few layers for a small speaker, and a real quiet before the turn.
 words: reel sound, voiceover, music for reels, trending audio, phone speaker, sound effects, whoosh, audio hook, loud, beat, narration
-see: sound/flow, sound/mix-and-loudness, reels/loops, reels/trailer-sound, music/under-dialogue
+see: soundy/flow, soundy/mix-and-loudness, reels/loops, reels/trailer-sound, tuney/under-dialogue
 ---
 ## Why
 The reel must work with and without sound, so sound may not repeat the picture: it adds what is outside it. In the Snapchat study knowing the kind of sound improved the forecast of watch time by 0.011, knowing the content of the picture by 0.032; it knew only the class of sound, not how good it was, so this says little against good sound.
@@ -29,7 +29,7 @@ The reel must work with and without sound, so sound may not repeat the picture: 
 Night guard, 20 s: his torch clicks (0 s). Steps in an empty mall. Escalator starts by itself (4 s). He whistles a tune. From above the tune is whistled on. All stops. He, softly: "Papa?"
 ## With our tools
 - `loud.film` -16 is safe everywhere; Resolve's preset for YouTube is -14 LUFS, peak -1 dBTP. A difference of 2 dB is no fault; check the peak note of the cut. `audio eq --mid 3` on thuds.
-- `video tight` for talk to viewer only. H3 take sound under the bed as body track (sound/foley).
+- `video tight` for talk to viewer only. H3 take sound under the bed as body track (soundy/foley).
 - Whisper on the final file.
 ## Checks
 - Does something sound within the first few frames?

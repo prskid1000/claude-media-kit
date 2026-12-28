@@ -6,15 +6,15 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | **Coordination** | | |
 | Router, first row wins | `ROUTER.md` | have |
 | Coordinator and crew with contracts | producer and 18 agents | have |
-| Research agent (`rechy`) | `researcher` | new |
+| Research agent (`rechy`) | `rechy` | new |
 | Reverse engineer (`reversy`) | `reversy` agent and `xray.py`: plugins, model files, workflows, never run; its plan becomes our own plugin | new |
 | List of all operations with proof (`apis`, coverage) | `operations/`, `ops.py find`, `try`, `table` | new |
 | Own plugins for ComfyUI | `comfy_nodes/`, `setup/plugin.py`: written, tested in a ComfyUI of their own, put in when a job needs them | new |
-| Brief before a build (`briefy`) | brief step of `/produce`, `writer` | have |
+| Brief before a build (`briefy`) | brief step of `/makey`, `scripty` | have |
 | Mechanical steps by a cheap model (`steppy`) | scripts do them | no |
-| Video reader (`vidy`) | `scan.py`: shots, words, key pictures of a long film, read by time; `look.py`, `hear.py`, `critic` | new |
+| Video reader (`vidy`) | `scan.py`: shots, words, key pictures of a long film, read by time; `look.py`, `hear.py`, `picky` | new |
 | Board: who works on what, one holder | `studio.py claim`, `release`; the hook stores which agent holds a shot and refuses a second one that claims or queues it | new |
-| Messages between agents, inbox, handoff | `mail.py`, delivered after the next tool call; to a role nobody plays now: the sender and the producer are told | new |
+| Messages between agents, inbox, handoff | `mail.py`, delivered after the next tool call; to a role nobody plays now: the sender and bossy are told | new |
 | Events table, wake the coordinator | events from queue, assets, settings, downloads; `mail.py wait`; `ROUTER.md` Events | new |
 | Stop word, start word | `studio.py stop`, `go` for everything or one production, reaches the agents that claimed a shot or queued a job there; `render.py stop` | new |
 | Ask once after a crash | start hook tells that the queue was cut, the owner decides | new |
@@ -26,7 +26,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Modes manual, semi-auto, autonomous | `studio.py mode` full, main, final | new |
 | Agents on a local model | not needed now | later |
 | Heartbeat and supervise | the queue runs alone; dashboard shows it; `serve.py`: a Windows task every 5 minutes starts dashboard and ComfyUI for an open media session, frees the memory after 15 idle minutes, stops both when nobody needs them | new |
-| Approval bound to the content, only a plain yes counts | `studio.py approve`, `lib.py approve`: hashes, "CHANGED since the owner's yes"; approval.mode crew: a critic in place of the owner, never for a real voice or unclear rights | new |
+| Approval bound to the content, only a plain yes counts | `studio.py approve`, `lib.py approve`: hashes, "CHANGED since the owner's yes"; approval.mode crew: picky in place of the owner, never for a real voice or unclear rights | new |
 | Owner's stop and crash question hold until their word | `render.py start --owner-said` | new |
 | A wait has a waker, one wait at a time, dead worker reported | Stop hook, `mail.py wait` | new |
 | Work of a dead agent handed over | `studio.py handover` | new |
@@ -38,7 +38,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Context check at a token limit | after-tool hook | new |
 | Big results to a file, part shown | Claude Code does it by itself now | have |
 | Before and after a compaction | `keep.py`: what the summary must hold for each role; after it the order and every later message, exact names the summary lost, lessons again | new |
-| Notices of agents that only wait | an agent's line `WAITING: <what>` costs the producer no turn | new |
+| Notices of agents that only wait | an agent's line `WAITING: <what>` costs bossy no turn | new |
 | What the context is spent on | `keep.py spend`: share by kind and by role; long files open in part, large pictures as a smaller copy except for those who judge | new |
 | Waiting without looking again | `render.py wait <job>`; a long sleep in the foreground is refused with the right command | new |
 | Search the own transcript after a compaction | `studio.py find` | new |
@@ -48,7 +48,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Issues grouped and weighed, opened again when a fix did not hold | `learn.py digest`, `judge`, `fixed` | new |
 | Look at earlier work first | `learn.py prior` | new |
 | Owner turns captured | prompt hook | new |
-| New courses when faults show a gap | `/study`, `study.py`: due, order for the student, check for copied text and sources, merge, log with "came back" | new |
+| New courses when faults show a gap | `/studdy`, `study.py`: due, order for the student, check for copied text and sources, merge, log with "came back" | new |
 | Every file has its place | `care.py desk`, `tree`; the guard refuses strays | new |
 | Notes by cue, merged, contradicted, expired | lessons with `cue`: before a command, a file (`file:`) or for an order (`task:`), again after a compaction; a new number replaces the old; `tidy`, `retire` | new |
 | Notes by role, path, level | agent files, project rules, `research/` by section | have, simpler: one owner, one folder |
@@ -56,22 +56,22 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Learned tunables | time limits with spikes, drift, small steps and roll back (`learn.py limits`); best settings (`tune.py`) | new |
 | Predicted minutes | `studio.py estimate`, `film.py plan` (range with real tries) | new |
 | **Quality** | | |
-| Independent review with evidence | `critic`, `look.py` | have |
-| Second check of each failure | a second `critic` before a costly remake (`/screening`) | new |
-| Control sample for the checkers | `tune.py checkers`: look.py against the critic on real takes; `tune.py control`: planted faults and clean copies | new |
+| Independent review with evidence | `picky`, `look.py` | have |
+| Second check of each failure | a second `picky` before a costly remake (`/screeny`) | new |
+| Control sample for the checkers | `tune.py checkers`: look.py against picky on real takes; `tune.py control`: planted faults and clean copies | new |
 | Proof per goal | one answer per question with its second, by someone who did not make it: `film.py pick`, `manga.py pick` | new |
 | Checks before the costly step (precheck) | `media.ready`, `film.py lint`, `manga.py lint`: before any GPU time | new |
 | Second try needs a cause, method ladder | `render.py add --why`, first-try share `render.py tries` | new |
 | Disputes: maker answers once, reviewer once, then the owner | `crew` skill | new |
 | Slow-job notice, silent agents, agents cut by a usage limit | events from `engine.py` and `mail.py wait` | new |
-| Spec against result | story match: spoken and lettered lines word for word against `script.md` (lint), each story beat has a shot (`continuity`), a viewer who never saw the script retells the film (`/screening`) | new |
+| Spec against result | story match: spoken and lettered lines word for word against `script.md` (lint), each story beat has a shot (`matchy`), a viewer who never saw the script retells the film (`/screeny`) | new |
 | First pictures judged before the costly step | `film.py pick ... first/last`, no clip before it | new |
 | What is where, one map | `MAP.md`, kept complete by the lint | new |
 | Work waits on low battery | `render.py`, settings `power.pause`, `power.resume` | new |
-| Test plan by risk | gates and `/screening` | have |
+| Test plan by risk | gates and `/screeny` | have |
 | Release gate: only the reviewed state leaves | `gate.py`: open faults, questions, rules, promises of the script, takes nobody passed or passed for another shot; for films, books, songs, posters | new |
 | A pass is bound to what was judged | a take, picture or panel keeps a number of what it was judged for; changed since = named by lint, cut and gate | new |
-| A repair is closed by somebody else, with proof | `studio.py fixed ... --by critic` | new |
+| A repair is closed by somebody else, with proof | `studio.py fixed ... --by picky` | new |
 | Impact of a change | `story.py touches` | new |
 | Decision log with reasons, assumptions | `story.py decide`, shown by `brief` | new |
 | History, hours, next step of a work | `story.py line`, `time`, `next`, `table` | new |
@@ -84,7 +84,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Real answers of the engine for the tests | `kitlib/tests/recorded.json`, written by `setup.py test` | new |
 | Named setting sets, limit of hours | `conf.py keep`, `use`, `limits.hours` | new |
 | The owner's own steps | `gate.py step`, `did` | new |
-| The same refusal three times | the guard says STOP and tells the producer | new |
+| The same refusal three times | the guard says STOP and tells bossy | new |
 | Private pictures | opened only after `studio.py photo ... --owner-said` | new |
 | Agents end cleanly | asked once when they still hold a shot; a shot file they wrote is linted at once | new |
 | Jobs in an order, like jobs together | `render.py add --after`, `next_job` | new |
@@ -137,8 +137,8 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Dashboard on this PC only | `dash.py`, with queue buttons and settings | new |
 | Settings with checked values, also on the dashboard | `conf.py`, every switch in one list | new |
 | Kit in git | private GitHub repository, kit files only; `README.md` has the setup steps | have |
-| A second reader for each change | `reader` agent, `care.py change`, `reviewed`, `save`: git keeps only a state the reader found clean | new |
-| Marked fault pictures (red boxes) | place in the critic's answer, or `look.py mark` | new |
+| A second reader for each change | `revy` agent, `care.py change`, `reviewed`, `save`: git keeps only a state revy found clean | new |
+| Marked fault pictures (red boxes) | place in picky's answer, or `look.py mark` | new |
 | Setup questions for a new user | `/setup`, `setup.py questions` | new |
 | Backup | the owner decided against a second copy | left out |
 | **Only for code** | | |

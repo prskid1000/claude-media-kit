@@ -121,7 +121,7 @@ def add(argv, project="", shot="", first=False, extra=False, why="", step="", af
         broke = [j for j in old if j["state"] == "failed"]   # a crash is no try of the shot: nothing was there to judge
         old = [j for j in old if j["state"] != "failed"]
         if len(broke) >= 3 and not extra:
-            raise No(f"{project} {shot}: {len(broke)} jobs broke off by themselves, the machine or the call is wrong, not the picture: render.py log {broke[-1]['id']}, then keeper")
+            raise No(f"{project} {shot}: {len(broke)} jobs broke off by themselves, the machine or the call is wrong, not the picture: render.py log {broke[-1]['id']}, then kitty")
         again = [j for j in old if j.get("step", "") == step]
         if old and not extra:
             n = len(again if kind == "voice" and step.startswith("line ") else [j for j in old if not j.get("step", "").startswith("line ")])   # each spoken line of a take has its own tries
@@ -149,7 +149,7 @@ def tries(project=""):
         if r.get("id") in v:
             said |= {str(Path(m).with_suffix("")).lower(): v[r["id"]] for m in r.get("made") or []}
     answer = lambda j: said.get(str(Path(j["cwd"], j["cmd"][j["cmd"].index("--out") + 1]).resolve()).lower()) if "--out" in j["cmd"][:-1] else None
-    right = lambda x: len(x) == 1 and answer(x[0]) is not False   # one try that the critic refused was not right either
+    right = lambda x: len(x) == 1 and answer(x[0]) is not False   # one try that picky refused was not right either
     for j in jobs():
         if j["project"] and j["shot"] and j["cmd"][0] == "media.py" and len(j["cmd"]) > 2 and j["cmd"][2] in MAKES and project in ("", j["project"]):
             g.setdefault((j["project"], j["cmd"][1]), {}).setdefault((j["shot"], j.get("step", "")), []).append(j)
@@ -499,7 +499,7 @@ def main(a):
             if STOP.exists() or stopped() or not alive(worker()):
                 time.sleep(2)   # a worker may just be starting
                 if not alive(worker()):
-                    raise No("the queue is not running: render.py start, or the producer")
+                    raise No("the queue is not running: render.py start, or bossy")
             time.sleep(1)
         js = [get(i) for i in ids]
         print("\n".join(f"{j['id']} {j['state']} {j['project']} {j['shot']}" + (f": {j['cmd'][j['cmd'].index('--out') + 1]}" if j["state"] == "done" and "--out" in j["cmd"][:-1] else f": render.py log {j['id']}" if j["state"] == "failed" else "") for j in js))

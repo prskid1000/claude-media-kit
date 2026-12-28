@@ -35,12 +35,12 @@ class T(unittest.TestCase):
 
     def test_dead_pointers_in_instructions(self):
         import care
-        agents = K.parent / "agents" / "critic.md"
+        agents = K.parent / "agents" / "picky.md"
         with tempfile.TemporaryDirectory() as t:
             import shutil
-            k = Path(t) / "kit"; shutil.copytree(K.parent, k, ignore=shutil.ignore_patterns(".state", ".git", ".runtime", "__pycache__", "tests", "licences")); f = k / "agents/critic.md"; f.write_text(agents.read_text("utf-8") + "\n`critic/made-up` `film.py verdict --nonsense`\n", "utf-8")
+            k = Path(t) / "kit"; shutil.copytree(K.parent, k, ignore=shutil.ignore_patterns(".state", ".git", ".runtime", "__pycache__", "tests", "licences")); f = k / "agents/picky.md"; f.write_text(agents.read_text("utf-8") + "\n`picky/made-up` `film.py verdict --nonsense`\n", "utf-8")
             r = subprocess.run([sys.executable, "-X", "utf8", str(k / "kitlib/care.py"), "lint"], capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, MEDIA_KIT=str(k), PYTHONIOENCODING="utf-8"))
-            self.assertIn("no card critic/made-up", r.stdout); self.assertIn("no option --nonsense", r.stdout)
+            self.assertIn("no card picky/made-up", r.stdout); self.assertIn("no option --nonsense", r.stdout)
 
 
 if __name__ == "__main__":

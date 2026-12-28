@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import care, conf, gate, learn, mail, render, story, studio   # noqa: E402
-from lib import LIB, No, PROJECTS, ROOT   # noqa: E402
+from lib import LIB, No, PROJECTS, ROOT, who as called   # noqa: E402
 
 HERE, STATE, HOUR, DAY = Path(__file__).resolve().parent, render.STATE, 3600, 86400
 KINDS = {"picture": "Pictures", "clip": "Clips", "voice": "Voices", "sound": "Sounds", "song": "Songs", "finish": "Finishing"}
@@ -213,7 +213,7 @@ def pages(p):
     return out
 
 
-# ---- answers: what the critic said
+# ---- answers: what picky said
 def refusals():
     """[(time, file name, [(question, answer)])] from the kit's own notes: a refused take leaves "<file> fails: question -> no ...". """
     out = []
@@ -254,7 +254,7 @@ def judged(f, picked=()):
     v = verdicts().get(j["id"]) if j and j["id"] else None
     if f in picked:
         return "good", "chosen for the film" if v is None else "passed and chosen"
-    return ("good", "the critic passed it") if v else ("refused", reasons().get(f, "")) if v is False else ("open", "nobody judged it")
+    return ("good", "picky passed it") if v else ("refused", reasons().get(f, "")) if v is False else ("open", "nobody judged it")
 
 
 def chosen(p):
@@ -637,7 +637,7 @@ def effort(n):
     return once(("effort", n), (stamp(STATE / "jobs.jsonl"), n), work)
 
 
-COLS = {"film": (("still", "Picture", "The first picture of the shot; the number: how many were made"), ("still_ok", "passed", "The critic said yes to the picture"), ("take", "Takes", "The moving shot; the number: how many were made"), ("take_ok", "passed", "A take was chosen"), ("sound", "Voice", "The spoken line lies on the disk; empty: nobody speaks here"), ("cut", "In the film", "It lies in the newest cut")),
+COLS = {"film": (("still", "Picture", "The first picture of the shot; the number: how many were made"), ("still_ok", "passed", "Picky said yes to the picture"), ("take", "Takes", "The moving shot; the number: how many were made"), ("take_ok", "passed", "A take was chosen"), ("sound", "Voice", "The spoken line lies on the disk; empty: nobody speaks here"), ("cut", "In the film", "It lies in the newest cut")),
         "manga": (("take", "Drawn", "The number: how many drawings were made"), ("take_ok", "passed", "A drawing was chosen"), ("cut", "On the page", "The finished page holds it"))}
 
 
@@ -683,7 +683,7 @@ def board(d):
                 xs = newest("panels", i)
                 f = art or (xs[-1] if xs else "")
                 on = ("none", 0, "no finished page yet") if not page or not art else ("good", 0, f"in page {pg}") if page[1] >= fs[art][1] else ("old", 0, "the page is older than this drawing")
-                out.setdefault(f"Page {pg.lstrip('0') or pg}", []).append(row(i, {"take": made(xs or ([art] if art else [])), "take_ok": ok(f, art if q.get("seen") or art and judged(base + art)[0] == "good" else "", "a critic passed it for the page"), "cut": on}, f))
+                out.setdefault(f"Page {pg.lstrip('0') or pg}", []).append(row(i, {"take": made(xs or ([art] if art else [])), "take_ok": ok(f, art if q.get("seen") or art and judged(base + art)[0] == "good" else "", "picky passed it for the page"), "cut": on}, f))
         return list(out.items()), whole
     e = kept(str(PROJECTS / n / "edit.json"))
     clips_ = [c for c in (e.get("clips") if isinstance(e, dict) else None) or [] if isinstance(c, dict) and isinstance(c.get("file"), str)]
@@ -762,7 +762,7 @@ def cut_state(f):
     v = kept(str(ROOT / (f + ".verdict.json")))
     if not isinstance(v, dict) or "pass" not in v:
         return "open", "nobody judged this cut as a whole, or no record of it"
-    return ("good", f"passed by {v.get('by')}") if v["pass"] else ("refused", "; ".join(map(str, v.get("why") or [])))
+    return ("good", f"passed by {called(v.get('by'))}") if v["pass"] else ("refused", "; ".join(map(str, v.get("why") or [])))
 
 
 def item(f):
@@ -1024,7 +1024,7 @@ def library():
         x = x if isinstance(x, dict) else {}
         fs = {r: rel(where / n) for r, n in (x.get("files") or {}).items() if isinstance(n, str) and (where / n).is_file()}
         v = (e.get("versions") or {}).get(str(cur)) or {}
-        out.append({"id": i, "kind": i.split("/")[0], "name": i.split("/")[-1], "current": cur, "draft": (f.parent / "draft").exists(), "text": str(x.get("text") or ""), "files": fs, "use": use.get(i, []), "test": str(v.get("test") or v.get("unconfirmed") or ""), "by": str(v.get("passed_by") or ("the owner" if v.get("owner_said") else "")), "on": str(v.get("on") or x.get("made") or ""), "rights": x.get("rights") or {}, "made_by": x.get("made_by") or {}})
+        out.append({"id": i, "kind": i.split("/")[0], "name": i.split("/")[-1], "current": cur, "draft": (f.parent / "draft").exists(), "text": str(x.get("text") or ""), "files": fs, "use": use.get(i, []), "test": str(v.get("test") or v.get("unconfirmed") or ""), "by": str(called(v.get("passed_by")) or ("the owner" if v.get("owner_said") else "")), "on": str(v.get("on") or x.get("made") or ""), "rights": x.get("rights") or {}, "made_by": x.get("made_by") or {}})
     return out
 
 
@@ -1068,7 +1068,7 @@ def tokens(book):
     for b in book.values():
         for h, c in b["hours"].items():
             if 0 <= (i := int(h) - h0) < 24:
-                r = g.setdefault(b["role"], ([0] * 24, [0, 0, 0]))
+                r = g.setdefault(called(b["role"]), ([0] * 24, [0, 0, 0]))
                 r[0][i] += c[2]
                 for a in range(3):
                     r[1][a] += c[a]
@@ -1080,7 +1080,7 @@ BOOK = {}
 
 def crew():
     sig = stamp(STATE / "signals.jsonl"), stamp(STATE / "issues.json")
-    return {"agents": LIVE.get("agents"), "tokens": tokens(dict(BOOK)) if BOOK else None, "mail": [r for r in rows("mail.jsonl") if isinstance(r.get("text"), str)][-30:][::-1],
+    return {"agents": LIVE.get("agents"), "tokens": tokens(dict(BOOK)) if BOOK else None, "mail": [{**r, "from": called(r.get("from")), "to": called(r.get("to"))} for r in rows("mail.jsonl") if isinstance(r.get("text"), str)][-30:][::-1],
             "issues": once("issues", sig, lambda: [(s, g["weight"], len(g["rows"]), g["about"], g["kind"], g["text"], (x or {}).get("what", "")) for s, g, x in learn.issues()[:12]]),
             "lessons": lessons()}
 
@@ -1141,15 +1141,15 @@ def flags():
         out.append({"id": i, "level": level, "what": what, "since": since, "help": help_, "project": project})
     for p in ps:
         for a in p["asks"]:
-            add("ACT", f"ask-{p['name']}-{a.get('n')}", f"Question for you: {a.get('q', '')} {a.get('options', '')}".strip(), ts(a.get("at")) or None, f"Recommended: {a.get('recommend') or 'nothing'}. Tell the producer your answer", p["name"])
+            add("ACT", f"ask-{p['name']}-{a.get('n')}", f"Question for you: {a.get('q', '')} {a.get('options', '')}".strip(), ts(a.get("at")) or None, f"Recommended: {a.get('recommend') or 'nothing'}. Tell bossy your answer", p["name"])
     for d in projects().values():
         for x in d["splits"]:
             if x.get("owner") and not x.get("end"):
-                add("ACT", f"split-{d['name']}-{x.get('n')}", f"Two judges disagree and it is your choice: {x.get('q', '')}", None, "Tell the producer yes or no", d["name"])
+                add("ACT", f"split-{d['name']}-{x.get('n')}", f"Two judges disagree and it is your choice: {x.get('q', '')}", None, "Tell bossy yes or no", d["name"])
     again = {target(j): j["id"] for j in js if j["state"] in ("done", "waiting", "running") and target(j)}
     for j in js:
         if j["state"] == "failed" and again.get(target(j), 0) < j["id"] and j["project"] not in rest:
-            add("ACT", f"job-{j['id']}", f"Job {j['id']} failed: {words_of(j)} {j['shot']}. {last_line(j['id'])}".replace(" .", "."), j["end"], f"The producer runs render.py retry {j['id']}, or drops it", j["project"])
+            add("ACT", f"job-{j['id']}", f"Job {j['id']} failed: {words_of(j)} {j['shot']}. {last_line(j['id'])}".replace(" .", "."), j["end"], f"Bossy runs render.py retry {j['id']}, or drops it", j["project"])
     n = now()
     wait, r = len(n["next"]), n["run"]
     lose = [j for j in js if j["state"] == "running" and isinstance(j.get("child"), dict) and not render.alive(j["child"])]
@@ -1160,17 +1160,17 @@ def flags():
     elif not n["on"] and wait and not n["charge"]:
         add("ACT", "worker", f"{wait} jobs wait and nobody works on them", max(j["end"] for j in js), "Press Start queue under NOW")
     if n["held"]:
-        add("WATCH", "held", f"Stopped by your word: {', '.join(x or 'everything' for x in n['held'])}", None, "Tell the producer to go on")
+        add("WATCH", "held", f"Stopped by your word: {', '.join(x or 'everything' for x in n['held'])}", None, "Tell bossy to go on")
     if w := care.free() <= conf.get("disk.warn"):
-        add("ACT", "disk", f"Only {care.free():.0f} GB free on the disk" + (", the queue starts nothing big" if care.free() < care.STOP else ""), None, "Ask the producer what may go (care.py disk)")
+        add("ACT", "disk", f"Only {care.free():.0f} GB free on the disk" + (", the queue starts nothing big" if care.free() < care.STOP else ""), None, "Ask bossy what may go (care.py disk)")
     c = LIVE.get("comfy") or {}
     if r and n["on"] and c and not c.get("up") and t - num(c.get("since"), t) > 60 and r["gone"] > 60:
-        add("ACT", "engine", "ComfyUI does not answer while a job runs", c.get("since"), "The producer runs engine.py stop, then engine.py start")
+        add("ACT", "engine", "ComfyUI does not answer while a job runs", c.get("since"), "Bossy runs engine.py stop, then engine.py start")
     if r and r["usual"] and r["gone"] > 2 * r["usual"] and r["gone"] > 60:
         hang = r["limit"] and r["gone"] > r["limit"]
         add("ACT" if hang else "WATCH", "slow", f"Job {r['id']} ({r['words']} {r['shot']}) runs {r['gone'] / 60:.0f} min, usual are {r['usual'] / 60:.1f}", r["started"], "It may hang, or another program uses the graphics card" , r["project"])
     if LIVE.get("code"):
-        add("ACT", "code", f"New kit code cannot be read, this page still runs the old one: {LIVE['code']}", None, "The producer repairs that file")
+        add("ACT", "code", f"New kit code cannot be read, this page still runs the old one: {LIVE['code']}", None, "Bossy repairs that file")
     if n["charge"]:
         add("WATCH", "battery", f"The queue waits for the battery ({n['power'][0]}%)" if n["power"] else "The queue waits for the battery", (stamp(render.CHARGE) or (0, 0))[1] / 1e9 or None, "Plug in the laptop's own charger")
     return sorted(out, key=lambda f: (f["level"] != "ACT", -(f["since"] or 0)))

@@ -242,7 +242,7 @@ def h3(o):
     if v == "make" and not o.mp:
         import tune
         o.mp = tune.best("image.make").get("mp", 0)   # what gave the best results here, once 5 were judged
-    o.mp = o.mp or (4.0 if v in ("make", "outpaint") else 2.0)   # edits at 4 MP came out speckled, 2 MP clean (artist, 27 Dec 2026)
+    o.mp = o.mp or (4.0 if v in ("make", "outpaint") else 2.0)   # edits at 4 MP came out speckled, 2 MP clean (arty, 27 Dec 2026)
     if v != "make" and not F:
         raise SystemExit("which file?")
     if not (o.what if v == "mask" else o.text):

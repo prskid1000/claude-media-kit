@@ -2,14 +2,15 @@
 Usage: python -X utf8 dash_view.py <section>     prints one section; sections: flags now productions work quality machine kit library settings
 In code: part(name, query) -> HTML or None; frame(key, version, theme, note, full) -> the page around them.
 Colours stand for one thing each: green = amount, five colours = kind of work, blue, red and yellow with a sign = passed, refused, out of date. Exit codes: 0 ok, 2 usage.
-Sections: L21-134 words · L135-148 flags · L149-218 now · L219-328 productions · L329-374 work · L375-472 machine · L473-548 quality · L549-609 kit · L610-628
-library · L629-671 settings"""
+Sections: L22-135 words · L136-149 flags · L150-219 now · L220-329 productions · L330-375 work · L376-473 machine · L474-549 quality · L550-610 kit · L611-629
+library · L630-672 settings"""
 import html, json, sys, time
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dash_data as D   # noqa: E402
+from lib import who as called   # noqa: E402
 
 NAME = "Claude Media Crew"
 TABS = {"now": ("Now", ("now", "productions")), "work": ("Work", ("work",)), "quality": ("Quality", ("quality",)), "machine": ("Machine", ("machine",)), "kit": ("Crew and kit", ("kit", "library", "settings"))}
@@ -252,7 +253,7 @@ def productions(q):
     x = D.productions()
     live, rest = [r for r in x["rows"] if not r["rest"]], [r for r in x["rows"] if r["rest"]]
     if not x["rows"]:
-        return count("none") + empty("No production yet. Tell the producer your idea")
+        return count("none") + empty("No production yet. Tell bossy your idea")
     head = f"<div class=prh><span></span><span></span><span>Stage</span><span>Done</span><span class=hrs>{hours_head(x['edges'])}</span><span>Graphics card, all time</span><span>Open</span><span>Last work</span></div>"
     top = max((n for r in x["rows"] for n in r["made"]), default=1)
     body = lambda rs: "".join(prod_row(r, x["edges"], top) for r in rs)
@@ -310,7 +311,7 @@ def production(q):
     if ps := x["promises"]:
         side += fig(f"{n}-prom", "Promises of the script", "<div class=pch>" + "".join(f"<i class='sg s-{'good' if by else 'refused'}'{tip(f'{t}{chr(10)}' + ('shown in ' + ', '.join(by) if by else 'no shot shows it'))}>{SIGN['good' if by else 'refused']} {e(k)}</i>" for k, t, by in ps) + "</div>", "What the story promises, and whether a shot shows it")
     if ds := x["decisions"]:
-        side += fig(f"{n}-dec", "Decided", f"<ul class=pl>{''.join(f'<li data-fk class=op>{chip('assumed', 'warn', 'Taken for granted: say so if it is wrong') if y.get('assumed') else chip(str(y.get('by', '')), 'flat')}<span{tip('Because ' + str(y.get('why', '')))}>{e(y.get('what', ''))}</span></li>' for y in reversed(ds))}</ul>", "What was chosen, point at it for the reason", f"{sum(bool(y.get('assumed')) for y in ds)} assumed")
+        side += fig(f"{n}-dec", "Decided", f"<ul class=pl>{''.join(f'<li data-fk class=op>{chip('assumed', 'warn', 'Taken for granted: say so if it is wrong') if y.get('assumed') else chip(str(called(y.get('by', ''))), 'flat')}<span{tip('Because ' + str(y.get('why', '')))}>{e(y.get('what', ''))}</span></li>' for y in reversed(ds))}</ul>", "What was chosen, point at it for the reason", f"{sum(bool(y.get('assumed')) for y in ds)} assumed")
     files = "".join(f"<li><a href='{url(p['file'])}' target=_blank rel=noopener>{e(p['file'].split('/', 2)[2])}</a> <span class=m>{size(p['size'])}</span></li>" for p in x["pack"])
     if x["script"]:
         files = f"<li><a href='{url(f'projects/{n}/script.md')}' target=_blank rel=noopener>script.md</a> <span class=m>the script</span></li>" + files
@@ -337,7 +338,7 @@ def work(q):
     names = {**D.KINDS, "cut": "Films"}
     h = "<div class=filters>"
     h += choice("work", "k", [("", "All but finishing", None)] + [(a, dot(a) + b, x["kinds"].get(a, 0)) for a, b in names.items()], k, "Kind")
-    h += choice("work", "v", [("", "Any answer", None)] + [(a, b.capitalize(), x["states"].get(a, 0)) for a, b in STATES.items()], v, "Answer of the critic")
+    h += choice("work", "v", [("", "Any answer", None)] + [(a, b.capitalize(), x["states"].get(a, 0)) for a, b in STATES.items()], v, "Answer of picky")
     h += "<label class=sel>Production <select data-pick='work.p'><option value=''>all</option>" + "".join(f"<option value='{e(a)}'{' selected' if a == p else ''}>{e(a)} ({b})</option>" for a, b in sorted(x["projects"].items(), key=lambda y: -y[1])) + f"</select></label><button type=button class=q aria-label='What is this?'{tip('Point at a clip to see it move. Click for the large view: arrow keys go on, Esc closes. Finishing: masks, crops, larger copies and other helper files')}>?</button></div>"
     if not x["items"]:
         return h + empty("Nothing fits this choice")
@@ -366,7 +367,7 @@ def item(q):
     facts += [(e(a), e(b)) for a, b in s.items()]
     h = f"<div class=vm>{media(f)}</div><div class=vf><h3>{e(f.rsplit('/', 1)[1])}</h3><p class='sm path'>{e(f)} <a href='{url(f)}' target=_blank rel=noopener>open the file</a></p><dl>{''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a, b in facts)}</dl>"
     h += (f"<h4>Text it was made from</h4><p class=prompt>{e(x['prompt'])}</p>" if x["prompt"] else "")
-    h += (f"<form class=say data-file='{e(f)}'><h4>Note to the producer</h4><textarea name=text rows=3 maxlength=1200 required placeholder='What do you see? What should change?' aria-label='Note to the producer'></textarea><div class=acts><label>Second <input name=sec type=number min=0 step=0.1 aria-label='Second in the clip'></label><button>Send note</button></div><p class=sm>It goes to the producer as a message. It never counts as an approval.</p></form></div>")
+    h += (f"<form class=say data-file='{e(f)}'><h4>Note to bossy</h4><textarea name=text rows=3 maxlength=1200 required placeholder='What do you see? What should change?' aria-label='Note to bossy'></textarea><div class=acts><label>Second <input name=sec type=number min=0 step=0.1 aria-label='Second in the clip'></label><button>Send note</button></div><p class=sm>It goes to bossy as a message. It never counts as an approval.</p></form></div>")
     if len(x["takes"]) > 1:
         h += f"<div class=vt><h4>All takes of this one, side by side</h4><div class=side>{''.join(f'<figure class={chr(39)}{'me' if g == f else ''}{chr(39)}>{media(g, g.lower().endswith(D.AUDIO))}<figcaption><button type=button data-f={chr(39)}{e(g)}{chr(39)}>v{n}</button> {state(st, why)}<span class=sm>{e(why) if st == 'refused' else ''}</span></figcaption></figure>' for n, g, st, why in x['takes'])}</div></div>"
     return h
@@ -491,7 +492,7 @@ def grid_of(cols, rows, head="", wide="150px", end=False):
 
 def quality(q):
     import math
-    by, all_ = "day" if q.get("by") == "day" else "size", bool(q.get("all"))
+    by, all_ = "day" if called(q.get("by")) == "day" else "size", bool(q.get("all"))
     s, x = D.speed(by, all_), D.quality()
     def pace(r, c):
         z = r["cells"].get(c)
@@ -523,7 +524,7 @@ def quality(q):
         return f"<i class='hi0' {tip(t)}{to}>{dt}</i>" if not seen else cell(max(.001, (ok - op) / seen), 1, f"{ok - op}/{seen}{dt}", t, to=to)
     order = sorted(g, key=lambda p: -sum(r["jobs"] for r in g[p].values()))
     tab = table("first", [("Production", ""), ("Work", ""), ("#Right", ""), ("#Judged", ""), ("#Not judged", ""), ("#Jobs", "")], [(e(p), kinds.get(k, e(k)), (r["share"][0] - r["share"][2],) * 2, (r["share"][1] - r["share"][2],) * 2, (r["share"][2],) * 2, (r["jobs"],) * 2) for p in order for k, r in g[p].items()])
-    b = fig("first", "Right at the first try", grid_of([(kinds[k], "") for k in cols], [(p, e(p), [one(p, k) for k in cols], "") for p in order], wide="130px") if order else empty("No job of the queue yet"), "Shots, lines and panels that needed only one try, of all that a critic judged. A dot: some are not judged yet and are left out", "", ramp("none", "all") + "<span class=lg><span><i class=dt1></i><small>not judged</small></span></span>", rows=tab)
+    b = fig("first", "Right at the first try", grid_of([(kinds[k], "") for k in cols], [(p, e(p), [one(p, k) for k in cols], "") for p in order], wide="130px") if order else empty("No job of the queue yet"), "Shots, lines and panels that needed only one try, of all that picky judged. A dot: some are not judged yet and are left out", "", ramp("none", "all") + "<span class=lg><span><i class=dt1></i><small>not judged</small></span></span>", rows=tab)
     ws = [w for w in WHYS if any(w in v for v in x["where"].values())]
     top = max((len(z) for v in x["where"].values() for z in v.values()), default=1)
     def no(p, w):
@@ -534,7 +535,7 @@ def quality(q):
     sum_ = [("sum", "All", [cell(k := sum(len(x["where"][p].get(w, [])) for p in ps), max(sum(len(x["where"][p].get(w_, [])) for p in ps) for w_ in ws), str(k), w, to=pop("why", r=w)) for w in ws], "")] if len(ps) > 1 else []
     lost = sum(x["lost"].values())
     c = fig("whys", "Why takes were refused", grid_of([(WHYS[w], w) for w in ws], sum_ + [(p or "?", e(p) if p else "<span data-tip='The same file name lies in several productions'>not sure</span>", [no(p, w) for w in ws], "") for p in ps], wide="130px") if ps else empty("No refusal with a reason recorded"),
-            "Sorted by the words of the critic's answer. Point at a cell for the newest answers; all of them stand in the table", f"{dur(lost)} of work refused, {percent(int(lost), int(x['all']))}" if lost else "", ramp("1", str(top)), rows=tab)
+            "Sorted by the words of picky's answer. Point at a cell for the newest answers; all of them stand in the table", f"{dur(lost)} of work refused, {percent(int(lost), int(x['all']))}" if lost else "", ramp("1", str(top)), rows=tab)
     def set_(tag, r, i):
         return (f"<li class='op{' xr' if i else ''}'{' hidden' if i else ''} data-fk data-k='{e(tag)}{i}'><b>{e(OPS.get(tag, tag))}</b>{f'<small class=m>{i + 1}.</small>' if i else ''}<span class=bar{tip(f'{r[1]} of {r[2]} good with this setting')}><i style='width:{100 * r[1] // max(1, r[2])}%'></i></span><span class=m>{r[1]}/{r[2]}</span>"
                 f"<span class='m clip1'{tip(', '.join(f'{k} {v}' for k, v in r[0].items()))}>{'' if x['tune'] and r[2] >= x['enough'] else 'too few answers · '}{e(', '.join(f'{v}'.removesuffix('.safetensors') for v in r[0].values()))}</span></li>")
@@ -617,7 +618,7 @@ def library(q):
     n = f"grid-template-columns:repeat({len(ps) or 1},minmax(0,1fr))"
     def row(x):
         main = next((x["files"][r] for r in ("face", "wide", "main", "plate", "front", "sample", "song", "sound") if r in x["files"]), next(iter(x["files"].values()), ""))
-        mark = chip(f"v{x['current']}", "ok", f"Locked on {x['on']} by {x['by'] or 'nobody named'}" + (f"{chr(10)}test only: {x['test']}" if x["test"] else "")) if x["current"] else chip("draft", "warn", "Nobody approved it yet")
+        mark = chip(f"v{x['current']}", "ok", f"Locked on {x['on']} by {called(x['by']) or 'nobody named'}" + (f"{chr(10)}test only: {x['test']}" if x["test"] else "")) if x["current"] else chip("draft", "warn", "Nobody approved it yet")
         use = {p: (v, s) for p, v, s in x["use"]}
         cs = "".join(cell(max(.3, len(use[p][1])), top, str(len(use[p][1]) or "·"), f"{x['name']} in {p}, version {use[p][0]}: {many(len(use[p][1]), 'shot')}{chr(10)}{' '.join(use[p][1])}", to=pop("use", i=x["id"], p=p)) if p in use else "<i></i>" for p in ps)
         return (f"<details class=lr data-k='{e(x['id'])}' data-fk='{e(x['id'] + ' ' + x['text'])}'><summary><span class=lp>{f'<img loading=lazy src={chr(39)}/thumb/{quote(main)}{chr(39)} alt={chr(39)}{chr(39)}>' if main else ''}</span><span class=ln><b>{e(x['name'])}</b> <small>{e(x['kind'])}</small></span>{mark}<div class=hm style='{n}'>{cs}</div></summary>"

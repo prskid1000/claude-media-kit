@@ -26,10 +26,10 @@ class T(unittest.TestCase):
 
     def test_next_line_and_time(self):
         t = self.go("next", "sea"); self.assertIn("s01: nothing made yet", t); (self.h / "takes" / "s01-v1.mp4").write_bytes(b"1"); (self.h / "takes" / "s01-v10.mp4").write_bytes(b"1")
-        self.assertIn("s01-v10.mp4 waits for a critic", self.go("next", "sea"))
+        self.assertIn("s01-v10.mp4 waits for picky", self.go("next", "sea"))
         f = str((self.h / "takes" / "s01-v10.mp4").resolve())
         (self.s / "jobs.jsonl").write_text(json.dumps({"id": "a", "at": "2026-12-28T10:10:00", "tag": "video.make", "size": "1", "seconds": 300, "ok": True, "made": [f]}) + "\n" + json.dumps({"id": "b", "at": "2026-12-28T10:10:00", "tag": "x", "size": "1", "seconds": 300, "ok": True, "made": [f.replace("sea", "seagull")]}) + "\n")
-        (self.s / "verdicts.jsonl").write_text(json.dumps({"job": "a", "pass": False, "why": "six fingers", "by": "critic", "at": "2026-12-28T10:20:00"}) + "\n")
+        (self.s / "verdicts.jsonl").write_text(json.dumps({"job": "a", "pass": False, "why": "six fingers", "by": "picky", "at": "2026-12-28T10:20:00"}) + "\n")
         self.assertIn("was refused (six fingers)", self.go("next", "sea")); t = self.go("line", "sea"); self.assertLess(t.index("video.make"), t.index("refused s01-v10.mp4: six fingers")); self.assertIn("in 1 jobs", self.go("time", "sea"))
         self.js("project.json", {**self.get("project.json"), "asks": [{"n": 1, "q": "Which ring?", "options": "A gold; B silver", "recommend": "A", "blocks": ["s01"]}]}); self.assertIn("s01: waits for the owner: question 1", self.go("next", "sea"))
         t = self.go("brief", "sea"); self.assertIn("We would take: A", t); self.assertIn("is the accent of Lucknow right?", t)
@@ -41,7 +41,7 @@ class T(unittest.TestCase):
         self.js("shots/s10.json", {"id": "s10"}); self.assertNotIn("s10", self.go("touches", "sea", "s1")); self.assertIn("nothing in sea", self.go("touches", "sea", "s1"))
 
     def test_decisions_and_promises(self):
-        self.go("decide", "sea", "short", "--why", "it is so", "--by", "editor", code=1); self.go("decide", "sea", "the jump cut at the door stays", "--why", "it shows her panic", "--by", "editor", "--assumed")
+        self.go("decide", "sea", "short", "--why", "it is so", "--by", "cutty", code=1); self.go("decide", "sea", "the jump cut at the door stays", "--why", "it shows her panic", "--by", "cutty", "--assumed")
         self.assertIn("jump cut", self.go("brief", "sea")); self.assertIn("she never takes off the ring -> NO SHOT", self.go("covered", "sea", code=1))
         self.js("shots/s01.json", {**self.get("shots/s01.json"), "proves": ["S1", "S2"]}); self.assertIn("-> s01", self.go("covered", "sea"))
 
@@ -54,11 +54,11 @@ class T(unittest.TestCase):
         now = [x for x in self.go("marks", "sea").split() if x.startswith("before-")][0]; self.go("back", "sea", now); self.assertTrue((self.h / "shots/s09.json").exists()); self.assertEqual(self.get("shots/s01.json")["action"], "she runs")
 
     def test_going_back_keeps_todays_verdicts(self):
-        s = lambda i, **k: self.js(f"shots/{i}.json", {"id": i, "action": "she waits", "questions": ["ok?"], **k}); s("s01", take="takes/s01-v1.mp4", seen="yes @1", seen_by="critic"); s("s02"); s("s03", take="takes/s03-v1.mp4")
+        s = lambda i, **k: self.js(f"shots/{i}.json", {"id": i, "action": "she waits", "questions": ["ok?"], **k}); s("s01", take="takes/s01-v1.mp4", seen="yes @1", seen_by="picky"); s("s02"); s("s03", take="takes/s03-v1.mp4")
         (self.h / "pages").mkdir(); self.js("pages/001.json", {"rows": [{"panels": [{"id": "p1", "picture": "old", "art": "panels/a.png", "seen": "yes"}]}]}); self.go("mark", "sea", "first")
-        s("s01", action="she runs"); s("s02", action="she runs", take="takes/s02-v1.mp4", seen_by="critic", of="1"); self.js("pages/001.json", {"rows": [{"panels": [{"id": "p1", "picture": "new", "art": None}]}]}); (self.h / "shots/s03.json").unlink()
+        s("s01", action="she runs"); s("s02", action="she runs", take="takes/s02-v1.mp4", seen_by="picky", of="1"); self.js("pages/001.json", {"rows": [{"panels": [{"id": "p1", "picture": "new", "art": None}]}]}); (self.h / "shots/s03.json").unlink()
         self.go("back", "sea", "first"); a, b, c = (self.get(f"shots/s0{i}.json") for i in (1, 2, 3)); q = self.get("pages/001.json")["rows"][0]["panels"][0]
-        self.assertEqual((a["action"], a.get("take"), a.get("seen"), b["action"], b["take"], b["seen_by"], c["take"], q["picture"], q["art"], "seen" in q), ("she waits", None, None, "she waits", "takes/s02-v1.mp4", "critic", "takes/s03-v1.mp4", "old", None, False))
+        self.assertEqual((a["action"], a.get("take"), a.get("seen"), b["action"], b["take"], b["seen_by"], c["take"], q["picture"], q["art"], "seen" in q), ("she waits", None, None, "she waits", "takes/s02-v1.mp4", "picky", "takes/s03-v1.mp4", "old", None, False))
         (self.h / "shots/s02.json").write_text("{broken"); self.go("back", "sea", "first"); self.assertEqual(self.get("shots/s02.json")["action"], "she waits")
         self.assertIn("no mark", self.go("back", "sea", "first/../mark-first", code=1))
 

@@ -309,7 +309,7 @@ def main(a):
     if kind and kind not in KINDS:
         raise No(f"--kind {' | '.join(KINDS)}")
     if v == "find" and len(r) > 1:
-        print(*(find(" ".join(r[1:]), kind) or ["nothing like it in the list: `reversy` or `researcher` looks for a way"]), sep="\n")
+        print(*(find(" ".join(r[1:]), kind) or ["nothing like it in the list: `reversy` or `rechy` looks for a way"]), sep="\n")
     elif v == "list":
         g = {}
         for x in rows(kind):

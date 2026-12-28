@@ -16,7 +16,7 @@ LOG = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state")) / "settin
 FILE = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude")) / "kit.json"
 # key: (area, default, allowed: list of values or (lowest, highest), what it does)
 ALL = {
-    "approval.mode": ("Approvals", "full", ["full", "main", "final", "crew"], "New productions wait for your yes: at every gate, at the main ones, only at the end, or never: the crew decides with an independent critic, and asks only about money, rights, privacy, deleting and publishing"),
+    "approval.mode": ("Approvals", "full", ["full", "main", "final", "crew"], "New productions wait for your yes: at every gate, at the main ones, only at the end, or never: the crew decides with an independent picky, and asks only about money, rights, privacy, deleting and publishing"),
     "limits.video": ("Tries", 3, (1, 10), "Video takes per shot before the queue refuses more"),
     "limits.image": ("Tries", 6, (1, 20), "Pictures per shot or panel"),
     "limits.voice": ("Tries", 4, (1, 10), "Takes per spoken line"),

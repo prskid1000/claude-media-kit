@@ -2,7 +2,7 @@
 Usage: python -X utf8 gate.py open <project> [<name>]       every open point before film.py deliver: faults, questions, disputes, gates, rules, takes nobody passed. deliver refuses while one is left
        python -X utf8 gate.py stale <project>               takes passed for a shot that has changed since: they need a new look, or a new take
        python -X utf8 gate.py changes <project> <n> <m> [<name>]     cut n against cut m: clips, lengths, sounds, titles. For "change only this": anything else in the list is a mistake
-       python -X utf8 gate.py verdict <project> <file> "concept +1 @p3 why; emotion +1 @p7 why; craft 0 why; new 0 why; stays 0 why" --strong "@p1 ..; @p4 ..; @p7 .." --unseen "<what you could not judge>" --by critic [--rules "R1 yes @p2 .."] | --owner-said "<words>"
+       python -X utf8 gate.py verdict <project> <file> "concept +1 @p3 why; emotion +1 @p7 why; craft 0 why; new 0 why; stays 0 why" --strong "@p1 ..; @p4 ..; @p7 .." --unseen "<what you could not judge>" --by picky [--rules "R1 yes @p2 .."] | --owner-said "<words>"
                  the whole work, when it is no film: a book, scroll, song, poster. @p3 a page, @0:12 a second, @title a place. For a film: film.py verdict
        python -X utf8 gate.py release <project> <file> ...     books, songs, posters, trailers' pictures as clean copies in release/: judged, no open point, without our prompts in them, marked as made with AI, with a list of their sums
        python -X utf8 gate.py step "<what must be done before every release>" --owner-said "<words>" | steps | unstep <n> --owner-said "<words>"     the owner's own steps, for all productions
@@ -15,7 +15,7 @@ import hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, PROJECTS, lines, load, save   # noqa: E402
+from lib import No, PROJECTS, lines, load, save, who as called, crew_args   # noqa: E402
 
 JUDGED = ("action", "camera", "look", "sound", "line", "cuts", "clothes", "words", "pictures", "assets", "questions", "sides")   # what a take is judged against; not: where the cut begins, notes
 STILL = ("first", "assets", "clothes", "look", "sides", "questions")   # a first picture; the last one also "then"
@@ -133,7 +133,7 @@ def rules(p):
 def unasked(p, v):
     """Rules the owner gave after the verdict."""
     n = len(rules(p))
-    return [] if v.get("by") == "owner" or len(v.get("rules") or {}) >= n else [f"the owner gave {n} rules, the verdict answers {len(v.get('rules') or {})}: judge again with --rules"]
+    return [] if called(v.get("by")) == "owner" or len(v.get("rules") or {}) >= n else [f"the owner gave {n} rules, the verdict answers {len(v.get('rules') or {})}: judge again with --rules"]
 
 
 # ---- verdict: the whole work, any kind
@@ -151,9 +151,9 @@ def spot(t, most):
 
 
 def weigh(p, marks, strong, unseen, by, answers, most, where=second):
-    """What one viewer who did not make it says. Good everywhere is zero and does not pass (craft critic/verdict)."""
-    if by.rstrip("-0123456789") not in ("critic", "continuity"):
-        raise No("--by critic or --by continuity: nobody passes their own work, and the owner speaks through --owner-said")
+    """What one viewer who did not make it says. Good everywhere is zero and does not pass (craft picky/verdict)."""
+    if by.rstrip("-0123456789") not in ("picky", "matchy"):
+        raise No("--by picky or --by matchy: nobody passes their own work, and the owner speaks through --owner-said")
     eg = "@0:04" if where is second else "@p3"
     got, bare = {}, lambda t: re.sub(r"@[\w:.-]+", "", t).strip()
     for x in filter(None, (y.strip() for y in marks.split(";"))):
@@ -214,7 +214,7 @@ def verdict(p, name, marks, strong, unseen, by, owner=None, answers=""):
         timed = f.suffix.lower() in (".mp4", ".mkv", ".mov", ".webm", ".wav", ".flac", ".mp3", ".m4a", ".ogg")
         v, t = weigh(p, marks, strong, unseen, by, answers, media.probe(f)["seconds"] if timed else len(list((PROJECTS / p / "pages").glob("*.json"))) if f.suffix.lower() in (".pdf", ".cbz") else 0, second if timed else spot)
     save(out, {**base, **v})
-    return v["pass"], "; ".join(v.get("why", [])) or f"passed by {v['by']}" + (f", {t:+d}. Not judged: {unseen}" if v["by"] != "owner" else f": {v['said']}")
+    return v["pass"], "; ".join(v.get("why", [])) or f"passed by {called(v['by'])}" + (f", {t:+d}. Not judged: {unseen}" if called(v["by"]) != "owner" else f": {v['said']}")
 
 
 # ---- release: clean copies
@@ -257,9 +257,9 @@ def release(p, names):
         if f.suffix.lower() in (".webp", ".avif", ".gif", ".tif", ".tiff", ".bmp", ".heic"):
             raise No(f"{f.name}: the AI note cannot be written into this kind of file: save it as png or jpg")
         if v.get("sum") != total_(f):
-            raise No(f"nobody has judged {f.name} as it is now: a critic looks at all of it, then gate.py verdict {p} {f.name}")
+            raise No(f"nobody has judged {f.name} as it is now: picky looks at all of it, then gate.py verdict {p} {f.name}")
         if not v.get("pass"):
-            raise No(f"{f.name} was refused by {v.get('by')}: " + "; ".join(v.get("why", [])))
+            raise No(f"{f.name} was refused by {called(v.get('by'))}: " + "; ".join(v.get("why", [])))
         if bad := unasked(p, v):
             raise No(f"{f.name}: {bad[0]}")
         if (h / "release" / f.name).exists():
@@ -439,7 +439,7 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(main(crew_args(sys.argv[1:])))
     except No as e:
         import learn
         learn.refused(e)

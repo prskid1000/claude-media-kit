@@ -1,12 +1,12 @@
 ---
 id: reels/trailer-sound
-roles: editor, sound, music
+roles: cutty, soundy, tuney
 formats: reel, film, series, anime
 steps: edit, sound
 when: You build the music, stops, rises and line rhythm of a trailer or teaser.
 gist: Build the trailer by ear first: music in sections, lines in its gaps, and a stop where the picture or word must land.
 words: stopdown, stop down, riser, hit, braam, music bed, trailer music, accent, transition, silence before title, boom, dialogue trailer
-see: reels/trailer-structure, reels/trailer-timeline, sound/silence, music/size-and-sync, music/song-production
+see: reels/trailer-structure, reels/trailer-timeline, soundy/silence, tuney/size-and-sync, tuney/song-production
 ---
 ## Why
 Lieu: remove the pictures and you would still hear a good trailer's sections; remove the sound and they are hard to find. A new editor lays one song and cuts pictures to it; the skilled one shapes the music to the story.
@@ -23,7 +23,7 @@ In 288 American trailers the music changed about nine times in 138 s, once in ab
 - Stops after each line: they lose force and seem to show too much. Fades to black in a row: viewers feel the pattern.
 - The low brass blast and booms by habit. The stop on a word nobody understands.
 ## Decide
-- Film quiet: use its own sounds as beat: drip, sewing machine, train. That is also our strongest way, as large orchestral music shows our tools most (music/tells).
+- Film quiet: use its own sounds as beat: drip, sewing machine, train. That is also our strongest way, as large orchestral music shows our tools most (tuney/tells).
 - One piece only: thin it for act 1 by stems, whole in act 3.
 ## Example
 Drip, every 1.5 s. Line. Drip into a glass (accent). Second glass, other pitch: a rhythm. Rain joins, then a drum on the same beat. "What are you hiding?" All out. One drip. Title.

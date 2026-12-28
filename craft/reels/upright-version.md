@@ -1,12 +1,12 @@
 ---
 id: reels/upright-version
-roles: editor, director, designer
+roles: cutty, camy, posty
 formats: reel, film, series, anime
 steps: storyboard, edit, release
 when: A wide film, scene or trailer needs a 9:16 or square version.
 gist: Copy the finished cut, look at every shot in the upright frame, mark those that lose their sense, and reframe, divide or replace them one by one.
 words: crop, reframe, vertical version, 9:16, square, 4:5, wide to upright, shape, pan and scan, repurpose, end card, two people
-see: reels/captions-and-safe-area, reels/order, director/vertical, reels/faults
+see: reels/captions-and-safe-area, reels/order, camy/vertical, reels/faults
 ---
 ## Why
 A crop from 16:9 to 9:16 keeps less than a third of the width; from our takes of 1344x768 only 432 of 1344 points, which must be enlarged two and a half times and looks soft. A shot made upright keeps far more. What is thrown away is most often the second person, that is, the reaction. A machine that follows a face may follow the wrong one: it takes whoever is in front, and when that person walks out it drifts to the next.

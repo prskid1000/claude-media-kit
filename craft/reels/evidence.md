@@ -1,6 +1,6 @@
 ---
 id: reels/evidence
-roles: producer, director, editor, writer
+roles: bossy, camy, cutty, scripty
 formats: reel
 steps: story, review, release
 when: Someone states a rule about reels ("3 seconds", "85% watch without sound") and you must know if it is true.

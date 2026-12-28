@@ -1,12 +1,12 @@
 ---
 id: reels/story-in-60
-roles: writer, director
+roles: scripty, camy
 formats: reel
 steps: story, script
 when: You write a complete story of 15 to 60 seconds.
 gist: One person, one want, one obstacle, one turn that changes what the first picture meant; everything else is outside the frame.
 words: short story, micro story, 60 seconds, 30 seconds, structure, beats, turn, twist, payoff, script, ending, one idea, reel script
-see: reels/hook, reels/loops, writer/reel-script, writer/endings
+see: reels/hook, reels/loops, scripty/reel-script, scripty/endings
 ---
 ## Why
 There is no room to explain, and none to earn a big feeling slowly. Vertical director Poon found that people, stakes and care survive the format, while the long build does not. So the story must stand on something viewers know already: a queue, a gift, a lie to a mother.

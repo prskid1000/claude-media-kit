@@ -1,6 +1,6 @@
 ---
 id: reels/faults
-roles: critic, editor, director
+roles: picky, cutty, camy
 formats: reel
 steps: review
 when: You review a reel, teaser or trailer, or find out why it does not hold.

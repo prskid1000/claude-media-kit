@@ -1,6 +1,6 @@
 ---
 id: reels/trailer-campaign
-roles: producer, editor, director, writer
+roles: bossy, cutty, camy, scripty
 formats: reel, film, series, anime
 steps: story, edit, release
 when: One work gets more than one trailer, teaser, short advert or reel, and they must build on one another.
@@ -33,7 +33,7 @@ Most viewers meet only one piece, some meet all. So each must be whole, and thos
 Tea stall film. Teaser, 12 s: rain on a tin roof, a hand hangs up a key, "Closed from tomorrow." Trailer, 25 s: the man and the woman, jokes, her glances at the hook; the key again, but now it is missing. Reel, 20 s: a guest asks for sugar, she looks at the empty hook. None says who took it.
 ## With our tools
 - One edit file for each: `film.py cut <project> <name>`. `"spoiler": true` in shots; `series.py teaser` for candidates.
-- Keep the use list in the project's notes; the `critic` reads all pieces in order of release.
+- Keep the use list in the project's notes; the `picky` reads all pieces in order of release.
 ## Checks
 - Does each piece work for someone who saw no other?
 - Seen in a row, does the last change something in the first?

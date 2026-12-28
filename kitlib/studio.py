@@ -3,15 +3,15 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py status [name]        stage, approvals, open faults, next step
        studio.py stage <name> <stage> ["<next step>"]
        studio.py approve <name> <gate> --owner-said "<their words>"      gates: script design storyboard rough final
-       studio.py approve <name> <gate> "<why it is good enough>" --by critic      approval.mode crew: a gate the owner leaves to the crew; shown as passed by the crew
+       studio.py approve <name> <gate> "<why it is good enough>" --by picky      approval.mode crew: a gate the owner leaves to the crew; shown as passed by the crew
        studio.py mode <name> full|main|final|crew      gates that wait for the owner: all, or script design storyboard final, or only final, or none (the crew decides; needs --owner-said unless approval.mode is crew)
        studio.py pin <name> <asset id>@<version> ...
        studio.py fault <name> "<shot: what is wrong>"
-       studio.py fixed <name> <number> "<what is seen now, where, in which file>" --by critic      closed only by somebody who did not repair it; or --owner-said "<their words>"
+       studio.py fixed <name> <number> "<what is seen now, where, in which file>" --by picky      closed only by somebody who did not repair it; or --owner-said "<their words>"
        studio.py ask <name> "<question>" --options "A ...; B ..." --recommend A [--blocks s03,s04] [--from <your role>] [--again]     a question for the owner; only these shots wait. The same question is asked once
        studio.py answer <name> <number> --owner-said "<their words>"
        studio.py split <name> <shot or page> "<question: yes = it is good>" [--owner]      two judges disagree: opens a discussion. --owner: taste, rights or money, no vote decides it
-       studio.py say <name> <number> <role> yes|no|unsure "<evidence with second or place>"     prints whose turn it is. A second or third critic is critic-2, critic-3
+       studio.py say <name> <number> <role> yes|no|unsure "<evidence with second or place>"     prints whose turn it is. A second or third picky is picky-2, picky-3
        studio.py splits [name]      open discussions and what is missing
        studio.py rule <name> "<the owner's words>"     counts for this whole production, every agent sees it at the start; fix every shot it touches
        studio.py claim <name> <shot or page> <agent> ["<last step, file, next step>"] [--resume] | release <name> <shot or page>     so two agents never do the same thing
@@ -34,7 +34,7 @@ import collections, hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, PROJECTS, ROOT, heard, lines, load, locked, mask, save, version, yes   # noqa: E402
+from lib import No, PROJECTS, ROOT, heard, lines, load, locked, mask, save, version, yes, who as called, crew_args   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 OFF = {"full": [], "main": ["rough"], "final": ["script", "design", "storyboard", "rough"], "crew": ["script", "design", "storyboard", "rough", "final"]}   # gates each mode skips
@@ -121,7 +121,7 @@ def agents(home=None, hours=24 * 14):
 
 def handover(role, home=None):
     ms = [(f, load(m)) for f in agents(home)[:120] if (m := f.with_name(f.stem + ".meta.json")).exists()]
-    for f, m in [x for x in ms if x[1].get("agentType") == role] or [x for x in ms if role.lower() in str(x[1].get("description", "")).lower()]:
+    for f, m in [x for x in ms if called(x[1].get("agentType")) == role] or [x for x in ms if role.lower() in str(x[1].get("description", "")).lower()]:
         return f"{role}, last seen {(time.time() - f.stat().st_mtime) / 60:.0f} min ago, '{m.get('description', '')}'\n{record(f, 6000)}"
     raise No(f"no log of a {role}")
 
@@ -138,10 +138,10 @@ def claim(n, item, who, note="", resume=False):
         w = d.setdefault("working", {})
         h = w.get(item)
         fresh = h and time.time() - h["at"] < 6 * 3600
-        if fresh and h["by"] == who and not note and not resume:
+        if fresh and called(h["by"]) == who and not note and not resume:
             raise No(f"{item} is claimed by a {who} already. That is you: --resume, or give your last step. You are a second one: take other work, or claim as {who}-2")
-        if fresh and h["by"] != who and not (time.time() - h["at"] > 900 and dead(h["by"])):
-            raise No(f"{item} belongs to {h['by']} since {(time.time() - h['at']) / 60:.0f} min: take other work")
+        if fresh and called(h["by"]) != who and not (time.time() - h["at"] > 900 and dead(called(h["by"]))):
+            raise No(f"{item} belongs to {called(h['by'])} since {(time.time() - h['at']) / 60:.0f} min: take other work")
         w[item] = {"by": who, "at": time.time(), "note": note or (h or {}).get("note", "")}
     edit(n, fn)
 
@@ -164,7 +164,7 @@ def line(d):
     ok = [g + (" (CHANGED since the owner's yes: show it again)" if was(g) and was(g) != content(d["name"], g) else "") + (" (words not found in the owner's messages)" if d["approved"][g].get("unconfirmed") else "") for g in ok]
     return (f"{d['name']} ({d['kind']}) {'stage ' + d['stage'] if d['stage'] != 'brief' or not (PROJECTS / d['name'] / 'script.md').is_file() else 'at work, nobody keeps its stage: story.py next ' + d['name']} | approved: {', '.join(ok) or 'nothing'} | waits for the owner's yes: {', '.join(wait) or 'nothing'}"
             + (f" | left to the crew: " + ", ".join(g + (" passed by the crew" + (" (CHANGED since)" if c["of"] != content(d["name"], g) else "") if (c := d.get("crew_passed", {}).get(g)) else "") for g in d["gates_off"]) if d["gates_off"] else "") + "\n"
-            f"  next: {d['next']}" + "".join(f"\n  OWNER'S RULE: {x}" for x in gate.rules(d)) + "".join(f"\n  ANSWERED {x['n']}: {x['q']} [{x['options']}] -> {x['answer']}" for x in [x for x in d.get("asks", []) if x.get("answer")][-6:]) + "".join(f"\n  ASK {x['n']}: {x['q']} [{x['options']}] recommended: {x['recommend']}" + (f", waits: {', '.join(x['blocks'])}" if x["blocks"] else "") for x in d.get("asks", []) if not x.get("answer")) + "".join(f"\n  {i}: {w['by']} works on it" + (f" ({w['note']})" if w.get('note') else '') for i, w in d.get("working", {}).items() if time.time() - w["at"] < 6 * 3600) + "".join(f"\n  LEFT OFF {i}: {w['by']}, {(time.time() - w['at']) / 3600:.0f} h ago" + (f" ({w['note']})" if w.get("note") else "") for i, w in d.get("working", {}).items() if 6 * 3600 <= time.time() - w["at"] < 7 * 86400) + "".join(f"\n  fault {x['n']}: {x['text']}" for x in f[:6]))
+            f"  next: {d['next']}" + "".join(f"\n  OWNER'S RULE: {x}" for x in gate.rules(d)) + "".join(f"\n  ANSWERED {x['n']}: {x['q']} [{x['options']}] -> {x['answer']}" for x in [x for x in d.get("asks", []) if x.get("answer")][-6:]) + "".join(f"\n  ASK {x['n']}: {x['q']} [{x['options']}] recommended: {x['recommend']}" + (f", waits: {', '.join(x['blocks'])}" if x["blocks"] else "") for x in d.get("asks", []) if not x.get("answer")) + "".join(f"\n  {i}: {called(w['by'])} works on it" + (f" ({w['note']})" if w.get('note') else '') for i, w in d.get("working", {}).items() if time.time() - w["at"] < 6 * 3600) + "".join(f"\n  LEFT OFF {i}: {called(w['by'])}, {(time.time() - w['at']) / 3600:.0f} h ago" + (f" ({w['note']})" if w.get("note") else "") for i, w in d.get("working", {}).items() if 6 * 3600 <= time.time() - w["at"] < 7 * 86400) + "".join(f"\n  fault {x['n']}: {x['text']}" for x in f[:6]))
 
 
 def good(n):
@@ -299,7 +299,7 @@ def crew(hours=12, home=None):
                 ended, cut = use is None, bool(r.get("isApiErrorMessage"))
                 last = (use["input"].get("description") or use["input"].get("file_path") or use["name"]) if use else " ".join(b.get("text", "") for b in c if isinstance(b, dict)) if cut and isinstance(c, list) else str(c) if cut else "gave its report"
                 break
-        out.append((age, x.get("agentType", "?"), x.get("description", ""), "cut" if cut else "finished" if ended and age > 5 else "working" if age < 900 else "stopped", last))
+        out.append((age, called(x.get("agentType", "?")), x.get("description", ""), "cut" if cut else "finished" if ended and age > 5 else "working" if age < 900 else "stopped", last))
     return [(a, t, s, age / 60, str(l)[:120]) for age, a, t, s, l in sorted(out)]
 
 
@@ -359,12 +359,12 @@ WAITS = re.compile(r"\s*<task-notification>(?:(?!</?task-notification>).)*?<summ
 
 
 def only_waits(t):
-    """An agent's notice between two steps, with a line "WAITING: <what>": no turn of the producer. Never when it waits for a person's or the producer's word."""
+    """An agent's notice between two steps, with a line "WAITING: <what>": no turn of bossy. Never when it waits for a person's or bossy's word."""
     m = WAITS.fullmatch(t)
     w = m and re.search(r"(?m)^\W{0,3}WAITING: *(\S.*)", m["said"])
     if not w or re.sub(r"[\s`*_>-]", "", m["said"].replace(w[0], "", 1)):   # anything said beside it may be a question or a failure
         return False
-    return not re.search(r"\b(owner|producer|coordinator|you|your|someone|answer|decision|approval)\b|\bI need\b|\bblocked\b", w[1], re.I)
+    return not re.search(r"\b(owner|bossy|producer|coordinator|you|your|someone|answer|decision|approval)\b|\bI need\b|\bblocked\b", w[1], re.I)
 
 
 def orders(j):
@@ -389,7 +389,7 @@ def held(j):
             continue
         f = keep.log_of({**j, "agent_id": w.get("agent")})
         if w.get("agent") not in (None, j["agent_id"]) and time.time() - w["at"] < 6 * 3600 and f.is_file() and time.time() - f.stat().st_mtime < 1800:
-            return f"{item} of {n} belongs to another {w['by']} who is at work ({w.get('note') or 'no note'}): take other work"
+            return f"{item} of {n} belongs to another {called(w['by'])} who is at work ({w.get('note') or 'no note'}): take other work"
     return ""
 
 
@@ -411,18 +411,18 @@ def holds(j):
 def role(j):
     """The role, also of a general agent that was told to work as one of the crew; found once."""
     if not j.get("agent_id"):
-        return "producer"
-    if (r := str(j.get("agent_type") or "")) in mail.ROLES:
+        return "bossy"
+    if (r := str(called(j.get("agent_type")) or "")) in mail.ROLES:
         return r
     f = mail.ON / f"{re.sub(r'[^A-Za-z0-9-]', '', str(j['agent_id']))}.role"
     if not f.is_file():
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(keep.role_of(j) or "?", "utf-8")
-    return f.read_text("utf-8")
+    return called(f.read_text("utf-8"))
 
 
 def side(j):
-    """A session started by a script reads the producer's mail with its own mark: it must not take it from the owner's session."""
+    """A session started by a script reads bossy's mail with its own mark: it must not take it from the owner's session."""
     return str(j.get("session_id") or "side") if os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk") else None
 
 
@@ -540,16 +540,16 @@ def hook(kind):
         r = "\n".join(l for l in show().splitlines() if " RULE " in l)[:3000]
         fresh = "" if (ROOT / ".comfyui" / ".ready").exists() else "This PC is not set up yet: /setup before anything else.\n"
         print(fresh + "Media kit state" + (" (put back after the compaction)" if kind == "after" else "") + ":\n" + (s or "no project yet") + (f"\nProven lessons:\n{r}" if r else "")
-              + ("\n" + q if (q := render.brief()) else "") + ("\n" + w if (w := care.warning()) else "") + ("\n" + w if (w := learn.due()) else "") + ("\nNew messages:\n" + mail.text(m) if (m := mail.unread("producer", side(j))) else "") + (f"\nThe owner's last messages, word for word:\n{m}" if kind == "after" and (m := owner_last(j.get("session_id", ""))) else ""))
+              + ("\n" + q if (q := render.brief()) else "") + ("\n" + w if (w := care.warning()) else "") + ("\n" + w if (w := learn.due()) else "") + ("\nNew messages:\n" + mail.text(m) if (m := mail.unread("bossy", side(j))) else "") + (f"\nThe owner's last messages, word for word:\n{m}" if kind == "after" and (m := owner_last(j.get("session_id", ""))) else ""))
     elif kind == "guard":
         try:
             why = (guard.why(j) or held(j)) if j else "the call could not be read as JSON."
         except Exception as x:   # a guard that fails must not open the door. Read, Write and Edit stay free, to repair it
-            why = f"the guard could not judge this call ({type(x).__name__}: {x}). Tell the producer: kitlib/guard.py." if j.get("tool_name") in ("Bash", "PowerShell") else None
+            why = f"the guard could not judge this call ({type(x).__name__}: {x}). Tell bossy: kitlib/guard.py." if j.get("tool_name") in ("Bash", "PowerShell") else None
         if why:
             learn.signal("blocked", why, "guard", who=str(j.get("session_id") or "")[:8])
             if (n := again(j, why)) >= 3:   # the same wall three times: another way, not a fourth try
-                why += f" STOP: this is refusal {n} of the same kind for you. Do not look for a way around it: take another way that needs no such step, or write what you need to the producer (mail.py send producer ... --kind blocked) and go on with other work."
+                why += f" STOP: this is refusal {n} of the same kind for you. Do not look for a way around it: take another way that needs no such step, or write what you need to bossy (mail.py send bossy ... --kind blocked) and go on with other work."
                 if n == 3 and j.get("agent_id"):
                     mail.event(f"{role(j) or 'an agent'} ran three times into the same refusal: {why[:200]}")
             print("BLOCKED by the media kit: " + why, file=sys.stderr)
@@ -593,12 +593,12 @@ def main(a):
     elif v == "approve" and "--by" in r[:-1] and not said:
         by, xs = r[r.index("--by") + 1], [x for i, x in enumerate(r) if x != "--by" and (not i or r[i - 1] != "--by")]
         if len(xs) < 3:
-            raise No('approve <name> <gate> "<why it is good enough>" --by critic')
+            raise No('approve <name> <gate> "<why it is good enough>" --by picky')
         n, g, *why = xs
         if g not in GATES or g not in load(file(n))["gates_off"]:
             raise No(f"{g}: this gate waits for the owner")
-        if by.split("-")[0] not in ("critic", "continuity") or len(" ".join(why).split()) < 6:
-            raise No("a fresh critic (or continuity) passes a gate, with the reason in six words or more")
+        if by.split("-")[0] not in ("picky", "matchy") or len(" ".join(why).split()) < 6:
+            raise No("a fresh picky (or matchy) passes a gate, with the reason in six words or more")
         edit(n, lambda d: d.setdefault("crew_passed", {}).update({g: {"on": time.strftime("%Y-%m-%dT%H:%M:%S"), "by": by, "why": " ".join(why), "of": content(n, g)}}))
     elif v == "approve" and len(r) >= 2:
         if r[1] not in GATES or not said:
@@ -636,13 +636,13 @@ def main(a):
     elif v == "fixed":
         r, by = [x for i, x in enumerate(r) if not x.startswith("--") and (not i or r[i - 1] not in ("--by", "--owner-said"))], r[r.index("--by") + 1] if "--by" in r[:-1] else ""
         if len(r) != (2 if said else 3):
-            raise No('fixed <name> <number> "<what is seen now, where, in which file>" --by critic. Or --owner-said')
+            raise No('fixed <name> <number> "<what is seen now, where, in which file>" --by picky. Or --owner-said')
         if not r[1].isdigit():
             raise No(f"fault {r[1]}: its number, see studio.py status")
         if said:
             said = yes(said, f"fault {r[1]}") + ("" if heard(said) else " (unconfirmed)")
-        if not said and (by.split("-")[0] not in ("critic", "continuity", "rights", "reader") or len(r[2].split()) < 4):
-            raise No("a repair is closed by a critic, continuity or rights who looked at the new file, with what they see: four words or more, --by <role>")
+        if not said and (by.split("-")[0] not in ("picky", "matchy", "righty", "revy") or len(r[2].split()) < 4):
+            raise No("a repair is closed by picky, matchy or righty, who looked at the new file, with what they see: four words or more, --by <role>")
         if not said and gate.doubt(r[2]):
             raise No("that still sounds like a fault: it stays open")
         def fix(d):
@@ -656,7 +656,7 @@ def main(a):
     elif v == "mend" and len(r) == 1:
         print(mend(r[0]))
     elif v == "handover" and len(r) == 1:
-        print(handover(r[0]))
+        print(handover(called(r[0])))
     elif v in ("stop", "go") and len([x for x in r if x not in ("--owner-said", said)]) < 2:
         r = [x for x in r if x not in ("--owner-said", said)]
         if v == "go" and not said:
@@ -697,7 +697,7 @@ def main(a):
             to.append(x)
         to = []
         edit(r[0], answer)
-        for w in {"producer", to[0].get("from") or "producer"} & set(mail.ROLES):
+        for w in {"bossy", called(to[0].get("from")) or "bossy"} & set(mail.ROLES):
             mail.event(f"the owner answered '{to[0]['q']}': {said}" + (f". Goes on: {', '.join(to[0]['blocks'])}" if to[0]["blocks"] else ""), r[0], w)
     elif v == "split" and len([x for x in r if x != "--owner"]) == 3:
         n, item, q = [x for x in r if x != "--owner"]
@@ -707,9 +707,9 @@ def main(a):
             raise No(f"no shot, page or panel {item}: {', '.join(sorted(have)[:12])}")
         edit(n, lambda d: d.setdefault("splits", []).append({"n": len(d.get("splits", [])) + 1, "item": item, "q": q, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "owner": "--owner" in r, "said": []}))
         i = len(load(file(n))["splits"])
-        print(f"discussion {i} saved. Nothing is recorded in it yet: whoever judged first says it too: studio.py say {n} {i} critic yes|no|unsure \"<what is seen, where, second>\"; then one who does not know that answer: studio.py say {n} {i} critic-2 ...")
+        print(f"discussion {i} saved. Nothing is recorded in it yet: whoever judged first says it too: studio.py say {n} {i} picky yes|no|unsure \"<what is seen, where, second>\"; then one who does not know that answer: studio.py say {n} {i} picky-2 ...")
     elif v == "say" and len(r) == 5:
-        print(say(*r))
+        print(say(r[0], r[1], called(r[2]), *r[3:]))
     elif v == "splits" and len(r) < 2:
         print(splits(*r) or "nobody disagrees")
     elif v == "rule" and len(r) == 2:
@@ -720,7 +720,7 @@ def main(a):
         print("Check each of these against it, not only the one the owner named: " + (", ".join(f.stem for k in ("shots", "pages") for f in sorted((d / k).glob("*.json"))) or "nothing made yet"))
     elif v == "claim" and len([x for x in r if x != "--resume"]) in (3, 4):
         res, r = "--resume" in r, [x for x in r if x != "--resume"]
-        claim(*r, resume=res)
+        claim(r[0], r[1], called(r[2]), *r[3:], resume=res)
     elif v == "release" and len(r) == 2:
         edit(r[0], lambda d: d.get("working", {}).pop(r[1], None))
     elif v in ("learn", "count"):
@@ -742,12 +742,12 @@ def turn(x):
     """What a discussion needs next, or its end. First two answers blind, then each answers the other once, then a third fresh voice; taste and rights go to the owner."""
     by = {}
     for s in x["said"]:
-        by.setdefault(s["by"], []).append(s)
+        by.setdefault(called(s["by"]), []).append(s)
     who = list(by)
     if len(who) < 2:
         return "next", "an answer from someone who does not know the first one" if who else "the first answer"
     a, b = by[who[0]], by[who[1]]
-    owner = x["owner"] or any(n.split("-")[0] == "rights" for n in who)
+    owner = x["owner"] or any(n.split("-")[0] == "righty" for n in who)
     if a[-1]["v"] == b[-1]["v"] != "unsure":
         return ("owner", "") if owner else ("end", a[-1]["v"])   # two agents who agree still do not decide taste, rights or money
     for s, o, n in ((a, b, who[0]), (b, a, who[1])):
@@ -756,14 +756,14 @@ def turn(x):
     if owner:
         return "owner", ""
     if len(who) < 3:
-        return "next", "a third, fresh critic who gets both reasons without names: " + " | ".join(f"{s[-1]['v']}: {s[-1]['why']}" for s in (a, b))
+        return "next", "a third, fresh picky who gets both reasons without names: " + " | ".join(f"{s[-1]['v']}: {s[-1]['why']}" for s in (a, b))
     v = [by[n][-1]["v"] for n in who[:3]]
     return next((("end", k) for k in ("yes", "no") if v.count(k) >= 2), ("owner", ""))
 
 
 def say(n, i, by, v, why):
-    if by.split("-")[0] not in ("critic", "continuity", "rights"):
-        raise No("only critic, continuity and rights have a voice, a second critic is critic-2. The maker's reason goes into the question")
+    if by.split("-")[0] not in ("picky", "matchy", "righty"):
+        raise No("only picky, matchy and righty have a voice, a second picky is picky-2. The maker's reason goes into the question")
     if v not in ("yes", "no", "unsure") or len(why.split()) < 4:
         raise No("yes, no or unsure, with evidence: what is seen, where and at which second")
     out = []
@@ -771,22 +771,22 @@ def say(n, i, by, v, why):
         x = next((x for x in d.get("splits", []) if str(x["n"]) == str(i)), None)
         if not x or x.get("end"):
             raise No(f"no open discussion {i} in {n}")
-        if by.split("-")[0] == str(((d.get("working") or {}).get(x["item"]) or {}).get("by")).split("-")[0]:
+        if by.split("-")[0] == str(called(((d.get("working") or {}).get(x["item"]) or {}).get("by"))).split("-")[0]:
             raise No(f"{by} made {x['item']}: another one judges it")
         k, t = turn(x)
-        mine = [s for s in x["said"] if s["by"] == by]
-        names = list(dict.fromkeys(s["by"] for s in x["said"]))
+        mine = [s for s in x["said"] if called(s["by"]) == by]
+        names = list(dict.fromkeys(called(s["by"]) for s in x["said"]))
         if mine and not t.startswith(by + " once more") or not mine and len(names) >= 2 and not t.startswith("a third"):
             raise No(f"not {by}'s turn. Wanted: {t}")
         x["said"].append({"by": by, "v": v, "why": why})
         k, t = turn(x)
         if k == "end":
             x["end"] = t
-            out.append(f"settled: {t}. The critic records it with film.py or manga.py pick, and the maker gets the evidence")
+            out.append(f"settled: {t}. Picky records it with film.py or manga.py pick, and the maker gets the evidence")
         elif k == "owner":
             best = lambda w: next((s["why"] for s in reversed(x["said"]) if s["v"] == w), "nobody")
             x["end"] = "owner"
-            d.setdefault("asks", []).append({"n": len(d.get("asks", [])) + 1, "split": x["n"], "q": f"{x['item']}: {x['q']}", "options": f"yes: {best('yes')}; no: {best('no')}", "recommend": "look yourself: " + ", ".join(f"{s['by']} {s['v']}" for s in x["said"][-3:]), "blocks": [x["item"]], "from": "", "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
+            d.setdefault("asks", []).append({"n": len(d.get("asks", [])) + 1, "split": x["n"], "q": f"{x['item']}: {x['q']}", "options": f"yes: {best('yes')}; no: {best('no')}", "recommend": "look yourself: " + ", ".join(f"{called(s['by'])} {s['v']}" for s in x["said"][-3:]), "blocks": [x["item"]], "from": "", "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
             out.append(f"the owner decides: question {len(d['asks'])}")
         else:
             out.append("next: " + t)
@@ -818,7 +818,7 @@ def teach(v, r, about):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(main(crew_args(sys.argv[1:])))
     except No as e:
         import learn
         learn.refused(e)

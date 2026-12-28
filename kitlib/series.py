@@ -2,7 +2,7 @@
 Usage: python -X utf8 series.py new <series> "<title>" [--again "Previously"]        projects/<series>/series.json; --again: the word before a recap, in the series' language
        python -X utf8 series.py add <series> <episode project> [--season 1] [--point "<the one thing this episode is about>"]     in story order; the same call again changes season or point
        python -X utf8 series.py fact <series> <episode> <who or what> "<which>" "<value>" [--why "<what changed it>"]      e.g. meher "scar" "left hand". A new value for the same thing needs --why
-       python -X utf8 series.py facts <series> [<episode>]       what is true at the start of that episode: give it to the writer and the continuity agent
+       python -X utf8 series.py facts <series> [<episode>]       what is true at the start of that episode: give it to scripty and matchy
        python -X utf8 series.py thread <series> open <episode> "<question the audience now has>" | touch <n> <episode> | close <n> <episode>
        python -X utf8 series.py arc <series> <episode> <character> "<where they stand at its end>"
        python -X utf8 series.py board <series>                   the season on one page: points, arcs, threads

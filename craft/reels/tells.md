@@ -1,12 +1,12 @@
 ---
 id: reels/tells
-roles: critic, director, editor, animator
+roles: picky, camy, cutty, toony
 formats: reel
 steps: make, review, release
 when: A reel must stand in a feed between real ones without being recognised as generated.
 gist: In a feed we are given away by drifting slow pictures of nothing special, equal clips and a smooth voice; one real event with a cause hides more than sharper pixels.
 words: AI video, looks generated, fake, slop, detect, uncanny, generic, morphing, slow motion look, telltale, real versus AI, feed
-see: rights/labels, sound/tells, music/tells, reels/flow, reels/faults
+see: righty/labels, soundy/tells, tuney/tells, reels/flow, reels/faults
 ---
 ## Why
 A reel is watched near, often twice, and by people who see many generated ones each day. But the time is short, too: a reel gives few chances to err, if it is planned for them.
@@ -28,7 +28,7 @@ A reel is watched near, often twice, and by people who see many generated ones e
 ## With our tools
 ### What our tools probably cannot avoid yet
 - Fine finger work, eating, writing by hand seen near; two people touching for long; long speech in close-up; crowds. Design the story round them.
-- Marks inside the file or automatic labels of platforms. We do not remove or hide such marks. Whether a label is needed by law or platform: ask `rights`, before release (rights/labels).
+- Marks inside the file or automatic labels of platforms. We do not remove or hide such marks. Whether a label is needed by law or platform: ask `righty`, before release (righty/labels).
 - `look.py close` at hands, mouth ends and background; `video shake` low and rarely; grain and `look` for the whole.
 ## Avoid
 - Hiding faults behind shake, blur, flashes: that is a tell as well.

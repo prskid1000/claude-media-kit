@@ -19,7 +19,7 @@ class T(unittest.TestCase):
 
     def tearDown(self): self.t.cleanup()
     def js(self, f, d): (self.h / f).write_text(json.dumps(d), "utf-8")
-    GOOD = ("concept +1 @p1 clear; emotion +1 @p2 her eyes; craft 0 clean; new 0 known; stays 0 maybe", "@p1 a; @p2 b; @p3 c", "the Hindi", "critic")
+    GOOD = ("concept +1 @p1 clear; emotion +1 @p2 her eyes; craft 0 clean; new 0 known; stays 0 maybe", "@p1 a; @p2 b; @p3 c", "the Hindi", "picky")
 
     def test_a_book_leaves_only_when_judged(self):
         im = [Image.new("RGB", (60, 80), c) for c in ("red", "white", "blue")]; im[0].save(self.h / "out" / "sea.pdf", save_all=True, append_images=im[1:], title="Sea (1)")
@@ -28,9 +28,9 @@ class T(unittest.TestCase):
         info = PngImagePlugin.PngInfo(); info.add_text("prompt", '{"1": {"class_type": "KSampler"}}'); im[1].save(self.h / "out" / "poster.png", pnginfo=info); im[2].save(self.h / "out" / "ad.jpg")
         self.assertRaisesRegex(gate.No, "nobody has judged", gate.release, "sea", ["sea.pdf"])
         self.assertRaisesRegex(gate.No, "place that proves it", gate.verdict, "sea", "sea.pdf", self.GOOD[0].replace("@p2", "@p9"), *self.GOOD[1:])
-        self.assertFalse(gate.verdict("sea", "sea.pdf", self.GOOD[0].replace("emotion +1", "emotion 0"), *self.GOOD[1:])[0]); self.assertRaisesRegex(gate.No, "was refused by critic", gate.release, "sea", ["sea.pdf"])
+        self.assertFalse(gate.verdict("sea", "sea.pdf", self.GOOD[0].replace("emotion +1", "emotion 0"), *self.GOOD[1:])[0]); self.assertRaisesRegex(gate.No, "was refused by picky", gate.release, "sea", ["sea.pdf"])
         for f in ("sea.pdf", "sea.cbz"): self.assertTrue(gate.verdict("sea", f, *self.GOOD)[0])
-        for f in ("poster.png", "ad.jpg"): self.assertTrue(gate.verdict("sea", f, "concept +1 @title a; emotion +1 @face b; craft 0 c; new 0 d; stays 0 e", "@title a; @face b; @hand c", "print", "critic")[0])
+        for f in ("poster.png", "ad.jpg"): self.assertTrue(gate.verdict("sea", f, "concept +1 @title a; emotion +1 @face b; craft 0 c; new 0 d; stays 0 e", "@title a; @face b; @hand c", "print", "picky")[0])
         fs = gate.release("sea", ["sea.pdf", "sea.cbz", "poster.png", "ad.jpg"]); self.assertEqual(len(fs), 4)
         for f in fs: self.assertIn(b"Made with AI", f.read_bytes(), f.name); self.assertNotIn(b"class_type", f.read_bytes())
         
@@ -43,7 +43,7 @@ class T(unittest.TestCase):
         """Each one switched off once by care.py spoil: somebody must notice."""
         no = lambda why, f, *a, **k: self.assertRaisesRegex(gate.No, why, f, *a, **k)
         im = Image.new("RGB", (9, 9)); f = self.h / "out" / "sea.pdf"; im.save(f); g, best, un, by = self.GOOD; v = lambda m=g, b=best, u=un, w=by, **k: gate.verdict("sea", "sea.pdf", m, b, u, w, **k)
-        for why, a in (("nobody passes their own", {"w": "inker"}), ("write each of", {"m": g + "; concept +1 @p1 x"}), ("write each of", {"m": "beauty +1 @p1 x"}), ("say why", {"m": g.replace("0 clean", "0")}), ("nothing said about stays", {"m": g.replace("; stays 0 maybe", "")}), ("unseen", {"u": " "}), ("stands alone", {"owner": "yes"})): no(why, v, **a)
+        for why, a in (("nobody passes their own", {"w": "inky"}), ("write each of", {"m": g + "; concept +1 @p1 x"}), ("write each of", {"m": "beauty +1 @p1 x"}), ("say why", {"m": g.replace("0 clean", "0")}), ("nothing said about stays", {"m": g.replace("; stays 0 maybe", "")}), ("unseen", {"u": " "}), ("stands alone", {"owner": "yes"})): no(why, v, **a)
         d = json.loads((self.h / "project.json").read_text()); self.js("project.json", {**d, "rules": ["no red"]})
         no("need an answer each", v); no("write \"R1 yes", v, answers="R2 yes @p1 x"); self.assertIn("breaks the owner's rule", v(answers="R1 no @p1 the wall is red")[1]); self.assertTrue(v(answers="R1 yes @p1 the wall is blue")[0])
         self.js("project.json", {**d, "rules": ["no red", "no blood"]}); no("gave 2 rules", gate.release, "sea", ["sea.pdf"]); self.js("project.json", {**d, "faults": [{"n": 1, "text": "cup"}]}); no("1 points are open", gate.release, "sea", ["sea.pdf"]); self.js("project.json", d)
@@ -53,7 +53,7 @@ class T(unittest.TestCase):
         with zipfile.ZipFile(self.h / "out" / "c.cbz", "w", zipfile.ZIP_DEFLATED) as z: z.writestr("001.png", leak * 99)
         for n in ("a.txt", "b.pdf", "c.cbz"): self.assertTrue(gate.verdict("sea", n, "concept +1 @p1 a; emotion +1 @p2 b; craft 0 c; new 0 d; stays 0 e", *self.GOOD[1:])[0])
         no("still holds our prompt", gate.release, "sea", ["a.txt"]); no("another build", gate.release, "sea", ["b.pdf"]); no("001.png in it still", gate.release, "sea", ["c.cbz"]); self.assertEqual(sorted(x.name for x in (self.h / "release").iterdir()), ["list.json", "sea.pdf"])
-        no("no step 9", gate.step, "unstep", "9", "yes take it away"); no("did <project>", gate.did, "sea", "9", "done and seen by me", "sound"); no("no file", gate.phone, "x.mp4")
+        no("no step 9", gate.step, "unstep", "9", "yes take it away"); no("did <project>", gate.did, "sea", "9", "done and seen by me", "soundy"); no("no file", gate.phone, "x.mp4")
         with mock.patch("subprocess.run", side_effect=OSError): no("adb does not", gate.phone, f)
         out = lambda t, c=0: mock.Mock(stdout=t, returncode=c, stderr="full")
         with mock.patch("subprocess.run", return_value=out("List\n")): no("0 phones", gate.phone, f)
@@ -62,8 +62,8 @@ class T(unittest.TestCase):
 
     def test_rules_steps_and_doubts(self):
         d = json.loads((self.h / "project.json").read_text()); self.js("project.json", {**d, "rules": '["no red", "no blood"]'}); self.assertEqual(gate.rules("sea"), ["no red", "no blood"])
-        gate.step("step", "listen once on the phone", "yes do that always"); self.assertIn("step 1", "".join(gate.points("sea"))); gate.did("sea", "1", "heard on the phone, all clear", "sound"); self.assertEqual(gate.points("sea"), [])
-        (self.h / "out" / "a.txt").write_text("x"); gate.listed("sea", [self.h / "out" / "a.txt"]); self.assertIn("step 1", "".join(gate.points("sea"))); gate.did("sea", "1", "heard on the phone, all clear", "sound")   # one release, one time
+        gate.step("step", "listen once on the phone", "yes do that always"); self.assertIn("step 1", "".join(gate.points("sea"))); gate.did("sea", "1", "heard on the phone, all clear", "soundy"); self.assertEqual(gate.points("sea"), [])
+        (self.h / "out" / "a.txt").write_text("x"); gate.listed("sea", [self.h / "out" / "a.txt"]); self.assertIn("step 1", "".join(gate.points("sea"))); gate.did("sea", "1", "heard on the phone, all clear", "soundy")   # one release, one time
         gate.step("unstep", "1", "yes away with it"); gate.step("step", "show it to my sister", "yes do that always"); self.assertIn("show it to my sister", "".join(gate.points("sea")))   # an old tick does not count for a new step
         self.assertRaises(gate.No, gate.step, "step", "x", "")
         for t in ("yes @4 almost at the end she turns", "yes @4 she turns, but does not speak, as asked", "yes @4 the coat is slightly open, as in the script", "yes @2"): self.assertFalse(gate.doubt(t), t)
@@ -122,7 +122,7 @@ class T(unittest.TestCase):
             self.assertEqual([studio.again({"agent_id": "a"}, "wall") for _ in range(3)] + [studio.again({"agent_id": "b"}, "wall")], [1, 2, 3, 1])
 
     def test_an_agent_ends_with_a_claim(self):
-        d = json.loads((self.h / "project.json").read_text()); self.js("project.json", {**d, "working": {"001": {"by": "inker", "agent": "a1"}}})
+        d = json.loads((self.h / "project.json").read_text()); self.js("project.json", {**d, "working": {"001": {"by": "inky", "agent": "a1"}}})
         self.assertIn("sea 001", studio.left({"agent_id": "a1"})); self.assertEqual("", studio.left({"agent_id": "a2"}) + studio.left({"agent_id": "a1", "stop_hook_active": True}) + studio.left({"agent_id": "a1", "last_assistant_message": "WAITING: job 3"}))
 
 

@@ -1,6 +1,6 @@
 ---
 id: reels/order
-roles: director, editor, writer, producer
+roles: camy, cutty, scripty, bossy
 formats: reel
 steps: story, script, storyboard, edit, review
 when: You start a reel, short, teaser or trailer and need the sequence of steps.

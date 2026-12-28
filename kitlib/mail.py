@@ -1,8 +1,8 @@
-"""mail: messages between agents and events for the producer. They reach an agent by themselves, after its next tool call.
+"""mail: messages between agents and events for bossy. They reach an agent by themselves, after its next tool call.
 Usage: python -X utf8 mail.py send <to> "<text>" --from <who> [--project P] [--kind note|question|blocked|handoff|done]
-           to: producer, crew (everyone at work on that project), or a role (writer artist inker designer mangaka director animator sound music effects editor critic continuity rights keeper researcher)
+           to: bossy, crew (everyone at work on that project), or a role (scripty arty inky posty panely camy toony soundy tuney fxy cutty picky matchy righty kitty rechy)
        python -X utf8 mail.py inbox <reader>           unread ones, then they count as read
-       python -X utf8 mail.py wait [--minutes 55]      producer, in the background: ends when something arrives, which wakes the session
+       python -X utf8 mail.py wait [--minutes 55]      bossy, in the background: ends when something arrives, which wakes the session
        python -X utf8 mail.py log [n]                  the last ones, read or not
 Events the kit sends itself: a job failed, the queue is empty, an asset has a new version, a setting changed, downloads ended.
 Files: .state/: mail.jsonl, mail-seen.json, wait.json, quiet.json, gone.txt.
@@ -11,19 +11,20 @@ import json, os, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, ROOT, lines, load, locked, save   # noqa: E402
+from lib import No, ROOT, lines, load, locked, save, who as called, crew_args   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 WAIT = STATE / "wait.json"
 ON = STATE / "context"   # <agent id>.on: the productions an agent works for
 BOX, SEEN = STATE / "mail.jsonl", STATE / "mail-seen.json"
-ROLES = ("producer", "writer", "artist", "inker", "designer", "mangaka", "director", "animator", "sound", "music", "effects", "editor", "critic", "continuity", "rights", "keeper", "researcher", "reader", "reversy")
+ROLES = ("bossy", "scripty", "arty", "inky", "posty", "panely", "camy", "toony", "soundy", "tuney", "fxy", "cutty", "picky", "matchy", "righty", "kitty", "rechy", "revy", "reversy")
 KINDS = ("note", "question", "blocked", "handoff", "done", "event")
 KEEP = 12 * 3600   # an older message to a role is history: a new agent does not get it
 
 
 def rows():
-    return lines(BOX)
+    """The messages, old ones with the present names."""
+    return [{**r, "to": called(r.get("to")), "from": called(r.get("from"))} for r in lines(BOX)]
 
 
 def works(agent):
@@ -35,7 +36,7 @@ def send(to, text, who, project="", kind="note"):
     if to not in (*ROLES, "crew") or kind not in KINDS or not text.strip() or not who:
         raise No(f"send <{'|'.join(ROLES)}> \"<text>\" --from <who> [--kind {'|'.join(KINDS[:-1])}]")
     with locked("mail"):
-        all_ = rows()
+        all_ = lines(BOX)   # as they were written
         r = {"n": all_[-1]["n"] + 1 if all_ else 1, "at": time.time(), "to": to, "from": who, "project": project, "kind": kind, "text": text.strip()[:1500]}
         BOX.parent.mkdir(parents=True, exist_ok=True)
         if BOX.exists() and BOX.stat().st_size > 1e6:   # every tool call reads this file
@@ -45,7 +46,7 @@ def send(to, text, who, project="", kind="note"):
     return r["n"]
 
 
-def event(text, project="", to="producer"):
+def event(text, project="", to="bossy"):
     """Never stops the work that reports it."""
     try:
         send(to, text, "kit", project, "event")
@@ -54,16 +55,16 @@ def event(text, project="", to="producer"):
 
 
 def unread(role, reader=None, take=True):
-    """New messages for the role. Each reader (an agent's own id) has its own mark; the producer has one for all sessions."""
+    """New messages for the role. Each reader (an agent's own id) has its own mark; bossy has one for all sessions."""
     if not BOX.exists() or role not in ROLES:
         return []
     reader = reader or role
     with locked("mail"):
-        seen = load(SEEN) if SEEN.exists() else {}
-        last = seen.get(reader, seen.get(role, [0]) if role == "producer" else [0])[0]   # a side session starts where the producer is and takes nothing away
+        seen = {called(k): v for k, v in load(SEEN).items()} if SEEN.exists() else {}
+        last = seen.get(reader, seen.get(role, [0]) if role == "bossy" else [0])[0]   # a side session starts where bossy is and takes nothing away
         on = works(reader)
-        mine = lambda r: r["to"] == role or r["to"] == "crew" and role != "producer" and (not r["project"] or not on or r["project"] in on)
-        out = [r for r in rows() if r["n"] > last and mine(r) and (role == "producer" or time.time() - r["at"] < KEEP)]
+        mine = lambda r: r["to"] == role or r["to"] == "crew" and role != "bossy" and (not r["project"] or not on or r["project"] in on)
+        out = [r for r in rows() if r["n"] > last and mine(r) and (role == "bossy" or time.time() - r["at"] < KEEP)]
         if out and take:
             seen[reader] = [out[-1]["n"], time.time()]
             save(SEEN, {k: v for k, v in seen.items() if k in ROLES or time.time() - v[1] < 7 * 86400})
@@ -80,7 +81,7 @@ def quiet():
         w.write_text(g)
         event(g + ": ask the owner once, then render.py start --owner-said")
     f = STATE / "quiet.json"
-    told = load(f) if f.exists() else []
+    told = [[called(r), t] for r, t in load(f)] if f.exists() else []
     for role, task, state, minutes, last in studio.crew():
         if (state == "cut" or state == "stopped" and minutes >= 20) and [role, task] not in told:
             told.append([role, task])
@@ -100,13 +101,15 @@ def main(a):
             i = a.index(k)
             o[k] = a[i + 1]
             del a[i:i + 2]
+    if len(a) > 1 and a[0] in ("send", "inbox"):
+        a[1] = called(a[1])
     if len(a) == 3 and a[0] == "send":
         n = send(a[1], a[2], o.get("--from"), o.get("--project", ""), o.get("--kind", "note"))
         import studio   # late: it needs mail
-        if a[1] not in ("producer", "crew") and not any(r == a[1] and s == "working" for r, _, s, _, _ in studio.crew(1)):
+        if a[1] not in ("bossy", "crew") and not any(r == a[1] and s == "working" for r, _, s, _, _ in studio.crew(1)):
             if not any(r["kind"] == "event" and f"waits for a {a[1]}," in r["text"] and time.time() - r["at"] < 1800 for r in rows()[-60:]):
                 event(f"message {n} from {o.get('--from')} waits for a {a[1]}, and none works now: start one or answer yourself: {a[2][:200]}", o.get("--project", ""))
-            print(f"sent {n}, but no {a[1]} works now: the producer is told. Do not wait for an answer, go on with what does not need it")
+            print(f"sent {n}, but no {a[1]} works now: bossy is told. Do not wait for an answer, go on with what does not need it")
         else:
             print("sent", n)
     elif len(a) == 2 and a[0] == "inbox" and re.split(r"-\d", a[1])[0] in ROLES:
@@ -123,14 +126,14 @@ def main(a):
             if load(WAIT) != me:
                 print("another, newer wait gets the events now: do not start this one again")
                 return 1
-            if rs := unread("producer", take=False):   # a burst is one waking: 15 quiet seconds, one minute at most; what is broken or blocked comes at once
+            if rs := unread("bossy", take=False):   # a burst is one waking: 15 quiet seconds, one minute at most; what is broken or blocked comes at once
                 t0, n = time.time(), 0
                 while n != len(rs) and time.time() - t0 < 60 and not os.environ.get("MEDIA_NOWAIT") and not any(r["kind"] in ("blocked", "question") or re.search(r"\bfailed\b|stopped|CUT OFF", r["text"]) for r in rs):
                     n = len(rs)
                     time.sleep(15)
-                    rs = unread("producer", take=False)
+                    rs = unread("bossy", take=False)
                 print(text(rs), flush=True)
-                unread("producer")   # counted as read only after it was told
+                unread("bossy")   # counted as read only after it was told
                 return 0
             time.sleep(1)
             if time.time() - asked > 60:
@@ -148,7 +151,7 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(main(crew_args(sys.argv[1:])))
     except No as e:
         import learn
         learn.refused(e)

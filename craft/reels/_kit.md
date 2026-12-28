@@ -10,7 +10,7 @@ Checked against the code on 28 Dec 2026. Struck, because it exists: seam picture
    - FLAG: middle of the largest face outside the box; a face under the caption band in a shot with words; no face where the shot file names a character. Drawn faces: "not judged".
    - Refuses: a wide film; a film without noted cuts, unless `--cuts`.
    - Test: a still with the face at half height passes, moved to 90% it is flagged, a drawn one is reported as not judged.
-3. **Level points on one sound** in edit.json. Value: high (sound and music want the same: build once).
+3. **Level points on one sound** in edit.json. Value: high (soundy and tuney want the same: build once).
    - Does: `"level": [[3.0, 0], [3.1, -60], [4.4, -60], [4.5, 0]]`, seconds in the film, dB added, straight ramps, beside `duck`. For the stop of a trailer without laying parts by hand.
    - Refuses: times that do not rise, points outside the sound, above +12 dB.
    - Test: a tone of 6 s is below -50 dB in the gap and unchanged around it; with `duck` both act; the music track of `film.py deliver` has the same gap.
@@ -27,6 +27,6 @@ Checked against the code on 28 Dec 2026. Struck, because it exists: seam picture
    - FLAG: under 23 dB, same frame twice, step over 6 dB.
    - Test: a perfect cycle passes; one frame doubled or a tone cut off flags.
 7. **Teaser by parts**: `series.py teaser` takes shots in film order until the time is full. Value: low.
-   - Does: `--parts`: writes empty places by the shares of reels/trailer-timeline, with the candidate shots listed for each; the editor fills them.
+   - Does: `--parts`: writes empty places by the shares of reels/trailer-timeline, with the candidate shots listed for each; cutty fills them.
    - Refuses: a shot marked `spoiler`.
    - Test: 30 s gives six parts that add up to 30.

@@ -6,7 +6,7 @@ Usage: python -X utf8 film.py lint <project>                  faults in the shot
        python -X utf8 film.py pick <project> <shot> <n> "<yes @1.2; no @3 two puffs; ...>" --by <who looked>    one answer per question: yes, no or unsure, with the second where it is seen. Every "must" yes = this take goes into the film. A question that starts with "nice:" is noted and never costs a new take. Not by its maker
        python -X utf8 film.py plan <project>                  what is left, and how long it takes with the tries this PC really needs
        python -X utf8 film.py go <project> [<shot>]           everything a shot still lacks, in order, into the queue: spoken line, first picture, last picture, draft
-                                                              a new first or last picture must pass before its clip is queued: film.py pick <project> <shot> first|last "yes; no <what>; ..." --by critic, then go again
+                                                              a new first or last picture must pass before its clip is queued: film.py pick <project> <shot> first|last "yes; no <what>; ..." --by picky, then go again
        python -X utf8 film.py start <project>                 writes edit.json from the shots and their picked takes (never overwrites one)
        python -X utf8 film.py cut <project> [<name>]          edit.json (or <name>.json, such as a reel) -> out/<project>-vN.mp4, checked; captions beside it
        python -X utf8 film.py shape <project> 9:16|1:1|4:5 [<name>] [--what s03="red cup"]...     the same film in another shape: writes <name>-9x16.json, the frame follows who speaks (else who is in the shot); it says so when two people look alike to the finder. Some seconds of GPU a clip. Then film.py cut <project> <name>-9x16
@@ -14,7 +14,7 @@ Usage: python -X utf8 film.py lint <project>                  faults in the shot
        python -X utf8 film.py board <project>                 the storyboard to read or print: every shot with picture, action, camera, line and seconds, above it the colours of the film from first to last shot: out/<project>-board.pdf, and .png with the first 16 pages
        python -X utf8 film.py subs <project> <language> [<name>]     captions in another language at the same times: <film>.<language>.srt. First write lines/<language>.json: {"L1":"...", ...}, one text for each line id
        python -X utf8 film.py dub <project> <language> [<name>]      the same lines spoken in that language by the same voices: puts missing recordings into the queue; when all are there it writes <name>-<language>.json for film.py cut
-       python -X utf8 film.py verdict <project> [<name>] [--rules "R1 yes @0:12 what shows it; ..."] "concept +1 @0:04 why; emotion +1 @0:31 why; craft 0 why; new 0 why; stays 0 why" --strong "@0:04 what; @0:31 what; @1:02 what" --unseen "<what could not be judged>" --by critic
+       python -X utf8 film.py verdict <project> [<name>] [--rules "R1 yes @0:12 what shows it; ..."] "concept +1 @0:04 why; emotion +1 @0:31 why; craft 0 why; new 0 why; stays 0 why" --strong "@0:04 what; @0:31 what; @1:02 what" --unseen "<what could not be judged>" --by picky
                                                               the newest cut as a whole, -1, 0 or +1 each; +2 without a -1 passes. deliver asks for it. The owner's own word instead: --owner-said "<their words>"
        python -X utf8 film.py deliver <project> [<name>]      refused while a point is open (gate.py open); what leaves the house, from the newest cut: out/<film>-vN/ with web.mp4, phone.mp4, master.mkv (no letters in the picture), voice, music and effects as separate files, the captions
        python -X utf8 film.py trial <project> <shot> [3]       before a batch: the hardest shot with several seeds at once. One good of three: change the method first, not the seed
@@ -42,7 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gate, conf, cutting, media, render, story, tune, words   # noqa: E402
 from engine import EngineError   # noqa: E402
-from lib import No, PROJECTS, heard, load, save, talk, trial, version, views, yes   # noqa: E402
+from lib import No, PROJECTS, heard, load, save, talk, trial, version, views, yes, who as called, crew_args   # noqa: E402
 
 DRAFT, FINAL = "864x480", "1344x768"
 ROLES = {"character": ("face", "front"), "place": ("wide",)}   # the pictures the model gets for each kind
@@ -215,7 +215,7 @@ def go(p, only=None, extra=False, why=""):
             out.append(f"{s['id']}: its clip is in the queue")
         elif not why and takes(p, s["id"]):
             todo.remove(s)
-            out.append(f"{s['id']}: its clip is made, the critic answers (film.py pick); a new one needs --why")
+            out.append(f"{s['id']}: its clip is made, picky answers (film.py pick); a new one needs --why")
     plan_ = []
     for s in todo:
         i, new = s["id"], dict(s)
@@ -254,7 +254,7 @@ def go(p, only=None, extra=False, why=""):
     for s in todo:
         x = shot(p, s["id"])
         if w := [left[x[k]] for k in ("still", "end") if x.get(k) in left]:
-            out.append(f"{s['id']}: no clip yet, the critic must pass first: {', '.join(w)} (film.py pick), then go again")
+            out.append(f"{s['id']}: no clip yet, picky must pass first: {', '.join(w)} (film.py pick), then go again")
             continue
         j, n = shoot(p, s["id"], why=why, extra=extra)
         out.append(f"job {j}: {s['id']} draft {n}")
@@ -549,10 +549,10 @@ def judge(p, item, f, q, seen, by, when=True, drop=None):
     r = [t.strip() for t in seen.split(";") if t.strip()]
     if len(r) != len(q) or not all(re.match(r"(yes|no|unsure)\b" + (r".*@ ?\d" if when else ""), t, re.I) for t in r):
         raise No(f"{item}: {len(q)} answers wanted, split by ';', each " + ("'yes @<second>', 'no @<second> <what is seen>' or 'unsure @<second> <what to look at>'" if when else "'yes', 'no <what is seen>' or 'unsure <what to look at>'") + ": " + " | ".join(q))
-    if by not in ("critic", "continuity") and not by.startswith("owner: "):   # the producer once passed 8 panels, the critic found 3 real faults in them
-        raise No("--by critic, continuity or owner: nobody else passes a take")
-    if by == ((load(home(p) / "project.json").get("working") or {}).get(item) or {}).get("by"):
-        raise No(f"{by} made this: another one judges it (critic)")
+    if by not in ("picky", "matchy") and not by.startswith("owner: "):   # bossy once passed 8 panels, picky found 3 real faults in them
+        raise No("--by picky, matchy or owner: nobody else passes a take")
+    if by == called(((load(home(p) / "project.json").get("working") or {}).get(item) or {}).get("by")):
+        raise No(f"{by} made this: another one judges it (picky)")
     must = [(a, t) for a, t in zip(q, r) if not a.lower().startswith(("nice:", "ear:"))]   # ear: only the owner's ear can judge it: story.py brief
     if odd := [t for _, t in must if t.lower().startswith("yes") and gate.doubt(t)]:   # "yes, but her hand has six fingers" once passed
         raise No(f"{item}: nothing recorded. A yes with a doubt in it is a no or an unsure: {'; '.join(odd)}")
@@ -560,7 +560,7 @@ def judge(p, item, f, q, seen, by, when=True, drop=None):
     pj = load(home(p) / "project.json")
     settled = old and any(x["item"] == item and x.get("at", "") >= old.get("at", "") and (str(x.get("end", "")).startswith("yes") or x.get("end") == "owner" and any(a.get("split") == x["n"] and str(a.get("answer") or "").strip() and agreed(a["answer"]) for a in pj.get("asks", []))) for x in pj.get("splits", []))
     if not by.startswith("owner") and not settled and not any(t.lower().startswith("no") for _, t in must) and old:   # one clean look never clears a failure
-        raise No(f"{f.name} was refused by {old.get('by') or 'a judge'}: {old['why']}. A second look does not undo that: a new take, or studio.py split {p} {item} \"<the question>\"")
+        raise No(f"{f.name} was refused by {called(old.get('by')) or 'a judge'}: {old['why']}. A second look does not undo that: a new take, or studio.py split {p} {item} \"<the question>\"")
     if bad := [f"{a} -> {t}" for a, t in must if t.lower().startswith("no")]:
         tune.judged(f, False, by, "; ".join(bad))
         if drop:
@@ -681,7 +681,7 @@ def shoot(p, s, final=False, seed=None, extra=False, why=""):
             seed = x.get("seed") or seed_of(p, home(p) / x["take"])
     asked(p, s)
     if not x.get("take") and (w := [owed(p)[x[k]] for k in ("still", "end") if x.get(k) in owed(p)]):
-        raise No(f"{s}: the critic must pass the picture first: {', '.join(w)}. film.py pick {p} {w[0]} \"yes; no <what>; ...\" --by critic: " + " | ".join(asks(shot(p, w[0].split()[0]), w[0].split()[1])))
+        raise No(f"{s}: picky must pass the picture first: {', '.join(w)}. film.py pick {p} {w[0]} \"yes; no <what>; ...\" --by picky: " + " | ".join(asks(shot(p, w[0].split()[0]), w[0].split()[1])))
     text, files = prompt(p, x)
     d = home(p) / "takes"
     d.mkdir(exist_ok=True)
@@ -894,7 +894,7 @@ def newest(p, name="edit"):
 
 
 def verdict(p, name, marks, strong, unseen, by, owner=None, rules=""):
-    """What one viewer who did not make it says about the whole work. Good everywhere is zero and does not pass (craft critic/verdict)."""
+    """What one viewer who did not make it says about the whole work. Good everywhere is zero and does not pass (craft picky/verdict)."""
     _, _, film, known = newest(p, name)
     out, most = film.with_name(film.name + ".verdict.json"), media.probe(film)["seconds"]
     was = load(out) if out.is_file() else {}
@@ -922,13 +922,13 @@ def deliver(p, name="edit"):
         raise No(f"{film.name} has a fault: {hard[0][1]}")
     v = load(x) if (x := film.with_name(film.name + ".verdict.json")).is_file() else {}
     if (v.get("edit"), v.get("bytes")) != (known["edit"], known["bytes"]):
-        raise No(f"nobody has judged {film.name} as a whole: a critic watches it, then film.py verdict {p}" + ("" if name == "edit" else f" {name}"))
+        raise No(f"nobody has judged {film.name} as a whole: picky watches it, then film.py verdict {p}" + ("" if name == "edit" else f" {name}"))
     if bad := gate.unasked(p, v):
         raise No(bad[0])
     if "test" in v and not trial():
         raise No(f"the verdict of {film.name} comes from a test, nobody has judged it")
     if not v.get("pass"):
-        raise No(f"{film.name} was refused by {v.get('by')}: " + "; ".join(v.get("why", [])))
+        raise No(f"{film.name} was refused by {called(v.get('by'))}: " + "; ".join(v.get("why", [])))
     e = load(h / f"{name}.json")
     if bad := cutting.faults(h, e):
         raise No("; ".join(bad))
@@ -1243,7 +1243,7 @@ def main(a):
         if not 2 <= n <= conf.get("limits.video"):
             raise No(f"2 to {conf.get('limits.video')} seeds")
         js = [shoot(r[1], r[2], seed=101 + 37 * k, why="trial of the pass rate: only the seed differs") for k in range(n)]
-        print("jobs " + ", ".join(f"{j} (v{v})" for j, v in js) + f". A critic judges all {n}: {n} good = the batch may go; else the fault that comes back shows what must change")
+        print("jobs " + ", ".join(f"{j} (v{v})" for j, v in js) + f". Picky judges all {n}: {n} good = the batch may go; else the fault that comes back shows what must change")
     elif len(r) == 3 and r[0] == "shoot":
         j, n = shoot(r[1], r[2], o["--final"], seed, o["--extra"], why)
         print(f"job {j}: {r[2]} take {n}. render.py start")
@@ -1283,7 +1283,7 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(main(crew_args(sys.argv[1:])))
     except (No, EngineError) as e:
         import learn
         learn.refused(e)

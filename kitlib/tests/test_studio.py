@@ -48,7 +48,7 @@ class T(unittest.TestCase):
         self.assertIn("@1 approved", self.ok())
 
     def test_the_crew_approves_only_in_its_mode(self):
-        by = lambda i="character/mira", *o, **k: self.go("lib.py", "approve", i, "--by", "critic", *o, **k)
+        by = lambda i="character/mira", *o, **k: self.go("lib.py", "approve", i, "--by", "picky", *o, **k)
         mode = lambda m: self.go("conf.py", "set", "approval.mode", m, "--owner-said", "the crew decides all of it")
         st = self.r / "state"; st.mkdir(exist_ok=True)
         def log(f, tag):
@@ -63,10 +63,10 @@ class T(unittest.TestCase):
         self.go("conf.py", "set", "approval.mode", "crew", "--owner-said", "no, not yet", code=1)
         self.mira(); r = lambda l: self.go("lib.py", "rights", "character/mira", l, "--closest", "none", "--why", "looked")
         r("clear"); self.assertIn("only the owner approves", by(code=1))
-        mode("crew"); self.assertIn("own work", self.go("lib.py", "approve", "character/mira", "--by", "artist", code=1)); by("character/mira", "--owner-said", "yes", code=1); by("character/mira", "--test", code=1)
+        mode("crew"); self.assertIn("own work", self.go("lib.py", "approve", "character/mira", "--by", "arty", code=1)); by("character/mira", "--owner-said", "yes", code=1); by("character/mira", "--test", code=1)
         r("look"); self.assertIn("for the owner", by(code=1)); r("clear"); self.assertIn("unknown", by(code=1)); log("p.png", "image.make"); self.go("lib.py", "drop", "character/mira", "face", "front", "side", "back"); p = self.r / "p.png"; self.go("lib.py", "put", "character/mira", f"face={p}", f"front={p}", f"side={p}", f"back={p}"); r("clear"); self.assertIn("@1 approved", by())
         v = json.loads((self.r / "library/characters/mira/asset.json").read_text("utf-8"))["versions"]["1"]
-        self.assertEqual(v["passed_by"], "critic"); self.assertNotIn("owner_said", v)
+        self.assertEqual(v["passed_by"], "picky"); self.assertNotIn("owner_said", v)
         self.go("lib.py", "new", "voice/a", "warm"); self.go("lib.py", "put", "voice/a", f"sample={self.r / 'q.png'}"); self.go("lib.py", "set", "voice/a", "consent=my uncle, he said yes")
         self.go("lib.py", "rights", "voice/a", "clear", "--closest", "none", "--why", "ok"); self.assertIn("real person", by("voice/a", code=1))
         self.go("lib.py", "set", "voice/a", "consent=designed"); self.go("lib.py", "rights", "voice/a", "clear", "--closest", "none", "--why", "ok"); self.assertIn("real person", by("voice/a", code=1))   # a label alone changes nothing
@@ -83,9 +83,9 @@ class T(unittest.TestCase):
         self.env.update(USERPROFILE=str(self.r / "home"), HOME=str(self.r / "home"))
         out = self.go("studio.py", "crew"); self.assertIn("Repair film a", out); self.assertNotIn("film b", out)
         self.assertIn("order a", self.go("studio.py", "handover", "film a")); self.go("studio.py", "handover", "film b", code=1)
-        (base / "a/subagents/agent-2.meta.json").write_text(json.dumps({"agentType": "writer", "description": "x"})); (base / "a/subagents/agent-2.jsonl").write_text(json.dumps({"type": "user", "message": {"content": "order of the writer"}}) + "\n")
-        (base / "a/subagents/agent-1.meta.json").write_text(json.dumps({"agentType": "critic", "description": "Judge the writer script"})); os.utime(base / "a/subagents/agent-2.jsonl", (time.time() - 60,) * 2)
-        self.assertIn("order of the writer", self.go("studio.py", "handover", "writer"))   # the role itself first
+        (base / "a/subagents/agent-2.meta.json").write_text(json.dumps({"agentType": "scripty", "description": "x"})); (base / "a/subagents/agent-2.jsonl").write_text(json.dumps({"type": "user", "message": {"content": "order of scripty"}}) + "\n")
+        (base / "a/subagents/agent-1.meta.json").write_text(json.dumps({"agentType": "picky", "description": "Judge scripty script"})); os.utime(base / "a/subagents/agent-2.jsonl", (time.time() - 60,) * 2)
+        self.assertIn("order of scripty", self.go("studio.py", "handover", "scripty"))   # the role itself first
 
     def test_voice_needs_consent(self):
         self.go("lib.py", "new", "voice/a", "warm"); self.go("lib.py", "put", "voice/a", f"sample={self.r / 'p.png'}")
@@ -116,7 +116,7 @@ class T(unittest.TestCase):
         for h in ("start", "before", "after"):
             out = self.go("studio.py", "hook", h, stdin="{}")
             self.assertTrue("draw Mira" in out and "cup jumps" in out and "approved: script" in out, out)
-        self.go("studio.py", "fixed", "sea", "1", code=1); self.go("studio.py", "fixed", "sea", "1", "yes", "--by", "critic", code=1); self.go("studio.py", "fixed", "sea", "1", "the cup stands still in s03-v2", "--by", "animator", code=1); self.go("studio.py", "fixed", "sea", "1", "the cup stands almost still in s03-v2", "--by", "critic", code=1); self.go("studio.py", "fixed", "sea", "1", "the cup stands still in s03-v2", "--by", "critic"); self.assertNotIn("cup", self.go("studio.py", "status"))
+        self.go("studio.py", "fixed", "sea", "1", code=1); self.go("studio.py", "fixed", "sea", "1", "yes", "--by", "picky", code=1); self.go("studio.py", "fixed", "sea", "1", "the cup stands still in s03-v2", "--by", "toony", code=1); self.go("studio.py", "fixed", "sea", "1", "the cup stands almost still in s03-v2", "--by", "picky", code=1); self.go("studio.py", "fixed", "sea", "1", "the cup stands still in s03-v2", "--by", "picky"); self.assertNotIn("cup", self.go("studio.py", "status"))
 
     def test_only_a_plain_yes(self):
         g = lambda *a, **k: self.go("studio.py", *a, **k); g("new", "film", "sea", "x"); s = self.r / "projects/sea/script.md"; s.write_text("scene 1")
@@ -129,13 +129,13 @@ class T(unittest.TestCase):
     def test_answers_are_kept_and_found(self):
         g = lambda *a, **k: self.go("studio.py", *a, **k)
         for n in ("sea", "sun", "sky"):
-            g("new", "film", n, "x"); t = g("ask", n, "burn captions into the picture?", "--options", "A yes; B no", "--recommend", "A", "--from", "editor"); g("answer", n, "1", "--owner-said", "B")
-        self.assertIn("Answered before", t); self.assertIn("ANSWERED 1: burn captions", g("status", "sea")); self.assertIn("the owner answered", self.go("mail.py", "inbox", "editor"))
+            g("new", "film", n, "x"); t = g("ask", n, "burn captions into the picture?", "--options", "A yes; B no", "--recommend", "A", "--from", "cutty"); g("answer", n, "1", "--owner-said", "B")
+        self.assertIn("Answered before", t); self.assertIn("ANSWERED 1: burn captions", g("status", "sea")); self.assertIn("the owner answered", self.go("mail.py", "inbox", "cutty"))
         h = self.go("learn.py", "habits"); self.assertIn("-> B", h); i = re.search(r"a-[0-9a-f]{6}", h)[0]; self.go("learn.py", "habit", i, "no", "--owner-said", "no"); self.assertNotIn(i, self.go("learn.py", "habits"))
 
     def test_two_of_one_role(self):
-        g = lambda *a, **k: self.go("studio.py", *a, **k); g("new", "film", "sea", "x"); g("claim", "sea", "s01", "critic")
-        self.assertIn("second one", g("claim", "sea", "s01", "critic", code=1)); g("claim", "sea", "s01", "critic", "--resume"); g("claim", "sea", "s01", "critic", "2 of 5 seen")
+        g = lambda *a, **k: self.go("studio.py", *a, **k); g("new", "film", "sea", "x"); g("claim", "sea", "s01", "picky")
+        self.assertIn("second one", g("claim", "sea", "s01", "picky", code=1)); g("claim", "sea", "s01", "picky", "--resume"); g("claim", "sea", "s01", "picky", "2 of 5 seen")
 
     def test_lessons_need_evidence(self):
         self.go("studio.py", "learn", "close shots keep faces", "--about", "h3"); self.assertIn("2x", self.go("studio.py", "learn", "close shots keep faces"))
@@ -151,7 +151,7 @@ class T(unittest.TestCase):
         g("new", "film", "sea", "x"); g("ask", "sea", "day or night?", code=1); g("ask", "sea", "day or night?", "--options", "A day; B night", "--recommend", "A", "--blocks", "s03")
         self.assertIn("ASK 1: day or night? [A day; B night] recommended: A, waits: s03", g("status")); g("answer", "sea", "1", code=1); g("answer", "sea", "1", "--owner-said", "A"); self.assertNotIn("ASK 1", g("status"))
         self.assertIn("nothing made yet", g("rule", "sea", "no red hats")); self.assertIn("OWNER'S RULE: no red hats", g("status"))
-        g("claim", "sea", "s01", "director", "draft 1 seen, next final"); self.assertIn("director works on it (draft 1 seen, next final)", g("status")); g("claim", "sea", "s01", "editor", code=1)
+        g("claim", "sea", "s01", "camy", "draft 1 seen, next final"); self.assertIn("camy works on it (draft 1 seen, next final)", g("status")); g("claim", "sea", "s01", "cutty", code=1)
 
     def test_estimate(self):
         self.assertIn("never measured", self.go("studio.py", "estimate", "video"))
@@ -163,16 +163,16 @@ class T(unittest.TestCase):
 
     def test_discussion(self):
         s = lambda *a, **k: self.go("studio.py", *a, **k); s("new", "film", "sea", "x"); E = "one cup at 2.1 s left"
-        s("split", "sea", "s01", "Is there one cup?"); self.assertIn("does not know the first", s("say", "sea", "1", "critic", "no", "two cups at 2.1 s left"))
+        s("split", "sea", "s01", "Is there one cup?"); self.assertIn("does not know the first", s("say", "sea", "1", "picky", "no", "two cups at 2.1 s left"))
         self.assertIn("does not know the first", s("splits")); self.assertNotIn("two cups", s("splits"))
-        s("say", "sea", "1", "critic", "no", E, code=1); s("say", "sea", "1", "producer", "yes", E, code=1); s("say", "sea", "1", "continuity", "yes", "looks fine", code=1)
-        self.assertIn("critic once more", s("say", "sea", "1", "continuity", "yes", E)); s("say", "sea", "1", "critic-2", "yes", E, code=1)
-        self.assertIn("continuity once more", s("say", "sea", "1", "critic", "no", E)); self.assertIn("a third", s("say", "sea", "1", "continuity", "yes", E))
-        s("say", "sea", "1", "critic", "yes", E, code=1); self.assertIn("settled: yes", s("say", "sea", "1", "critic-2", "yes", E)); self.assertIn("nobody disagrees", s("splits", "sea")); s("say", "sea", "1", "critic-3", "yes", E, code=1)
+        s("say", "sea", "1", "picky", "no", E, code=1); s("say", "sea", "1", "bossy", "yes", E, code=1); s("say", "sea", "1", "matchy", "yes", "looks fine", code=1)
+        self.assertIn("picky once more", s("say", "sea", "1", "matchy", "yes", E)); s("say", "sea", "1", "picky-2", "yes", E, code=1)
+        self.assertIn("matchy once more", s("say", "sea", "1", "picky", "no", E)); self.assertIn("a third", s("say", "sea", "1", "matchy", "yes", E))
+        s("say", "sea", "1", "picky", "yes", E, code=1); self.assertIn("settled: yes", s("say", "sea", "1", "picky-2", "yes", E)); self.assertIn("nobody disagrees", s("splits", "sea")); s("say", "sea", "1", "picky-3", "yes", E, code=1)
         s("split", "sea", "s02", "Is it too like a known film?")
-        s("say", "sea", "2", "rights", "no", E); self.assertIn("the owner decides", s("say", "sea", "2", "critic", "no", E)); d = json.loads((self.r / "projects/sea/project.json").read_text("utf-8")); self.assertEqual(d["asks"][0]["blocks"], ["s02"])
-        s("split", "sea", "s03", "Is the hat nice?", "--owner"); s("say", "sea", "3", "critic", "yes", E); self.assertIn("the owner decides", s("say", "sea", "3", "critic-2", "yes", E))
-        s("split", "sea", "s04", "One cup?"); s("claim", "sea", "s04", "continuity-2"); s("say", "sea", "4", "continuity", "yes", E, code=1); s("say", "sea", "4", "animator", "yes", E, code=1)
+        s("say", "sea", "2", "righty", "no", E); self.assertIn("the owner decides", s("say", "sea", "2", "picky", "no", E)); d = json.loads((self.r / "projects/sea/project.json").read_text("utf-8")); self.assertEqual(d["asks"][0]["blocks"], ["s02"])
+        s("split", "sea", "s03", "Is the hat nice?", "--owner"); s("say", "sea", "3", "picky", "yes", E); self.assertIn("the owner decides", s("say", "sea", "3", "picky-2", "yes", E))
+        s("split", "sea", "s04", "One cup?"); s("claim", "sea", "s04", "matchy-2"); s("say", "sea", "4", "matchy", "yes", E, code=1); s("say", "sea", "4", "toony", "yes", E, code=1)
         (self.r / "projects/sea/shots").mkdir(); (self.r / "projects/sea/shots/s01.json").write_text("{}"); self.assertIn("no shot, page or panel s1", s("split", "sea", "s1", "One cup?", code=1))
 
     def test_the_save_refuses_what_is_broken(self):
@@ -189,7 +189,7 @@ class T(unittest.TestCase):
 
         def save(code):
             state = re.search(r"state (\w+)", self.go("care.py", "change"))[1]
-            self.go("care.py", "reviewed", "clean", "--by", "reader", "--state", state)
+            self.go("care.py", "reviewed", "clean", "--by", "revy", "--state", state)
             return self.go("care.py", "save", "two", code=code)
         bad = k / "kitlib" / "broken.py"
         bad.write_text("def (:\n")
@@ -207,9 +207,9 @@ class T(unittest.TestCase):
         for n in K.glob("*.py"): (k / "kitlib" / n.name).write_bytes(n.read_bytes())
         g("init", "-q"); g("config", "user.name", "t"); g("config", "user.email", "t@t"); g("add", "-A"); g("commit", "-qm", "one"); self.env["MEDIA_KIT"] = str(k)
         c = lambda *a, **x: self.go("care.py", *a, *(["--state", re.search(r"state (\w+)", self.go("care.py", "change"))[1]] if a[0] == "reviewed" else []), **x); self.assertIn("nothing changed", c("change")); f = k / "note.txt"; f.write_text("a")
-        self.assertIn("not read", c("change")); self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "keeper", code=1)
-        c("reviewed", "note.txt:1 wrong word", "--by", "reader"); self.assertIn("faults", c("save", "two", code=1)); f.write_text("b"); c("reviewed", "clean", "--by", "reader"); f.write_text("c")
-        self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "reader"); self.assertIn("saved", c("save", "two")); f.write_text("d"); old = re.search(r"state (\w+)", c("change"))[1]; f.write_text("e"); self.assertIn("no longer", self.go("care.py", "reviewed", "clean", "--by", "reader", "--state", old, code=1)); self.assertEqual(g("log", "-1", "--format=%s").strip(), "two")
+        self.assertIn("not read", c("change")); self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "kitty", code=1)
+        c("reviewed", "note.txt:1 wrong word", "--by", "revy"); self.assertIn("faults", c("save", "two", code=1)); f.write_text("b"); c("reviewed", "clean", "--by", "revy"); f.write_text("c")
+        self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "revy"); self.assertIn("saved", c("save", "two")); f.write_text("d"); old = re.search(r"state (\w+)", c("change"))[1]; f.write_text("e"); self.assertIn("no longer", self.go("care.py", "reviewed", "clean", "--by", "revy", "--state", old, code=1)); self.assertEqual(g("log", "-1", "--format=%s").strip(), "two")
 
 
 unittest.main()

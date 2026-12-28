@@ -2,7 +2,7 @@
 Usage: python -X utf8 study.py due [--days 60]       what is worth studying: issues marked "study", faults that came back after a lesson, open gaps of the cards, roles that read nothing for 120 days
        python -X utf8 study.py start <role> "<question the cards do not answer>" [--issue <id>] [--from "<course, book or link the owner named>"]     a folder with a copy of the cards and the order for the student
        python -X utf8 study.py check <folder>        what still stops it: card faults, sources without link or licence, copied sentences, changes outside the role
-       python -X utf8 study.py merge <folder>        checked cards into the kit. Then as every change of the kit: care.py change, reader, care.py save
+       python -X utf8 study.py merge <folder>        checked cards into the kit. Then as every change of the kit: care.py change, revy, care.py save
        python -X utf8 study.py rebase <folder>              after a clash: you have brought the kit's newer cards into the study
        python -X utf8 study.py log                   what was studied, why, and whether the fault came back
 The student's order: .runtime/work/study/<role>-<date>/ORDER.md. Texts go into its sources/ as .txt; that folder may be deleted after the merge.
@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import craft, learn   # noqa: E402
-from lib import No, WORK, lines, load, save   # noqa: E402
+from lib import No, WORK, lines, load, save, who as called   # noqa: E402
 
 DESK = WORK / "study"
 OLD, RUN = 120, 9   # days without a study; so many words in a row are a copy, not our own words
@@ -23,7 +23,7 @@ roles = lambda: sorted(d.name for d in craft.home().iterdir() if d.is_dir() and 
 
 
 def last(role):
-    return max((r["t"] for r in lines(LOG()) if r["role"] == role), default=0)
+    return max((r["t"] for r in lines(LOG()) if called(r["role"]) == role), default=0)
 
 
 def near(text, n=2):
@@ -93,7 +93,7 @@ def start(role, q, issue="", named=""):
         raise No(f"{role} has an open study: {open_[0]}. Finish it, or delete its folder")
     shutil.copytree(craft.home() / role, d / "cards", ignore=shutil.ignore_patterns("_tools"))
     (d / "sources").mkdir()
-    before = [r for r in lines(LOG()) if r["role"] == role and (issue and r.get("issue") == issue)]
+    before = [r for r in lines(LOG()) if called(r["role"]) == role and (issue and r.get("issue") == issue)]
     why = (f"Why: fault {issue}: " + next(g["text"] for g in learn.groups() if g["id"] == issue) if issue else "Why: a gap, or the owner's wish.") + (f"\nStudied before for this fault, and it came back: {', '.join(before[-1]['sources'])}. Take other sources." if before else "")
     save(d / "study.json", {"role": role, "question": q, "issue": issue, "t": time.time(), "base": sums(craft.home() / role)})
     (d / "ORDER.md").write_text(ORDER.format(role=role, q=q, why=why, near=near(q, 4), run=RUN, folder=d.as_posix(), named=f"first what the owner named: {named}; then " if named else ""), "utf-8", newline="\n")
@@ -140,7 +140,7 @@ def check(d):
         src[f.name] = set(grams(t))
     for n in changed:
         t = (d / "cards" / n).read_text("utf-8")
-        old = craft.home() / s["role"] / n
+        old = craft.home() / called(s["role"]) / n
         was = set(grams(old.read_text("utf-8"))) if old.is_file() else set()
         for name, g in src.items():
             if n != "_sources.md" and (hit := next((k for k in grams(t) if k in g and k not in was), None)):
@@ -148,10 +148,10 @@ def check(d):
         if m := re.search(r"\.runtime/work\S*|D:/Media/work\S*", t):
             out.append(f"{n}: names a folder that will be deleted: {m[0][:80]}")
     if gone := [n for n in s["base"] if n not in new and n != "_kit.md"]:
-        out.append(f"cards missing: {', '.join(gone)}. A card is retired by the keeper, not by a study")
-    was, os.environ["MEDIA_CRAFT"] = os.environ.get("MEDIA_CRAFT"), str(trial(d, s["role"]))
+        out.append(f"cards missing: {', '.join(gone)}. A card is retired by kitty, not by a study")
+    was, os.environ["MEDIA_CRAFT"] = os.environ.get("MEDIA_CRAFT"), str(trial(d, called(s["role"])))
     try:
-        out += [l for l in craft.lint() if l.startswith(s["role"] + "/")]
+        out += [l for l in craft.lint() if l.startswith(called(s["role"]) + "/")]
     finally:
         shutil.rmtree(os.environ["MEDIA_CRAFT"], ignore_errors=True)
         os.environ.pop("MEDIA_CRAFT") if was is None else os.environ.update(MEDIA_CRAFT=was)
@@ -173,7 +173,7 @@ def merge(d):
         raise No("this study is in the kit already")
     if bad := check(d):
         raise No("not ready:\n" + "\n".join(bad))
-    home, new = craft.home() / s["role"], sums(d / "cards")
+    home, new = craft.home() / called(s["role"]), sums(d / "cards")
     now = sums(home)
     todo = [n for n in new if new[n] != s["base"].get(n)]
     if clash := [n for n in todo if now.get(n) != s["base"].get(n)]:
@@ -182,7 +182,7 @@ def merge(d):
         shutil.copy2(d / "cards" / n, home / n)
     links = [m[0] for f in sorted((d / "sources").glob("*.txt")) if (m := re.search(r"https?://[^\s|)>\"]+", f.read_text("utf-8", "replace")[:3000]))]
     with LOG().open("a", encoding="utf-8", newline="\n") as h:
-        h.write(json.dumps({"t": time.time(), "on": time.strftime("%Y-%m-%d"), "role": s["role"], "question": s["question"], "issue": s["issue"], "sources": links, "cards": todo}, ensure_ascii=False) + "\n")
+        h.write(json.dumps({"t": time.time(), "on": time.strftime("%Y-%m-%d"), "role": called(s["role"]), "question": s["question"], "issue": s["issue"], "sources": links, "cards": todo}, ensure_ascii=False) + "\n")
     save(d / "study.json", {**s, "merged": time.time()})
     if s["issue"] and any(g["id"] == s["issue"] for g in learn.groups()):   # it opens by itself when the fault comes back
         learn.decide(s["issue"], "fixed", "study", "studied: " + ", ".join(todo))
@@ -192,11 +192,11 @@ def merge(d):
 def rebase(d):
     """The cards of the kit have been read and brought into the study: from now on it is compared with them."""
     s = load(d / "study.json")
-    now = sums(craft.home() / s["role"])
+    now = sums(craft.home() / called(s["role"]))
     mine = sums(d / "cards")
     for n in now:   # a card the student never touched is simply the kit's newer one; only the others are for them to bring together
         if n not in mine and n not in s["base"] or mine.get(n) == s["base"].get(n) and now[n] != mine.get(n):
-            shutil.copy2(craft.home() / s["role"] / n, d / "cards" / n)
+            shutil.copy2(craft.home() / called(s["role"]) / n, d / "cards" / n)
     moved = [n for n in now if now[n] != s["base"].get(n)]
     save(d / "study.json", {**s, "base": now})
     return moved
@@ -204,7 +204,7 @@ def rebase(d):
 
 def log():
     issues = {g["id"]: st for st, g, _ in learn.issues()}
-    return "\n".join(f"{r['on']} {r['role']}: {r['question']} | {len(r['sources'])} sources, {', '.join(r['cards'][:6])}" + (f" | fault {r['issue']}: {'CAME BACK' if issues.get(r['issue']) == 'again' else 'not seen since'}" if r.get("issue") else "") for r in lines(LOG()))
+    return "\n".join(f"{r['on']} {called(r['role'])}: {r['question']} | {len(r['sources'])} sources, {', '.join(r['cards'][:6])}" + (f" | fault {r['issue']}: {'CAME BACK' if issues.get(r['issue']) == 'again' else 'not seen since'}" if r.get("issue") else "") for r in lines(LOG()))
 
 
 def main(a):
@@ -213,8 +213,9 @@ def main(a):
     if r == ["due"]:
         print(due(float(val("--days") or 60)) or "nothing asks for a study now")
     elif r[:1] == ["start"] and len(r) == 3:
+        r[1] = called(r[1])
         d = start(r[1], r[2], val("--issue"), val("--from"))
-        print(f"{d}\nGive a fresh {r[1]} (or researcher, for sources only) this order: Read {(d / 'ORDER.md').as_posix()} and do it.")
+        print(f"{d}\nGive a fresh {r[1]} (or rechy, for sources only) this order: Read {(d / 'ORDER.md').as_posix()} and do it.")
     elif r[:1] == ["check"] and len(r) == 2:
         bad = check(folder(r[1]))
         print("\n".join(bad) or "ready: study.py merge")
@@ -222,7 +223,7 @@ def main(a):
     elif r[:1] == ["rebase"] and len(r) == 2:
         print("compared from now on with the kit's new: " + (", ".join(rebase(folder(r[1]))) or "nothing, no card had changed"))
     elif r[:1] == ["merge"] and len(r) == 2:
-        print("in the kit: " + ", ".join(merge(folder(r[1]))) + "\nNow care.py change, reader, care.py save. Its folder in work/study may go after that.")
+        print("in the kit: " + ", ".join(merge(folder(r[1]))) + "\nNow care.py change, revy, care.py save. Its folder in work/study may go after that.")
     elif r == ["log"]:
         print(log() or "nothing studied with this command yet")
     else:

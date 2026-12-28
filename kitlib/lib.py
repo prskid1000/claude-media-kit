@@ -3,14 +3,14 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
        lib.py put <id> <role>=<file> ...        add files to the draft (needed: character face front side back; costume front back; place wide; prop main; voice sample; more roles are free, a place also reverse)
        lib.py drop <id> <role> ...              take files out of the draft
        lib.py set <id> <field>=<value> ...      change the draft (value may be JSON)
-       lib.py rights <id> clear|look|change --closest "<work or none>" --why "<text>"      the rights agent's answer, needed before approve
+       lib.py rights <id> clear|look|change --closest "<work or none>" --why "<text>"      righty's answer, needed before approve
        lib.py approve <id> --owner-said "<the owner's words>"      locks the draft as the next version; --test: only for a test production, recorded as not judged
-       lib.py approve <id> --by critic      the same without the owner, only when the setting approval.mode is crew, the rights answer is clear and the job log shows that every file was made here (a voice: designed)
+       lib.py approve <id> --by picky      the same without the owner, only when the setting approval.mode is crew, the rights answer is clear and the job log shows that every file was made here (a voice: designed)
        lib.py show <id>[@n] · list [word] · check · where <id>[@n] · impact <id>
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage.
-Sections: L24-112 basics · L113-241 assets · L242-318 approval · L319-350 overview · L351-427 command line"""
+Sections: L24-126 basics · L127-255 assets · L256-332 approval · L333-364 overview · L365-441 command line"""
 import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
@@ -30,6 +30,20 @@ def trial():
 
 class No(Exception):
     pass
+OLD = {"producer": "bossy", "writer": "scripty", "director": "camy", "artist": "arty", "inker": "inky", "mangaka": "panely", "designer": "posty", "animator": "toony", "sound": "soundy",   # old names
+       "music": "tuney", "editor": "cutty", "effects": "fxy", "critic": "picky", "continuity": "matchy", "rights": "righty", "researcher": "rechy", "keeper": "kitty", "reader": "revy"}   # old names
+
+
+# who("critic-2") -> "picky-2"   # old names
+def who(x):
+    """The present name of one of the crew; every other word comes back as it is. Used where a role is typed or read from a record: old records are never rewritten."""
+    m = re.fullmatch(r"([a-z]+)(-.*)?", x) if isinstance(x, str) else None
+    return OLD.get(m[1], m[1]) + (m[2] or "") if m else x
+
+
+def crew_args(a):
+    """The words of a command, with the present name after --by, --from and --role."""
+    return [who(x) if i and a[i - 1] in ("--by", "--from", "--role") else x for i, x in enumerate(a)]
 
 
 def patient(fn):
@@ -185,7 +199,7 @@ def put(i, pairs):
 
 
 def maker(f):
-    """Which job made this file, from the job log: tells the rights agent the model."""
+    """Which job made this file, from the job log: tells righty the model."""
     log = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state")) / "jobs.jsonl"
     want = str(Path(f).resolve()).lower()
     for r in reversed(lines(log)):
@@ -277,8 +291,8 @@ def approve(i, said, test=False, by=None):
         import conf   # late: conf needs lib
         if said is not None or test:
             raise No("--by stands alone: never together with the owner's words or --test")
-        if by.rstrip("-0123456789") != "critic":
-            raise No("--by critic: nobody passes their own work")
+        if by.rstrip("-0123456789") != "picky":
+            raise No("--by picky: nobody passes their own work")
         if conf.get("approval.mode") != "crew":
             raise No(f"only the owner approves {i}: the setting approval.mode is not crew")
     if test and not said:
@@ -293,7 +307,7 @@ def approve(i, said, test=False, by=None):
         raise No(f"{i} still needs: {', '.join(gone)}")
     r = data.get("rights") or {}
     if r.get("of") != fingerprint(d):
-        raise No(f"{i} has no rights answer for this exact draft: the rights agent looks first")
+        raise No(f"{i} has no rights answer for this exact draft: righty looks first")
     if r["level"] == "change":
         raise No(f"{i} must change first: {r['why']}")
     if by is not None and r["level"] != "clear":
@@ -389,11 +403,11 @@ def do(v, r, opt):
         crew = conf.get("approval.mode") == "crew"
         for p, o, s in where(r[0]):
             if o != n:
-                for to in ("producer", "director"):
-                    mail.event(f"{r[0]} has version {n}; {p} still uses {o} in {len(s)} shots: {' '.join(s[:12])}. Nothing changes before {'the director' if crew else 'the owner'} decides.", p, to)
+                for to in ("bossy", "camy"):
+                    mail.event(f"{r[0]} has version {n}; {p} still uses {o} in {len(s)} shots: {' '.join(s[:12])}. Nothing changes before {'camy' if crew else 'the owner'} decides.", p, to)
         for p, o, s in where(r[0]):
             if o != n:
-                print(f" {p} still uses @{o} in {len(s)} shots: impact {r[0]}, then {'the director chooses' if crew else 'ask the owner'}")
+                print(f" {p} still uses @{o} in {len(s)} shots: impact {r[0]}, then {'camy chooses' if crew else 'ask the owner'}")
     elif v == "show" and len(r) == 1:
         n, d, data = version(r[0]) if entry(r[0])["current"] or "@" in r[0] else ("draft", home(r[0]) / "draft", load(home(r[0]) / "draft" / "data.json"))
         print(f"{r[0].split('@')[0]}@{n} {d}\n{json.dumps(data, ensure_ascii=False)}")
@@ -420,7 +434,7 @@ def do(v, r, opt):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(main(crew_args(sys.argv[1:])))
     except No as e:
         import learn
         learn.refused(e)

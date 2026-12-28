@@ -1,4 +1,4 @@
-# Crew gaps: real jobs against our 18 agents and the producer
+# Crew gaps: real jobs against our 18 agents and bossy
 
 State 28 December 2026. "Covered" = an agent does it and a card teaches it. "Thin" = somebody is named, but nobody does it well. "Nobody" = no one. "n/a" = no such work here, because nothing is filmed. Cards are in `work/craft/<role>/`; the names were compared with the folders of the other teams on that day.
 Lists used: [Follows, 118 film jobs](https://stephenfollows.com/p/who-does-what-on-a-film-set-118-film), [Renlogi, anime credits (Japanese)](https://lenlogi.com/posts/anime-credits-roles-guide), [Tombo Studio, manga assistants (Japanese)](https://www.tttombo.com/chishiki-manga-asisutanto.html), [ASMAC, music jobs](https://asmac.org/about/what-we-do/) (all read at least in part), and the crew table in `research/review.md`.
@@ -6,120 +6,120 @@ Lists used: [Follows, 118 film jobs](https://stephenfollows.com/p/who-does-what-
 ## What nobody covers, most harmful first
 1. **Someone who hears.** Voice director, dialogue editor, mixer, music producer and accent listener all need ears. Our agents measure sound and read numbers. The owner is the only listener. Proposal: a fixed listening sheet of three minutes for the owner at the rough cut; no agent may write "sounds good".
 2. **Someone who sees motion.** Agents judge frames. Acting, weight and rhythm in motion are judged from pictures. Proposal: dense frame strips around each cut and gesture, and one human viewing of the joined scene before finals.
-3. **Head of the scene (the "1st AD plus episode director").** Shots were given out singly. Nobody owned a scene from question to joined cut. Proposal: one `director` agent per scene, kept until the scene is joined (`director/flow`, `producer/flow`).
-4. **Performance (casting, acting coach, voice direction).** Director, animator and sound each hold a third of it. Nobody decides one acting line for face, body and voice together. Proposal: the director writes one acting line per beat, which both picture and voice job receive.
-5. **Story editor / manga editor (担当編集) beside the writer.** The critic refuses at the end; nobody asks questions in the middle. Proposal: a second `writer` agent as partner (`producer/manga-editor`, `critic/script-coverage`).
-6. **Director of photography.** Light and lens are split between director, artist and effects; no one answers for the light of the whole scene. Proposal: a light plan per scene, written by the artist, signed by the director (`artist/light-plan`, `director/lens`).
-7. **World research for the story, and a reader from the place.** In /produce since step 2 (`researcher/order`). Still open: a native reader for Bengali and Hindi: the owner or someone they name.
-8. **Production runner (制作進行).** Producer does it by the way. Proposal: state table with "seen in the scene" (`producer/tracking`).
-9. **Test audience and research on it.** Agents play viewers but feel no boredom. Real viewers: the owner's decision (`producer/test-screening`).
-10. **Archivist.** Checks of sums and references (`keeper/integrity`). No second copy: the owner decided against it.
-11. **Trailer editor who did not cut the film**, and **publicity** (texts, timing, which viewers). Proposal: a fresh editor agent for the trailer (`reels/trailer-structure`).
-12. **Colour as own job in anime (色彩設計) and grading.** A table of colours per light (day, evening, lamp) for each character does not exist as a file. Cards: `artist/colour-script`, `inker/colour`, `editor/colour-match`.
-13. **Quality control of the finished file** by someone outside: whole length, phone and speakers, subtitles, loudness. Today a part of `look.py`; see `producer/lock`.
+3. **Head of the scene (the "1st AD plus episode director").** Shots were given out singly. Nobody owned a scene from question to joined cut. Proposal: one `camy` agent per scene, kept until the scene is joined (`camy/flow`, `bossy/flow`).
+4. **Performance (casting, acting coach, voice direction).** Camy, toony and soundy each hold a third of it. Nobody decides one acting line for face, body and voice together. Proposal: camy writes one acting line per beat, which both picture and voice job receive.
+5. **Story editor / manga editor (担当編集) beside scripty.** Picky refuses at the end; nobody asks questions in the middle. Proposal: a second `scripty` agent as partner (`bossy/manga-editor`, `picky/script-coverage`).
+6. **Director of photography.** Light and lens are split between camy, arty and fxy; no one answers for the light of the whole scene. Proposal: a light plan per scene, written by arty, signed by camy (`arty/light-plan`, `camy/lens`).
+7. **World research for the story, and a reader from the place.** In /makey since step 2 (`rechy/order`). Still open: a native reader for Bengali and Hindi: the owner or someone they name.
+8. **Production runner (制作進行).** Bossy does it by the way. Proposal: state table with "seen in the scene" (`bossy/tracking`).
+9. **Test audience and research on it.** Agents play viewers but feel no boredom. Real viewers: the owner's decision (`bossy/test-screening`).
+10. **Archivist.** Checks of sums and references (`kitty/integrity`). No second copy: the owner decided against it.
+11. **Trailer editor who did not cut the film**, and **publicity** (texts, timing, which viewers). Proposal: a fresh cutty for the trailer (`reels/trailer-structure`).
+12. **Colour as own job in anime (色彩設計) and grading.** A table of colours per light (day, evening, lamp) for each character does not exist as a file. Cards: `arty/colour-script`, `inky/colour`, `cutty/colour-match`.
+13. **Quality control of the finished file** by someone outside: whole length, phone and speakers, subtitles, loudness. Today a part of `look.py`; see `bossy/lock`.
 14. **Translation and access**: checked subtitles, captions with sounds, description for blind viewers. `film.py subs`, `dub` make files, nobody reviews the meaning. No card.
-15. **Lawyer.** `rights` prepares, does not advise.
+15. **Lawyer.** `righty` prepares, does not advise.
 
-No new agent is needed for 1 to 15 [ours]: a new role adds another handover. Better a longer-lived director per scene, a second writer, and cards for the rest.
+No new agent is needed for 1 to 15 [ours]: a new role adds another handover. Better a longer-lived camy per scene, a second scripty, and cards for the rest.
 
 ## Film and series
 | Real job | Here | Card | State |
 |---|---|---|---|
-| Producer, line producer, post supervisor | main session | producer/order, budget, lock | covered |
-| Showrunner | main session | producer/series, producer/brief | thin: tone was guarded by nobody |
-| Production coordinator, AD (schedule) | main session, render.py | producer/peak-first, tracking | thin |
-| 1st AD running the scene | director | director/order, producer/flow | nobody |
-| Screenwriter, series writers' room | writer | writer/order, scene-turn, episode-two-minutes | covered |
-| Script editor, reader | critic | critic/script-coverage | thin: only as judge |
-| Director | director | director/order, scene-question | covered |
-| Script supervisor | continuity | continuity/lined-script, state-sheet | covered |
-| Storyboard, previs | director | director/coverage | covered |
-| Director of photography, operator | director, artist | director/lens, camera-move, artist/light-plan | thin |
-| Gaffer, grip, electric | none | artist/lighting | n/a as job, light is thin |
-| Production designer, set decorator | designer, artist | designer/production-design, artist/place-sheet | covered |
-| Props, food stylist, greens | artist, designer | designer/props-and-papers | thin for food and plants |
-| Graphics in the scene | designer | designer/props-and-papers, type-readability | covered |
-| Costume, ageing | designer, artist | designer/costume, ageing | covered |
-| Hair and make-up | artist | artist/character-sheet, continuity/state-sheet | thin: no own card for skin, sweat, hair over time |
-| Casting | director, artist, sound | director/performance, sound/voice-performance | nobody decides face and voice together |
-| Acting coach | director | director/micro-acting, subtext | thin |
-| Dialect coach | researcher, sound | researcher/language | nobody can hear |
-| Choreographer, fight | director, animator | animator/key-poses, director/blocking | nobody: no card for dance or fights |
-| Cultural, military, medical adviser | researcher | researcher/india, period | thin |
+| Producer, line producer, post supervisor | main session | bossy/order, budget, lock | covered |
+| Showrunner | main session | bossy/series, bossy/brief | thin: tone was guarded by nobody |
+| Production coordinator, AD (schedule) | main session, render.py | bossy/peak-first, tracking | thin |
+| 1st AD running the scene | camy | camy/order, bossy/flow | nobody |
+| Screenwriter, series writers' room | scripty | scripty/order, scene-turn, episode-two-minutes | covered |
+| Script editor, reader | picky | picky/script-coverage | thin: only as judge |
+| Director | camy | camy/order, scene-question | covered |
+| Script supervisor | matchy | matchy/lined-script, state-sheet | covered |
+| Storyboard, previs | camy | camy/coverage | covered |
+| Director of photography, operator | camy, arty | camy/lens, camera-move, arty/light-plan | thin |
+| Gaffer, grip, electric | none | arty/lighting | n/a as job, light is thin |
+| Production designer, set decorator | posty, arty | posty/production-design, arty/place-sheet | covered |
+| Props, food stylist, greens | arty, posty | posty/props-and-papers | thin for food and plants |
+| Graphics in the scene | posty | posty/props-and-papers, type-readability | covered |
+| Costume, ageing | posty, arty | posty/costume, ageing | covered |
+| Hair and make-up | arty | arty/character-sheet, matchy/state-sheet | thin: no own card for skin, sweat, hair over time |
+| Casting | camy, arty, soundy | camy/performance, soundy/voice-performance | nobody decides face and voice together |
+| Acting coach | camy | camy/micro-acting, subtext | thin |
+| Dialect coach | rechy, soundy | rechy/language | nobody can hear |
+| Choreographer, fight | camy, toony | toony/key-poses, camy/blocking | nobody: no card for dance or fights |
+| Cultural, military, medical adviser | rechy | rechy/india, period | thin |
 | Intimacy, stunts, safety, transport, catering | none | none | n/a; for sensitive scenes the owner decides |
-| Location scout | researcher, artist | researcher/place | thin |
+| Location scout | rechy, arty | rechy/place | thin |
 | Production sound | none | none | n/a |
-| Data wrangler | scripts, keeper | keeper/naming | covered |
-| VFX supervisor, compositor, effects | effects | effects/order, sit-in, invisible | covered |
-| Editor | editor | editor/order, cut-point, rhythm | covered |
-| Colourist | editor, effects | editor/colour-look, colour-match | thin |
-| Titles | designer, editor | designer/film-titles | covered |
-| Sound designer, foley, dialogue edit, mix | sound | sound/order, foley, dialogue-editing, mix-and-loudness | thin: cannot hear |
-| Voice replacement (ADR), voice director | sound | sound/voice-performance | thin: cannot hear |
-| Composer, music editor | music | music/spotting, size-and-sync, themes | thin: cannot hear |
-| Music supervisor | rights, music | rights/music | thin: no cue list |
-| Clearance | rights | rights/clearance-file | covered, no pack tool |
-| Stills photographer | none | producer/release-pack | nobody collects stills during making |
-| Poster, trailer, publicity | designer, editor, producer | designer/poster, reels/trailer-structure | thin |
-| Test screening | critic | producer/test-screening, critic/blind-test | thin: no people |
-| Quality control, delivery | look.py, sound | producer/lock | thin |
-| Archivist | keeper | keeper/masters | one disk, by the owner's decision |
+| Data wrangler | scripts, kitty | kitty/naming | covered |
+| VFX supervisor, compositor, effects | fxy | fxy/order, sit-in, invisible | covered |
+| Editor | cutty | cutty/order, cut-point, rhythm | covered |
+| Colourist | cutty, fxy | cutty/colour-look, colour-match | thin |
+| Titles | posty, cutty | posty/film-titles | covered |
+| Sound designer, foley, dialogue edit, mix | soundy | soundy/order, foley, dialogue-editing, mix-and-loudness | thin: cannot hear |
+| Voice replacement (ADR), voice director | soundy | soundy/voice-performance | thin: cannot hear |
+| Composer, music editor | tuney | tuney/spotting, size-and-sync, themes | thin: cannot hear |
+| Music supervisor | righty, tuney | righty/music | thin: no cue list |
+| Clearance | righty | righty/clearance-file | covered, no pack tool |
+| Stills photographer | none | bossy/release-pack | nobody collects stills during making |
+| Poster, trailer, publicity | posty, cutty, bossy | posty/poster, reels/trailer-structure | thin |
+| Test screening | picky | bossy/test-screening, picky/blind-test | thin: no people |
+| Quality control, delivery | look.py, soundy | bossy/lock | thin |
+| Archivist | kitty | kitty/masters | one disk, by the owner's decision |
 
 ## Anime
 | Real job | Here | Card | State |
 |---|---|---|---|
-| プロデューサー, 制作デスク | main session | producer/tracking, series | covered |
-| 制作進行 (runner) | main session | producer/tracking | thin |
-| 設定制作 (design papers, research) | artist, researcher | researcher/fact-sheet | thin |
-| 監督 / 演出 (director, episode director) | director | director/order | thin: one role for both; nobody checks each cut against the whole |
-| シリーズ構成, 脚本 | writer | writer/anime-script | covered |
-| 絵コンテ | director, animator | animator/ekonte | covered |
-| キャラクターデザイン, プロップ | artist, designer | artist/character-sheet | covered |
-| レイアウト | animator | animator/layout | covered |
-| 総作画監督 / 作画監督 (corrects faces to one hand) | critic, continuity | critic/anime-judge | nobody: faults are refused, not redrawn to the sheet |
-| 原画, 動画 | animator | animator/key-poses, timing, time-sheet | covered |
-| 動画検査 | look.py, critic | animator/faults | thin |
-| 美術監督, 背景 | artist | artist/background-detail, place-sheet | covered |
-| 色彩設計, 色指定, 仕上げ | inker, artist | inker/colour, artist/colour-script | thin: no colour table per light |
+| プロデューサー, 制作デスク | main session | bossy/tracking, series | covered |
+| 制作進行 (runner) | main session | bossy/tracking | thin |
+| 設定制作 (design papers, research) | arty, rechy | rechy/fact-sheet | thin |
+| 監督 / 演出 (director, episode director) | camy | camy/order | thin: one role for both; nobody checks each cut against the whole |
+| シリーズ構成, 脚本 | scripty | scripty/anime-script | covered |
+| 絵コンテ | camy, toony | toony/ekonte | covered |
+| キャラクターデザイン, プロップ | arty, posty | arty/character-sheet | covered |
+| レイアウト | toony | toony/layout | covered |
+| 総作画監督 / 作画監督 (corrects faces to one hand) | picky, matchy | picky/anime-judge | nobody: faults are refused, not redrawn to the sheet |
+| 原画, 動画 | toony | toony/key-poses, timing, time-sheet | covered |
+| 動画検査 | look.py, picky | toony/faults | thin |
+| 美術監督, 背景 | arty | arty/background-detail, place-sheet | covered |
+| 色彩設計, 色指定, 仕上げ | inky, arty | inky/colour, arty/colour-script | thin: no colour table per light |
 | 3DCG | none | none | nobody; block models would help places and camera |
-| 撮影 (compositing) | animator, effects | animator/satsuei | covered |
-| 音響監督, 音響効果 | sound | sound/anime-sound | thin: cannot hear |
-| Opening, ending | animator, music, editor | music/openings | covered |
+| 撮影 (compositing) | toony, fxy | toony/satsuei | covered |
+| 音響監督, 音響効果 | soundy | soundy/anime-sound | thin: cannot hear |
+| Opening, ending | toony, tuney, cutty | tuney/openings | covered |
 
 ## Manga and webtoon
 | Real job | Here | Card | State |
 |---|---|---|---|
-| Mangaka (name, story, acting) | mangaka, writer | mangaka/order, name, acting | covered |
-| 担当編集 | producer or second writer | producer/manga-editor, critic/manga-editor | nobody sits in the middle |
-| Chief assistant (unity of finish) | inker, critic | inker/flow, mangaka/consistency | thin |
-| Background assistant | artist | mangaka/backgrounds, artist/background-detail | covered |
-| Finishing: blacks, tone, effect lines | inker | inker/blacks, tone, effect-lines | covered |
-| Crowd (モブ) assistant | artist | none of its own | thin |
-| Lettering, sound words | mangaka, designer | mangaka/bubbles, sound-words | covered |
-| Proofreader (校閲) | critic | none | nobody: text errors, facts, numbers |
-| Book and cover designer | designer | designer/manga-cover | covered |
-| Print production | inker, manga.py | inker/print-and-screen | thin: no real proof print |
-| Webtoon colour, scroll layout | mangaka, inker | mangaka/webtoon-scroll | covered |
+| Mangaka (name, story, acting) | panely, scripty | panely/order, name, acting | covered |
+| 担当編集 | bossy or second scripty | bossy/manga-editor, picky/manga-editor | nobody sits in the middle |
+| Chief assistant (unity of finish) | inky, picky | inky/flow, panely/consistency | thin |
+| Background assistant | arty | panely/backgrounds, arty/background-detail | covered |
+| Finishing: blacks, tone, effect lines | inky | inky/blacks, tone, effect-lines | covered |
+| Crowd (モブ) assistant | arty | none of its own | thin |
+| Lettering, sound words | panely, posty | panely/bubbles, sound-words | covered |
+| Proofreader (校閲) | picky | none | nobody: text errors, facts, numbers |
+| Book and cover designer | posty | posty/manga-cover | covered |
+| Print production | inky, manga.py | inky/print-and-screen | thin: no real proof print |
+| Webtoon colour, scroll layout | panely, inky | panely/webtoon-scroll | covered |
 
 ## Music
 | Real job | Here | Card | State |
 |---|---|---|---|
-| Executive producer, A&R (chooses songs and singer) | main session | music/order | nobody chooses among many by ear |
-| Songwriter, topliner, lyricist | music, writer | music/song-writing, indian-film-songs | covered |
-| Composer for picture | music | music/themes, cue-in-and-out | covered |
-| Arranger, orchestrator | music | music/song-production | thin: the model decides the parts |
-| Music producer | music | music/song-production | thin: cannot hear |
-| Vocal producer, singer | music, sound | music/faults | nobody: choosing lines from several takes |
+| Executive producer, A&R (chooses songs and singer) | main session | tuney/order | nobody chooses among many by ear |
+| Songwriter, topliner, lyricist | tuney, scripty | tuney/song-writing, indian-film-songs | covered |
+| Composer for picture | tuney | tuney/themes, cue-in-and-out | covered |
+| Arranger, orchestrator | tuney | tuney/song-production | thin: the model decides the parts |
+| Music producer | tuney | tuney/song-production | thin: cannot hear |
+| Vocal producer, singer | tuney, soundy | tuney/faults | nobody: choosing lines from several takes |
 | Session players, recording, copyist | none | none | n/a |
-| Editor (tuning, timing) | beats.py | music/size-and-sync | thin |
-| Mix, mastering | sound | sound/mix-and-loudness | thin: numbers only |
-| Cover, lyric video | designer, editor | designer/order | covered |
-| Rights, cue list, publishing | rights | rights/music | thin |
+| Editor (tuning, timing) | beats.py | tuney/size-and-sync | thin |
+| Mix, mastering | soundy | soundy/mix-and-loudness | thin: numbers only |
+| Cover, lyric video | posty, cutty | posty/order | covered |
+| Rights, cue list, publishing | righty | righty/music | thin |
 
 ## Jobs only we have
 | Job | Here | Card |
 |---|---|---|
-| Model and prompt work, queue | director, animator, keeper | keeper/models, producer/budget |
-| Finding tells of generated work | critic | critic/blind-test, critic/ai-tells-film, producer/tells |
-| Kit repair and second reader | keeper, reader | keeper/repair, reader/order |
-| AI labels, licences by region | rights | rights/labels, models, publish-map |
+| Model and prompt work, queue | camy, toony, kitty | kitty/models, bossy/budget |
+| Finding tells of generated work | picky | picky/blind-test, picky/ai-tells-film, bossy/tells |
+| Kit repair and second reader | kitty, revy | kitty/repair, revy/order |
+| AI labels, licences by region | righty | righty/labels, models, publish-map |

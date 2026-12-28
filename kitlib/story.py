@@ -15,7 +15,7 @@ import datetime, json, re, shutil, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, PROJECTS, lines, load, save   # noqa: E402
+from lib import No, PROJECTS, lines, load, save, who as called, crew_args   # noqa: E402
 from engine import STATE   # noqa: E402
 import care, gate, render, tune   # noqa: E402
 
@@ -56,7 +56,7 @@ def made(p):
 
 def events(p):
     h, d, out = home(p), load(home(p) / "project.json"), []
-    add = lambda t, who, text, item="": out.append((stamp(t), who, item, " ".join(str(text).split())))
+    add = lambda t, who, text, item="": out.append((stamp(t), called(who), item, " ".join(str(text).split())))
     js = made(p)
     ids = {j["id"]: j for j in js}
     for j in js:
@@ -64,27 +64,27 @@ def events(p):
     for v in tune.rows("verdicts.jsonl"):
         if v["job"] in ids and v.get("at"):
             f = ids[v["job"]]["files"][0]
-            add(v["at"], v.get("by") or "judge", f"{'PASSED' if v['pass'] else 'refused'} {f.name}" + (f": {v['why']}" if v.get("why") else ""), item_of(f))
+            add(v["at"], called(v.get("by")) or "judge", f"{'PASSED' if v['pass'] else 'refused'} {f.name}" + (f": {v['why']}" if v.get("why") else ""), item_of(f))
     for j in render.jobs():
         if j["project"] == p and j["state"] == "failed" and j.get("ended"):
             add(j["ended"], "queue", f"job {j['id']} failed: {j.get('why', '')}", j["shot"])
     for m in tune.rows("mail.jsonl"):
         if m.get("project") == p:
-            add(m["at"], m["from"], f"to {m['to']}: {m['text']}")
+            add(m["at"], m["from"], f"to {called(m['to'])}: {m['text']}")
     for g, a in d.get("approved", {}).items():
         add(a["on"], "OWNER", f"yes to {g}: {a.get('owner_said', '')}")
     for g, a in d.get("crew_passed", {}).items():
-        add(a["on"], a["by"], f"passed {g}: {a['why']}")
+        add(a["on"], called(a["by"]), f"passed {g}: {a['why']}")
     for x in d.get("faults", []):
         if x.get("on"):
-            add(x["on"], x.get("by", ""), f"fault {x['n']} closed: {x['text']} -> {x.get('proof', '')}")
+            add(x["on"], called(x.get("by", "")), f"fault {x['n']} closed: {x['text']} -> {x.get('proof', '')}")
     for x in d.get("decisions", []):
-        add(x["on"], x["by"], f"{'assumed' if x.get('assumed') else 'decided'}: {x['what']}, because {x['why']}")
+        add(x["on"], called(x["by"]), f"{'assumed' if x.get('assumed') else 'decided'}: {x['what']}, because {x['why']}")
     for f in (h / "out").glob("*.verdict.json"):
         v = load(f)
-        add(f.stat().st_mtime, v.get("by", ""), f"{'PASSED' if v.get('pass') else 'refused'} the whole {f.name[:-13]}" + (": " + "; ".join(v.get("why", [])) if not v.get("pass") else ""))
+        add(f.stat().st_mtime, called(v.get("by", "")), f"{'PASSED' if v.get('pass') else 'refused'} the whole {f.name[:-13]}" + (": " + "; ".join(v.get("why", [])) if not v.get("pass") else ""))
     for f in (h / "out").glob("*.cut.json"):
-        add(f.stat().st_mtime, "editor", f"cut {f.name[:-9]}")
+        add(f.stat().st_mtime, "cutty", f"cut {f.name[:-9]}")
     return sorted(out)
 
 
@@ -131,7 +131,7 @@ def step(p, i, taken, f, d, run):
         return "nothing made yet"
     if old := tune.refusal(f):
         return f"{f.name} was refused ({old['why'][:90]}): another take or another method"
-    return f"{f.name} waits for a critic"
+    return f"{f.name} waits for picky"
 
 
 def next_(p):
@@ -149,14 +149,14 @@ def next_(p):
                 out.append(f"{i}: {t}")
     out += [f"outdated: {x}" for x in gate.stale(p)]
     if not (h / "script.md").is_file():
-        out.insert(0, "no script.md: writer")
+        out.insert(0, "no script.md: scripty")
     elif not total:
-        out.insert(0, "a script, but no shot and no page yet: director or mangaka")
+        out.insert(0, "a script, but no shot and no page yet: camy or panely")
     elif not out:
         fs = sorted((h / "out").glob("*.mp4")) + sorted((h / "out").glob("*.pdf"))
         last = max(fs, key=lambda f: f.stat().st_mtime, default=None)
         v = load(x) if last and (x := last.with_name(last.name + ".verdict.json")).is_file() else {}
-        out.append("all parts are passed: " + ("cut or bind it" if not last else f"{last.name} waits for a critic who sees all of it" if not v else f"{last.name} was refused: {'; '.join(v.get('why', []))}" if not v.get("pass") else "deliver or release it"))
+        out.append("all parts are passed: " + ("cut or bind it" if not last else f"{last.name} waits for a picky who sees all of it" if not v else f"{last.name} was refused: {'; '.join(v.get('why', []))}" if not v.get("pass") else "deliver or release it"))
     return total, out
 
 
@@ -371,7 +371,7 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        sys.exit(main(crew_args(sys.argv[1:])))
     except No as e:
         import learn
         learn.refused(e)

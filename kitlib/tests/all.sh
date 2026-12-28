@@ -18,6 +18,6 @@ for f in $L; do
 done
 wait
 # what failed runs once more, one after the other: a full PC breaks tests that are right. The line says so, a real fault fails again
-for c in "$O"/*.code; do n=$(basename "$c" .code); if [ "$(cat "$c")" != 0 ]; then cp "$O/$n" "$O/$n.first"; sh "$O/$n.again" >"$O/$n" 2>&1; echo $? >"$c"; fi; done; bad=0
+for a in "$O"/*.again; do n=$(basename "$a" .again); c="$O/$n.code"; [ -f "$c" ] || { echo "ended without a word" >>"$O/$n"; echo 1 >"$c"; }; if [ "$(cat "$c")" != 0 ]; then cp "$O/$n" "$O/$n.first"; sh "$O/$n.again" >"$O/$n" 2>&1; echo $? >"$c"; fi; done; bad=0
 for c in "$O"/*.code; do n=$(basename "$c" .code); if [ "$(cat "$c")" = 0 ]; then echo "ok   $n $(grep -h '^Ran' "$O/$n")$([ -f "$O/$n.first" ] && echo " SECOND TRY, first: $(grep -hE '^(FAIL|ERROR|[A-Za-z_.]*Error)' "$O/$n.first" | head -2 | cut -c1-200 | tr '\n' ' ')")"; else bad=1; echo "FAIL $n"; grep -E '^(FAIL|ERROR|[A-Za-z_.]*(Error|No)\b)' "$O/$n" | cut -c1-400; fi; done
 echo "$(( $(date +%s) - T0 )) s"; exit $bad

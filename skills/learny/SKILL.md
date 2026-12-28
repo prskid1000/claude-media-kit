@@ -1,12 +1,12 @@
 ---
 name: learny
-description: "Load when: a production ended or the start text says Learning: ... Not when: something is broken now (keeper)."
+description: "Load when: a production ended or the start text says Learning: ... Not when: something is broken now (kitty)."
 ---
 1. `learn.py digest`: issues, heaviest first (times x agents x productions); CAME BACK = the last fix did not hold, so find another cause. `render.py tries`: what the second tries came from.
 2. Each issue gets one answer, best first:
-   - a script can stop it before GPU time: `judge <id> fix "<check>"`; `keeper` builds it with a test, then `fixed <id> "<file: check>"`;
+   - a script can stop it before GPU time: `judge <id> fix "<check>"`; `kitty` builds it with a test, then `fixed <id> "<file: check>"`;
    - only a person or model can see it: `judge <id> lesson "<what happened> -> <what to do>"`, then `cue <lesson> "<command pattern>"`, so it shows at the right moment;
-   - the crew did not know how: no card in `craft/` answers it, or it came back after a lesson: `judge <id> study "<the question>"`, then `/study`;
+   - the crew did not know how: no card in `craft/` answers it, or it came back after a lesson: `judge <id> study "<the question>"`, then `/studdy`;
    - no harm, or normal: `judge <id> reject "<why>"`. It comes back when it doubles.
 3. `studio.py lessons`: add evidence with `count` from takes with and without the rule; a lesson a script now enforces: `retire`. `learn.py tidy`: alike, opposite and unused ones.
 4. `learn.py habits`: ask the owner in ONE message (at most 5), then `habit <id> yes|no --owner-said "<their words>"`.

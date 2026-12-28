@@ -247,7 +247,7 @@ class T(unittest.TestCase):
             self.art(f"001-p{i}-v1.png", (120, 120, 120))
         self.run_("lint", "m"); self.run_("page", "m"); self.assertEqual(self.shot().size, (1600, 10880 + 120)); self.assertIn("nobody picked", self.run_("slices", "m", code=1))
         for i in range(4):
-            self.run_("pick", "m", "001", f"p{i}", "1", "yes; yes; yes; yes", "--by", "critic")
+            self.run_("pick", "m", "001", f"p{i}", "1", "yes; yes; yes; yes", "--by", "picky")
         self.run_("page", "m"); self.run_("slices", "m"); s = sorted((self.p / "out/scroll").glob("*.jpg")); ims = [Image.open(x) for x in s]; self.assertEqual(sum(i.height for i in ims), 5500); self.assertTrue(all(i.width == 800 and i.height <= 1280 for i in ims))
         place = json.loads((self.p / "out/001.place.json").read_text()); y = 0
         for i in ims[:-1]:
@@ -261,7 +261,7 @@ class T(unittest.TestCase):
         for i in "abc":
             (self.p / "panels" / f"001-{i}-v1.png").write_bytes((self.p / "panels" / "001-a-v1.png").read_bytes())
             k = lambda t, *o, **c: self.run_("pick", "m", "001", i, "1", t, *o, **c)
-            k("yes; yes", "--by", "critic", code=1); self.assertIn("no hat missing", k("yes; no hat missing; yes; yes", "--by", "critic", code=1)); k("yes; yes; yes; yes", "--by", "critic")
+            k("yes; yes", "--by", "picky", code=1); self.assertIn("no hat missing", k("yes; no hat missing; yes; yes", "--by", "picky", code=1)); k("yes; yes; yes; yes", "--by", "picky")
         self.run_("page", "m"); self.run_("book", "m")
         z = zipfile.ZipFile(self.p / "out" / "m.cbz")
         self.assertIn("YesAndRightToLeft", z.read("ComicInfo.xml").decode())

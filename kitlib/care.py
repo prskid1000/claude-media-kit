@@ -6,19 +6,19 @@ Usage: python -X utf8 care.py disk            free space and what takes it
        python -X utf8 care.py old <file in projects>    earlier states of a shot, page, script or cut, kept by themselves
        python -X utf8 care.py lint            the kit's files: scripts compile, JSON reads, named files and commands exist, sizes, secrets
        python -X utf8 care.py spoil <script> <test> [<n>]      on copies: switches off each refusal of a script, one at a time, n at most (24), and runs that test file; what nobody notices has no test
-       python -X utf8 care.py change          what is new in the kit since the last saved state: files, and the whole change as one file for the reader
-       python -X utf8 care.py reviewed clean|"<fault; fault>" --by reader --state <what change printed>     the answer of a second reader who did not write the change
-       python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when the reader found this exact state clean, and lint and tests pass. Uploads nothing
+       python -X utf8 care.py change          what is new in the kit since the last saved state: files, and the whole change as one file for revy
+       python -X utf8 care.py reviewed clean|"<fault; fault>" --by revy --state <what change printed>     the answer of a second reader who did not write the change
+       python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when revy found this exact state clean, and lint and tests pass. Uploads nothing
 Files: reads the whole kit; writes .state/wip (snapshots), .state/reviews.jsonl, .runtime/work (desks, INDEX.md, kit/kit-change.diff), the kit's git.
 Exit codes: 0 ok, 1 problems, 2 usage.
-Sections: L31-68 disk · L69-103 snapshots · L104-229 lint · L230-256 spoil · L257-318 save · L319-361 desks · L362-406 command line"""
+Sections: L31-68 disk · L69-103 snapshots · L104-229 lint · L230-256 spoil · L257-320 save · L321-363 desks · L364-408 command line"""
 import ast, builtins, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf   # noqa: E402
 import craft   # noqa: E402
-from lib import No, PROJECTS, ROOT, WORK, lines, load, locked   # noqa: E402
+from lib import No, PROJECTS, ROOT, WORK, lines, load, locked, who as called, crew_args   # noqa: E402
 
 KIT = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude"))
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
@@ -171,7 +171,7 @@ def lint():
     text = {n: p.read_text("utf-8") for n, p in scripts.items()}
     for p in docs:
         s, n = p.read_text("utf-8"), str(p.relative_to(KIT)).replace("\\", "/")
-        bad += [f"{n}: no card {x}" for x in sorted(set(re.findall(r"`((?:" + "|".join(sorted(agents | {"producer", "reels"})) + r")/[a-z0-9-]+)`", s))) if known and x not in known]
+        bad += [f"{n}: no card {x}" for x in sorted(set(re.findall(r"`((?:" + "|".join(sorted(agents | {"bossy", "reels"})) + r")/[a-z0-9-]+)`", s))) if known and x not in known]
         for x, rest in re.findall(r"`([a-z]+\.py)([^`]*)`", s):
             bad += [f"{n}: {x} has no option {o}" for o in re.findall(r"(?<!\S)(--[a-z][a-z-]+)", rest) if x in text and o not in text[x]]
     if (KIT / "ROUTER.md").exists():
@@ -254,7 +254,7 @@ def spoil(script, test, most=24):
     return len(at), missed
 
 
-# ---- save: state, change, reader, commit
+# ---- save: state, change, revy, commit
 def git(*a, ok=True):
     r = subprocess.run(["git", "-C", str(KIT), *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if ok and r.returncode:
@@ -298,17 +298,19 @@ def keep(*text):
     if not git("diff", "--cached", "--name-only"):
         return "nothing changed since the last saved state"
     if (v := verdict(now)) != "clean":
-        raise RuntimeError(f"{v}. A `reader` agent who did not write it reads care.py change first; every edit after that needs a new look")
+        raise RuntimeError(f"{v}. A `revy` agent who did not write it reads care.py change first; every edit after that needs a new look")
     if bad := lint():
         raise RuntimeError("lint: " + "; ".join(bad))
+    shaky = []
     if (t := KIT / "kitlib" / "tests" / "all.sh").is_file():
         r = subprocess.run(["sh", t.as_posix()], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
             raise RuntimeError("tests: " + ("\n".join(x for x in r.stdout.splitlines() if not x.startswith("ok "))[:3000] or r.stderr[-600:]))
+        shaky = [x for x in r.stdout.splitlines() if "SECOND TRY" in x]
     if state() != now:
         raise RuntimeError("the kit changed while the tests ran")
     git("commit", "-q", *(x for t in text for x in ("-m", t)))
-    return "saved " + git("log", "-1", "--format=%h %s")
+    return "\n".join(["saved " + git("log", "-1", "--format=%h %s"), *shaky])
 
 
 TOP = {".claude": "the kit; .state = its records, .runtime = everything temporary", ".comfyui": "engine, plugins, models", "library": "characters, places, props, voices for all productions", "projects": "one folder for each production"}
@@ -362,7 +364,7 @@ def tree():
 # ---- command line: verbs
 def main(a):
     if len(a) == 4 and a[0] == "desk":
-        print(desk(*a[1:]).as_posix())
+        print(desk(a[1], called(a[2]), a[3]).as_posix())
     elif a in (["tree"], ["tree", "--index"]):
         t = tree()
         print(index() if len(a) == 2 else "\n".join(t) or "everything is in its place")
@@ -378,8 +380,8 @@ def main(a):
         print("\n".join(map(str, old(a[1]))) or "no earlier state kept")
     elif a == ["change"] or a[:1] == ["reviewed"] and len(a) == 6 and a[2] == "--by" and a[4] == "--state" or a[:1] == ["save"] and len(a) > 1:
         try:
-            if a[0] == "reviewed" and a[3] != "reader":
-                raise RuntimeError("--by reader: the one who wrote a change does not pass it")
+            if a[0] == "reviewed" and a[3] != "revy":
+                raise RuntimeError("--by revy: the one who wrote a change does not pass it")
             print(change() if a[0] == "change" else reviewed(a[1], a[5]) if a[0] == "reviewed" else keep(*a[1:]))
         except RuntimeError as e:
             print("NO:", e)
@@ -403,4 +405,4 @@ def main(a):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main(crew_args(sys.argv[1:])))

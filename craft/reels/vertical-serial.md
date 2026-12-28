@@ -1,12 +1,12 @@
 ---
 id: reels/vertical-serial
-roles: writer, director, producer, editor
+roles: scripty, camy, bossy, cutty
 formats: reel, series
 steps: story, script, storyboard, edit
 when: You plan an upright serial with episodes of about one to two minutes.
 gist: Each part starts inside the trouble, turns once, and is cut in the middle of the next trouble; people and their bond carry viewers, not shocks alone.
 words: microdrama, vertical drama, episodes, cliffhanger, serial, 90 seconds, mobile, episode break, duanju, vertical series, next episode
-see: writer/episode-two-minutes, reels/hook, reels/flow, writer/endings
+see: scripty/episode-two-minutes, reels/hook, reels/flow, scripty/endings
 ---
 ## Why
 Two working directors describe the same shape: 60 to 90 parts of about 90 s to 2 min, each ending open. Farber adds that after some time viewers stay for the people and the bond between them, so not every end needs a shock. Poon: without a grip in about the first 15 s the viewer is gone. Those are makers' experiences, not measurements.

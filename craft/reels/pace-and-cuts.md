@@ -1,12 +1,12 @@
 ---
 id: reels/pace-and-cuts
-roles: editor, director, music
+roles: cutty, camy, tuney
 formats: reel
 steps: storyboard, edit
 when: You decide how often a reel or trailer cuts, or it feels hectic, slow or mechanical.
 gist: Change something the viewer cares about, not the camera on a timer; vary shot lengths and match actions, not only cuts, to the beat.
 words: pace, cut rate, cutting speed, rhythm, beat, cut on beat, too fast, too slow, monotone, shot length, tempo, jump cut
-see: reels/flow, reels/trailer-structure, music/size-and-sync, reels/evidence
+see: reels/flow, reels/trailer-structure, tuney/size-and-sync, reels/evidence
 ---
 ## Why
 Lieu likes to land actions on the beat rather than cuts, since cutting on each beat soon makes a pattern one can foresee. And: high energy all the time is felt as none.
@@ -36,6 +36,6 @@ Letter carrier, 24 s: 6 s one take up the stairs (steps give the beat); 1 s bell
 ## Checks
 - Does the longest shot hold the turn?
 - Is the longest at least three times the shortest? [ours, start value]
-- Can the critic foresee the next cut? Then change.
+- Can picky foresee the next cut? Then change.
 ## Sources
 - [Elevating: Intermediate, Derek Lieu](https://www.derek-lieu.com/blog/2021/1/10/elevating-your-trailer-editing-intermediate) (read): sync actions. [Basic Trailer Story Structure, Derek Lieu](https://www.derek-lieu.com/blog/2017/9/10/the-matrix-is-a-trailer-editors-dream) (read), [Good Transitions Make Great Trailers, Derek Lieu](https://www.derek-lieu.com/blog/2018/2/24/good-transitions-make-great-trailers) (read): contrast. [Elevating Your Trailer Editing: Baseline, Derek Lieu](https://www.derek-lieu.com/blog/2020/7/14/elevating-your-editing-baseline) (read): effect transitions. Our own cut files, read 28 Dec 2026: 2 to 5 s. [Jump cut editing, Dost and Huang 2026](https://archives.marketing-trends-congress.com/2026/PDF/paper_professor_DOST_HUANG.pdf) (read): cut rates. [Playbook for Creative Advertising, Google 2017](https://www.thinkwithgoogle.com/_qs/documents/6165/_Playbook_for_Creative_Advertising_-UK-_DEx45cw.pdf) (parts on story shape): several peaks. [The Editor's Guide to DaVinci Resolve 20, Blackmagic](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Editors-Guide.pdf) (lesson 1): room between lines.

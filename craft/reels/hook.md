@@ -1,6 +1,6 @@
 ---
 id: reels/hook
-roles: writer, director, editor
+roles: scripty, camy, cutty
 formats: reel
 steps: story, script, edit
 when: You choose or judge the first seconds of a reel or trailer.
@@ -29,7 +29,7 @@ On one feed that was measured, the most usual moment to swipe is 1.2 to 1.3 s; t
 Weak: street, shop sign, tailor sews. Strong: scissors cut a wedding coat in half, a calm voice: "She asked me to." At 4 s the bride picks up one half and tries it on.
 ## With our tools
 - `clips[0].from`: throw away the settling frames of a take.
-- First frame as still first; a critic looks at it for one second in phone size (`look.py zoom`, `words.py cover` makes the small view).
+- First frame as still first; picky looks at it for one second in phone size (`look.py zoom`, `words.py cover` makes the small view).
 - Generated takes often begin at rest: ask for "already moving" or cut later.
 ## Checks
 - Is a question clear from frame one with no sound?

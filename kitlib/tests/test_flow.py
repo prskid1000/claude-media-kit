@@ -125,9 +125,9 @@ class T(unittest.TestCase):
         with ThreadPoolExecutor(8) as x:
             list(x.map(lambda i: self.go("studio.py", "fault", "sea", f"f{i}"), range(16)))
         self.assertEqual(len(json.loads((self.r / "projects/sea/project.json").read_text("utf-8"))["faults"]), 16)
-        self.go("studio.py", "claim", "sea", "s01", "director-1")
-        self.assertIn("belongs to director-1", self.go("studio.py", "claim", "sea", "s01", "director-2", code=1))
-        self.go("studio.py", "release", "sea", "s01"); self.go("studio.py", "claim", "sea", "s01", "director-2")
+        self.go("studio.py", "claim", "sea", "s01", "camy-1")
+        self.assertIn("belongs to camy-1", self.go("studio.py", "claim", "sea", "s01", "camy-2", code=1))
+        self.go("studio.py", "release", "sea", "s01"); self.go("studio.py", "claim", "sea", "s01", "camy-2")
 
     def test_modes(self):
         self.go("studio.py", "new", "film", "sea", "x"); self.go("studio.py", "mode", "sea", "final")
@@ -193,16 +193,16 @@ class T(unittest.TestCase):
 
     def test_messages_and_events(self):
         def tool(**j): return self.go("studio.py", "hook", "tool", stdin=json.dumps(j))
-        send = lambda to, text, **k: self.go("mail.py", "send", to, text, "--from", "critic", **k)
-        send("nobody", "x", code=1); send("director", "s03: cup jumps"); send("producer", "need the owner", )
-        a = tool(agent_id="d1", agent_type="director"); self.assertTrue("cup jumps" in a and "need the owner" not in a)
-        self.assertEqual(tool(agent_id="d1", agent_type="director"), ""); self.assertIn("cup jumps", tool(agent_id="d2", agent_type="director"))
-        self.assertEqual(tool(agent_id="e1", agent_type="editor"), ""); self.assertEqual(tool(agent_id="x", agent_type="general-purpose"), "")
+        send = lambda to, text, **k: self.go("mail.py", "send", to, text, "--from", "picky", **k)
+        send("nobody", "x", code=1); send("camy", "s03: cup jumps"); send("bossy", "need the owner", )
+        a = tool(agent_id="d1", agent_type="camy"); self.assertTrue("cup jumps" in a and "need the owner" not in a)
+        self.assertEqual(tool(agent_id="d1", agent_type="camy"), ""); self.assertIn("cup jumps", tool(agent_id="d2", agent_type="camy"))
+        self.assertEqual(tool(agent_id="e1", agent_type="cutty"), ""); self.assertEqual(tool(agent_id="x", agent_type="general-purpose"), "")
         self.assertIn("need the owner", tool()); self.assertEqual(tool(), "")
         self.add("bad"); w = subprocess.Popen([sys.executable, "-X", "utf8", str(self.k / "mail.py"), "wait", "--minutes", "0.5"], env=self.env, stdout=subprocess.PIPE, text=True, encoding="utf-8")
         self.go("render.py", "start"); self.assertIn("job 1 failed", w.communicate(timeout=40)[0]); self.assertEqual(w.returncode, 0)
         self.until(lambda: "queue is empty" in self.go("mail.py", "log"))
-        with ThreadPoolExecutor(8) as x: list(x.map(lambda i: send("sound", f"m{i}"), range(16)))
+        with ThreadPoolExecutor(8) as x: list(x.map(lambda i: send("soundy", f"m{i}"), range(16)))
         ns = [json.loads(l)["n"] for l in (self.s / "mail.jsonl").read_text("utf-8").splitlines()]; self.assertEqual(len(ns), len(set(ns))); self.assertGreaterEqual(len(ns), 20)
 
     def test_reading_never_breaks_a_save(self):

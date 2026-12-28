@@ -1,5 +1,5 @@
 # Map: job -> command -> model -> nodes
-One model per job. Pick the row, run the command; its help has the options. No row: `researcher` agent, never a new model on your own.
+One model per job. Pick the row, run the command; its help has the options. No row: `rechy` agent, never a new model on your own.
 
 | Job | Command | Model file | Nodes | Know before |
 |---|---|---|---|---|

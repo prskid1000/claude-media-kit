@@ -1,12 +1,12 @@
 ---
 id: reels/trailer-structure
-roles: editor, director, writer, producer
+roles: cutty, camy, scripty, bossy
 formats: reel, film, series, anime
 steps: story, edit, release
 when: You cut a trailer, teaser or episode promo.
 gist: A trailer asks one question ever more strongly and never answers it: strong opening, calm world, trouble, rise, stop, title.
 words: trailer, teaser, promo, three act, cold open, escalation, montage, title card, stinger, spoiler, structure, cut a trailer, advert
-see: reels/trailer-timeline, reels/trailer-sound, reels/flow, reels/hook, music/cue-in-and-out
+see: reels/trailer-timeline, reels/trailer-sound, reels/flow, reels/hook, tuney/cue-in-and-out
 ---
 ## Why
 A trailer sells a promise. The Kinetic editor's one rule without exception is to resolve nothing; three acts (who and where; what stands against it; pressure) are his usual shape, though he knows trailers of one act. Lieu puts a cold open before them and then lets the energy fall, or the rise has no room.

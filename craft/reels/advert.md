@@ -1,12 +1,12 @@
 ---
 id: reels/advert
-roles: writer, director, editor, producer
+roles: scripty, camy, cutty, bossy
 formats: reel, film
 steps: story, script, storyboard, edit, review
 when: You make an advert for a thing, a place, a service or a cause, in 6, 15, 30 or more seconds.
 gist: Find the one thought and the feeling it changes, let the thing be used inside a small drama, and test whether people remember whose it was.
 words: advert, commercial, ad, product film, brand, promo, call to action, logo, slogan, testimonial, demonstration, spot, bumper, client
-see: reels/order, reels/studies, reels/cold-test, reels/hook, rights/claims
+see: reels/order, reels/studies, reels/cold-test, reels/hook, righty/claims
 ---
 ## Why
 Many clever adverts fail in one way: people laugh and cannot say what it was for. A second failure is a list: radio adverts with more than four or five ideas did badly. The strongest single sign of an advert that sells was, in one large study of television, that people liked it: clever, meaningful, lively, warm, not irritating.
@@ -49,9 +49,9 @@ Thing: a repair shop for umbrellas. Thought: what is mended has a history. 15 s:
 - Brief in the project's notes; `film.py animatic`; `overlays` for the logo, `titles` for the request, `words.py try` for size.
 - Real thing: its own photographs as references; compare pack, label and colour in each take (`look.py zoom`).
 ## Checks
-- A stranger, an hour later or a fresh `critic`: what happened, what was it for, what should I do?
+- A stranger, an hour later or a fresh `picky`: what happened, what was it for, what should I do?
 - Take the thing out: does the story fall? If not, start again.
 - Can another shop put its name under it unchanged?
-- Is every claim true, and has `rights` seen it?
+- Is every claim true, and has `righty` seen it?
 ## Sources
 - [Launch! Advertising and Promotion in Real Time](https://saylordotorg.github.io/text_launch-advertising-and-promotion-in-real-time/) (4.2 who speaks and two-sided messages, 8.5 brief, 11.1 and 11.2 radio, tests, 12.1 to 12.4 liking, appeals, forms, drama). Its studies are old and mostly American. [ABCD playbook, Google with Ipsos](https://www.thinkwithgoogle.com/_qs/documents/8472/ABCD_Complete_V7b_HR_1.pdf) (name early, who says it, request). [Playbook for Creative Advertising, Google 2017](https://www.thinkwithgoogle.com/_qs/documents/6165/_Playbook_for_Creative_Advertising_-UK-_DEx45cw.pdf) (brief, lengths, peaks). Google sells adverts. Example and checks: [ours].

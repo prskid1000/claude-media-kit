@@ -12,7 +12,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf, engine, mail, render, studio   # noqa: E402
 import dash_data as D, dash_pop as P, dash_tape, dash_view as V   # noqa: E402
-from lib import LIB, No, PROJECTS, ROOT, save   # noqa: E402
+from lib import LIB, No, PROJECTS, ROOT, save, who as called   # noqa: E402
 
 HERE, STATE, BORN = Path(__file__).resolve().parent, render.STATE, time.time()
 KEY = secrets.token_urlsafe(24)   # only a page this server made can change something
@@ -266,7 +266,7 @@ def slow():
         if time.time() - told > 60:
             told = time.time()
             try:
-                logs = [(f, str((D.kept(str(f.with_name(f.stem + ".meta.json"))) or {}).get("agentType") or "agent")) for f in studio.agents(None, 24) if time.time() - f.stat().st_mtime < D.DAY] + [(f, "producer") for f in studio.sessions(None, 24) if time.time() - f.stat().st_mtime < D.DAY]
+                logs = [(f, str(called((D.kept(str(f.with_name(f.stem + ".meta.json"))) or {}).get("agentType")) or "agent")) for f in studio.agents(None, 24) if time.time() - f.stat().st_mtime < D.DAY] + [(f, "bossy") for f in studio.sessions(None, 24) if time.time() - f.stat().st_mtime < D.DAY]
                 new = D.count_tokens(logs, json.loads(json.dumps(D.BOOK)))
                 D.BOOK.update({k: b for k, b in new.items() if b["hours"] or Path(k).exists()})
                 save(STATE / "tokens.json", D.BOOK)
@@ -351,8 +351,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 if sec and not re.fullmatch(r"\d{1,5}(\.\d{1,3})?", sec):
                     raise No("the second is a number")
                 r = p.relative_to(ROOT.resolve()).as_posix()
-                mail.send("producer", f"Note on {r}{f' at {sec} s' if sec else ''}: {text[:1200]} (a note from the dashboard, never an approval)", "owner on the dashboard", r.split("/")[1] if r.startswith("projects/") else "")
-                note = "Sent to the producer"
+                mail.send("bossy", f"Note on {r}{f' at {sec} s' if sec else ''}: {text[:1200]} (a note from the dashboard, never an approval)", "owner on the dashboard", r.split("/")[1] if r.startswith("projects/") else "")
+                note = "Sent to bossy"
             else:
                 return self.send(404, b"no")
         except No as x:
@@ -385,7 +385,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 except Exception as x:   # noqa: BLE001 one odd record must not take the whole page away
                     at = traceback.extract_tb(x.__traceback__)[-1]
                     print(path, type(x).__name__, x, f"{Path(at.filename).name}:{at.lineno}", file=sys.stderr, flush=True)
-                    h = f"<p class=empty>This section could not be read: {V.e(type(x).__name__)} in {V.e(Path(at.filename).name)} line {at.lineno}. The rest of the page works on. Tell the producer</p>"
+                    h = f"<p class=empty>This section could not be read: {V.e(type(x).__name__)} in {V.e(Path(at.filename).name)} line {at.lineno}. The rest of the page works on. Tell bossy</p>"
                 return self.send(404, b"nothing here") if h is None else self.same(h.encode())
             if path in ("/dash.css", "/dash.js", "/dash_live.js", "/dash_pack.js"):
                 return self.same((HERE / path[1:]).read_bytes(), "text/css; charset=utf-8" if path.endswith("css") else "text/javascript; charset=utf-8")
