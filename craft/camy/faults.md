@@ -22,7 +22,7 @@ see: camy/scene-question, camy/one-action, camy/blocking, camy/attention, camy/g
 | They seem to lie, or to be bored | eyes leave the partner for nothing | hold the look, one planned break | micro-acting |
 | Big faces, no feeling | emotion words in the action | verb, task, obstacle | performance |
 | Turn goes unnoticed | closest view used up early | redraw the size curve | shot-size |
-| Cut jumps | nearly the same size and angle | change both clearly, or one take | shot-size |
+| Cut jumps | nearly the same size and angle | change both clearly, or one shot | shot-size |
 | Insert comes from nowhere | thing never seen before | show it in the view before | coverage |
 | Everything drifts | routine push-in | reason or `Static Shot` | camera-move |
 | They talk past each other | look without target or height | name target, side, height | line-and-eyelines |

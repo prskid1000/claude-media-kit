@@ -40,7 +40,7 @@ What is funny in motion:
 ## Example
 Father repairs the fan and tells her to stand back. Hold: fan, his proud face, her eyes going to the switch (2 s). She says nothing. Click. Three frames of white paper everywhere. Hold: papers sink, one lies on his head; the fan stands still (1.5 s). "It works," he says. Behind him the clock falls off the wall. [ours]
 ## With our tools
-Test it with `film.py animatic`: stills and seconds decide most of it. Hit by two or three key drawings through `anime.py cycle` with repeated names (card timing), or cut inside a take. Aftermath: still with `"move": "still"` and one `blink`. `media.py video shake` once. Leave the music out of the wait.
+Test it with `film.py animatic`: stills and seconds decide most of it. Hit by two or three key drawings through `anime.py cycle` with repeated names (card timing), or a cut to the next shot. Aftermath: still with `"move": "still"` and one `blink`. `media.py video shake` once. Leave the music out of the wait.
 ## Checks
 - Show it without sound: can a cold viewer say what happened and what was funny?
 - Did the viewer know something before the figure did?

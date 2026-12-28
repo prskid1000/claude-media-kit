@@ -113,6 +113,10 @@ class T(unittest.TestCase):
         self.go("conf.py", "set", "power.resume", "50", "--owner-said", "50"); self.go("render.py", "stop"); self.until(lambda: "worker off" in self.go("render.py", "list")); b.write_text("35 1"); self.go("render.py", "start"); time.sleep(2.5); self.assertEqual(self.states(), ["waiting"])
         b.write_text("50 1"); self.until(lambda: self.states() == ["done"]); self.assertFalse((self.s / "charging").exists())
 
+    def test_battery_pause_gives_the_memory_back(self):
+        t = self.py("import render, engine; from unittest import mock; S = render.STATE; S.mkdir(parents=True, exist_ok=True)\nwith mock.patch.object(engine, 'call') as c:\n    render.rest(); print(c.call_count); (S / 'engine.pid').write_text('1'); render.rest(); print(c.call_args[0][0]); [(setattr(c, 'side_effect', e), render.rest()) for e in (OSError, ValueError('no JSON'), AttributeError('list'), engine.EngineError('no'))]\nwith mock.patch.dict('sys.modules', {'engine': None}):\n    render.rest(); print('goes on')")
+        self.assertEqual(t.split("\n")[:3], ["0", "/free", "goes on"]); self.assertIn("no JSON", (self.s / "signals.jsonl").read_text("utf-8"))
+
     def test_two_starts_one_worker(self):
         self.add("slow", "a")
         with ThreadPoolExecutor(4) as x:

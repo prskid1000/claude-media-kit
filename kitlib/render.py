@@ -7,7 +7,7 @@ Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after 
 States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
 Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L26-96 queue · L97-174 add · L175-280 recover · L281-305 power · L306-425 work · L426-521 command line"""
+Sections: L26-96 queue · L97-174 add · L175-280 recover · L281-317 power · L318-441 work · L442-537 command line"""
 import json, os, re, subprocess, sys, time
 from pathlib import Path
 
@@ -303,6 +303,18 @@ def weak(waiting=False):
     return bool(p) and p[0] < (max(conf.get("power.resume"), low() + 5) if waiting else low())
 
 
+def rest():
+    """A long pause: loaded models would hold the PC's memory for nobody (37 GB on 29 Dec 2026). They load again with the next job. Never stops the worker."""
+    try:
+        import engine
+        if (STATE / "engine.pid").exists():   # only the one this kit started
+            engine.free()
+    except OSError:
+        pass   # it is off: nothing is held
+    except Exception as e:   # a strange answer, or engine.py half written: the queue must still go on
+        learn.signal("failure", f"models not released in the battery pause: {type(e).__name__}: {e}"[:200], "render.py work", who="queue")
+
+
 # ---- work: one worker
 def work():
     with locked("queue"):
@@ -322,7 +334,11 @@ def work():
                 CHARGE.touch()
                 n, on = power()
                 mail.event(f"the queue waits: battery at {n}%, {'plugged in, but the charger gives too little' if on else 'unplugged'}. It goes on by itself at {conf.get('power.resume'):g}%. Tell the owner: the laptop's own charger, straight into the wall")
+                since = 0
                 while weak(True) and not STOP.exists():
+                    if time.time() - since > 600:   # again now and then: a drawing from outside the queue loads models too
+                        rest()
+                        since = time.time()
                     time.sleep(1 if os.environ.get("MEDIA_BATTERY") else 20)
                 if not weak(True):
                     CHARGE.unlink(missing_ok=True)
