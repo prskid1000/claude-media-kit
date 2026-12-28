@@ -25,7 +25,7 @@ The even table was in the script before any clip was made. That is the "new anim
 ## Do
 1. Write the scene as prose: what happens without a stop, with speech in it.
 2. Mark **where the viewer's interest moves** (to a hand, to the listener). Those are the cuts. Lengths follow and will differ widely.
-3. Group cuts into **stretches of unbroken time** of 4 to 14 s. One stretch is one take where the kit allows it.
+3. Group cuts into **stretches of unbroken time** of 4 to 14 s. A stretch is played and voiced as one; each picture in it becomes its own take.
 4. Start each stretch in the middle of an action, end it before the action is done.
 5. For each stretch write the state going in and out: hands, breath, mood, where they look.
 6. Lines may cross a cut. The listener's face can carry the end of a line.
@@ -38,7 +38,7 @@ The even table was in the script before any clip was made. That is the "new anim
 - Naming what must stay outside the picture; the model draws it.
 
 ## Decide
-- Scene carried by talk: 1 or 2 long takes with cuts inside, plus one or two inserts.
+- Scene carried by talk: 1 or 2 long stretches with cuts inside, plus one or two inserts.
 - Scene carried by action: shorter takes, each with one difficult thing.
 - 15 s joined take: about 27 spoken words fit, by the tests in research/film.md 2.1.
 
@@ -46,7 +46,7 @@ The even table was in the script before any clip was made. That is the "new anim
 Stretch A, 11 s, three cuts inside: Noor is already winding wool from Dida's hands. Wide; close on Dida's thumbs, which stop; Noor, still winding, "You've gone tight." / stretch B, 6 s, one shot: Dida lets the wool slip and does not pick it up / insert, 1.5 s: the ball rolls out through the door. Lengths 11, 6, 1.5, not 5, 5, 5.
 
 ## With our tools
-- One take can hold several cuts: `"cuts"` in the shot file, each with `at`, `camera`, `action` and `over` (what goes on across it). `film.py lint` wants a second at least for each picture.
+- A draft take can hold several cuts (the finished film: one shot, one take): `"cuts"` in the shot file, each with `at`, `camera`, `action` and `over` (what goes on across it). `film.py lint` wants a second at least for each picture.
 - `film.py animatic` with real voices shows the lengths before any GPU time.
 
 ## Checks

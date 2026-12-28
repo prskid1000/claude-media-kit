@@ -13,7 +13,7 @@ see: bossy/breakdown, bossy/peak-first, bossy/budget, bossy/tracking, bossy/lock
 2. Breakdown: one row per scene, the same for all crews: `bossy/breakdown`.
 3. Enter the fixed ends first: final file, mix, lock, voices. Then fill backwards to today.
 4. Overlap: when a scene's still is approved, its sound, background and next scene start at once. In the anime manual's sample calendar each stage begins 2 to 5 days after the one before began, not after it ended; backgrounds run while layouts are still checked.
-5. Rate: work left / working days left, for each kind of work. Count takes and seconds, not cuts: one take of ours holds 4 to 14 s and often several cuts. Use what this machine did last time, not what it should do.
+5. Rate: work left / working days left, for each kind of work. Count takes and seconds, not cuts: in the finished film one shot is one take, ordered 1 to 2 s longer than needed. Use what this machine did last time, not what it should do.
 6. Plan the looking too. In anime the narrow place is the check by the directors, not the drawing. Takes nobody has seen are not progress.
 7. Group by place and light, then by people. Give moving, wet, crowded or many-handed scenes more time.
 8. Keep a cover scene: another scene fully prepared, for the day the planned one fails.

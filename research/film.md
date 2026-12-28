@@ -147,9 +147,9 @@ Fewer is better. References cost time at every step.
 **Keep faces large.** In wide shots the face gets too few pixels to hold identity [S12]. Use medium to close framing for anyone recognisable. In wide shots show people small, from behind or in outline.
 
 **One take, how many shots?**
-- Dialogue exchange: one take of 8-15 s with 2-3 written cuts. The room, voices and background sound stay together. S11 finds cuts inside a take work natively.
+- Dialogue exchange, draft only (28 Dec 2026: the later shots of such takes invented rooms and faces; for the film each shot is its own take from its own still): one take of 8-15 s with 2-3 written cuts. The room, voices and background sound stay together. S11 finds cuts inside a take work natively.
 - Action, contact between people, or a difficult prop: one shot per take, one action only.
-- Shots shorter than about 5 s: either put them inside a multi-shot take or render 5 s and trim. H3's trained range starts near 5 s [S4].
+- Shots shorter than about 5 s: render 5 s and trim (inside a multi-shot take only in a draft). H3's trained range starts near 5 s [S4].
 
 **Three ways to go from one take to the next:**
 1. *Hard cut*: normal choice. Separate takes with the same references.

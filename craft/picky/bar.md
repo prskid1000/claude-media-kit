@@ -48,7 +48,7 @@ Our tea film: 1 no, first question at 0:08 of 0:37, a fifth in, and nobody in th
 
 ## With our tools
 - `film.py lint` finds a jump over the line; `film.py animatic` for 1, 3, 5; `look.py seams` for 4, 9, 10; `film.py verdict` stores the end.
-- `cuts` in a shot file: several views in one take carry light, place and movement.
+- Light, place and movement over a cut: compare the stills side by side before any take. `cuts` in a shot file are for drafts.
 - MISSING: a command that measures 5, 8, 10 and 11.
 
 ## Checks

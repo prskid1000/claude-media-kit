@@ -22,14 +22,15 @@ The old rule "One action per shot" mixes two things.
 - Shots that all last the same time; an action split so that each part completes itself.
 - Reading it as "more action": a long still look also has a purpose.
 ## Decide
-- Talk, listening, one room: one take of 8 to 14 s with 2 or 3 written cuts.
+- Finished film: one shot = one take from its own passed still, asked for 1 to 2 s longer than needed, action running at both ends. Tested 28 Dec 2026: in two takes with written cuts only the shot that began from its still held; the later ones invented room, light and faces [ours, 5 shots].
+- Draft only: one take of 8 to 14 s with 2 or 3 written cuts; judge each part by itself.
 - Hard contact: own take, but with entry and exit movement to cut on.
 - A shot whose action ends completely: only at the end of a scene, or for a deliberate stop.
 ## Example
 Wrong: "he pours tea" (5 s, done). "She drinks" (5 s, done). Right: he pours and says her name, not looking; on the pour cut to her, already watching his hand; the pouring goes on in sound; it stops; she looks up.
 ## With our tools
 - `still` and `first`: a picture from the middle of a movement, not a pose. `end`: false, unless the end is the point.
-- `cuts` in the shot file writes several pictures into one take; `over` says what runs across.
+- `cuts` in the shot file writes several pictures into one take (drafts); `over` says what runs across.
 ## Checks
 - Does the first frame of each shot show something already going on?
 - Does at least every second cut inside the scene have an action, look or line running over it? [ours]

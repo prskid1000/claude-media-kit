@@ -33,7 +33,7 @@ Sitting down. Shot 1, wide: knees bend, coat lifts; cut while she is falling. Sh
 - Make shot 1 longer than needed; take its frame at the join; ask for the same instant from the new angle as `first` of shot 2 (`media.py image edit` from that frame, place and character sheets added).
 - Words for shot 2 begin inside the act: "already lowering herself, she lands".
 - Set `from` and `to` in edit.json frame by frame; look at three frames on each side with `look.py sheet`.
-Several cuts in one take: `cuts` in the shot file (`film.py`).
+Each cut is its own take from its own still; `cuts` inside one take only in a draft.
 MISSING: a command for "same instant, other angle" that takes a frame and gives the next shot's first picture.
 ## Checks
 - Is the limb in the same phase, same hand, same side on both frames of the join?

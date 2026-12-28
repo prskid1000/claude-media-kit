@@ -16,7 +16,7 @@ Division of work is what breaks a film apart. In anime houses one job, the produ
 3. Approve no take alone. A take is "ok for now" until it was seen between its neighbours.
 4. Make neighbours together: same place, same day, same light in one batch, drafts first.
 5. Lay the sound bed under the scene before finals; a continuous sound shows which cuts are wrong.
-6. Anime studios hand an animator a connected run of 10 to 15 cuts, a hard scene split smaller but still connected; single cuts picked from everywhere break it [ours]. With us the connected run is one take: 4 to 14 s with several cuts inside (`cuts` in the shot file).
+6. Anime studios hand an animator a connected run of 10 to 15 cuts, a hard scene split smaller but still connected; single cuts picked from everywhere break it [ours]. With us one agent gets the connected run and lays its stills side by side; each shot is then its own take.
 7. Read all scene ends and scene starts in a row, without the middles. That is where the film falls apart first.
 8. After every repair watch from the scene before to the scene after.
 ## Flow

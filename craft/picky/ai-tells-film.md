@@ -17,7 +17,7 @@ Look in this order; the order is [ours]:
 | Where | Tell | Real one | Avoid by |
 |---|---|---|---|
 | Story | nobody wants anything | a will | `scripty/ai-tells` |
-| Joins | each shot starts from rest | movement goes across | `cuts` in one take, cut in motion |
+| Joins | each shot starts from rest | movement goes across | action running at both ends of each take, cut in motion |
 | Rhythm | equal lengths, equal pauses | uneven | cut by interest |
 | Listener | blank or nodding | small late reactions | give the listener a task |
 | Sound | clean voice in no room, bed breaks at cuts | one room, near and far | one bed, same room on all voices |

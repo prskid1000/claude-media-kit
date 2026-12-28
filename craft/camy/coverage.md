@@ -33,7 +33,7 @@ Overlap is what makes a hidden cut possible: if each clip begins where the last 
 ## Example
 Two sisters divide their mother's plates. Two-shot across the boxes (stays 14 s); single of the elder as she wraps the chipped one; the younger listening, silent; insert of the chip; two-shot from the door at the end. Five views, no table of angles.
 ## With our tools
-- People who stay in one place: one take with `cuts` gives several views with the same faces and light. Separate shot files: ask for each view longer than needed, with action running at both ends.
+- Each view its own shot file and still; ask for it longer than needed, with action running at both ends. One take with `cuts` for several views only in a draft: see camy/one-action, Decide.
 - Same place picture from the same side for a matching pair; `film.py covered` shows lines without a shot.
 MISSING: several views of one performance in sync. Two separate takes never have the same acting, so cut on looks and pauses, not mid-gesture, unless the gesture was planned for both.
 ## Checks

@@ -28,7 +28,7 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py hook start|before|after|guard|owner|tool|failed|stop|agent-end     (settings.json)
 Files: projects/<name>/project.json; .state/: owner.jsonl, stops.json, context/. Reads Claude Code's own logs of this folder.
 Exit codes: 0 ok, 1 refused, 2 usage (guard: 2 = blocked).
-Sections: L46-79 production · L80-148 agents · L149-232 state · L233-258 words · L259-428 overview · L429-593 after a step · L594-752 command line · L753-838
+Sections: L46-79 production · L80-148 agents · L149-232 state · L233-258 words · L259-428 overview · L429-594 after a step · L595-753 command line · L754-839
 discussions"""
 import collections, hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
@@ -445,7 +445,8 @@ def news(j):
     try:
         import dash_data   # late: only this hook needs the flags
         t = dash_data.flag_news()
-    except Exception:   # noqa: BLE001  the page's code or a record is broken: the session must still be able to end
+    except Exception as x:   # noqa: BLE001  the page's code or a record is broken: the session must still be able to end
+        learn.signal("failure", f"the flags cannot be read: {type(x).__name__}: {x}", "studio.py hook stop")
         return ""
     return f"New flags for you, act on them or say why they can wait:\n{t}" if t else ""
 

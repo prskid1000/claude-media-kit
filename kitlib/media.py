@@ -34,8 +34,8 @@ More verbs, and all of one kind: media.py image | audio | voice | sfx | song | v
 --text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100).
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
-Sections: L133-150 graph · L151-522 pictures · L523-582 image verbs · L583-670 voice · L671-873 audio · L874-912 video · L913-1159 clips · L1160-1242 video
-verbs · L1243-1276 more verbs · L1277-1605 command line"""
+Sections: L133-150 graph · L151-522 pictures · L523-584 image verbs · L585-672 voice · L673-875 audio · L876-914 video · L915-1161 clips · L1162-1244 video
+verbs · L1245-1278 more verbs · L1279-1607 command line"""
 import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -569,6 +569,8 @@ def image(o):
         if v == "blend":
             return g.add("ImageBlend", image1=im[0], image2=im[1], blend_factor=o.mix, blend_mode=o.mode)
         if v == "adjust":
+            if not (0 <= o.brightness <= 2 and 0 <= o.contrast <= 2):
+                raise EngineError("--brightness and --contrast are factors from 0 to 2, 1 changes nothing; more ways: image grade")
             return g.add("AdjustContrast", images=g.add("AdjustBrightness", images=im[0], factor=o.brightness), factor=o.contrast)
         if v == "sharpen":
             return g.add("ImageSharpen", image=im[0], sharpen_radius=1, sigma=1.0, alpha=0.6)

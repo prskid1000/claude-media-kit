@@ -34,7 +34,7 @@ Rhythm is made of timing, pace and the way movements follow each other, to build
 Search for a lost ring. 3, 2, 2, 1, 1, 1 s: drawers, coat, sink. Then 9 s: she sits on the floor, the ring is on the hand of her daughter in the door. Nobody says anything.
 ## With our tools
 `cutting.py check` prints start and length of each clip: read them as a row; add by hand the `cuts` inside a take, which it does not list. `look.py seams` shows if the pictures beside a cut differ enough to deserve it. `beats.py snap` only for songs and reels; in a talk scene it kills the acting.
-A connected take of 4 to 14 s with `cuts` inside keeps one breath of acting: do not chop it to look busy.
+A long take keeps one breath of acting: do not chop it to look busy.
 MISSING: a warning at four lengths alike.
 ## Checks
 - Are there no four neighbouring clips of nearly equal length without a reason?

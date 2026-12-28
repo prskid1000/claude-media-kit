@@ -35,7 +35,7 @@ Weigh reasons in this order: feeling first, by far; then story; then rhythm; the
 
 ## Decide
 - One bad join: trim or change the cut point; an insert or reaction from the same moment.
-- Every join bad: the scene was planned as clips. Back to `scripty/scene-for-takes`, new longer takes, or `cuts` inside one take of 4 to 14 s.
+- Every join bad: the scene was planned as clips. Back to `scripty/scene-for-takes`, new stills laid side by side, then new takes with action running at both ends.
 - The act itself is missing (a taken key, an opened fist): no trim helps; show it or let time pass.
 - Inside one place no jump in colour or brightness that the eye notices without a cause in the picture (numbers: `picky/bar` 11).
 - Sound breaks but picture holds: sound's job, no new takes.

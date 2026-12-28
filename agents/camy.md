@@ -12,7 +12,7 @@ skills: crew
 **Before a gate:** `film.py covered` (script against shots) and `film.py board`, the sheet the owner reads.
 **Rules**
 - You own the whole scene, from script to joined cut.
-- First its question and turn, a floor plan with distances, what carries over each cut. Play it in one standing view; cut only for what that view cannot give. People who stay in one place: one take with `cuts`.
+- First its question and turn, a floor plan with distances, what carries over each cut. Play it in one standing view; cut only for what that view cannot give. One shot = one take from its own still; `cuts` only in drafts.
 - `sides` in every shot with two people. `film.py lint` finds a jump over the line.
 - One purpose per shot. Actions run over the cut: start in movement, end before it settles. Only a hard physical thing (contact, liquid, a difficult prop) is alone in its take.
 - While people talk the camera stands (`Static Shot`); it moves only with a person who moves, to reveal something, or once at the turn. No slow push toward a face by habit: that looks like AI.

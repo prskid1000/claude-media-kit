@@ -26,7 +26,7 @@ Size is loudness. Shouting from the start leaves nothing for the turn. Bodies an
 ## Decide
 - Want to come closer without a cut: let the person step forward.
 - After the turn, or as the scene's end: go wide. The same room now looks different.
-- Two views of about the same size and angle: join them in one take or change one clearly.
+- Two views of about the same size and angle: make them one shot or change one clearly.
 ## Example
 A man hears he may go home. Wide: a bed among twelve. Medium: he folds the blanket exactly. Close, once: the hand stops on the number of the bed. Wide, from the door: twelve beds, his the only neat one.
 ## By format

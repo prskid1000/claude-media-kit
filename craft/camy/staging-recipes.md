@@ -35,7 +35,7 @@ FLAT ROW, faces front, like a police photo: only for stiffness, cold or comedy, 
 Office; official at the desk, near. Mother and two children come from the far door. One child stays still in front, back to us, and covers the official. She embraces the other; exactly when her face is hidden, the new mother enters behind. The first child is moved: now we see the official, only to hand over the paper. The child is led to the far door. The same again, shorter, for the second. She stands alone in the middle, back to us. The official writes on, as at the start.
 For us: four takes of 6 to 12 s from the SAME side, joined on the covering body [ours].
 ## With our tools
-- `still` = covered, `end` = revealed; the step in `action` with furniture as marks. More: next entry of `cuts`.
+- `still` = covered, `end` = revealed; the step in `action` with furniture as marks. More: the next shot, with its own still.
 - H3 has not been tested on these; expect 1, 3, 8, 9, 13 to be easier than 5 and 11 [ours].
 ## Checks
 - Sound off: who gained, who lost?

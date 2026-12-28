@@ -26,7 +26,7 @@ Aim for two carriers at each cut; vary them [ours].
 - Re-introducing the place every time. One anchor is enough until people move.
 - Camera moves that start and stop inside every clip.
 ## Decide
-- No carrier found: is the shot needed? Then stage one (she hears him before we see him), or join both in one take.
+- No carrier found: is the shot needed? Then stage one (she hears him before we see him), or make both one shot.
 - A break is wanted (shock, time jump): take ALL carriers away at once, so that it is clearly meant.
 - A scene of one long feeling: fewer cuts. Two shots can hold minutes when people act with the body.
 ## Example
@@ -41,7 +41,7 @@ Carriers: sound; look; voice and hand; movement. No shot begins at rest.
 - Anime: held drawings are fine if sound, look or camera carries on.
 - Reel: the question carries most; cut with the voice.
 ## With our tools
-- One take with `cuts` keeps room, voice and light together: best for talk. `over` is the carrier: write it into both actions.
+- Each shot is one take from its own still; what goes on over the cut is written into both actions. `cuts` inside one take, with `over` as the carrier: only in a draft (`one-action`).
 - Between takes: same pinned assets, `before`/`after`, first picture made from the neighbour's state, overlapping action, `early`/`late` sound, one bed of room sound under the scene.
 - Judge a joined draft at full speed with sound. Clip by clip approval hides this fault.
 MISSING: `over` for the cut between two shot files; lint asks for it only inside a take.

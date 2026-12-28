@@ -29,7 +29,7 @@ The time is short, so each break in sense costs a larger share of it. Lieu puts 
 ## Example
 Lift, 20 s, two shots. A courier with a cake; doors close; the light goes. Dark: only his breath, a child: "Is it chocolate?" Light: child with creamy mouth, cake with one finger mark; he looks at the camera; doors open to the party.
 ## With our tools
-- Takes up to 14 s: order 8 to 14 s with an inner turn for a reel. Several cuts in one take: `cuts`.
+- Takes up to 14 s: order 8 to 14 s with an inner turn for a reel. Several cuts: each its own take; `cuts` inside one take only in a draft.
 - `film.py shape` follows a face but cannot repair an order.
 ## Checks
 - Can "so" or "but" be put at every join?

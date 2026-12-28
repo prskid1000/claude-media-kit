@@ -36,7 +36,7 @@ Wide: he lifts the cap with the left hand on "sir". Close: right hand, after "si
 - First picture of the second view: `media.py image edit` from a frame of the first take, so clothes, hand and light come along.
 - A movement that must repeat exactly: `video make --guide` with the first clip, same camera side only.
 - Before the cut exists: `look.py close` on both takes, then `look.py board`. After it: `look.py seams`.
-- Easiest of all: keep the movement inside one take with `cuts`; hand, cloth and light then come along.
+- Easiest of all: keep the movement inside one shot; hand, cloth and light then come along. `cuts` inside a take: only in a draft.
 ## Checks
 - Has each split movement a word and a hand?
 - Were the two frames at the real cut compared?

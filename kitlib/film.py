@@ -23,7 +23,7 @@ shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},
    "words":{"place/y":"..."},"pictures":{"character/x":["front"]},"faces":false}
    a line with "heard": phone, radio, off, door or thought: its speaker is not in the picture and needs no place in "assets"
    sides: {"x":"left","y":"right"} where each person stands in the picture: lint finds a jump over the line inside one place; "cross" says why it is right
-   cuts: a scene goes on inside one take, 4 to 14 s: [{"at": 4.0, "camera", "action", "line", "sides", "over": "what goes on across this cut: a movement, a look, a sound; for the plan, so write it into both actions too"}], at and line.at in seconds of the take; matching faces, clothes, light and room come with it; "still": its picture in the animatic. Use it wherever people stay in one place
+   cuts: a scene goes on inside one take, 4 to 14 s: [{"at": 4.0, "camera", "action", "line", "sides", "over": "what goes on across this cut: a movement, a look, a sound; for the plan, so write it into both actions too"}], at and line.at in seconds of the take; matching faces, clothes, light and room come with it; "still": its picture in the animatic. For drafts: in the finished film each shot is its own take from its own still
    move_why: a camera that moves while somebody speaks needs a reason a viewer feels; the rule is a camera that stands
    thread, spoiler: for a series (series.py)
    words: other text for an asset in this shot; pictures: which of its files the model gets; faces false: a close-up of a hand or thing

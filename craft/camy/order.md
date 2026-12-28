@@ -20,7 +20,7 @@ STAGE
 CUT
 7. Views by what changes, sizes, the rare move (`coverage`, `shot-size`, `camera-move`, `lens`).
 8. Cut list: for each cut what carries over it (`flow`); the way in and out (`transitions`).
-9. Group views into takes of 4 to 14 s, `cuts` where people stay in one place; hard contact alone (`one-action`).
+9. Each view is its own shot: one take from its own still, action running at both ends; `cuts` inside a take only in a draft (`one-action`).
 10. `film.py lint`, `covered`, `animatic`. Watch once at full speed, as a stranger. Repair the plan, not the pictures.
 MAKE
 11. First the view that shows all positions, then the turn, then the rest. A talk in story order, so that state and feeling follow; action in the order that is easiest.

@@ -31,7 +31,7 @@ Film makers before 1920 held scenes for minutes in one fixed view and still told
 ## Example
 A father signs a paper near us, his back covering the door. He leans down to write: the daughter stands there with her bag. He writes on. Her look goes to the pen, ours follows. One view, no cut, and we knew before he did.
 ## With our tools
-- One view of a take: write who covers what at the start, the one step, what is then seen: "he leans down to the paper; behind him the open door with X, small, is now visible". One hand-over per picture; a second one belongs to the next entry in `cuts`.
+- One view of a take: write who covers what at the start, the one step, what is then seen: "he leans down to the paper; behind him the open door with X, small, is now visible". One hand-over per picture; a second one belongs to the next shot.
 - Do not trust the model with exact covering: make `still` (covered) and `end` (revealed) as pictures first.
 ## Checks
 - Point at the place that wins in each second: is it the right one?
