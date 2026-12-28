@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf   # noqa: E402
+import craft   # noqa: E402
 from lib import PROJECTS, ROOT, lines, load, locked   # noqa: E402
 
 KIT = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude"))
@@ -160,7 +161,8 @@ def lint():
     if (KIT / "ROUTER.md").exists():
         bad += [f"ROUTER.md: no agent {x}" for x in re.findall(r"`([a-z]+)` agent", (KIT / "ROUTER.md").read_text("utf-8")) if x not in agents]
     bad += unmapped()
-    key = re.compile(r"(hf_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)")
+    bad += [f"craft: {x}" for x in craft.lint()]
+    key = re.compile(r"(hf_[A-Za-z0-9]{30,}|(?:(?<![A-Za-z0-9])|(?<=\\[nrt]))sk-[A-Za-z0-9-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)")
     for p in KIT.rglob("*"):
         if p.suffix in (".py", ".md", ".json") and not {".state", ".git"} & set(p.parts) and key.search(p.read_text("utf-8", "replace")):
             bad.append(f"{p.relative_to(KIT)}: holds a key or password")

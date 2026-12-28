@@ -20,9 +20,9 @@ audio  trim F --from s --to s   join A B ...   mix A B ... [--gains 0,-12]   gai
        tight F [--pause 0.35]     long pauses become this short; also video tight, picture and sound together
        stems F [--what karaoke|voice|all]     takes a finished song or mix apart: karaoke = everything but the voice, voice alone, or both and drums, bass, other. Traces stay: listen
        eq F --low dB --mid dB --high dB   denoise F   loudness F [--lufs -16]   convert F --to wav|mp3|flac
-video  make [REF picture ...] --text "..."|@file [--seconds 5] [--size 864x480] [--first PICTURE] [--last PICTURE] [--say VOICE [--say-at 0.6]] [--ref VOICE] [--seed N]
+video  make [REF picture ...] --text "..."|@file [--seconds 5] [--size 864x480] [--first PICTURE] [--last PICTURE] [--say VOICE [--say-at 0.6] [--also 8.2=VOICE ...]] [--ref VOICE] [--seed N]
             --guide CLIP [--guide-as pose|line|ready] [--strength 0.6]: the new clip moves like this one: pose = one person's body, line = the outlines of all of it, ready = a pose, line or depth clip as it is
-            new clip with sound, 5 to 15 s. References are <Picture 1>, <Picture 2>; --say: this exact recording is spoken in the clip, then silence; --ref: only the voice's sound
+            new clip with sound, 5 to 15 s. References are <Picture 1>, <Picture 2>; --say: this exact recording is spoken in the clip, then silence; --also: the next recording from that second on; --ref: only the voice's sound
        extend F [REF picture ...] --text "what happens next" [--seconds 5]     the take goes on where it ends, picture and sound; the result is the old and the new part in one clip
        edit F [REF picture ...] --text "Change ..." [--sound new|old] [--say VOICE --say-at 0.6]     one thing in a finished clip changes (clothes, an object, the weather), the movement stays; the whole picture is made again, 15 s at most. --say: the lips speak this recording instead, --text "<who> says <d>[English] the words</d>"
        mask F --what "man" [--count 1]     a mask clip that goes along with a person or thing, up to 15 s
@@ -833,6 +833,25 @@ def frames(sec):
     return n
 
 
+def says(o):
+    """[(second, recording)] that are spoken in a clip, in order; no two at the same time."""
+    out = [(o.say_at, o.say)] if o.say else []
+    for x in o.also or []:
+        at, _, f = x.partition("=")
+        if not re.fullmatch(r"\d+(\.\d+)?", at) or not f:
+            raise EngineError(f"--also is written 8.2=recording.flac, not {x}")
+        out.append((float(at), f))
+    if o.also and not o.say:
+        raise EngineError("--also needs --say, the first recording")
+    end = 0.0
+    for at, f in out:
+        if at < end:
+            raise EngineError(f"{Path(f).name} starts at {at:g} s, the one before it ends at {end:.1f} s")
+        if Path(f).is_file():
+            end = at + probe(f)["seconds"]
+    return out
+
+
 def h3_video(o):
     if not o.text:
         raise SystemExit("--text is missing")
@@ -841,7 +860,8 @@ def h3_video(o):
     if w % 32 or h % 32:
         raise EngineError("both sides must be a multiple of 32: 864x480, 1344x768, 480x864, 768x1344")
     n, g = frames(o.seconds or 5), Graph()
-    if o.say and o.say_at + probe(o.say)["seconds"] > n / 24:
+    said = says(o)
+    if said and said[-1][0] + probe(said[-1][1])["seconds"] > n / 24:
         raise EngineError(f"the recording ends after the clip ({n / 24:.1f} s)")
     vae, avae = g.add("VAELoader", vae_name="minimax_h3_video_vae_int8_convrot.safetensors"), g.add("VAELoader", vae_name="minimax_h3_audio_vae_fp32.safetensors")
     clip = g.add("CLIPLoader", clip_name="qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", type="minimax")
@@ -856,7 +876,12 @@ def h3_video(o):
     if o.say:
         # silence after the line up to the end of the clip: else the model fills the rest with words of its own
         quiet = Path(f"{o.out}.say.flac")
-        ff("-i", o.say, "-af", f"aresample=48000,apad,atrim=0:{n / 24 - o.say_at:.3f}", quiet)
+        long = f"apad,atrim=0:{n / 24 - o.say_at:.3f}"
+        if len(said) == 1:
+            ff("-i", o.say, "-af", f"aresample=48000,{long}", quiet)
+        else:
+            each = "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=mono,adelay={round((at - o.say_at) * 1000)}:all=1[a{i}];" for i, (at, _) in enumerate(said))
+            ff(*(x for _, f in said for x in ("-i", f)), "-filter_complex", each + "".join(f"[a{i}]" for i in range(len(said))) + f"amix=inputs={len(said)}:normalize=0,{long}", quiet)
         pos = g.add("MiniMaxH3AddGuide", positive=pos, latent=lat, audio_vae=avae, audio=g.add("LoadAudio", audio=engine.put(quiet)), frame_idx=round(o.say_at * 24))
         quiet.unlink()
     r = h3_run(g, o, pos, lat, vae, avae, f"{w}x{h}x{n}", text, o.out)
@@ -1018,6 +1043,8 @@ def h3_source(o):
     if w % 32 or h % 32:
         raise EngineError("both sides must be a multiple of 32: 864x480, 1344x768, 480x864, 768x1344")
     grow, out = o.verb == "extend", Path(f"{o.out}.mp4")
+    if getattr(o, "also", None):
+        raise EngineError("--also is for make: an edit takes one recording")
     if Path(F).resolve() in (out.resolve(), Path(f"{o.out}.new.mp4").resolve()):
         raise EngineError("--out is the source: give another name")
     n = frames((o.seconds or 5) + LAP / 24 if grow else sec)
@@ -1169,6 +1196,7 @@ def parser():
     p.add_argument("--sure", type=float, default=0.5)
     p.add_argument("--guide-as", choices=["pose", "line", "ready"], default="pose")
     p.add_argument("--strength", type=float, default=0.6)   # at 1 the picture turns dark and patterned: seen with this fast model
+    p.add_argument("--also", action="append")
     p.add_argument("--fill", action="store_true")
     p.add_argument("--hold", action="store_true")
     p.add_argument("--times", type=int, default=2)
@@ -1207,7 +1235,7 @@ def ready(a, coming=()):
         t = "" if lost else Path(o.text[1:]).read_text("utf-8") if (o.text or "").startswith("@") else o.text or ""
         return ([] if o.files else ["which clip?"]) + [f"no such file: {f}" for f in [*o.files, *filter(None, (o.say,))] if not Path(f).is_file() and str(Path(f).resolve().with_suffix("")).lower() not in coming] + ([] if t.strip() else ["the text is empty or its file is missing"])
     there = lambda f: Path(f).is_file() or str(Path(f).resolve().with_suffix("")).lower() in coming
-    bad = [f"no such file: {f}" for f in [*o.files, *filter(None, (o.first, o.last, o.say, o.guide))] if not there(f)]
+    bad = [f"no such file: {f}" for f in [*o.files, *filter(None, (o.first, o.last, o.guide)), *(f for _, f in says(o))] if not there(f)]
     t = o.text or ""
     if t.startswith("@"):
         if not Path(t[1:]).is_file():
@@ -1227,7 +1255,7 @@ def ready(a, coming=()):
             bad.append(f"<Subject {lost[0]}> is used but never defined")
         if bad:
             return bad
-        if o.say and o.seconds and Path(o.say).is_file() and (e := o.say_at + probe(o.say)["seconds"]) > o.seconds:
+        if (last := says(o)[-1:]) and o.seconds and Path(last[0][1]).is_file() and (e := last[0][0] + probe(last[0][1])["seconds"]) > o.seconds:
             bad.append(f"the line ends at {e:.1f} s, the clip at {o.seconds:g} s")
         w, h = (int(x) for x in (o.size or "864x480").split("x"))
         for k in ("first", "last"):
@@ -1251,7 +1279,7 @@ def main(a):
     o.end = float(o.to) if o.verb == "trim" and o.to else None
     if o.size and not re.fullmatch(r"[1-9]\d*x[1-9]\d*", o.size):
         raise EngineError(f"--size is written 864x480, not {o.size}")
-    for f in [*o.files, *filter(None, (o.ref, o.audio, o.srt, o.mask, o.first, o.last, o.say, o.abc, o.ref_mask, o.guide))]:
+    for f in [*o.files, *filter(None, (o.ref, o.audio, o.srt, o.mask, o.first, o.last, o.abc, o.ref_mask, o.guide)), *(f for _, f in says(o))]:
         if not Path(f).is_file():
             raise EngineError(f"no such file: {f}")
     if (o.text or "").startswith("@"):   # for every kind: image make once drew the file's name into eight panels

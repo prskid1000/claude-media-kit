@@ -90,6 +90,66 @@ class T(unittest.TestCase):
         self.assertNotIn("s02", self.go("lint", "f", code=1)); t = self.go("prompt", "f", "s02")
         self.assertTrue("a plain counter" in t and "Bob" not in t and "lips" not in t and "<Picture 3>" not in t and "face, hair" not in t, t)
 
+    def scene(self, **k):
+        ff("-f", "lavfi", "-i", "aevalsrc='0.2*sin(2*PI*500*t)':s=48000:d=1", self.p / "sound" / "L2.flac")
+        line = lambda n, at: {"id": n, "who": "character/mira", "text": {"L1": "चाय", "L2": "नहीं"}[n], "language": "Hindi", "file": f"sound/{n}.flac", "at": at}
+        cut = {"at": 4.0, "camera": "A close-up of {mira}", "action": "{mira} puts the cup down", "over": "the hand with the cup", "line": line("L2", 5.0), **k}
+        self.shot("s02", seconds=8, line=line("L1", 0.8), cuts=[cut])
+        self.shot("s01")
+
+    def test_a_scene_in_one_take(self):
+        self.scene()
+        self.go("lint", "f")
+        t = self.go("prompt", "f", "s02")
+        for x in ("one continuous scene of 2 shots, 8 seconds", "(appears in [Shot 1], [Shot 2])", "[Shot 2] At 00:04.000, A close-up of <Subject 1>", "नहीं</d>", "चाय</d>"):
+            self.assertIn(x, t)
+        self.assertNotIn("lips stay closed", t)
+        self.go("shoot", "f", "s02")
+        q = "".join(x.read_text("utf-8") for x in (Path(self.t.name) / "state").rglob("*.json*"))
+        self.assertRegex(q, r"--also[^-]+5\.0=")
+        for f in ("s01", "s02"):
+            ff("-f", "lavfi", "-i", "color=red:s=128x72:r=24:d=9", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest", self.p / "takes" / f"{f}-v1.mp4")
+            x = json.loads((self.p / "shots" / f"{f}.json").read_text("utf-8"))
+            (self.p / "shots" / f"{f}.json").write_text(json.dumps({**x, "take": f"takes/{f}-v1.mp4"}), "utf-8")
+        self.go("start", "f")
+        e = json.loads((self.p / "edit.json").read_text("utf-8"))
+        self.assertEqual([(x["file"], x["at"]) for x in e["sounds"]], [("sound/L1.flac", 2.3), ("sound/L2.flac", 6.5)])
+        sys.path.insert(0, str(self.k))
+        import cutting
+        e["sounds"] = []
+        e["clips"][1]["db"] = 0
+        self.assertEqual([(x[0], x[2]) for x in cutting.spoken(self.p, e)], [(2.3, "चाय"), (6.5, "नहीं")])
+        x = json.loads((self.p / "shots" / "s02.json").read_text("utf-8"))
+        x["cuts"][0]["line"]["text"] = "चाय"
+        (self.p / "shots" / "s02.json").write_text(json.dumps(x), "utf-8")
+        self.assertEqual([x[0] for x in cutting.spoken(self.p, e)], [2.3, 6.5])   # the same word twice
+
+    def test_many_new_lines_in_one_take(self):
+        ff("-f", "lavfi", "-i", "aevalsrc='0.2*sin(2*PI*300*t)':s=48000:d=3", self.p / "sound" / "v.flac")
+        line = lambda n: {"id": f"N{n}", "who": "character/mira", "text": "चाय", "language": "Hindi", "file": f"sound/N{n}.flac", "voice": "sound/v.flac", "voice_text": "x", "at": 0.5 + 2 * n}
+        self.shot("s01", seconds=13, line=line(0), cuts=[{"at": 2.0 * n, "camera": "A close-up of {mira}", "action": "{mira} nods", "over": "her look", "line": line(n)} for n in range(1, 6)])
+        t = self.go("go", "f", "s01")
+        self.assertEqual(t.count(" s01 line"), 6, t)
+
+    def test_a_scene_in_one_take_has_faults(self):
+        self.scene(line={"who": "character/mira", "text": "नहीं", "file": "sound/L2.flac", "at": 5.0})
+        self.assertIn('has no "id"', self.go("lint", "f", code=1))
+        self.scene(over="", at=4.0)
+        self.assertIn("cut 2 is missing over", self.go("lint", "f", code=1))
+        self.scene(at=0.4)
+        self.assertIn("needs a second at least", self.go("lint", "f", code=1))
+        self.scene(action="{mira} waits without a cup")
+        self.assertIn("'without' in action", self.go("lint", "f", code=1))
+        self.scene(line={"id": "L2", "who": "character/mira", "text": "नहीं", "file": "sound/L2.flac", "at": 2.5})
+        self.assertIn("written under the picture from 4 s on", self.go("lint", "f", code=1))
+        self.scene(camera="A full-body wide shot of {mira} from head to feet")
+        self.assertIn("below the waist", self.go("lint", "f", code=1))
+        self.shot("s02", seconds=8, **{"from": 3.5}, cuts=[{"at": 4.0, "camera": "A close-up of {mira}", "action": "{mira} smiles", "over": "her look"}])
+        self.assertIn("needs a second at least", self.go("lint", "f", code=1))
+        self.scene(sides={"mira": "right"})
+        self.shot("s01", sides={"mira": "left"})
+        self.assertIn("mira jumps from left to right", self.go("lint", "f", code=1))
+
     def test_shoot(self):
         self.assertIn("s01 take 1", self.go("shoot", "f", "s01")); self.assertIn("no picked draft", self.go("shoot", "f", "s01", "--final", code=1))
         (self.p / "takes" / "s01-v1.mp4").write_bytes(b"x"); P = lambda t, *o, **k: self.go("pick", "f", "s01", "1", t, *o, **k)

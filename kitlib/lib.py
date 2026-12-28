@@ -48,6 +48,16 @@ def save(p, d):
     patient(lambda: t.replace(p))
 
 
+def views(s):
+    """[(second in the take, view)] of a shot file: the shot itself, then each of its "cuts" inside the same take."""
+    return [(0.0, s), *((c.get("at", 0.0), c) for c in s.get("cuts") or [])]
+
+
+def talk(s):
+    """Every spoken line of a shot, those of its cuts too; "at" counts from the start of the take."""
+    return [v["line"] for _, v in views(s) if v.get("line")]
+
+
 def lines(p):
     """The rows of a .jsonl file; half a line after a crash is left out, the rest still counts."""
     out = []

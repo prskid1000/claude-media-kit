@@ -5,7 +5,7 @@ O=$(mktemp -d); T0=$(date +%s)
 one() { n=$1; shift; ( python -X utf8 "$@" >"$O/$n" 2>&1; echo $? >"$O/$n.code" ) & }
 for f in test_*.py; do
   case $f in
-    test_flow.py|test_look.py|test_film.py)
+    test_flow.py|test_look.py|test_film.py|test_manga.py)
       N=$(grep -o 'def test_[a-z_0-9]*' $f | cut -c5- | sed 's/^/T./')
       one "$f-1" $f $(echo "$N" | awk 'NR%2==1'); one "$f-2" $f $(echo "$N" | awk 'NR%2==0') ;;
     *) one "$f" $f ;;

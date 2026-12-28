@@ -7,6 +7,7 @@ skills: crew
 ---
 **Input:** the project, its chosen takes and sound files, the target (film, 9:16 short, trailer).
 **Rules**
+- Trim the rest at both ends of a clip; one room sound runs under the whole scene; cut some lines so that we see the listener. Judge the joined scene at full speed, never a clip.
 - `film.py start` writes `edit.json`, `film.py cut` builds and checks the film.
 - Before the clips exist: `film.py animatic <project>`. All words of edit.json: `cutting.py` without arguments; `cutting.py check` before each cut.
 - A picture with a slow move, a card, a dissolve, sound that starts before its picture: in edit.json, never a new take. Hard cut is the rule; a soft change only for time or place that passes.
@@ -18,6 +19,6 @@ skills: crew
 - Captions come from the script. Film: `file` or `plain`; reel: `pop` or `one`; song: `sing`. The kit parts plain ones itself: 2 lines of 42, time to read.
 - To hand out a passed film: `film.py deliver <project>`. Read its list: a sound on the wrong track gets `"part": "voice"`, `"music"` or `"effects"` in edit.json, then cut and deliver again.
 - 9:16: faces and captions inside x 120-888, y 288-1248 of 1080x1920.
-- A reel: the strongest moment in the first 2 seconds, readable without sound.
+- A reel: frame one asks a question, a second step comes before 7 s, readable without sound (`craft.py list reels`).
 - Talk with long pauses: `media.py video tight`, a cutaway over each jump. A shaking take: `video steady`.
 **Finish:** the file, its check result, places the owner should watch.

@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf, media, words   # noqa: E402
-from lib import No, load   # noqa: E402
+from lib import No, load, talk   # noqa: E402
 
 R = 24   # pictures a second, as the video model makes them
 STILL = (".png", ".jpg", ".jpeg", ".webp")
@@ -478,7 +478,7 @@ def tracks(h, e, said):
         else:
             c = e["clips"][int(n)]
             f = h / "shots" / f"{c.get('shot')}.json"
-            talks = f.is_file() and load(f).get("line") and c.get("db", 0) > -40
+            talks = f.is_file() and talk(load(f)) and c.get("db", 0) > -40
             k, name = "voice" if talks else "effects", f"{c.get('shot') or c['file']} (own sound{', with its room in it' if talks else ''})"
         group[k].append(f"[{kind}{n}]")
         what[k].append(name)
@@ -497,29 +497,33 @@ def spoken(h, e):
     before = {}   # take: (number of its last clip, its last second there, its last second heard, the words it said)
     for k, (c, a) in enumerate(zip(e["clips"], at)):
         f = h / "shots" / f"{c.get('shot')}.json"
-        l = load(f).get("line") if f.is_file() and c.get("file") and not is_still(c) and c.get("db", 0) > -40 else None
-        if not l or not l.get("text") or any(t == l["text"] and y > a and x < a + length(c) for x, y, t in laid) or not (r := h / l.get("file", "-")).is_file():
+        ls = talk(load(f)) if f.is_file() and c.get("file") and not is_still(c) and c.get("db", 0) > -40 else []
+        ls = [(l, h / l["file"]) for l in ls if l.get("text") and not any(t == l["text"] and y > a and x < a + length(c) and (len(ls) == 1 or abs(x - a - (l.get("at", 0.6) - c["from"]) / c.get("speed", 1)) < 1) for x, y, t in laid) and l.get("file") and (h / l["file"]).is_file()]
+        if not ls:
             continue
-        s, t0 = c.get("speed", 1), l.get("at", 0.6)
-        t1 = t0 + media.probe(r)["said"]
+        s = c.get("speed", 1)
         early = min(max(float(c.get("early", 0)), over(e["clips"][k - 1]) if k else 0), c["from"] / s, a)   # its sound under the picture before or after it, as in build()
         late = min(max(float(c.get("late", 0)), over(c)), max(media.probe(h / c["file"])["seconds"] - c["to"], 0) / s, max(total - a - length(c), 0))
         x, y, take = c["from"] - early * s, c["to"] + late * s, c["file"]
         prev = before.get(take)
-        on = prev[3] if prev and c["from"] >= (prev[1] if prev[0] == k - 1 else prev[2]) - 0.3 else ""   # shown from further back it is said again
-        if on:   # the same take goes on, at once or after a cutaway: what it let sound before is not said again
+        done = dict(prev[3]) if prev and c["from"] >= (prev[1] if prev[0] == k - 1 else prev[2]) - 0.3 else {}   # line: its words so far; shown from further back it is said again
+        if done:   # the same take goes on, at once or after a cutaway: what it let sound before is not said again
             x = min(max(x, prev[2]), y)
-        before[take] = (k, c["to"], y, on)
+        before[take] = (k, c["to"], y, done)
         a += (x - c["from"]) / s
         c = {"from": x, "to": y}
-        if t1 > c["from"] and t0 < c["to"] and on != l["text"]:
-            part = l["text"]
-            if t0 < c["from"] - (0 if on else 0.15) or t1 > c["to"] + 0.15:   # one sentence over two clips: each gets the words it says
-                part = " ".join(w for x, y, w in words.spread(part, t0, t1) if c["from"] <= (x + y) / 2 < c["to"])
-                if not part:
-                    continue
-            before[take] = (*before[take][:3], part if part == l["text"] else f"{on} {part}".strip())
-            out.append((round(a + max(t0 - c["from"], 0) / s, 3), round(a + (min(t1, c["to"]) - c["from"]) / s, 3), part, r, a + (t0 - c["from"]) / s, s, l["text"]))
+        for l, r in ls:
+            key = (l["text"], l.get("at", 0.6))   # the same words may be said twice
+            on, t0 = done.get(key, ""), l.get("at", 0.6)
+            t1 = t0 + media.probe(r)["said"]
+            if t1 > c["from"] and t0 < c["to"] and on != l["text"]:
+                part = l["text"]
+                if t0 < c["from"] - (0 if on else 0.15) or t1 > c["to"] + 0.15:   # one sentence over two clips: each gets the words it says
+                    part = " ".join(w for x, y, w in words.spread(part, t0, t1) if c["from"] <= (x + y) / 2 < c["to"])
+                    if not part:
+                        continue
+                done[key] = part if part == l["text"] else f"{on} {part}".strip()
+                out.append((round(a + max(t0 - c["from"], 0) / s, 3), round(a + (min(t1, c["to"]) - c["from"]) / s, 3), part, r, a + (t0 - c["from"]) / s, s, l["text"]))
     return sorted(out, key=lambda x: x[:2])
 
 

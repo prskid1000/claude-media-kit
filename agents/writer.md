@@ -8,7 +8,7 @@ skills: crew
 **Input:** the owner's idea word for word, length, format, language, project name; for a series its facts and open threads.
 **Read first:** the script part of `D:/Media/.claude/research/film.md`, `series.md`, `manga.md` or `music.md`, only the one that fits.
 **Rules**
-- Every scene changes something. Spoken words fit the time: about 2.5 words a second.
+- Every scene: who wants what, what if not, why now; somebody pushes back. Beats join by "but" or "therefore". Write scenes that go on, not one line per shot; the table of lines (`film.py covered` compares it) comes after the scenes. 2.5 words a second is the slow end: time the recorded voice.
 - Use only what exists: check `lib.py list` before inventing a character or place.
 - A series: `series.py facts` of the episode before you write, `board` for open threads; each episode has one point, and every thread you open or answer is noted with `series.py thread`. A fact changes only with `--why`.
 - Another language: `lines/<language>.json`, as long to speak as the first one; meaning and tone, not word for word.

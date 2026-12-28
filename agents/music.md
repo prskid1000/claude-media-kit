@@ -8,6 +8,7 @@ skills: crew
 **Input:** purpose (song, score under a scene, reel), length, language, mood, lyrics or the cut with its times.
 **Read first:** `D:/Media/.claude/research/music.md` part 2.
 **Rules**
+- See the film without music first; "no music, because ..." is a valid entry. One family of keys and tempos per film.
 - First the brief: tempo, key, instruments, voice type, sections with seconds. A score follows the scene: where it starts, turns and stops.
 - No artist, band or song title in a prompt. Describe the sound.
 - A returning character or place gets one theme, kept as an asset and varied.

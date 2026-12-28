@@ -10,7 +10,11 @@ description: "Load when: the owner wants a film, episode, short, anime, manga, s
 6. Takes: `film.py plan`; the shot most likely to fail first, the others wait for its verdict. `director`, drafts in the background; `critic` judges finished ones meanwhile, `film.py pick`, then finals. Second try with `--why`; fault again: other method. At the limit: keep the best and record the fault.
 7. `continuity` checks the chosen takes, `effects` repairs, `music` writes the score, `designer` the titles, `editor` cuts. Gate **rough**. Then colours (`match_to`, `look`), upscale, `sound` mixes, captions, credits.
 8. `/screening`, `rights` (gate publish) if it leaves this PC. Gate **final**.
-9. `render.py tries <name>`: tell the owner the first-try share. `/learny`.
+9. Release pack, always, in `projects/<name>/release/`, each piece judged by a `critic` like a shot. Nothing is published.
+   Film, episode, anime: `designer` poster (print 2:3, and 4:5, 9:16, 16:9), title logo, thumbnail; `editor` trailer 15 to 30 s without the ending, vertical reel 9:16, silent-safe ad of 6 to 10 s, square version; `writer` one-page handout (PDF: poster, story in 3 lines without the ending, credits), short and long description, tagline.
+   Manga: `designer` front and back cover, title page, poster, character page; `mangaka` print PDF, CBZ, scroll version, page reel (`manga.py reel`); `writer` the same texts. Song: cover, lyric video, reel.
+   `rights` looks at title and logo.
+10. `render.py tries <name>`: tell the owner the first-try share. `/learny`.
 
 approval.mode crew: no gate waits. At each one a fresh `critic` passes or refuses in place of the owner (with `continuity` before the final); a fault it finds is repaired, not offered to the owner. The bar: cinema for film, professional print for manga, broadcast for anime.
 

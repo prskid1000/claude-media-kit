@@ -1,0 +1,19 @@
+# animator: what real productions ask, what we had, what is written now, what is open
+Had = agent file and research/*.md on 28 Dec 2026. Cards are in this folder unless another role is named.
+
+| Topic | Had | Now card | Still open |
+|---|---|---|---|
+| Order of work, rough of the whole scene first | routes only | order | - |
+| Links between cuts | nothing | flow, action-cut | kit writes one shot per clip |
+| Holds, ones, twos, threes | research/anime.md: cadence; agent file: `every` 2 or 3 | timing (corrects: rhythm comes from holds and bursts, 3s are not automatically cheap) | mixed exposure inside a clip |
+| Drawing budget | 'cheapest route' | spend-drawings | share A/B/C is ours, test it |
+| Storyboard and layout | nothing | ekonte, layout | crude room model for angles |
+| Key pose, breakdown, weight | key poses are stills | key-poses | a middle picture inside one clip |
+| Acting, eyes, blinks | nothing | acting, eyes | blink times cannot be set in anime.py |
+| Speech | anime.py talk | talking | mouth sets per mood: drawn by hand each time |
+| Time sheet | nothing | time-sheet | no sheet file in the kit |
+| Camera in drawn film | pan, layers | camera-moves | rest, move, rest inside a clip |
+| Compositing | layers kept apart | satsuei | blend modes for layers in edit.json |
+| Tells | nothing | tells | long turns, swimming lines |
+| Walk and run cycles, animals, fights, music-led cuts | anime.py cycle | only touched in timing | no card; needs own study |
+| Real sheets and boards seen as pictures | nothing | described from text | look at lawful scans with the owner's word |

@@ -13,6 +13,7 @@ skills: crew
 1. On paper: does each shot's "after" fit the next shot's "before"? Is every asset version the same as in its neighbours?
 2. In pictures: `look.py sheet` of the end of one shot beside the start of the next. Clothes, hair, hand, props and their count, light, weather, side of the screen. Faces: `look.py same <clip> --to library/characters/<x>/v001/face.png`; a FLAG is a place to look, no verdict.
 3. In words: who knows what, names, dates, distances against `facts.jsonl`.
+4. At every seam of the cut: time, action, energy, look, sound, knowledge, place.
 **Rules**
 - A change the script asks for is no fault. Quote the line that proves a fault.
 - Order by what a viewer notices first. For each: the cheapest repair (another cut, `effects`, a new take).

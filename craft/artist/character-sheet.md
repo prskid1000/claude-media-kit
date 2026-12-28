@@ -1,0 +1,46 @@
+---
+id: artist/character-sheet
+roles: artist, animator, continuity, director, inker
+formats: all
+steps: design, make, review
+when: You design a returning person or the face changes from shot to shot.
+gist: Make one master and take every view from it; describe the person by things that can be checked, not by beauty.
+words: character sheet, model sheet, reference, turnaround, consistent face, face changes, identity drift, settei, same person, silhouette, expressions
+see: artist/place-sheet, artist/figure-ground, artist/light-plan, designer/costume, animator/key-poses
+---
+## Do
+1. Black shapes of all main people side by side at true height. Each is known at once by outline and posture.
+2. Master: standing, neutral, even light, whole body, plain ground.
+3. From the master, never from a copy: front, three quarters, side, back. Then six faces, hands.
+4. Write ten marks that can be counted: parting on the left, second button missing, scar under the right ear, nails short, ring on which hand, watch, bag strap over which shoulder.
+5. Add what beauty lacks: uneven eyes, a tooth, tired skin, bad posture. Real people are not even. Age it properly: hands, neck, hairline.
+6. Three pictures "at work": in the story's light, sitting, from behind. A sheet in studio light alone brings studio light into the film.
+7. States as own sheets: wet, ill, best clothes, after ten years. Say the scene of each.
+8. Colours as values for day; own sets for evening, night, backlight. In one production people had far over a hundred base colours; the point is: paint for the hour.
+## Avoid
+- Words like beautiful, perfect, striking: they give the average face.
+- Two people with the same face type, age and hair length.
+- Editing the last result again and again; faults add up.
+- Text, arrows and colour spots on the sheet given to the model.
+## Decide
+- One scene only: face and full body will do.
+- Face drifts in far shots: fine, correct outline and colours there; in near shots repair the still before the clip.
+- Two people get mixed: make hair, height and colour differ more; write place on the screen for each.
+- The sheet and the story disagree: change the sheet once, then all pictures.
+## Example
+A ferry clerk, 58: narrow, head pushed forward, left shoulder low from the ticket bag; white stubble, parting right, glasses mended with blue tape, thumb nail split, cardigan buttoned one hole wrong. Nobody confuses him in a crowd or from behind.
+## With our tools
+`media.py image set --what turns|faces`, `lib.py put`, `look.py same` for the face, `look.py close` for marks. In a shot choose the sheet views near its angle and feeling (`pictures`).
+Honest limit: small marks (scar side, button) are lost or mirrored by the model; check and inpaint.
+## Checks
+- Known as a black shape and from behind?
+- Do the ten marks agree, each on the right side?
+- Is one feature uneven, worn or odd?
+- Is skin skin: pores, spots, colour changes, not one smooth tone?
+- Was every view made from the master?
+## Sources
+- Ishiguro on colour design (Real Sound, Japanese), https://realsound.jp/movie/2024/05/post-1670331.html : base colours set against the place, sets for each light (read)
+- Jarrett Martin, How anime is made, https://www.jarrettmartin.jp/how-anime-is-made-republished/ : correction to the model for the whole episode (read)
+- Masuyama Ryoji, note on observation (Japanese), https://note.com/masuyama56/n/ncfa69180158e : look at the solid form, typical faults (read)
+- Ann Foley on costume (No Film School), https://nofilmschool.com/last-of-us-ann-foley : character read from clothes and wear (read)
+- [ours] ten marks, sheets in the story's light

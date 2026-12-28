@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cutting, media   # noqa: E402
-from lib import No, PROJECTS, load, locked, save   # noqa: E402
+from lib import No, PROJECTS, load, locked, save, talk   # noqa: E402
 
 
 def file(s):
@@ -194,7 +194,7 @@ def picked(ep):
         f = PROJECTS / ep / str(s.get("take"))
         if s.get("take") and f.is_file():
             a, b = s.get("from", 0.0), s.get("from", 0.0) + s["seconds"]
-            if (l := s.get("line")) and (r := PROJECTS / ep / l.get("file", "-")).is_file():
+            if (l := (talk(s) or [None])[0]) and (r := PROJECTS / ep / l.get("file", "-")).is_file():
                 a = max(a, l.get("at", 0.6) - 0.3)
                 b = min(b, l.get("at", 0.6) + media.probe(r)["seconds"] + 0.4)
             else:
@@ -253,7 +253,7 @@ def teaser(s, ep, seconds):
     have = [x for x in have if not ends & set(x[0].get("thread", []))]   # the shot that answers a question is no teaser
     clips, room = [], seconds - 2
     for x in have:
-        sec = min(x[3] - x[2], 2.5 if not x[0].get("line") else 9)
+        sec = min(x[3] - x[2], 2.5 if not talk(x[0]) else 9)
         if sec <= room:
             clips.append({"shot": x[0]["id"], "file": x[0]["take"], "from": x[2], "to": round(x[2] + sec, 3), "db": 0, "center": 0.5})
             room -= sec

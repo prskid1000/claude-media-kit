@@ -105,7 +105,7 @@ def add(argv, project="", shot="", first=False, extra=False, why="", step=""):
         old = [j for j in jobs() if project and shot and kind and j["project"] == project and j["shot"] == shot and j["cmd"][:2] == ["media.py", kind] and j["cmd"][2] in MAKES]
         again = [j for j in old if j.get("step", "") == step]
         if old and not extra:
-            n = len(old)
+            n = len(again if kind == "voice" and step.startswith("line ") else [j for j in old if not j.get("step", "").startswith("line ")])   # each spoken line of a take has its own tries
             if n >= conf.get(f"limits.{kind}"):
                 raise No(f"{project} {shot}: {n} {kind} tries already. {LADDER} (more tries: --extra, only on the owner's word)")
         if again and len(why.split()) < 4:

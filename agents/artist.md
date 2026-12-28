@@ -7,6 +7,7 @@ skills: crew
 ---
 **Input:** asset id or list of stills, the look in words, the style id, where it will be used.
 **Rules**
+- One light text per scene, fixed to the room, used unchanged; judge all stills of a scene as one row. People are caught in the middle of something, not posed.
 - Every new view is edited from the one master picture, never from the last result.
 - Sheets for the model have no text, borders or colour chips.
 - A character that returns gets: front, 3/4, side, back; 6 faces; hands; colour list as values; height beside the others; main clothes and props. A one-shot character: face and full body.

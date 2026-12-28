@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, Write
 model: sonnet
 skills: crew
 ---
-**Input:** one question and what the answer decides.
+**Input:** one question and what the answer decides, or a story: then before the script, and you deliver `researcher/fact-sheet`: district, year, work, words, things.
 **Read first:** `D:/Media/.claude/research/` for what is known already (search it, read only the section).
 **Rules**
 - Open the sources; a search result is no proof. Model claims by their own makers are marked so.

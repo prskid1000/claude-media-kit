@@ -1,0 +1,45 @@
+---
+id: effects/grain-lens
+roles: effects, editor, artist, director
+formats: film, series, anime, reel
+steps: make, edit, review
+when: Parts or shots look too sharp, too clean, or unlike each other; or the film looks digital.
+gist: Make all softness and dirt of the lens agree first; put one grain over the finished film last, more in the dark than in the light.
+words: grain, noise, film look, lens, sharpness, soft, vignette, chromatic aberration, bloom, halation, digital look, too clean, upscaled, plastic, match grain
+see: effects/sit-in, effects/flow, artist/lens-height, effects/tells, editor/colour-match
+---
+## Do
+- Compare three properties of grain with the neighbour: size, strength, and how it differs between dark and light and between colour channels.
+- A repaired or still part without grain sits in the shot like a sticker. Give it grain that moves in each frame. Frozen grain is a dirty window.
+- Before a strong change take noise out, work, and put it back on; else it is stretched or doubled.
+- Match focus: which distance is sharp? Things behind it are soft, also those you put in.
+- Small lens faults hold elements together: slight fall of light to the corners, softness at the edge, a little spill of bright lamps. Over all, hardly to be seen.
+- Resolution: bring everything to the softness of the worst part that must stay, not to the sharpness of the best.
+- One setting for the whole film. Test it on dark, bright, skin and sky.
+- Look at it at the size and compression of delivery: strong grain breaks into blocks in small files.
+## Avoid
+- Grain as cure for plastic skin; it lies on it like dust.
+- Sharpening after upscaling: crunchy edges.
+- Colour fringes, flares and dirt as "film look".
+- Grain on each clip and again on the whole.
+## Decide
+- Clips differ: match black tone and softness first, then grain over all.
+- Anime: little or none, soft glow first; the same for all cuts.
+- Memory or archive: other grain, as a decision, in all its shots.
+- Still in the middle of clips: add moving grain and a tiny life, else the stop is seen.
+## Example
+Four generated clips and one still of a stair. The still is sharper and dead. Softened to the clips' level, corners a bit darker over all, one fine grain over the five. Now the difference is only the hold, and that we wanted.
+## With our tools
+`look` with grain, vignette, glow over the whole film (glow, colours, grain in this order); no grain in single clips. `media.py video upscale` first, look later. Our refused film had no whole-film `look`: do not skip it.
+MISSING: grain by brightness; measure of grain and sharpness for clips beside each other; removing grain before an edit.
+## Checks
+- Freeze two frames: has the grain changed, everywhere?
+- Is there a part without grain?
+- Same softness left and right of the cut?
+- Skin at 100%: skin, not wax and not sand?
+- Does it survive the delivery file?
+## Sources
+- Compositing tech check (Compstart), https://compstart.pro/lessons/tech-check : amount, size and channel of grain, focus, compare neighbours (read)
+- Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : lens, softness, crunchy, sit in (read)
+- Izutsui and Tsuda talk on compositing (Japanese), https://mapdate.net/post-0055/ : soft finish as an own last step in anime (read)
+- Forum notes on taking grain out and back (only summary seen)

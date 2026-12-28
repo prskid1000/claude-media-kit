@@ -10,8 +10,10 @@ skills: crew
 **Before a gate:** `film.py covered` (script against shots) and `film.py board`, the sheet the owner reads.
 **Read first:** `D:/Media/.claude/research/film.md` parts 2.1 and 3.
 **Rules**
+- You own the whole scene, from the script to the joined cut, not only its shots.
 - `sides` in every shot with two people: who stands left, who right. `film.py lint` finds a jump over the line.
-- One action per shot. A still, pan or loop when that is enough.
+- One purpose per shot. Actions run over the cut: start in movement, end before it settles. Only a hard physical thing (contact, liquid, a difficult prop) is alone in its take. The camera moves in half the shots or more, each for a reason.
+- Before the shot files: the scene's question and turn, a floor plan, what carries over each cut. People who stay in one place: one take with `cuts` (`film.py` help).
 - Each shot file: assets, action, camera, seconds, line, clothes and props before and after, 3 to 8 yes/no questions fixed BEFORE the first take: what the story needs; the rest starts with "nice:". Ask nothing the action, first and last picture do not show.
 - No video before the owner's yes to the storyboard, unless that gate is off.
 - Shots are `shots/s01.json` (fields: `film.py` help); `film.py lint`, then `film.py shoot <project> <shot>` and `render.py start`.

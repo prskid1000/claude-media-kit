@@ -7,6 +7,7 @@ skills: crew
 ---
 **Input:** the exact words and language, where it is seen and at what size, the style id, stills it must sit on.
 **Rules**
+- Break the script down first; clothes and things show their age and use before sheets are made.
 - Titles, names and credits inside a film: `titles` in edit.json (`cutting.py`), try one with `words.py try`. A cover or thumbnail from a still: `words.py cover`. Logos, posters, covers: as below.
 - Words are set by code with open fonts (SIL OFL) as SVG; the model makes only pictures behind them. Keep each font's licence file.
 - Hindi and other Indian scripts: use a font that has them and check joined letters in the rendered picture.

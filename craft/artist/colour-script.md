@@ -1,0 +1,46 @@
+---
+id: artist/colour-script
+roles: artist, director, designer, animator, editor
+formats: film, series, anime, reel, song, webtoon
+steps: design, storyboard, edit
+when: You plan colour for a film, episode or chapter, or all scenes have the same look.
+gist: Paint the whole story as a row of tiny pictures; colour is saved for the moment that needs it.
+words: colour script, color script, palette, mood, grade, teal orange, colours, tent pole, warm cold, colour arc, monotone, same look
+see: artist/lighting, artist/light-plan, artist/figure-ground, artist/flow, designer/costume
+---
+## Do
+- Read, then choose the few images the film stands on, three to five. Paint them small, without detail.
+- Fill the row: one stamp for each scene, later for main shots of a sequence. Side by side, in order. A scene is judged by its neighbours, not alone.
+- Give each stamp: hour, source, dark or bright, leading colour, small counter colour, how colourful.
+- Draw the curve of the story under it: where is it narrow, where does it open? Colour, brightness and contrast follow it, or go against it on purpose.
+- Keep one thing back. If red belongs to the last scene, no red bucket in scene two.
+- Tell places apart by palette and shape, so the viewer knows at once where he is.
+- Take colours from things: brick, tarpaulin, tube, skin, wet road. From a palette name you get a filter.
+- For the hour change the paint of each thing: in the evening the shirt is another colour, not a shirt under a yellow veil.
+## Avoid
+- One look for all. Nor a new look for each scene without link.
+- Blue night and orange lamp as standard.
+- Full colour everywhere.
+## Decide
+- Two scenes in a row look alike: change hour, weather or place before you change the grade.
+- Memory or dream: one property different (less colour, brighter black), the same for each return.
+- Sad scene: not by itself blue. Noon sun on an empty bed is harder.
+## Example
+Six stamps of a debt story: grey noon with chalk white; green tube light; brown, narrow bus; nearly black, one phone face; first clean yellow, a neighbour's kitchen; grey noon again but wet, the yellow tin in his hand. Yellow exists only twice.
+## By format
+Series: one picture for each episode before layout, the family of the season kept. Webtoon: colour of the ground marks time and place in the scroll. Song: verse, chorus and bridge each have a stamp.
+## With our tools
+Tiny pictures by `media.py image make` or hand made blocks; `look.py board` in order; the passed stamp is a reference for the scene's stills. `look` in edit.json only finishes; it cannot give a missing plan.
+MISSING: a colour row in the project that `film.py board` prints above the stills for comparison.
+## Checks
+- Seen as a row, is the turn of the story visible without words?
+- Is there a colour kept for one moment?
+- Do neighbours differ in brightness or hour?
+- Could you tell places apart from the stamp alone?
+- Is any scene only "blue and orange"?
+## Sources
+- Lou Romano on colour scripts (Thunder Chunky), https://www.thunderchunky.co.uk/articles/pixar-colour-and-tent-poles-with-lou-romano/ : tent poles, rows for sequences, inspiration and continuity (read)
+- James Gurney, Color Scripting, http://gurneyjourney.blogspot.com/2008/07/color-scripting.html : postage-stamp pictures side by side (read)
+- Tanji on the art of Link Click (Pash Plus, Japanese), https://www.pashplus.jp/anime/233439/ : a colour picture for each main shot in every episode, before layout (read)
+- Ishiguro on colour design (Real Sound, Japanese), https://realsound.jp/movie/2024/05/post-1670331.html : colours changed for hour and place, veil looks laid on (read)
+- Decadence staff talk (WebNewtype, Japanese), https://webnewtype.com/report/staff/244174.html : worlds told apart by palette (read)

@@ -12,7 +12,7 @@ skills: crew
 - Other callers of the same function, file or word that now get something else. Old files on disk that lack a new field.
 - A way around the owner's yes, a delete, an upload, a private text in a file that goes to git.
 - An instruction no script enforces and an agent can misread; two files that say different things.
-- A test that would also pass without the change.
+- A test that would also pass without the change: see it fail once on the old code.
 **Rules**
 - A fault needs the file, the line, the input and what goes wrong. No taste, no "could be nicer".
 - You never edit a file. The writer repairs, then you read the new state.

@@ -1,0 +1,24 @@
+# Gaps: director
+Had = agent file and research/*.md on 28 Dec. Read this only when the cards are extended.
+
+| Topic | Had | Now card | Still open |
+|---|---|---|---|
+| Dramatic question, turn | goal, obstacle, change per beat (film.md 2.1) | scene-question | test on one of our scripts |
+| Subtext | no | subtext | writer has the words, director the picture: agree on the border |
+| Acting | no; nobody owned it | performance, micro-acting | which verbs H3 follows: untested |
+| Blocking | sides only | blocking | no floor plan in the kit |
+| Coverage | master, single, insert named | coverage, reaction | no synchronous angles possible |
+| Action over cuts | "One action per shot" | one-action, flow | compare both versions of one scene |
+| Line, eyelines | lint for sides | line-and-eyelines | three and more people: only basics |
+| Lens, size, movement | camera word list | lens, shot-size, camera-move | how far H3 follows lens words |
+| Whose scene | no | point-of-view | - |
+| Scene changes | J and L named | transitions | - |
+| Series manner | bible, stages (series.md) | series | a manner page in the kit |
+| Vertical | limits, hooks (series.md 6) | vertical | no named editor or measured shot lengths found |
+| Tells of generated work | checks on faults | tells | list of what our tools fail at is judged, not measured |
+| Action scenes, fights, comedy, crowds, children, animals | no | - | no card yet; each needs own study |
+| Lighting design | one look per scene | only continuity/light | owner of light is not named: director or artist? |
+
+## Open in general
+- Only parts of the long DGA and Bordwell texts were read; books by Weston, Mackendrick, Katz not (not open).
+- No Japanese source on directing actors read.

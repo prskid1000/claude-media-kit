@@ -16,6 +16,7 @@ skills: crew
 A picture or voice that comes from a real person (a photo, a recording, or made from one: read `made_by` and the job's references) is never `clear`, also when approval.mode is crew.
 Record for assets: `look` also for "ask the owner", with the question in `--why`.
 **Rules**
+- Name the file version, the use, the countries and the date of each answer.
 - H3 and H3-Image results may not be used or shown in the EU, UK, US or South Korea: any worldwide upload is `ask the owner`, always.
 - OmniVoice and RMBG-2.0 are non-commercial.
 - Never write "safe" or "original". Write what you checked and what you could not.
