@@ -34,14 +34,15 @@ More verbs, and all of one kind: media.py image | audio | voice | sfx | song | v
 --text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100).
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
-Sections: L133-150 graph · L151-522 pictures · L523-584 image verbs · L585-698 voice · L699-901 audio · L902-940 video · L941-1187 clips · L1188-1270 video
-verbs · L1271-1304 more verbs · L1305-1633 command line"""
+Sections: L134-151 graph · L152-523 pictures · L524-585 image verbs · L586-699 voice · L700-902 audio · L903-941 video · L942-1188 clips · L1189-1271 video
+verbs · L1272-1305 more verbs · L1306-1634 command line"""
 import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import engine   # noqa: E402
 from engine import EngineError   # noqa: E402
+from lib import patient   # noqa: E402
 
 WORK = engine.KIT.parent / "work"
 X264 = ["-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k"]
@@ -229,7 +230,7 @@ def keep(src, new):
             m[l == n] = 1
     if m.mean() > 0.35:
         return None
-    Path(new).replace(Path(new).with_suffix(".raw.png"))
+    patient(lambda: Path(new).replace(Path(new).with_suffix(".raw.png")))   # the page may just be reading it for its small picture
     Image.composite(b, a, Image.fromarray(m * 255).filter(ImageFilter.GaussianBlur(5 * k))).save(new)
     return float(m.mean())
 
@@ -661,7 +662,7 @@ def sfx(o):
     f = r["files"][0]
     t = f.with_name(f.stem + ".tmp" + f.suffix)
     ff("-i", f, "-af", f"atrim=0:{sec},afade=t=out:st={sec - min(0.3, sec / 4)}:d={min(0.3, sec / 4)}", t)
-    t.replace(f)
+    patient(lambda: t.replace(f))
     peak_down(f)
     return r
 
@@ -675,7 +676,7 @@ def peak_down(f, top=-1.0):
     if p > top:
         t = f.with_name(f.stem + ".tmp" + f.suffix)
         ff("-i", f, "-af", f"volume={top - p:.2f}dB", t)
-        t.replace(f)
+        patient(lambda: t.replace(f))
 
 
 SCRIPTS = (("\u0900", "\u097f", "hi"), ("\u0980", "\u09ff", "bn"), ("\u0a00", "\u0a7f", "pa"), ("\u0a80", "\u0aff", "gu"), ("\u0b80", "\u0bff", "ta"), ("\u0c00", "\u0c7f", "te"),

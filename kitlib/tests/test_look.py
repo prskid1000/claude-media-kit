@@ -227,6 +227,12 @@ class T(unittest.TestCase):
                 with self.assertRaises(media.EngineError): media.main(["audio", "stems", str(d / f), "--what", "all", "--out", str(d / out)])
             self.assertEqual(len(asked), n)
 
+    def test_an_edit_waits_for_a_reader_of_its_picture(self):
+        """29 Dec 2026: the page read the fresh picture for its small one, Windows refused the new name and the edit was lost."""
+        d = self.d; import threading, media; from PIL import Image
+        a = Image.new("RGB", (400, 300), "grey"); a.save(d / "a.png"); a.paste("red", (100, 100, 180, 180)); a.save(d / "b.png"); h = (d / "b.png").open("rb")
+        threading.Timer(0.5, h.close).start(); self.assertGreater(media.keep(d / "a.png", d / "b.png"), 0); self.assertTrue((d / "b.raw.png").exists()); self.assertTrue((d / "b.png").exists())
+
     def test_a_voice_too_short_for_its_words_says_so(self):
         d = self.d; from unittest import mock; import contextlib, io, media; words = "one two three four five six seven eight nine ten"
         ff_ = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)

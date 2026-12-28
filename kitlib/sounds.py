@@ -13,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import engine, media   # noqa: E402
-from lib import No   # noqa: E402
+from lib import No, patient   # noqa: E402
 from media import EngineError, Graph, X264, ff, levels, probe   # noqa: E402
 
 VERBS = {}
@@ -1913,7 +1913,7 @@ def tidy(f, sec):
     """As sfx make leaves it: exact length, soft end, safe peak."""
     t = f.with_name(f.stem + ".tmp" + f.suffix)
     ff("-i", f, "-af", f"atrim=0:{sec},afade=t=out:st={sec - min(0.3, sec / 4)}:d={min(0.3, sec / 4)}", t)
-    t.replace(f)
+    patient(lambda: t.replace(f))
     media.peak_down(f)
 
 

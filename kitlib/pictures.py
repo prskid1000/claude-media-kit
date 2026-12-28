@@ -6,14 +6,14 @@ Files: writes <out>.<suffix>, nothing else. No model, no graphics card, unless t
 Exit codes: those of media.py.
 Sections: L33-275 basics · L276-526 layers · L527-968 words · L969-1247 shape · L1248-1664 grade · L1665-1818 detail · L1819-2034 light · L2035-2138 repair ·
 L2139-2332 masks · L2333-2633 lines · L2634-2804 tones · L2805-3064 sheets · L3065-3440 formats · L3441-3707 checks · L3708-3847 windows · L3848-4108 shape and
-depth · L4109-4316 with the models · L4317-4537 eyes · L4538-4769 parts"""
+depth · L4109-4317 with the models · L4318-4538 eyes · L4539-4770 parts"""
 import contextlib, io, json, math, re, shutil, struct, subprocess, sys, tempfile, zipfile, zlib
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from media import EngineError, ff   # noqa: E402
+from media import EngineError, ff, patient   # noqa: E402
 
 VERBS = {}
 MASK = {"--mask": {}, "--soft": {"type": float, "default": 0.0}}
@@ -4124,7 +4124,7 @@ def remove(o):
     m = Path(o.mask) if o.mask else step(o, "mask", "mask", o.files[0], "--what", o.what, "--grow", o.grow)
     r = step(o, "raw", "inpaint", o.files[0], "--mask", m, "--fill", "--seed", o.seed, "--text", o.text or "only the empty background goes on here, the same surface, light and grain as around it; no object, no person, no letters")
     out = Path(f"{o.out}.png")
-    r.replace(out)
+    patient(lambda: r.replace(out))
     say = []
     if o.what:
         try:   # the same question again: silence is what we want to hear
@@ -4145,7 +4145,7 @@ def replace(o):
         raise EngineError("--what \"cup\", or --mask M")
     m = Path(o.mask) if o.mask else step(o, "mask", "mask", o.files[0], "--what", o.what, "--grow", o.grow)
     r, out = step(o, "raw", "inpaint", o.files[0], "--mask", m, "--seed", o.seed, "--text", o.text, *(["--fill"] if o.fill or "sky" in (o.what or "").lower() else [])), Path(f"{o.out}.png")
-    r.replace(out)
+    patient(lambda: r.replace(out))
     return {"files": [out], "say": ["a new sky does not change the light on the ground: look"] if "sky" in (o.what or "").lower() else []}
 
 
@@ -4155,7 +4155,8 @@ def restore(o):
     a = step(o, "mended", "edit", o.files[0], "--hold", "--seed", o.seed, "--text", "Repair this old photo: scratches, dust, folds and stains are gone. The same people, faces, clothes, light and framing")
     out = Path(f"{o.out}.png")
     if o.by > 1:
-        step(o, "large", "upscale", a, "--by", o.by).replace(out)
+        big = step(o, "large", "upscale", a, "--by", o.by)
+        patient(lambda: big.replace(out))
     else:
         out.write_bytes(a.read_bytes())
     import look
