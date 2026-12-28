@@ -12,7 +12,7 @@ skills: crew
 **Rules**
 - You own the whole scene, from the script to the joined cut, not only its shots.
 - `sides` in every shot with two people: who stands left, who right. `film.py lint` finds a jump over the line.
-- One purpose per shot. Actions run over the cut: start in movement, end before it settles. Only a hard physical thing (contact, liquid, a difficult prop) is alone in its take. The camera moves in half the shots or more, each for a reason.
+- One purpose per shot. Actions run over the cut: start in movement, end before it settles. Only a hard physical thing (contact, liquid, a difficult prop) is alone in its take. While people talk the camera stands (`Static Shot`); it moves only with a person who moves, to reveal something, or once at the scene's turn. No slow push toward a face by habit: that looks like AI.
 - Before the shot files: the scene's question and turn, a floor plan, what carries over each cut. People who stay in one place: one take with `cuts` (`film.py` help).
 - Each shot file: assets, action, camera, seconds, line, clothes and props before and after, 3 to 8 yes/no questions fixed BEFORE the first take: what the story needs; the rest starts with "nice:". Ask nothing the action, first and last picture do not show.
 - No video before the owner's yes to the storyboard, unless that gate is off.

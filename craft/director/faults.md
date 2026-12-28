@@ -17,7 +17,7 @@ see: director/scene-question, director/one-action, director/blocking, director/r
 | Slow although cut fast | one line, one face | hold the listener, two-shot | reaction |
 | Big faces, no feeling | emotion words in the action | verb, task, obstacle | performance |
 | Turn goes unnoticed | closest view used up early | redraw the size curve | shot-size |
-| Everything drifts | routine push-in | reason or locked-off | camera-move |
+| Everything drifts | routine push-in | reason or `Static Shot` | camera-move |
 | They talk past each other | look without target or height | name target, side, height | line-and-eyelines |
 | Scenes like separate films | each ends in rest | hook, hanging cause | transitions |
 | All explained | says equals means | give the body the opposite | subtext |

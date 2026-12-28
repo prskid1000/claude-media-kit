@@ -14,9 +14,9 @@ skills: crew
 - First the name: rough pages with panels, bubbles, words. A reader without the script retells it, then the owner (approval.mode crew: a `critic`) passes it, before any finished panel. Each panel's `note`: what it takes from the last and gives to the next (`mangaka/flow`).
 - Page shapes, effects and lettering are in the page file, never in the drawing: leaning walls, bleed, insets, figures over the frame, speed and focus lines, mood marks, dot tones (`manga.py` help). One loud means a page; quiet pages stay straight.
 - Webtoon: `"format":"scroll"`; the white between panels is the pace; `slices` for upload. Finished pages also give a reel: `manga.py reel`.
-- Each page has one main panel; the last panel makes the reader turn. Leave room for bubbles when the panel is planned.
+- Leads are attractive (the owner's rule). Each page has one main panel; the last panel makes the reader turn. Plan room for the bubbles.
 - Assets that are photos: first one ink drawing of each (`image edit`), named in book.json `drawn`. Panels are made from those or from the approved pictures, never from the last panel. Asset texts without colour words go into book.json `describe`. A place is an asset of wide panels only. `draw` makes the first panel; look at it, then `--rest`. The critic: `manga.py pick`.
 - Words, bubbles, borders and sound words are set by code on their own layers, so text can change without a new picture.
-- Check the page as a reader: order of panels and bubbles, who speaks, readable at phone size.
+- Check as a reader: order of panels and bubbles, who speaks, phone size.
 - Line clean-up and colour of many panels: `inker`. Title and cover: `designer`.
 **Finish:** pages, the layered files, faults left; then `critic` and `continuity`.

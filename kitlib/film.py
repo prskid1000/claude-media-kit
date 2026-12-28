@@ -20,6 +20,7 @@ shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},
    "words":{"place/y":"..."},"pictures":{"character/x":["front"]},"faces":false}
    sides: {"x":"left","y":"right"} where each person stands in the picture: lint finds a jump over the line inside one place; "cross" says why it is right
    cuts: a scene goes on inside one take, 4 to 14 s: [{"at": 4.0, "camera", "action", "line", "sides", "over": "what goes on across this cut: a movement, a look, a sound; for the plan, so write it into both actions too"}], at and line.at in seconds of the take; matching faces, clothes, light and room come with it. Use it wherever people stay in one place
+   move_why: a camera that moves while somebody speaks needs a reason a viewer feels; the rule is a camera that stands
    thread, spoiler: for a series (series.py)
    words: other text for an asset in this shot; pictures: which of its files the model gets; faces false: a close-up of a hand or thing
    assets: pinned in the project; "still" is the first frame; "end": a picture of the last frame, for a shot whose point is how it ends (a hand that closes, a door that shuts), or false when the end does not matter; "at" and "from" are seconds in the take.
@@ -400,6 +401,9 @@ def same_place(a, b):
     return bool(at(a) & at(b) - {None})
 
 
+MOVES = re.compile(r"\b(push(?:es|ing)?[ -]?in|pull(?:s|ing)?[ -]?(?:out|back)|dolly (?:in|out)|zoom(?:s|ing)? (?:in|out))\b", re.I)
+
+
 def lint(p):
     out, ss = [], shots(p)
     if not ss:
@@ -420,6 +424,9 @@ def lint(p):
         most = 12 if s.get("cuts") else 8
         if not 3 <= len(s["questions"]) <= most:
             out.append(f"{i}: {len(s['questions'])} questions, wanted 3 to {most}")
+        for k, (_, v) in enumerate(views(s), 1):   # the owner: a camera that creeps to a face while somebody speaks looks like AI
+            if v.get("line") and not v.get("move_why") and (not re.search(r"\bstatic\b", v.get("camera") or "", re.I) or MOVES.search(v["camera"])):
+                out.append(f"{i}: picture {k}: the camera may move while somebody speaks: begin with \"Static Shot\", or \"move_why\": \"<who moves, what it reveals, or the turn of the scene>\"")
         last = s.get("from", 0)
         for n, c in enumerate(s.get("cuts") or [], 2):
             if lost := [k for k in ("at", "camera", "action", "over") if not c.get(k)]:

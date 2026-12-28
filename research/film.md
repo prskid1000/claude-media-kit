@@ -235,7 +235,7 @@ films/<slug>/
 {
   "id": "03-04", "scene": 3, "beat": "b07", "take": "03-T2", "order_in_take": 2,
   "purpose": "reaction", "edit_s": 2.4, "size": "MCU", "angle": "eye",
-  "camera": {"move": "Push In", "amount": "small", "speed": "slow"},
+  "camera": {"move": "Static Shot"},
   "line": {"end_a": "mara", "end_b": "door", "camera_side": "A", "crosses_line": false},
   "people": [{"id": "mara", "clothes": "coat", "side": "left", "looks": "right"}],
   "place": "shop", "props": ["letter"], "action": "She folds the letter once.",

@@ -93,7 +93,7 @@ class T(unittest.TestCase):
     def scene(self, **k):
         ff("-f", "lavfi", "-i", "aevalsrc='0.2*sin(2*PI*500*t)':s=48000:d=1", self.p / "sound" / "L2.flac")
         line = lambda n, at: {"id": n, "who": "character/mira", "text": {"L1": "चाय", "L2": "नहीं"}[n], "language": "Hindi", "file": f"sound/{n}.flac", "at": at}
-        cut = {"at": 4.0, "camera": "A close-up of {mira}", "action": "{mira} puts the cup down", "over": "the hand with the cup", "line": line("L2", 5.0), **k}
+        cut = {"at": 4.0, "camera": "Static close-up of {mira}", "action": "{mira} puts the cup down", "over": "the hand with the cup", "line": line("L2", 5.0), **k}
         self.shot("s02", seconds=8, line=line("L1", 0.8), cuts=[cut])
         self.shot("s01")
 
@@ -101,7 +101,7 @@ class T(unittest.TestCase):
         self.scene()
         self.go("lint", "f")
         t = self.go("prompt", "f", "s02")
-        for x in ("one continuous scene of 2 shots, 8 seconds", "(appears in [Shot 1], [Shot 2])", "[Shot 2] At 00:04.000, A close-up of <Subject 1>", "नहीं</d>", "चाय</d>"):
+        for x in ("one continuous scene of 2 shots, 8 seconds", "(appears in [Shot 1], [Shot 2])", "[Shot 2] At 00:04.000, Static close-up of <Subject 1>", "नहीं</d>", "चाय</d>"):
             self.assertIn(x, t)
         self.assertNotIn("lips stay closed", t)
         self.go("shoot", "f", "s02")
@@ -124,10 +124,22 @@ class T(unittest.TestCase):
         (self.p / "shots" / "s02.json").write_text(json.dumps(x), "utf-8")
         self.assertEqual([x[0] for x in cutting.spoken(self.p, e)], [2.3, 6.5])   # the same word twice
 
+    def test_the_camera_stands_while_they_talk(self):
+        self.scene(camera="A close-up of {mira}, slow Push In")
+        self.assertIn("picture 2: the camera may move", self.go("lint", "f", code=1))
+        self.scene(camera="The shot slowly closes in on {mira}")
+        self.assertIn("picture 2: the camera may move", self.go("lint", "f", code=1))
+        self.scene(camera="Static close-up of {mira}, a dolly toy on the shelf")
+        self.go("lint", "f")
+        self.scene(camera="A close-up of {mira}, slow Push In", move_why="she finds the key")
+        self.go("lint", "f")
+        self.shot("s02", camera="A close-up of {mira}, slow Push In")
+        self.go("lint", "f")   # nobody speaks
+
     def test_many_new_lines_in_one_take(self):
         ff("-f", "lavfi", "-i", "aevalsrc='0.2*sin(2*PI*300*t)':s=48000:d=3", self.p / "sound" / "v.flac")
         line = lambda n: {"id": f"N{n}", "who": "character/mira", "text": "चाय", "language": "Hindi", "file": f"sound/N{n}.flac", "voice": "sound/v.flac", "voice_text": "x", "at": 0.5 + 2 * n}
-        self.shot("s01", seconds=13, line=line(0), cuts=[{"at": 2.0 * n, "camera": "A close-up of {mira}", "action": "{mira} nods", "over": "her look", "line": line(n)} for n in range(1, 6)])
+        self.shot("s01", seconds=13, line=line(0), cuts=[{"at": 2.0 * n, "camera": "Static close-up of {mira}", "action": "{mira} nods", "over": "her look", "line": line(n)} for n in range(1, 6)])
         t = self.go("go", "f", "s01")
         self.assertEqual(t.count(" s01 line"), 6, t)
 
@@ -142,7 +154,7 @@ class T(unittest.TestCase):
         self.assertIn("'without' in action", self.go("lint", "f", code=1))
         self.scene(line={"id": "L2", "who": "character/mira", "text": "नहीं", "file": "sound/L2.flac", "at": 2.5})
         self.assertIn("written under the picture from 4 s on", self.go("lint", "f", code=1))
-        self.scene(camera="A full-body wide shot of {mira} from head to feet")
+        self.scene(camera="Static full-body wide shot of {mira} from head to feet")
         self.assertIn("below the waist", self.go("lint", "f", code=1))
         self.shot("s02", seconds=8, **{"from": 3.5}, cuts=[{"at": 4.0, "camera": "A close-up of {mira}", "action": "{mira} smiles", "over": "her look"}])
         self.assertIn("needs a second at least", self.go("lint", "f", code=1))

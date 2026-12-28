@@ -13,12 +13,12 @@ see: artist/place-sheet, artist/figure-ground, artist/light-plan, designer/costu
 2. Master: standing, neutral, even light, whole body, plain ground.
 3. From the master, never from a copy: front, three quarters, side, back. Then six faces, hands.
 4. Write ten marks that can be counted: parting on the left, second button missing, scar under the right ear, nails short, ring on which hand, watch, bag strap over which shoulder.
-5. Add what beauty lacks: uneven eyes, a tooth, tired skin, bad posture. Real people are not even. Age it properly: hands, neck, hairline.
+5. Attractive and real together: pores, a slightly uneven smile, one loose lock, a small mole. Real people are not even; two or three such marks are enough, none that spoils the face. Age it properly and well: hands, neck, hairline.
 6. Three pictures "at work": in the story's light, sitting, from behind. A sheet in studio light alone brings studio light into the film.
 7. States as own sheets: wet, ill, best clothes, after ten years. Say the scene of each.
 8. Colours as values for day; own sets for evening, night, backlight. In one production people had far over a hundred base colours; the point is: paint for the hour.
 ## Avoid
-- Words like beautiful, perfect, striking: they give the average face.
+- Words like beautiful, perfect, striking: they give the average face. The owner wants attractive people, so name WHAT is attractive: a wide laugh with a dimple, strong brows over calm eyes, thick well-cut hair, an upright neck, a coat that fits. Judge the result: would a popular film cast this face?
 - Two people with the same face type, age and hair length.
 - Editing the last result again and again; faults add up.
 - Text, arrows and colour spots on the sheet given to the model.

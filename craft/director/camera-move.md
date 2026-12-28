@@ -26,7 +26,7 @@ A move says "this is important" or "come along". If each clip pushes in slowly, 
 ## Example
 A girl searches a market. The camera walks beside her at child height; she stops; it goes on for one step, as if it lost her, and finds the empty stall she sees.
 ## With our tools
-- Words from the model's camera list only (`research/film.md` part 3); one move per shot; write "locked-off" when it is still, or it drifts.
+- Words from the model's camera list only (`research/film.md` part 3); one move per shot; begin with "Static Shot" when it is still, or it drifts (lint asks for it in every picture with a line).
 - `media.py video steady` for unwanted shake; a move over a still: `move` in edit.json, with `ease`, only where nothing should live.
 - A clip that must copy a move: `video make --guide`.
 ## Checks

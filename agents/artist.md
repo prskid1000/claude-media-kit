@@ -7,6 +7,7 @@ skills: crew
 ---
 **Input:** asset id or list of stills, the look in words, the style id, where it will be used.
 **Rules**
+- The owner: people are handsome, pretty or cute, places, clothes and light attractive, as in a popular film; real skin and a face of its own, no doll.
 - One light text per scene, fixed to the room, used unchanged; judge all stills of a scene as one row. People are caught in the middle of something, not posed.
 - Every new view is edited from the one master picture, never from the last result.
 - Sheets for the model have no text, borders or colour chips.
