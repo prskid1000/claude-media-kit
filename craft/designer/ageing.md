@@ -13,7 +13,7 @@ Ask of each thing: how old, touched where, stands in what, cleaned by whom?
 - Hands: grease and polish at handles, switch, drawer edge, phone corners. Dark at first, shining later.
 - Feet: worn way in the middle of the stair, clean corners, scratched door foot.
 - Water: line at the height of the flood or mop, rust runs down from the screw, lime at the tap, swollen wood at the bottom edge.
-- Sun: fades one side; a pale rest where the picture hung.
+- Sun: fades one side; a darker, stronger patch of wall or cloth where the picture hung or the collar was turned. Dyed cloth goes sooner than mineral paint, and not all colours alike: some reds nearly vanish while the blue beside them stays.
 - Heat and smoke: above the lamp and stove, sticky dust.
 - Load: shelf sags in the middle, cushion flat at one side.
 - Repair: tape, other screw, patch of a similar colour. Repairs show care, dirt shows none.
@@ -45,4 +45,5 @@ Words name cause, place and amount: "brass worn bright where hands slide, dull a
 - Decadence staff talk (WebNewtype, Japanese), https://webnewtype.com/report/staff/244174.html : rust and damp follow the way of living (read)
 - Katina Danabassis on costume (A Rabbit's Foot), https://a-rabbitsfoot.com/editorial/style/how-costume-designer-katina-danabassis-created-the-east-coast-style-that-grounds-the-drama/ : wash and wear all unless meant new (read)
 - Ann Foley on costume (No Film School), https://nofilmschool.com/last-of-us-ann-foley : people of a settled place against people in flight show different patina (read)
+- Colour Theory (RMIT, CC BY-NC), https://rmit.pressbooks.pub/colourtheory1/ , 3.4: dyes and paints that fade in light (read in large part)
 - [ours] list of causes

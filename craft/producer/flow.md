@@ -16,8 +16,9 @@ Division of work is what breaks a film apart. In anime houses one job, the produ
 3. Approve no take alone. A take is "ok for now" until it was seen between its neighbours.
 4. Make neighbours together: same place, same day, same light in one batch, drafts first.
 5. Lay the sound bed under the scene before finals; a continuous sound shows which cuts are wrong.
-6. Read all scene ends and scene starts in a row, without the middles. That is where the film falls apart first.
-7. After every repair watch from the scene before to the scene after.
+6. Anime studios hand an animator a connected run of 10 to 15 cuts, a hard scene split smaller but still connected; never single cuts picked from everywhere.
+7. Read all scene ends and scene starts in a row, without the middles. That is where the film falls apart first.
+8. After every repair watch from the scene before to the scene after.
 ## Flow
 Ask at each border: what does the viewer carry over it? A question, a look, a movement, a sound, a thing in a hand. If the answer is "nothing", the border needs a new plan, not a prettier picture.
 ## By format
@@ -32,6 +33,7 @@ MISSING: a state "seen in the scene" per shot. `studio.py status` counts finishe
 - Can you name what is carried over every cut of the scene?
 - Does one written page say what all scenes share?
 ## Sources
+- [AJA, Manual for anime production assistants](https://aja.gr.jp/jigyou/ikusei): ch. 4 and 5, scene assignment chart, 10 to 15 cuts a scene (read)
 - [Sunrise, producer Kawaguchi on production work (Japanese)](https://www.sunrise-world.net/feature/feature.php?id=9110): production managers connect the divided labour and know each cut (read)
 - [Scriptnotes 678, The on-set producer](https://johnaugust.com/2025/scriptnotes-episode-678-the-on-set-producer-transcript): one person who holds the show's look and feel while directors change (read)
-- [ours] owner's rule: whole scenes, not single clips
+- [ours] owner's rule: whole scenes, not single clips; the anime practice above agrees with it

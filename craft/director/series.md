@@ -18,6 +18,7 @@ Viewers return to people and a world, not to pictures. A different way of seeing
 - Repeat a frame or place on purpose, so change becomes visible.
 ## Avoid
 - Copying the manner without understanding: it becomes mimicry.
+- Slack: in a serial every piece must be plot or action that changes something; a talk that only fills time loses the viewer.
 - Restarting: introducing known people and places again.
 - Raising everything each time. A quiet episode gives the next one force.
 ## Decide
@@ -34,5 +35,6 @@ MISSING: a manner page in `series.json` that reaches every shot.
 - What does this episode change that cannot be undone?
 - Is something from an earlier episode paid back or turned?
 ## Sources
+- [Milne, Motion Picture Directing (1922)](https://archive.org/details/motionpicturedir00miln): ch. 14, serials: no slack (1922, for the short episode; read)
 - [DGA Quarterly, interview Dan Attias (2018)](https://www.dga.org/craft/dgaq/issues/1803-summer-2018/dga-interview-dan-attias): learn all that went before, serve the vision and deepen it, long tone talks, the callback of the beer cans, a scene there for the next episode (read in part)
 - [DGA Quarterly, interview Lesli Linka Glatter (2015)](https://www.dga.org/craft/dgaq/issues/1502-spring-2015/dga-interview-lesli-linka-glatter): a book for each guest director; simple is allowed (read in part)

@@ -15,11 +15,12 @@ see: designer/ageing, designer/production-design, designer/type-readability, eff
 4. Write true text to the last line, spelled as its writer would. Someone will stop the film.
 5. All names, numbers, firms are invented. Phone numbers and addresses that belong to nobody. Same for the look of apps.
 6. A cheap publisher makes cheap books: match quality to its maker.
-7. Two states if it is handled: whole, torn. Identical copies.
+7. Two states if it is handled: whole, torn. Every copy comes from one kept master, never from a second attempt.
 8. Age it at the end. Card ageing.
 9. Let the hand hold and cover it. A thing shown flat and complete looks like an insert.
 ## Avoid
-- Handwriting font with each "e" the same. Change at least repeated letters, line height and pressure, or draw it.
+- Handwriting or worn font with each "e" the same. Use the font's alternates or sister cuts, then change line height and pressure, or draw it.
+- A face younger than the scene on a sign or paper; a straight typewriter mark where print would have curly quotes, and the other way round.
 - The one message on the paper as if only made for the viewer. Real papers have a stamp and other matter.
 - Letting the video model write.
 ## Decide
@@ -40,5 +41,7 @@ MISSING: tracking of a flat picture onto a moving surface (four corners, with th
 - Do letters stay the same through the entire clip?
 - No real firm, person, number?
 ## Sources
+- Google Fonts Knowledge (CC BY-SA), https://github.com/google/fonts/tree/main/cc-by-sa/knowledge : authentic type, classes by period, punctuation (lessons read in full)
+- Stanton, Crafting Theatrical Magic (CUNY, CC BY-NC-SA), https://pressbooks.cuny.edu/craftingtheatricalmagic/ , ch. 6: paper, wording and spelling of the time and region, master copies for things destroyed, things as signs of person and income (read in full)
 - Annie Atkins, Hero Props (99% Invisible), https://99percentinvisible.org/episode/hero-props-graphic-design-film-television/transcript/ : craftsman of the time, real artefacts, notebook fits the man, copies (read)
 - Adam Medley, film prop books, https://www.bookdesignersnotebook.com/p/interview-with-a-film-prop-book-designer : script only gives a hint, hero level, cheap publisher makes a cheap book, identical copies (read)

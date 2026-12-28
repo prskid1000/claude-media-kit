@@ -16,6 +16,9 @@ Both open pages are seen at once; only the turn hides something. It is the one c
 - Before the turn: a look at something we cannot see, a door half open, a sound without source, an unfinished sentence, a hand that stops. Small turns need small hooks: not each one a shock.
 - After the turn: the answer large, in the entry corner or over the whole page.
 - Make the step big. Oima sets calm talk in small even panels, then after the turn a large panel of a girl held under water. To show boredom she lets a monotonous page run into one big panel. The calm lowers the guard.
+- Give each spread a small arc of its own and start the next matter in the lower half of its last page: the hand then turns by itself (Manzemi).
+- Cheapest hook: a line names something nobody has explained yet.
+- A small separate panel for the look before the turn frees the whole next page for the answer (Matsui).
 - A turn can also hide a jump of time or place.
 - End of a chapter: the question that makes the wait worth it.
 
@@ -48,3 +51,5 @@ MISSING: `lint` does not know which pages follow a turn; add `"reveal": true` to
 - MangaForge, panel layout measured on 15,607 Manga109 pages, https://mangaforge.jp/guides/manga-panel-layout/: hook, then the reveal at the entry corner. read; a tool maker's own counting
 - Mikkonen and Lautenbacher, Global Attention in Reading Comics, https://imagetextjournal.com/global-attention-in-reading-comics/: eyes jump over the whole spread at start and end. read
 - Ouma, six kinds of scene change in manga (JA), https://note.com/ouma/n/ne1aa925555aa: turn hides a jump. read
+- Manzemi question box, page turning (JA), https://manzemi.net/lesson/2500: arc per spread, new matter low on the last page, the unexplained name. read
+- Jump manga school, lecture 6, mangaka Matsui Yusei (JA), https://jump-manga-school.hatenablog.com/entry/06: separate turn panel. read

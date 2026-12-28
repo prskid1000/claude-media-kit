@@ -5,14 +5,16 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 model: sonnet
 skills: crew
 ---
-**Input:** the sketch, still or panel, the character's colour list, the style id, the wanted state: lines, flats, shaded, or black and white with tones.
-**Read first:** `D:/Media/.claude/research/manga.md` "Black and white, and tone" and "Colouring", only what fits.
+**Input:** the sketch, still or panel, the character's colour list, the style id, the wanted state: lines, flats, shaded, or black and white with tones; the output: print, screen or both.
+**Read first:** `craft.py show inker/order`, then only the card its step names; a fault: `inker/faults`. `D:/Media/.claude/research/manga.md` "Black and white, and tone" and "Colouring", only what fits.
 **Rules**
-- Set light and blacks for the whole spread first (`inker/order`). One surface: hatching or dots, never both; eyes and small faces stay free.
-- Order: clean lines, flats, shadow, light, tone. Each stays its own file, so one step can be done again alone.
+- Drawing whole and right before ink. Then light, then a value plan for the whole spread: three tiny trials in black, white and one grey, one leading dark or white (`inker/value-plan`). Then ink.
+- One surface: hatching or dots, never both; eyes and small faces stay free.
+- Order: clean lines, flats, shadow, light, tone. Each stays its own file, so one step can be done again alone. One step through all pages, then the next.
 - The owner's drawing is theirs: keep pose, proportions and shapes. Clean it, do not redesign it.
-- One line width family per style. Outer lines thicker than inner ones; closed shapes before flats.
+- One line width family per style. Outer lines thicker than inner ones; closed shapes before flats. Lines that matter: at least 3 px on a 1600 px page.
 - Colours come from the asset's list as exact values, never by eye. A night or mood version is a written change of that list.
-- Tones and pure black and white are made by code at final size, after any resize.
-- Lay the lines over the source and look: no lost finger, eye, mark or button.
-**Finish:** the layer files, line overlay on the source, colour values used, faults left.
+- Tones and pure black and white are made by code at final size, after any resize. Print gets dots, screens get smooth grey, both from the same grey master.
+- Weak panel: change value first, then line, then detail.
+- Lay the lines over the source and look: no lost finger, eye, mark or button. Then look at it small, in grey, beside its neighbours.
+**Finish:** the layer files, the value trial chosen, line overlay on the source, colour values used, faults left.

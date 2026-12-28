@@ -18,6 +18,9 @@ Size is weight and time: a large panel holds the reader, small ones hurry him. S
 - Straight walls as the rule; leaning ones for speed or force; bleed for space, entrance, weight.
 - Lay out the spread, then the page.
 
+- Settle the layout and the picture inside together. If the picture inside is weak, no shape saves it: try the page in plain rows first (Manzemi).
+- Bleed is the mild special shape and may be frequent; a panel without border is an accent, once in a while (Shogakukan).
+
 ## Avoid
 - Four equal corners meeting: two ways to go.
 - A tall panel read last, beside a stack read first: about a third of tested readers still went along the row. Clearest is the tall panel first, on the entry side, then the stack. Also unsafe: floors that nearly line up.
@@ -50,3 +53,4 @@ MISSING: a tall panel beside a stack of two or three (all kit layouts are plain 
 - Natsume Fusanosuke, The Functions of Panels in Manga, transl. Holt and Fukuda, https://www.japanesestudies.org.uk/ejcjs/vol21/iss2/holt_fukuda.html: tall and wide as release. read
 - Cohn 2013, Navigating Comics, https://www.frontiersin.org/articles/10.3389/fpsyg.2013.00186/full: how layouts pull readers off the row. read, last part not
 - Jump manga school, lecture 6, mangaka Matsui Yusei (JA), https://jump-manga-school.hatenablog.com/entry/06: plain pages before the peak. read
+- Manzemi question box, panel size (JA), https://manzemi.net/lesson/2458: plain wide rows as a test. read

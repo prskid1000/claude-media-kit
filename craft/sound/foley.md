@@ -15,7 +15,7 @@ Foley comes in three groups: movement, footsteps, things touched (Swanscott). Wi
 - **Steps are character.** Weight, pace, tiredness. A heavy man and a light woman differ in force and roll, not in volume only. Add scuffs and one uneven step.
 - **Touch**: only things that matter or that we would miss: cup on table, key, paper.
 - Fit the shoe and the floor to the picture.
-- Hit within the movement: contact frame, not start of the gesture.
+- Hit within the movement: contact frame, not start of the gesture. Ear and eye join within about 30 ms, less than one frame: place by decimals of a second, not by frames.
 - Make it a little larger than life. Alone it seems too big; under voice and music it sits right (Warner team).
 ## Avoid
 - Steps under every walk at equal level. A ball of cloth noise. Hiss of cloth on top of words.
@@ -38,3 +38,4 @@ An old man gives a girl a coin. Sleeve (soft), a small breath, coin on wood (cle
 ## Sources
 - [Jason Swanscott on Foley, Edinburgh Napier University](https://blogs.napier.ac.uk/sounddesign/2026/06/22/foley-sound-performance/) (read in part): three groups, behaviour of materials. [Foley 101 with Gary Hecker, No Film School](https://nofilmschool.com/foley-101-master-foley-artist-gary-hecker) (read): weight, cloth, dubs. [The Art of Foley, Twenty Thousand Hertz, Warner Bros. foley team](https://www.20k.org/episodes/foleyartists) (read, transcript): personality, larger than life.
 - Our own cut files, read 28 Dec 2026: projects/test-tea-stall and projects/scratch-lamp, edit.json, release-reel.json, release-trailer.json: no steps or cloth in either film.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapter 4 (read in full): how close sound and picture must be.

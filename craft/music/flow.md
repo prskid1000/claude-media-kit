@@ -12,7 +12,9 @@ see: music/cue-in-and-out, music/themes, sound/flow, sound/sound-bridges
 Demon Slayer has so many short scene changes that ready-made pieces, joined, would clash in key and tempo; Shiina sets tempo and key first and writes one piece with its own rises, so that viewers watch without the stream stopping. The same reason forbids a new piece for each of our clips.
 ## Do
 - One cue for one movement of feeling, however many cuts it has. Five shots, one cue.
-- Fix a family for the film: two keys that fit, one tempo with its half and double, one main colour. Then any cue can meet another.
+- Fix a family for the film: related keys, one tempo with its half and double, one main colour. Then any cue can meet another. In a long film travel inside the family; one key and one pulse for an hour tire.
+- A look back or a story told by someone: let the piece go on and change only how loud it is, down to a whisper for an inner picture. A new piece only when two actions really run side by side.
+- Join: one shared note, or the motif itself bent into the new key, without chords.
 - Let the music's turn fall on the story's turn (a look, a word), which is often not on a cut.
 - Carry a cue across the change of place when the feeling goes on; Yale names an unchanged mood as what a music bridge says.
 - Let places hand over: a radio in the scene becomes the score, or the score ends in a hummed tune.
@@ -32,4 +34,4 @@ Mother packs (home) - bus stop - hostel room. One cue: enters when she hides mon
 - Does no cue begin or end on a cut without a reason?
 - Do cues that touch share key and pulse?
 ## Sources
-- [Interview with composer Go Shiina on Demon Slayer, Japanese](https://cho-animedia.jp/article/2019/06/21/12914.html) (read): reason for writing to picture. [Interview with composer Yuki Hayashi, Akihabara Film Festival 2024, Japanese](https://cinema.u-cs.jp/interview/aiff2024_miburo_hayashi/) (read): stems. [Yale Film Analysis, Part 5: Sound](https://filmanalysis.yale.edu/sound/) (read): mood bridge. [Film Scoring Concepts, Sean McMahon, Berklee Online](https://online.berklee.edu/takenote/5-film-scoring-concepts-to-know-for-your-first-movie-score/) (read in part): form follows picture and still holds as music.
+- [Interview with composer Go Shiina on Demon Slayer, Japanese](https://cho-animedia.jp/article/2019/06/21/12914.html) (read): reason for writing to picture. [Interview with composer Yuki Hayashi, Akihabara Film Festival 2024, Japanese](https://cinema.u-cs.jp/interview/aiff2024_miburo_hayashi/) (read): stems. [Yale Film Analysis, Part 5: Sound](https://filmanalysis.yale.edu/sound/) (read): mood bridge. [Film Scoring Concepts, Sean McMahon, Berklee Online](https://online.berklee.edu/takenote/5-film-scoring-concepts-to-know-for-your-first-movie-score/) (read in part): form follows picture and still holds as music. [Musical Accompaniment of Moving Pictures, Lang and West, 1920](https://archive.org/details/musicalaccompani00lang) (read), 2c, Part II, and 2d (in part): sameness of key, looks back, joining.

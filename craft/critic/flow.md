@@ -20,8 +20,10 @@ Each clip begins from a picture at rest and ends at rest, so it can be perfect a
 
 3. **The restart test.** After the cut, does the person begin from stillness? Before the cut, did they come to rest? Both at once is a restart. Two restarts in a scene: refuse the scene, not a clip.
 4. **The metronome test.** List shot lengths. If most lie within a second of each other, it ticks. Our film: 7 of 10 shots between 3.5 and 5.5 s; three real short films 15 to 28% [ours, measured].
-5. **Same person, same time?** Breath, tears, wet hair, anger: do they arrive in the next shot at the same strength?
-6. **Take a cut out** in your mind. Better without? Then it was only the end of a clip.
+5. **Direction and angle.** Do looks and movements keep their side across the cut? A change of view of less than about 30 degrees on the same person reads as a jump. Lost where people stand: a wide view is missing.
+6. **Sound distance.** Far picture, near voice, or the same room heard from everywhere: the space falls apart.
+7. **Same person, same time?** Breath, tears, wet hair, anger: do they arrive in the next shot at the same strength?
+8. **Take a cut out** in your mind. Better without? Then it was only the end of a clip.
 
 Weigh reasons in this order: feeling first, by far; then story; then rhythm; then where the eye is; then space. A small slip in the position of a cup with the feeling intact may pass; perfect cups with a dead feeling may not.
 
@@ -40,7 +42,7 @@ Weigh reasons in this order: feeling first, by far; then story; then rhythm; the
 ## With our tools
 - `look.py sheet F --from s --to s --every 8` over each cut; `film.py cut` before judging.
 - Sheets show state and light, not motion. Say so.
-- MISSING: one command that makes a strip for each cut (12 frames before and after) with the sound picture below.
+- `look.py seams <film>`: each cut as a row of four pictures (half a second before, last, first, half a second after) with the loudness on both sides. Movement over the cut is judged by watching, not by the strip.
 
 ## Checks
 - Does some movement, look or sound cross each cut?
@@ -52,4 +54,5 @@ Weigh reasons in this order: feeling first, by far; then story; then rhythm; the
 ## Sources
 - StudioBinder on Walter Murch's Rule of Six, https://www.studiobinder.com/blog/walter-murch-rule-of-six/: order of reasons for a cut, feeling above half (read)
 - David Bordwell, The Hook: Scene Transitions, http://www.davidbordwell.net/essays/hook.php: links by sound and picture between scenes (read)
+- Graig Uhlin, Introduction to Film & TV (CC BY), https://open.library.okstate.edu/introfilmtv/, part IV Editing, V Sound: screen direction, 30 degrees, establishing and re-establishing, sound perspective (read)
 - Restart and metronome tests: [ours]; numbers: D:/Media/work/reference/_measure, credits included, only ten shots of ours

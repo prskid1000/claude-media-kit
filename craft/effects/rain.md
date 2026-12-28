@@ -6,7 +6,7 @@ steps: storyboard, make, edit, review
 when: A scene has rain, or the rain looks like lines on glass.
 gist: Rain is seen by what it does: wet things, splashes and light behind it; the falling lines are the smallest part.
 words: rain, drops, wet, storm, rain in front, fake rain, puddle, splash, umbrella, monsoon, drizzle, streaks, under a roof
-see: effects/flow, effects/sit-in, artist/light-plan, artist/place-sheet, animator/spend-drawings
+see: effects/order, effects/light-maths, effects/flow, effects/sit-in, artist/light-plan, artist/place-sheet, animator/spend-drawings
 ---
 ## Do
 - Plan from above: where does it fall, where is it dry, which way does wind push it? Under a roof falls nothing; at its edge falls a thicker curtain of drops.
@@ -16,13 +16,16 @@ see: effects/flow, effects/sit-in, artist/light-plan, artist/place-sheet, animat
 - Traces: dark shoulders, hair in strands, drop on the nose, shining road, rings in puddles, stream along the kerb, steam on warm skin and on the tea.
 - Splashes at each surface that is hit: rim of the glass, handrail, umbrella.
 - People act rain: narrowed eyes, raised shoulders, wipe, step over a puddle.
+- Dry shot to rain, in this order: grey sky; whole shot cooler, about half the colour, darker, people guarded; ground about half as bright and richer; mirrored people and lamps in it, dark, soft, joined at the feet; shine back on the wet spots; falling rain last.
+- Falling part: slightly slanted, speeds differing by about a quarter, added as light, blur reduced. It falls already on the first frame: run it two seconds before.
 - State grows in the scene.
 - Sound tells what it falls on: sheet metal, leaves, cloth.
 ## Avoid
 - Equal lines all over the frame, over a man under a tarpaulin too (seen in our refused film).
 - Fully wet person whose collar is dry and combed.
 - Rain in each shot at full strength.
-- Reflections of lamps that do not exist.
+- Reflections of lamps that do not exist; a mirrored person off the feet.
+- Hard sun shadows under rain.
 ## Decide
 - Few means: wet still without drops, sound, one shot of the roof edge.
 - Talk: person dry-side, rain behind in blur.
@@ -44,4 +47,5 @@ Honest limit: H3 rain often starts new with each clip and crosses people; prefer
 ## Sources
 - Creature into practical rain, Raising Dion (befores and afters), https://beforesandafters.com/2020/03/11/when-you-need-to-comp-a-cg-creature-into-practical-rain-plates/ : three layers, amount, depth, scale, blur, shutter; drips on the body; rain forgives if these fit (read)
 - Secrets behind stock effects elements (VFX Voice), https://vfxvoice.com/the-secrets-behind-stock-effects-elements/ : match of lens and light, real elements (read)
-- [ours] traces, dry zones, order of means
+- Advanced Visual Effects in DaVinci Resolve 20 (Allen, Scoppettuolo), lesson 3: dry street to rain, order, amounts, reflection, rain already running (read)
+- [ours] dry zones, traces on people, few means

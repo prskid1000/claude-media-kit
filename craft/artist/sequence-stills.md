@@ -6,7 +6,7 @@ steps: storyboard, make, review
 when: You make the first or last pictures for the shots of a scene.
 gist: Rough all stills of the scene at once, judge them in a row, and draw each one as a moment in the middle of an act.
 words: stills, keyframes, first frame, storyboard pictures, scene stills, batch, sequence, posed, looks like a photo shoot, start frame, contact sheet
-see: artist/flow, artist/composition, artist/light-plan, animator/action-cut, animator/ekonte
+see: artist/groups, artist/flow, artist/composition, artist/light-plan, animator/action-cut, animator/ekonte
 ---
 ## Why
 A clip begins with exactly this picture. If it shows people at rest in a finished pose, the clip must start from rest: we get "a new animation every five seconds". Our stills caused it.
@@ -16,6 +16,7 @@ A clip begins with exactly this picture. If it shows people at rest in a finishe
 - Rough the full scene small in one session with one light block and one colour stamp. Put it in order. Repair the row, only then finish.
 - Finish order: master, turn, then neighbours of the turn.
 - Give the last picture as much care when the next shot takes up the act; both come from one pose.
+- Several people: one leads by size, light or act; the others give up a face. Card groups.
 - Vary size by clear steps, height of camera, side; one picture without a face, one from behind, one almost empty.
 - Picture traces from shot to shot: level of tea, wet shoulder, ash, open button.
 - Keep space for the move: an arm that will rise needs air above.
@@ -45,3 +46,4 @@ Quarrel at a sink, five stills: 1 water runs, back view, his elbow already movin
 - James Gurney, Color Scripting, http://gurneyjourney.blogspot.com/2008/07/color-scripting.html : judge pictures side by side (read)
 - Fujitsu Ryota on storyboards (Anime Anime, Japanese), https://animeanime.jp/article/2019/04/05/44686.html : size, position and direction steer the viewer (read)
 - [ours] stills at rest cause restarts (from our refused film)
+- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638 : one leads, others rest (VIII, IX) (read)

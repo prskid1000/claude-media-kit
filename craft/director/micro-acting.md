@@ -12,12 +12,14 @@ see: director/performance, director/reaction, director/tells, editor/cut-point
 A camera near a face reads very small changes. What reveals a person often happens just before they speak or just after. Generated faces tend to begin with the word and end with it [ours].
 ## Do
 - Write the beat in four parts: takes it in; decides; speaks; lives on.
-- Eyes have a target. They go to it for a reason and leave it for a reason: to think, to hide, to check.
-- Let a blink or look away mark the end of a thought; leave it in for the editor.
+- Eyes have a target. On film two people who talk hold each other's eyes almost all the time, far more than in life. So LOOKING AWAY IS AN EVENT: it reads as shame, doubt, a lie, no interest. Plan each break and know what it says.
+- Few blinks, each with a job: at the end of a phrase, with a turn of the eyes, as the answer to a blow. Many = fear or lie. None at all = menace, or not human: a whole close-up without one is a tell.
+- One breath, one thought: breathe where a new thought begins, not in the middle of it. A long speech changes the speaker; its last point is the strongest.
 - Uneven timing: a word swallowed, an answer too quick, a breath that is not followed by a line.
 - Stillness against movement: one thing moves, the rest is quiet.
 - Keep the body in it: shoulders, throat, fingers, weight on one foot.
 ## Avoid
+- Eyes that wander "to be natural": the viewer reads evasion.
 - Constant small nodding, swaying and smiling, as if to prove life.
 - Eyebrows on every stressed word. Both hands doing the same gesture.
 - Wet eyes, trembling lip and slow push-in together.
@@ -33,8 +35,11 @@ A camera near a face reads very small changes. What reveals a person often happe
 ## Checks
 - Is there visible thought before the key line?
 - Does the face go on living after the last word?
-- Do the eyes have a nameable target in every second?
+- Do the eyes have a nameable target in every second, and a meaning each time they leave the partner?
+- Is there at least one blink in a longer close-up, and does it fall on a thought?
 ## Sources
+- [Bordwell, Poetics of Cinema (2008), ch. 11 Who Blinked First?](https://www.davidbordwell.net/books/poetics.php): in life listeners look about 75 percent and speakers 40 percent of the time, on film nearly always; a broken look is a statement; film actors blink seldom and with purpose (read)
+- [Garcia, Directing (2020)](https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Directing_%28Garcia%29): ch. 9.1 breath and thought, building a speech (read)
 - [Art of the Cut, Lee Percy ACE](https://www.provideocoalition.com/AOTC-PERCY-TMBU/): film actors give much by little; truth just before or after the words (read in part)
 - [FlashBoards, How to edit a dialogue scene](https://flashboards.yaroflasher.com/learn/editing/editing-dialogue-scenes/): blink, glance and breath as thought marks (after Murch) (read)
 - [Bordwell, Hands (and faces) across the table (2008)](https://www.davidbordwell.net/blog/2008/02/13/hands-and-faces-across-the-table/): eyes, mouth and hands carry the information; a slight shift of eyes can be the event (read in part)

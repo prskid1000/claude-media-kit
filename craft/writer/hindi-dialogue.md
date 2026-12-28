@@ -16,6 +16,9 @@ see: writer/dialogue, writer/subtext
 - **Order moves**: "गया कहाँ वो?" "ले जा इसे।" The weight goes first, the rest trails.
 - **तू / तुम / आप**: fix one for each pair in both directions. A change is an event in the story, like a slap or a kiss.
 - **English words** where people use them: टाइम, फ़ोन, टेंशन, बस, नंबर. Class, age and town decide how many.
+- **Other times.** Ancient setting: a tint of Sanskrit words; Mughal: a tint of Persian and Urdu; court and street speak differently. A tint only: today's viewer must follow at once.
+- **Dialect as a memory**: rhythm, a saying, a form of address inside plain Khari Boli. Full Bhojpuri or Awadhi loses most Hindi viewers.
+- Half sentences, a pet word (तकिया कलाम), a हूँ, a slip to another subject. A question may stay without answer.
 - Place: Lucknow, Delhi, Patna and Mumbai do not speak alike. Choose a town; keep to a few sure features. Doubtful dialect: use plain Hindustani.
 - Verbs agree with who speaks: करता / करती. Check each line against the speaker.
 
@@ -27,6 +30,8 @@ see: writer/dialogue, writer/subtext
 | कृपया यहाँ प्रतीक्षा करें। | यहीं रुकिए, दो मिनट। |
 | मैं तुमसे सहमत नहीं हूँ। | ऐसा थोड़ी होता है। |
 | मेरे पास समय नहीं है। | अभी टाइम नहीं है। |
+- **Parsi theatre**: calling out names and titles, threats in balanced halves, swelling grief. One raised line at the peak, grown from the story, is allowed.
+- Jokes on caste, faith, dialect or disability.
 - Film-hero lines, proverbs for decoration. An idiom only where that person would say it.
 
 ## Example
@@ -47,4 +52,6 @@ Spoken, father shelling peas: "दवा?" / "मटर मीठी है इ�
 - Vijay Shinde, film dialogue: kinds and language (Hindi), https://www.rachanakar.org/2017/03/blog-post_88.html: the language belongs to the person, simple and fitting; idioms only where exact (read in part)
 - Varun Grover interview, https://www.platform-mag.com/film/varun-grover.html: a month of talk with people of the town before writing (read)
 - Chinmoy Guha on Ray's dialogue (Bengali; reports Ray's 1963 essay), https://robbar.in/mixed-bag/a-series-about-satyajits-dialogue-writing-in-films/: the same thing is said differently by state and class (read)
-- Grammar advice, table and example: [ours], not yet read by a native dialogue writer. No open craft interview on Hindi film dialogue was found
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107962, unit 10: over-theatrical, period and dialect speech, the common tongue of Hindi film (read)
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 14: speech in serials, broken talk, no stage language (read)
+- Leaving out words, paired verbs, order, table and example: [ours], not yet read by a native dialogue writer

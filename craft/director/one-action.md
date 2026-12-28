@@ -22,20 +22,20 @@ The old rule "One action per shot" mixes two things.
 - Shots that all last the same time; an action split so that each part completes itself.
 - Reading it as "more action": a long still look also has a purpose.
 ## Decide
-- Talk, listening, one room: one take of 8 to 15 s with 2 or 3 written cuts.
+- Talk, listening, one room: one take of 8 to 14 s with 2 or 3 written cuts.
 - Hard contact: own take, but with entry and exit movement to cut on.
 - A shot whose action ends completely: only at the end of a scene, or for a deliberate stop.
 ## Example
 Wrong: "he pours tea" (5 s, done). "She drinks" (5 s, done). Right: he pours and says her name, not looking; on the pour cut to her, already watching his hand; the pouring goes on in sound; it stops; she looks up.
 ## With our tools
-Proposed wording for the note: "One purpose per shot. Actions run over the cut: start in movement, end before it settles. Only a hard physical thing (contact, liquid, a difficult prop) is alone in its take."
 - `still` and `first`: a picture from the middle of a movement, not a pose. `end`: false, unless the end is the point.
-MISSING: film.py writing several shots into one clip ("Shot 2 at ..."); without it this rule needs overlap and trimming.
+- `cuts` in the shot file writes several pictures into one take; `over` says what runs across.
 ## Checks
 - Does the first frame of each shot show something already going on?
 - Does at least every second cut inside the scene have an action, look or line running over it? [ours]
 - Are fewer than two clips in a row "start, do, stop"?
 ## Sources
+- [US Army SS0550, Filming Controlled Action (1988)](https://archive.org/details/ss-0550-filming-controlled-action-edition-8): lesson 1: one action runs through several views and its parts overlap (read)
 - [Magliano and Zacks, Continuity editing and event segmentation (2011)](https://bpb-us-e2.wpmucdn.com/sites.wustl.edu/dist/e/952/files/2017/09/maglianoandzacks2011-22vhbrv.pdf): discontinuity of action was the strongest predictor of a felt event boundary; space and time had minor effects (read in part: abstract, discussion)
 - [Smith and Martin-Portugues Santacreu, Match-Action (2016 preprint)](https://eprints.bbk.ac.uk/id/eprint/14904/1/CutDetect_MediaPsych_timjsmith_unblind_preprint.pdf): movement and sound continuing after the cut hide it (read in part: discussion)
 - [映像制作用語辞典, アクションつなぎ](https://www.filmsterms.com/terminology-index/actiontsunagi): cut inside a movement, not after it (read)

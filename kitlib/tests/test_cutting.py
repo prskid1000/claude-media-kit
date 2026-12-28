@@ -60,6 +60,15 @@ class T(unittest.TestCase):
         self.assertGreater(v[60].mean((0, 1))[2], 200); self.assertGreater(np.abs(v[73] - v[94]).mean(), 3); self.assertLess(np.abs(v[98] - v[118]).mean(), 1)
         self.assertEqual(cutting.quiet_cuts(e)[0], [2.0, 3.0, 4.0, 5.0, 6.0])
 
+    def test_joins_inside_a_take_are_known(self):
+        import json
+        with tempfile.TemporaryDirectory() as t:
+            h = Path(t); (h / "shots").mkdir(); (h / "shots" / "s01.json").write_text(json.dumps({"id": "s01", "cuts": [{"at": 1}, {"at": 4}, {"at": 7}]}))
+            e = {"clips": [{"card": "#000000", "seconds": 1}, {"shot": "s01", "file": "takes/a.mp4", "from": 2, "to": 6, "speed": 2}, {"shot": "s01", "file": "takes/a.mp4", "from": 6, "to": 8}]}
+            self.assertEqual(cutting.joins(h, e), [1, 2, 3, 4])
+            s = {"shot": "s01", "file": "takes/a.mp4"}
+            self.assertEqual(cutting.joins(h, {"clips": [{**s, "from": 3.98, "to": 6}, {**s, "from": 5, "to": 7.02}, {**s, "from": 3.98, "to": 6}, {**s, "from": 5, "to": 7.02}]}), [2.0, 4.0, 6.0])
+
     def test_slow_push_does_not_shake(self):
         v = pictures(self.make(self.edit({"file": "p.png", "seconds": 2, "move": {"from": [0.3, 0.5, 1], "to": [0.7, 0.4, 1.4]}})), 160, 90)
         d = np.abs(np.diff(v, axis=0)).mean((1, 2, 3)); self.assertLess(d[2:-2].std() / d[2:-2].mean(), 0.35)

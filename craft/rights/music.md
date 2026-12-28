@@ -4,40 +4,45 @@ roles: rights, music, sound, producer
 formats: song, film, series, anime, reel
 steps: script, sound, release
 when: A song, melody, lyric, sample or sound goes into a work
-gist: A piece of music has at least two rights, the song and the recording; clear both, and test new songs for melodies you already know.
-words: music rights, sync, master, lyrics, melody, sample, cover, folk song, raga, plagiarism, sound alike, cue sheet, bollywood song
-see: rights/models, rights/labels, rights/people-voices, music/order
+gist: A recorded song holds several rights: words, tune, singer, recording; each needs its own yes, and a free licence may still forbid film use.
+words: music rights, sync, master, lyrics, melody, sample, cover, folk song, raga, plagiarism, sound alike, cue sheet, bollywood song, creative commons
+see: rights/models, rights/labels, rights/permissions, rights/people-voices, music/order
 ---
-Not legal advice.
+Not legal advice. State: 28 December 2026.
 ## Do
-1. Old song wanted? Two questions: who owns words and tune, who owns this recording. Film use needs a yes for both; public performance can be a third.
-2. Folk songs: the tune may be free, but the version you know often has an arranger, a collector or a poet. Find the oldest printed source and take that one. Ask who made the words.
-3. A raga, scale, rhythm or chord row is free; a well-known melody line in it is not.
-4. New song: let the hook be compared by someone who can hear, and by note names in a search. Look at the 8 strongest notes and their rhythm.
-5. Lyrics: search each striking line in quotes, in all scripts. Do not send the whole unpublished text.
+1. Older song wanted? Four questions: who owns the words, the tune, this recording, and did the singer agree. A yes from one is not a yes from all.
+2. Folk song: the tune may be free, but the version you know often has an arranger, collector or poet. Find who made the words and which version it is.
+3. A raga, scale, rhythm or chord row is free; a well-known line in it is not.
+4. New song: compare the hook. The weight of the part counts, not its length: a short but catching phrase can be enough (India, USA). A US court let three plain notes pass, and says: too little is only what the normal listener would not recognise.
+5. Lyrics: search each striking line in quotes, in all scripts; never the whole unpublished text.
 6. Prompt: tempo, instruments, room, decade, feeling. No singer, band or film.
 7. Sounds: packs have licences too; note file, source, right.
-8. Write a cue list: title, maker, where in the film, how long, model and licence.
+8. Write a cue list: title, words, tune, singer or model, where, how long, licence, credit line.
 ## Avoid
-- "Under eight seconds is allowed": no such general rule.
+- "Under eight seconds is allowed": no such rule.
 - Somebody hums a hit in the film: the song is used then.
-- Quoting a film song in the dialogue because everyone knows it.
 - A generated singer who is taken for a living one.
 ## Decide
 | Case | Answer |
 |---|---|
-| song by YuE2, own words | possible for private creators; label; check hook |
-| old poem with new tune | is the poet dead long enough? India: 60 years after the year of death; other countries differ |
+| song by YuE2, own words | possible for private creators: publish, sell, license (maker's GitHub text, 16 Sept 2026); label; check hook |
+| track under Creative Commons, put under pictures | counts as a changed work. BY: yes with credit. ND: no. NC: nothing that earns. SA: the film falls under the same licence |
+| our own cover of a song (India) | recording only, not film: five calendar years after the first recording, notice, royalty in advance for 50,000 copies, words and tune unchanged, no picture or name of the first singer or film; must say it is a cover |
+| old poem with new tune | India: free 60 years after the end of the year of death. First printed after his death: 60 years from that printing. Japan: 70. Other places differ |
+| changing an old poet's lines | name him, do not twist the sense: in India his heirs can object |
 | hit song in a private birthday film | stays private |
-| temp music in a rough cut | must be out before anyone outside sees it |
+| temp music in a rough cut | out before anyone outside sees it |
 ## With our tools
 `rights/models` for the music models. MISSING: comparing a melody with known songs; nobody here hears, so a likeness can pass. MISSING: a cue list from `edit.json`.
 ## Checks
-- Are both rights answered for each older piece?
+- Are words, tune, singer and recording answered for each older piece?
 - Has a person with ears named what the hook reminds of?
-- Is every sound and song in a cue list with its licence?
+- Is each track's licence read for film use, not only for listening?
 ## Sources
-- [Kelly Insurance, E&O clearance procedures](https://kellyinsurancegroup.com/film-production-television-producers-errors-omissions-clearance-procedures/): synchronisation, master and performance rights (read)
-- [YuE2 model licence, GitHub](https://raw.githubusercontent.com/multimodal-art-projection/YuE/main/MODEL_LICENSE): selling songs by private creators (read)
-- [Indian Copyright Act 1957, India Code](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content): Indian terms and music as a work (read in part)
-- [ours] eight notes test; the oldest source rule
+- [A Hand Book of Copyright Law, Copyright Office India](https://copyright.gov.in/Documents/handbook.html), parts on musical works, recordings, infringement (read in full; older than 2012)
+- [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 22, 24, 31C, 38A, 57 (read)
+- [WIPO, Rights, Camera, Action! (2022)](https://www.wipo.int/publications/en/details.jsp?id=4611), ch. 3, music (read)
+- [YuE2 model licence, GitHub](https://raw.githubusercontent.com/multimodal-art-projection/YuE/main/MODEL_LICENSE): private creators; the Creative Commons text in it, section 1a: music timed to pictures (read)
+- [Bunka-cho, Copyright Text Reiwa 8 (2026)](https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf), terms of protection (read, Japanese)
+- [Duke, Intellectual Property casebook, 6th ed. (2024)](https://web.law.duke.edu/cspd/casebook/), ch. 12: small copying, likeness for the lay ear (read)
+- [ours] looking for the oldest printed version of a folk song

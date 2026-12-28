@@ -6,14 +6,17 @@ steps: design, make, review
 when: A picture looks wrong, cheap or generated and you want cause and cure.
 gist: First find out whether staging, light or detail is at fault; detail never cures staging or light.
 words: faults, mistakes, looks wrong, flat, boring, pasted, muddy, plastic, generic, too clean, busy, beginner, fix
-see: artist/composition, artist/lighting, artist/light-plan, artist/lens-height, artist/figure-ground, artist/character-sheet, artist/background-detail, artist/tells, continuity/light
+see: artist/composition, artist/groups, artist/lighting, artist/portrait-light, artist/face-hands, artist/light-plan, artist/lens-height, artist/figure-ground, artist/character-sheet, artist/background-detail, artist/tells, continuity/light
 ---
 ## Do
 Looks like → cause → cure → card.
 - Nice but says nothing → person in the middle, looking at nobody → decide what the viewer learns, move camera → composition
-- Flat → light from the camera, all of equal brightness → key on the far side, big dark shape → lighting
+- Flat → low, even light from the camera, no nose shadow → key on the far side or high in front, big dark shape → lighting, portrait-light
+- Face plastic → smoothed, evenly filled → one lamp, pores kept, small shine → portrait-light
+- Brown skin grey, washed out or paler than the sheet → brightness set by something else, too much light → set by the skin, soft warm bounce → portrait-light
+- Stare, doll's face or doll's arm → full round iris, pure white eye, far half too broad, no wrist → repair by form → face-hands
 - Light jumps in the scene → light written anew each time → one text fixed to the room → light-plan
-- Person like cut out → horizon, contact shadow or black tone wrong → lens-height, figure-ground
+- Person like cut out → sharp all round, or horizon, contact, black tone wrong → lose the outline in places, then test the others → figure-ground, lens-height
 - Face lost in the picture → background as bright and as coloured as skin → figure-ground
 - All in blur → blur used to skip the place → smaller blur, real things behind → background-detail
 - Showroom → everything new, clean, parallel → wear, repair, dirt with a cause → designer/ageing
@@ -21,13 +24,17 @@ Looks like → cause → cure → card.
 - Other person each time → edited from the last result, not from the master → character-sheet
 - Orange lamp and blue night again → first idea of the model → colour from story and real lamps → colour-script
 - Detail everywhere → nothing chosen → join tones to three large shapes → composition
+- Lined up like a group photo → all faces shown, equal gaps → one leads, others overlap and turn away → groups
+- Eye slips out → bright spot or second opening near the edge → one exit, weaker than the subject → composition
+- Loud and tiring → strong tones and strong colours together → let one of them rest → colour-script
+- Tourist India → feast dress on a normal day → region, work, day → indian-dress
 - Rain, steam or smoke where it cannot be → no plan → name where it falls and what is dry → effects/rain
 ## Avoid
 - Adding "cinematic, detailed, beautiful" to the words. It pushes to the average picture.
 - Repairing at full size before the small view is right.
 - Taking the best of four when all four have the same fault.
 ## Decide
-- Bad at stamp size: new composition.
+- Bad at stamp size: new composition, from flat large tones.
 - Good small, bad large: repair local parts, inpaint.
 - Good alone, bad in the row: light, black tone, size.
 - Same fault twice: new method, for example a model of the room or an edit from the master.
@@ -41,3 +48,7 @@ Looks like → cause → cure → card.
 - Reverse key lighting (No Film School), https://nofilmschool.com/advanced-technique-make-your-lighting-instantly-cinematic : key on the far side (read)
 - James Gurney, Shape Welding, http://gurneyjourney.blogspot.com/2007/10/shape-welding.html : joined tones (read)
 - [ours] table from the look at our refused film
+- Smith, Lighting for Digital Film (SUNY Milne, CC BY), https://milneopentextbooks.org/lighting-for-digital-film/ : failed first lamps and their cure (ch. 11), nose shadow (12), skin (7) (read)
+- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638 : exits (V), groups (IX), inlaid figure (X) (read)
+- Speed, The Practice and Science of Drawing (1913), https://www.gutenberg.org/ebooks/14264 : muddle, edges, tone against colour (XIII to XV) (read)
+- Vanderpoel, The Human Figure (1911), https://archive.org/details/the-human-figure-by-john-h.-vanderpoel-1911-edition : stare, broad far half, doll's arm (I, V, XIII) (read)

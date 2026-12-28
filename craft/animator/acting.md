@@ -6,7 +6,7 @@ steps: storyboard, make, review
 when: A character must feel something and the drawing shows only a label face.
 gist: Draw what the person does while hiding the feeling; let the true face slip out for a moment between two poses.
 words: acting, performance, emotion, expression, subtext, gesture, body language, wooden, blank face, overacting, dead, shibai
-see: animator/eyes, animator/key-poses, animator/talking, animator/timing, animator/ekonte
+see: animator/face-feelings, animator/eyes, animator/key-poses, animator/talking, animator/timing, animator/ekonte
 ---
 ## Do
 - Write one line for each cut: she wants ..., she shows ..., she does ... with .... The thing in her hand does half of the acting.
@@ -16,12 +16,17 @@ see: animator/eyes, animator/key-poses, animator/talking, animator/timing, anima
 - In any stop the viewer must see where the look goes and what is thought.
 - Feeling lives in the band of the eyes, in shoulders and hands. Change these before the mouth.
 - Choose the simplest act that tells it.
-- Hold after the feeling has landed.
+- Hold after the feeling has landed. While a gesture is held, change the face, not both; let go when something has changed.
+- One gesture for a whole thought. The act comes before the word, the word only confirms it.
+- Strength shows in the shoulders, which feeling in the face. Both feet even: shy or respectful; weight back: he thinks; weight forward: he wants.
+- Fright and sudden joy make a person recoil; speaking to someone brings him forward.
+- Large parts move slowly, small ones fast. A violent mood stays in the upper body, the step stays calm.
 ## Avoid
 - Smile for happy, tears for sad, fists for angry.
 - Acting only on the speaker while the listener stands like furniture. Listeners shift weight, look away, stop chewing.
 - Nodding and hand waving to fill the length of a line.
 - Movement that ends exactly with the word.
+- Both arms doing the same, or head and arm going the same way.
 ## Decide
 - Strong feeling, quiet person: hold still, one hand betrays it.
 - Loud feeling: big drawing, short, then a stop.
@@ -42,4 +47,5 @@ Honest limit: H3 tends to start all parts at once and to return to neutral; use 
 - Inoue Toshiyuki interview 4 (style.fm, Japanese), http://www.style.fm/log/01_talk/inoue04.html : unaware against meant gestures (read)
 - Billy Mpetha, Character animation notes (Gobelins workshop), https://billympetha.co.uk/animator-articles/character-animation-notes : subtext, readable thought in each pause, true feeling in the breakdown, simplest act (read)
 - Inoue Toshiyuki on Kimitachi (fullfrontal), https://fullfrontal.moe/inoue-kimi-tachi/ : acting is decided at the key stage (read)
+- Delaumosne, The Delsarte System, Part Second, Gesture: act before word, hold and change the face, shoulders, weight on the legs, opposition, speed by mass. Stage teaching of its time: use small (read)
 - Ed Hooks, Blink patterns, https://edhooks.substack.com/p/mental-indexing-and-blink-patterns : viewers follow thought, feeling comes from it (read)

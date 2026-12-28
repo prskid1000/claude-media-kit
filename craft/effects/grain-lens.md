@@ -6,12 +6,14 @@ steps: make, edit, review
 when: Parts or shots look too sharp, too clean, or unlike each other; or the film looks digital.
 gist: Make all softness and dirt of the lens agree first; put one grain over the finished film last, more in the dark than in the light.
 words: grain, noise, film look, lens, sharpness, soft, vignette, chromatic aberration, bloom, halation, digital look, too clean, upscaled, plastic, match grain
-see: effects/sit-in, effects/flow, artist/lens-height, effects/tells, editor/colour-match
+see: effects/sit-in, effects/light-maths, effects/flow, artist/lens-height, effects/tells, editor/colour-match
 ---
 ## Do
 - Compare three properties of grain with the neighbour: size, strength, and how it differs between dark and light and between colour channels.
 - A repaired or still part without grain sits in the shot like a sticker. Give it grain that moves in each frame. Frozen grain is a dirty window.
-- Before a strong change take noise out, work, and put it back on; else it is stretched or doubled.
+- Cleaning out noise helps to make a mask; the picture itself is taken from the uncleaned clip, so its grain stays true. Only where you painted or cleaned, lay grain on again.
+- Fit grain in display values, by dark, middle and bright area apart.
+- Blur of motion last, a little under the calculated amount.
 - Match focus: which distance is sharp? Things behind it are soft, also those you put in.
 - Small lens faults hold elements together: slight fall of light to the corners, softness at the edge, a little spill of bright lamps. Over all, hardly to be seen.
 - Resolution: bring everything to the softness of the worst part that must stay, not to the sharpness of the best.
@@ -19,7 +21,7 @@ see: effects/sit-in, effects/flow, artist/lens-height, effects/tells, editor/col
 - Look at it at the size and compression of delivery: strong grain breaks into blocks in small files.
 ## Avoid
 - Grain as cure for plastic skin; it lies on it like dust.
-- Sharpening after upscaling: crunchy edges.
+- Sharpening after upscaling: crunchy edges; hard resize puts dark rings round lamps.
 - Colour fringes, flares and dirt as "film look".
 - Grain on each clip and again on the whole.
 ## Decide
@@ -42,4 +44,5 @@ MISSING: grain by brightness; measure of grain and sharpness for clips beside ea
 - Compositing tech check (Compstart), https://compstart.pro/lessons/tech-check : amount, size and channel of grain, focus, compare neighbours (read)
 - Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : lens, softness, crunchy, sit in (read)
 - Izutsui and Tsuda talk on compositing (Japanese), https://mapdate.net/post-0055/ : soft finish as an own last step in anime (read)
-- Forum notes on taking grain out and back (only summary seen)
+- Advanced Visual Effects in DaVinci Resolve 20 (Allen, Scoppettuolo), lessons 2, 3, 5: cleaned copy only for the mask, blur of motion last and reduced (read)
+- Cinematic Color (Selan), 3.3 and 3.5: grain in display values, rings, sharpening seen in inspection (read)

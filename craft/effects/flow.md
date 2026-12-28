@@ -17,7 +17,8 @@ When each clip makes its own rain, each has other drops, speed, angle and amount
 - Let an effect cross a cut on purpose: smoke drifts out right here, in from left there; the flash hits in one shot and dies on a face in the next.
 - Light of the effect goes on: fire flickers on faces when the fire itself is not seen.
 - One grain, one black tone, one softness for the scene.
-- Never begin an effect on the first frame of a shot unless it is caused there.
+- Never begin an effect on the first frame of a shot unless it is caused there: calculated rain or smoke is run about two seconds before the first picture.
+- Added thing and untouched shots must cut together: do not pull the plate, bring the addition to it.
 ## Avoid
 - Strong rain in the wide shot, none on the shoulder in the near one.
 - Rebuilding the look shot by shot by eye.
@@ -43,4 +44,6 @@ MISSING: a compare of black tone, grain and sharpness between neighbour clips wi
 - Creature into practical rain, Raising Dion (befores and afters), https://beforesandafters.com/2020/03/11/when-you-need-to-comp-a-cg-creature-into-practical-rain-plates/ : rain in layers, match of amount, depth, scale and blur (read)
 - Compositing tech check (Compstart), https://compstart.pro/lessons/tech-check : neighbours compared, grain and black tone (read)
 - Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : atmosphere, scale, judge in context (read)
+- Advanced Visual Effects in DaVinci Resolve 20 (Allen, Scoppettuolo), lesson 3: rain run before the first frame (read)
+- Cinematic Color (Selan), 3.3 and 3.5: plate unharmed, shots compared side by side (read)
 - [ours] one running element for the scene

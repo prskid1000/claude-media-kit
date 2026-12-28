@@ -20,6 +20,8 @@ A bridge can run out of the old scene into the new one or arrive ahead of its pi
 ## Do
 - Bring the early sound in low, as if from behind the picture, and reach full level at the cut.
 - Pick a sound the first scene could almost contain. The viewer places it wrongly, then the cut corrects them.
+- What grows slowly is taken as the same thing going on; what jumps is taken as new and turns the head. So glide in to hide a cut, start hard to mark one.
+- Two places can share one sound: in Thelma & Louise clattering dishes join a restaurant and a kitchen, two lives under one weight.
 - Let the old bed fade under the new for a moment longer than feels tidy.
 ## Avoid
 - The whoosh at each change: it announces the cut that you want to hide.
@@ -36,4 +38,5 @@ A tailor cuts cloth. The snip of the scissors goes on, quicker, over her thought
 - Is there no whoosh that only covers a cut?
 ## Sources
 - [Yale Film Analysis, Part 5: Sound](https://filmanalysis.yale.edu/sound/) (read): bridge, sonic flashback, nonsimultaneous sound. [Designing a Movie for Sound, Randy Thom, 1999, university course copy](https://people.willamette.edu/~gorr/classes/ids252/lectures/DesigningSoundRandyThom.pdf) (read): a sound that changes over a time border.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapters 8 and 10 (read in full): slow change against jump, the dishes.
 - The decision list and the seconds are [ours].

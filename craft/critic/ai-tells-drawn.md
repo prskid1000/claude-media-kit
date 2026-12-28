@@ -13,7 +13,7 @@ see: critic/manga-editor, critic/anime-judge, critic/blind-test, mangaka/flow
 |---|---|---|---|
 | Page | panels like separate illustrations, same size, all finished alike | one loud panel, others nearly empty | plan the page first, drop backgrounds |
 | Shot choice | faces and waist-up, three-quarter view, centred | whole bodies, backs, feet, empty rooms | name the view for each panel |
-| Expression | pretty, half open mouth, same in all | ugly, squashed, odd when needed | write the reaction, not the mood |
+| Expression | pretty, half open mouth, same in all | squashed, odd when needed | write the reaction, not the mood |
 | Line | even or wandering, ends nowhere, double | thick to thin with form and speed | inker cleans; fewer lines |
 | Hair, folds | strands merge, folds without a cause | follow gravity and pull | design with few large shapes |
 | Hands | hidden, or wrong finger joins | act in most panels | reference of the same grip |

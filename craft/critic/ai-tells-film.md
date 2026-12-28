@@ -9,10 +9,10 @@ words: AI, generated, tells, uncanny, plastic skin, hands, eyes, background peop
 see: critic/blind-test, critic/acting, critic/flow, writer/ai-tells, critic/blind-spots
 ---
 ## Why
-People find fakes less often than they think: in one test 52.6% of modern ones, on silent 5 s clips of one speaker. A joined scene gives more away: time, sound, story. Those who do find them say two things: "this breaks how things behave" and "everything looks too perfect".
+People find fakes less often than they think: in one test 52.6% of modern ones, on silent 5 s clips of one speaker. Time works against us: from one still to 8 s, detection rose from 58% to 75%, and clips with people were caught more often than clips without. A joined scene gives more away still: sound, story. Those who do find them say two things: "this breaks how things behave" and "everything looks too perfect".
 
 ## Do
-Look in this order; the first five decide most [ours]:
+Look in this order; that the first five decide most is [ours]:
 
 | Where | Tell | Real one | Avoid by |
 |---|---|---|---|
@@ -30,10 +30,15 @@ Look in this order; the first five decide most [ours]:
 | Picture | centred, shallow focus, golden light, slow push in | camera placed for a reason | camera cause for each move |
 | Between shots | cup, light, ring, age drift | stays | locked assets, one place |
 
+**Still frame**, five questions: body (hands, eyes, teeth, limbs that merge)? finish (wax, one part sharper or brighter)? use (could this object work, is it held rightly)? physics (all shadows, each mirror)? culture (would these people do and wear this, here, then)?
+
+**Clips grown from a still** were caught most in one test (79%; pure text to video 43%; older tools): there the first second and the start of motion deserve the closest look.
+
 Method: once at speed, once with the eye only on the edges, once on the hands, once with sound alone. Then `look.py close` on doubts only.
 
 ## Avoid
 - Calling every softness a tell. About a quarter of real clips were called fake in that test. Ask: would a real camera, lens or actor do this?
+- Judging by polish or picture quality: the weakest cue in one test (right in under half the cases) and the one that made people too sure.
 - Curing by grain and blur over all: it hides texture, not behaviour.
 
 ## Decide
@@ -55,4 +60,8 @@ Probably not yet avoidable, say it openly: long unbroken acting between two peop
 - DF26: We Cannot Tell Fake From Real Anymore, https://arxiv.org/html/2609.07369v1: detection rates, conditions of the test (read)
 - How do people watch AI-generated videos of physical scenes, https://arxiv.org/pdf/2602.03374: physics and stability; "everything looks too perfect" (read)
 - Peter D. Marshall, notes on Judith Weston's Directing Actors, https://filmdirectingcoach.substack.com/p/take-3-my-notes-on-directing-actors-77d: listening as the root of flat scenes (read)
-- The table: [ours], from our failures and general reading
+- Davodi, Barrington, Farid, Cooper (Berkeley 2026), Perceptual Judgments of Video Authenticity, results 3.1 to 3.3
+- Sarfraz, Karim, Kim, Synthetic Realities (IASDR 2025), https://arxiv.org/abs/2611.01990, results 4.1 to 4.3
+- Kamali and others, How to Distinguish AI-Generated Images from Authentic Photographs (Northwestern 2024), https://arxiv.org/abs/2406.08651, sections 1 to 5: the five questions
+- Chen and Goh, Multimodal Strategies in Deepfake Videos Detection (CHI 2026), https://arxiv.org/abs/2602.01284, 4.3: which cues help
+- The table: [ours], from our failures; its body, finish and physics rows agree with Kamali

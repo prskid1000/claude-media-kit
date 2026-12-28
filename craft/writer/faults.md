@@ -16,6 +16,13 @@ see: writer/order, critic/script-coverage
 | All shots 4 to 5 s | a table made one row for each line | write stretches, then cuts | scene-for-takes |
 | Lead is given things | passive | choice with a price | want-need |
 | Sags in the middle | same obstacle twice | second plan dearer than the first | short-film |
+| Scene has a want but no pull | nothing urgent | what must happen in the next five minutes? | scene-turn |
+| Interest drops half-way | a problem was solved before the next one stood there | bring the next one in first | flow |
+| Series runs in place | same situation in new paint | each episode changes a relation | episode-two-minutes |
+| Series rushes, nobody cares | event on event, no time to feel | fewer events, each with its reaction | episode-two-minutes |
+| Scene refuses to be written | people forced into a situation | write their history; change the scene, not the person | character |
+| Sudden change of heart | it happened between scenes | show the step | character |
+| All voices alike | the writer talks | life sketch, swap test | dialogue |
 | Talk sounds read out | complete, equal, in turn | hands busy, wrong answers, broken lines | dialogue |
 | Hindi or Bengali sounds foreign | translated | think it in the language | hindi-dialogue, bengali-dialogue |
 | We are told feelings | on the nose | cover subject | subtext |
@@ -49,6 +56,10 @@ Note: "Scene 4 drags." Lines cut, still drags. Cause: in scene 3 she already got
 - Is the script shorter than before?
 
 ## Sources
+- George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. VII: clogged scenes, change left between the acts (read)
+- Laura Harrington, Playwriting I, MIT OpenCourseWare 21M.604, https://ocw.mit.edu/courses/21m-604-playwriting-i-spring-2005/, handouts weeks 2 and 3: a scene that fails lacks urgency (read)
+- Nick Garcia, Playwriting (LibreTexts, CC BY), https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Playwriting_(Garcia), ch. 1.06: next obstacle before the last is solved (read)
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 12.4.2: three faults of pace: standing still, rushing, going backwards (read)
 - Matt Tabak (former studio executive), Script Coverage, https://screenwritingconsultant.com/blog/script-coverage/: separate the note from the fix; a repeated note is a pattern (read)
 - Black List and Nicholl readers, Kinolime podcast 47 (transcript), https://blog.kinolime.com/articles/what-black-list-and-nicholl-readers-look-for-in-screenwriting-competitions-podcast: flatness is harder to diagnose than disappointment; ambiguity against confusion (read)
 - David Mamet, memo to the writers of The Unit, https://nofilmschool.com/2010/10/david-mamet-drama-a-memo-the-unit-writers: a scene that bores the reader bores everyone after (read)

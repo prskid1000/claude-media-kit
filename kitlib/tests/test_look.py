@@ -41,6 +41,35 @@ class T(unittest.TestCase):
     def test_freeze_planned(self): self.found("FLAG frozen", self.make("loop=loop=14:size=1:start=48,setpts=N/24/TB"), "--holds", code=0)
     def test_flash(self): self.found("flash or flicker at 2.0", self.make("eq=brightness=0.4:enable='eq(n,48)'"))
     def test_object_flashes_in(self): self.found("there only from 2.0", self.make("drawbox=x=100:y=280:w=90:h=60:c=red:t=fill:enable='between(n,48,50)'", src="color=c=0x203040:s=640x360:r=24:d=4,noise=alls=6:allf=t"), code=0)
+    def test_seams(self):
+        import json
+        f = self.make("negate=enable='gte(t,2)'", "volume=0.02:enable='gte(t,2)'"); h = io.StringIO()
+        with contextlib.redirect_stdout(h):
+            self.assertEqual(look.main(["seams", str(f), "--cuts", "2.0,1.0"]), 0)
+        t = h.getvalue(); self.assertIn("LISTEN at 2.00", t); self.assertNotIn("LISTEN at 1.00", t); self.assertIn("2 cuts", t)
+        with contextlib.redirect_stdout(q := io.StringIO()): look.main(["seams", str(self.make("negate=enable='gte(t,2)'", "volume=0.01,volume=0.02:enable='gte(t,2)'")), "--cuts", "2.0"])
+        self.assertNotIn("LISTEN", q.getvalue())
+        with contextlib.redirect_stdout(q): look.main(["seams", str(f), "--cuts", "2.0,1.0"])
+        o = f.with_name(f.stem + ".seams-1.png"); v = media.probe(o)["video"]
+        self.assertEqual([x.name for x in f.parent.glob(f"{f.stem}.*png")], [o.name])
+        from PIL import Image
+        im = Image.open(o).convert("L"); row = im.height // 2; w = im.width // 4
+        px = [im.crop((k * w + 8, row + 40, (k + 1) * w - 8, im.height - 8)).resize((32, 18)) for k in range(4)]
+        d = [sum(abs(a - b) for a, b in zip(px[k].tobytes(), px[k + 1].tobytes())) / 576 for k in range(3)]
+        self.assertGreater(d[1], 4 * max(d[0], d[2]), d)   # the picture changes between the second and the third of the row, nowhere else
+        from unittest import mock
+        real = media.ff
+        def fails(*a):
+            if "seam1.part" in str(a[-1]): raise look.engine.EngineError("planted")
+            return real(*a)
+        with mock.patch.object(media, "ff", fails), self.assertRaises(look.engine.EngineError): look.main(["seams", str(f), "--cuts", "1.0,2.0,3.0"])
+        self.assertFalse(list(f.parent.glob("*.part.png")))
+        for bad in (["--cuts", "9"], ["--cuts", "x"], []):
+            with self.assertRaises(look.engine.EngineError): look.main(["seams", str(f), *bad])
+        f.with_name(f.name + ".cut.json").write_text(json.dumps({"joins": [2.0]}))
+        with contextlib.redirect_stdout(h): self.assertEqual(look.main(["seams", str(f)]), 0)
+        self.assertIn("1 cuts", h.getvalue())
+
     def test_cut(self): self.found("cut at 2.00s that was not planned", self.make("negate=enable='gte(t,2)'"))
     def test_cut_planned(self): self.assertNotIn("FLAG", self.run_look(self.make("negate=enable='gte(t,2)'"), "--cuts", "2.0")[1])
     def test_cut_missing(self): self.found("no visible cut at the planned 3.00s", self.make(), "--cuts", "3.0")

@@ -4,39 +4,47 @@ roles: effects, director, producer, animator
 formats: film, series, anime, reel, song
 steps: make, edit, review
 when: You get a picture or clip to change, or a scene with rain, fire, smoke or added things.
-gist: Watch the shot in its cut first, change as little as possible, and test in a fixed order: tones, edges, grain, then in context.
+gist: Watch the shot in its cut, change as little as possible, then work in a fixed order: motion, mask, clean, light, place, tones, edges, grain, neighbours.
 words: order, workflow, vfx, compositing steps, retouch, clean up, where to start, process, checklist
-see: effects/sit-in, effects/edges, effects/grain-lens, effects/rain, effects/fire, effects/smoke, effects/water, effects/invisible, effects/flow, effects/tells
+see: effects/invisible, effects/tracking, effects/edges, effects/split-takes, effects/screens-signs, effects/sky-place, effects/rain, effects/fire, effects/smoke, effects/water, effects/sit-in, effects/light-maths, effects/grain-lens, effects/flow, effects/faults, effects/tells
 ---
 ## Do
-1. Watch the scene, sound on. What must the viewer think? Is an effect needed, or only a cut, a crop, a sound?
-2. Say what may not change: face, hands, light.
-3. Before the shot is made, ask for what helps: wet clothes, lamp in view, empty plate of the same place, room for the element. An hour of repair replaces badly what one good still gives.
-4. Choose the cheapest: other part of the take → crop → still layer → mask and paste → edit by the model → new take.
-5. Layers from back to front: far, thing, near.
-6. Lay in rough, no colours yet (cards rain, fire, smoke, water). Right place, size, speed? Show it now.
-7. Fit it: card sit-in. Then edges, sharpness, grain.
-8. Look dial-back: take 20 to 30% off the effect and compare.
-9. Check in order: brightest and darkest values, black tone, edges, grain, broken spots, then the shots beside it.
-10. Whole film look over all at the end, one grain for the film.
+1. Watch the scene with sound. Is an effect needed, or only a cut, crop or sound? → invisible
+2. Write what may not change: face, hands, act, light.
+3. Shot not yet made: ask for what helps: still camera, empty plate, wet clothes, lamp in view, room for the element.
+4. Cheapest first: other part of the take → crop → two takes joined (split-takes) → still layer → mask and paste → edit by the model → new take.
+5. Motion: does the camera move? Hold it still or follow it before anything is painted → tracking
+6. Masks: core, edge, guard; judge them against the new ground → edges
+7. Clean: take out what must go, on one frame. Sign or screen → screens-signs
+8. Build from far to near: sky and distance (sky-place), place, thing, person, what passes in front.
+9. Rough, no colour work: place, size, speed. Show it now.
+10. Turn the light of the whole shot to the new weather, people guarded; then the ground → rain
+11. Moving element last of the layers → rain, fire, smoke, water
+12. Fit: black, white, middle, colour, contact → sit-in. Blend rules → light-maths
+13. Edge colour and light over the edge → edges. Motion blur, softness, grain → grain-lens
+14. 20 to 30% less, compare. Then both neighbours in the cut → flow, tells
+15. Look of the whole film at the very end.
 ## Why
-Beginners start with colour and glow. Professionals first settle position and motion: no colour rescues a wrong speed.
+Each step stands on the one before. A sky chosen after the grade needs a new grade; grain laid before the edge is repaired gets smeared.
 ## Avoid
 - Upscaling before the shot is passed.
-- Working from an already changed file: go back to the source, stack the steps.
+- One mask, one key or one correction that shall do everything. Several small ones are the normal way.
+- Working from an already changed file: go back to the source.
 ## Decide
 - Fault is in the still too: repair the still, make the clip again.
-- Seen only on stepping frames, once: leave it.
-- 3 tries without gain: change the shot's content with the director.
+- Seen only by stepping, once: leave it.
+- 3 tries without gain: change the content of the shot with the director.
 ## With our tools
-`media.py image mask|inpaint|blend`, `video mask|edit|apart|extend`, `layers`, `overlays`, `look`; source is kept. `look.py check` and side by side.
+`media.py image mask|inpaint|blend`, `video mask|edit|apart|extend|steady|shake`; `layers`, `overlays`, `look` in edit.json. `look.py check`, side by side.
 ## Checks
-- Was the shot watched in its scene before and after?
-- Is the unchanged part really unchanged, measured?
-- Was the rough passed before the finish?
-- Has the last test been made in the cut, at full size, at normal speed?
+- Watched in its scene before and after?
+- Unchanged part measured as unchanged?
+- Rough passed before the finish?
+- Last test in the cut, full size, normal speed?
 ## Sources
-- Compositing tech check (Compstart), https://compstart.pro/lessons/tech-check : order of the technical check, compare the neighbours (read)
-- Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : look in context, dial back by 20 to 30% (read)
+- Advanced Visual Effects in DaVinci Resolve 20 (Allen, Scoppettuolo), lessons 2 and 3: order sky, guards, reflection, grade, ground, rain; several keys (read)
+- The Visual Effects Guide to DaVinci Resolve 20 (Allen, Gallardo, Scoppettuolo), lessons 1 to 5: steady before the join, clean before the graphic, tones before edge (read)
+- Natron user guide 2.5, dos and don'ts: simple tools first, compound edits split (read)
+- Cinematic Color (Selan), 3.3: untouched parts stay identical (read)
+- Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : look in context, 20 to 30% less (read)
 - Secrets behind stock effects elements (VFX Voice), https://vfxvoice.com/the-secrets-behind-stock-effects-elements/ : short real element beats hours of forcing (read)
-- Izutsui and Tsuda talk on compositing (Japanese), https://mapdate.net/post-0055/ : raw composite first (read)

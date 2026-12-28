@@ -19,10 +19,17 @@ Ray: if the dialogue is not natural the acting can hardly be. A voice model read
 - Put the hesitation before the word that matters: "He is ... at his sister's."
 - Give each person a pattern: one never finishes, one repeats the other's word, one uses the trade's words.
 - End a line on its strongest word if the language allows.
+- One thought a speech. A second one waits until the other person has pushed.
+- Lines will not come: you know the person too little. Write their life from childhood on a page, longer for a lead, then listen.
+- Speech for thoughts, a deed for feelings. A line that only agrees flattens the scene.
+- Record real people of that place and class; use their detours and broken sentences, not their length.
 - Read aloud with a clock, both parts. Cut where you run out of breath.
 
 ## Avoid
 - Names in every line. "Hello", "how are you", "goodbye".
+- "(sadly)" beside a flat line, or dots because you do not know the rest: find the words.
+- People who explain their own strong feeling: the stronger it is, the shorter they speak.
+- The writer's own voice in every mouth. In a series, voices melt together after some episodes: compare each lead with episode 1.
 - Perfect question and answer, each waiting its turn.
 - Real talk copied in full: it wastes film. Choose.
 - One line, one shot, next line, next shot.
@@ -41,12 +48,14 @@ Spoken: (Anu, shoes off, one still in her hand) "You eat?" "Anu." "He asked for 
 - `film.py animatic` with voices is the read-through.
 
 ## Checks
-- Cover the names: is it clear who speaks?
+- Cover the names: is it clear who speaks? Swap two speakers: if nothing breaks, the lines belong to nobody.
 - Is any line a full answer to a full question three times in a row?
 - Does somebody speak while doing something else?
 - Do line lengths vary, with at least one line of one or two words?
 
 ## Sources
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 14: life sketch, recorded talk, voices that merge, deed for feeling (read)
+- George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. VIII: one idea a speech, swapping speakers, acting notes as a crutch (the author's text read, most quoted scenes skipped)
 - Satyajit Ray interviewed by James Blue, Film Comment, https://www.filmcomment.com/article/interview-satyajit-ray/: realistic, not naturalistic; pauses before words; speech joined with action (read)
 - Chinmoy Guha on Ray's dialogue (Bengali; reports Ray's 1963 essay), https://robbar.in/mixed-bag/a-series-about-satyajits-dialogue-writing-in-films/: the same thing said differently by state; natural lines first (read)
 - Chi Odogwu, How to Write a Vertical Drama Script, https://verticalwriters.com/articles/how-to-write-a-vertical-drama-script/: 15 words (read)

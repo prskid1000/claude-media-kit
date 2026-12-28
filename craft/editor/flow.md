@@ -20,6 +20,7 @@ Generated clips have a settling-in at the start and a dying-out at the end [ours
 ## Avoid
 - Dissolves as glue between clips inside a scene.
 - Music that stops or changes with the picture.
+- One view for each sentence or gesture. A longer take in which people move and answer flows by itself.
 - Cutting faster to hide it: more seams, same fault.
 ## Decide
 - Both sides at rest: shorten both; if nothing moves in either, lead with sound or use a listener.
@@ -29,13 +30,16 @@ Generated clips have a settling-in at the start and a dying-out at the end [ours
 Before: he sits down (5.0), she looks up (5.0), he speaks (5.0). After: he is half way down (1.4), chair sound runs on; she is already looking, his first word over her (2.2); him, second half of the line, until his hand moves to the cup (3.1); the cup, her hand is there first (1.0). Same clips, no rest. (Times invented.)
 ## With our tools
 `from`, `to` for the rest; `early`, `late` for sound; `sounds` with `loop_to` for the bed, at one level from the first to the last frame of the scene; `db` low or off for takes whose own room differs. Look at the frames on both sides of each cut: `look.py board`.
-MISSING: a seam report: frames before and after each cut side by side with the loudness; a warning when picture and sound change on the same frame in one scene; equal clip lengths.
+`look.py seams <film>`: each cut as a row of four pictures (half a second before, last, first, half a second after) with the loudness on both sides.
+MISSING: a warning when picture and sound change on the same frame in one scene; equal clip lengths.
 ## Checks
 - Does no clip show its start or its end pose, unless meant?
 - With eyes closed: can you NOT count the cuts?
 - With sound off: does the eye find the point at once after each cut?
 - Do people who watch once count scenes, not clips?
 ## Sources
+- [Bordwell, Christopher Nolan: A Labyrinth of Linkages, ch. 1](https://www.davidbordwell.net/books/nolan.php): fragments against one staged shot (read)
+- [Gardner, Close-Ups, ch. 12](https://ohiostate.pressbooks.pub/introfilm/): unbroken sound makes separate shots one place (read)
 - [Smith and Martin-Portugues Santacreu, Match-Action (2016 preprint)](https://eprints.bbk.ac.uk/id/eprint/14904/1/CutDetect_MediaPsych_timjsmith_unblind_preprint.pdf): movement going on after the cut and running sound hide it (read in part: discussion)
 - [Magliano and Zacks, Continuity editing and event segmentation (2011)](https://bpb-us-e2.wpmucdn.com/sites.wustl.edu/dist/e/952/files/2017/09/maglianoandzacks2011-22vhbrv.pdf): broken action makes a new event (read in part: abstract, discussion)
 - [Murch, Rule of Six, excerpt on a UC Berkeley course page](https://blogs.ischool.berkeley.edu/i290-viznarr-s12/the-rule-of-six-walter-murch/): eye-trace among the six criteria (read)

@@ -19,6 +19,7 @@ A move says "this is important" or "come along". If each clip pushes in slowly, 
 ## Avoid
 - Slow push on every face; orbits; drone openings; moves that hide thin staging.
 - Handheld as decoration.
+- A move in a talk because the talk seems long: hold the view and let small steps, a turn or a look renew it.
 ## Decide
 - Could a person's step do it? Then the person.
 - Need the reveal and the reaction: one move, or two shots with the look as carrier.
@@ -32,8 +33,10 @@ A girl searches a market. The camera walks beside her at child height; she stops
 ## Checks
 - Has every move a written reason in the story?
 - Do start and end picture differ in meaning?
-- Is at least the turn free of a routine push-in? [ours]
+- Is the turn free of a routine push-in?
 ## Sources
+- [Bordwell, On the History of Film Style, 2nd ed. (2018)](https://www.davidbordwell.net/books/onthehistory.php): ch. 6: a fixed camera and very small shifts of people can hold a scene for minutes (read)
+- [Livingstone, No-Nonsense Filmmaking (LMU, 2025)](https://lmu.pressbooks.pub/filmmaking/): student text on shooting: a planned slow move toward a monologue overdid it, the still close view was stronger; Movement: each move needs its reason (read)
 - [Bordwell, Hands (and faces) across the table (2008)](https://www.davidbordwell.net/blog/2008/02/13/hands-and-faces-across-the-table/): keep steady, let actors sculpt; "they used to move their actors, now they move the camera" (read in part)
 - [DGA Quarterly, interview Lesli Linka Glatter (2015)](https://www.dga.org/craft/dgaq/issues/1502-spring-2015/dga-interview-lesli-linka-glatter): moving camera only if real and motivated; a slight handheld for a tense world; "don't be scared to be simple" (read in part)
 - [Definition, The rise of vertical dramas](https://definitionmagazine.com/features/the-rise-of-vertical-dramas/): in 9:16 frame looser, track instead of pan (read)

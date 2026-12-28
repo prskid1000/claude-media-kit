@@ -15,6 +15,7 @@ A normal scene hides its gaps, a montage shows them. The viewer fills in the res
 - Choose the measure: a jar, a stair, a table, an empty chair.
 - Each picture: something is different from last time (light, weather, hair, distance, number).
 - A small setback before the end. Hold the last picture longest.
+- For each join ask four things: form, place, time, rhythm. Which one binds, which one breaks?
 - Join by form: the same direction, circle, colour, gesture, sound.
 - One line of sound through it; let single real sounds hit.
 ## Avoid
@@ -23,6 +24,7 @@ A normal scene hides its gaps, a montage shows them. The viewer fills in the res
 - Explaining by voice what the row shows.
 ## Decide
 - Weeks, one process: montage. One decision: play the scene.
+- A neutral face takes its feeling from the picture beside it: choose that picture first.
 - An idea rather than time: put two pictures together that disagree.
 - Under four pictures: use a single cut over time instead [ours].
 ## Example
@@ -34,4 +36,6 @@ A good job for our short clips and for stills with a slow `move`: no speech, no 
 - Can one follow the progress without music?
 - Does each picture add something the last did not have?
 ## Sources
+- [Gardner, Close-Ups, ch. 10](https://ohiostate.pressbooks.pub/introfilm/): four relations between two shots, Kuleshov (read)
+- [Uhlin, Introduction to Film & TV, part IV](https://open.library.okstate.edu/introfilmtv/): pictures joined by an idea, joins by form (read)
 - [FlashBoards, Montage in film](https://flashboards.yaroflasher.com/learn/editing/montage/): compression, start and end state, repeated test, echo of the first failure held longest; Soviet and Hollywood senses (read in part)

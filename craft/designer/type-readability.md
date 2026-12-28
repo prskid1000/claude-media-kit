@@ -4,25 +4,27 @@ roles: designer, editor, inker, mangaka, critic
 formats: all
 steps: design, make, edit, release, review
 when: Words are hard to read, too small, too thin, or fight with the picture.
-gist: Test every word at the smallest size and shortest time in which it will be seen, on the busiest frame.
+gist: Test every word at the smallest size and shortest time in which it will be seen, on the busiest frame; brightness contrast at least 4.5 to 1.
 words: readable, legibility, font size, contrast, thin font, text over picture, title too small, kerning, spacing, phone, safe area, Hindi, Devanagari
-see: designer/film-titles, designer/logo, designer/poster, designer/props-and-papers
+see: designer/type-choice, designer/indian-scripts, designer/film-titles, designer/logo, designer/poster, designer/props-and-papers
 ---
 ## Do
 - Place first: a quiet, dark or bright part planned in the still. Then size, then weight.
-- Brightness carries reading, colour does not: see it in grey.
+- Brightness carries reading, colour does not: see it in grey. Measure: at least 4.5 to 1 against the ground, 3 to 1 for large words, 7 to 1 is comfortable. Pure white on pure black glares; take both back a little.
+- About one man in twelve confuses red and green: never let these two alone carry meaning.
 - Two voices at most: one family for title and one for the rest; size and weight do the ordering.
 - One step in size is not enough. Make big clearly big.
-- Spacing by eye: big letters closer, small letters wider. Look at gaps around A, V, T, L.
+- Spacing: a good font is spaced already, so leave sentences alone. Large words a little closer, tiny words and capitals a little wider. Only in a logo or title of few letters look at each gap (A, V, T, L). Joined letters (fi) off when you space out.
 - Lines broken by sense, not by width; no single word left over.
-- Thin letters break in video, in small and on bad screens: medium weight or more.
+- Thin letters break in video, in small and on bad screens: medium weight or more. Yet on a screen light letters on dark look fatter than dark on light, on paper thinner: same family, one step lighter on screen, one step heavier in print, never below regular.
+- Lines of 40 to 60 letters at most in a text; space between lines 1.15 to 1.5 of the size, more for long lines and small size, 0.9 to 1 for a large title.
 - Longest word and longest name tested first.
 - Moving picture: test on the first, brightest and last frame.
 - Scripts with joined letters (Hindi, Bengali, Arabic): font that carries them, check joined forms and marks above and below, more line height.
 - Leave edges free. Phones and players cover parts, lower third most in reels.
 ## Avoid
 - Shadow, outline, box and glow all together. First a better place.
-- Capitals only for sentences.
+- Capitals only for sentences: words lose their outline and are read slower.
 - Centre for more than three lines.
 - Stretching a font.
 ## Decide
@@ -38,11 +40,12 @@ MISSING: a contrast number for words against the ground on every frame, brightes
 ## Checks
 - Read by a person who does not know the text, once, at normal speed, on phone size?
 - In grey: clear?
-- On the brightest frame: clear?
+- On the brightest frame: clear, and 4.5 to 1 or more?
 - At most two families, no thin weight?
 - Joined letters and accents right in the rendered picture?
 - Nothing important in the zones covered by buttons?
 ## Sources
+- Google Fonts Knowledge (CC BY-SA), https://github.com/google/fonts/tree/main/cc-by-sa/knowledge : accessibility (contrast numbers, colour blindness), readability (word outlines, crowding), tracking, kerning, line height, line length, breaking the rules (light on dark), language support (lessons read in full)
 - Eric Demeusy (type.today), https://type.today/en/journal/eric-demeusy : avoid thin fonts, must work at each size (read)
 - Sarofsky titles (Art of the Title), https://www.artofthetitle.com/title/captain-america-the-winter-soldier/ : simple graphics, strong readable type (read)
 - Antenna, title logo 3 (Japanese), https://antenna-gds.com/blog/titlelogodesign3/ : simple forms for weekly print and small use, test on the art (read)

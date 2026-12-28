@@ -4,24 +4,31 @@ roles: rights, sound, artist, producer, researcher
 formats: all
 steps: design, make, release
 when: A face, voice, name or typical manner could belong to a real person
-gist: No real person without written consent for this use; a nearly alike voice or walk counts too, and India's courts protect it.
+gist: No real person without written consent for this use; a nearly alike voice or walk counts too, and unknown people have the same claim.
 words: consent, voice clone, likeness, personality rights, celebrity, face, deepfake, real person, privacy, sound alike, actor, relative
-see: rights/references, rights/record, sound/order, rights/claims
+see: rights/references, rights/permissions, rights/record, sound/order, rights/claims
 ---
-Not legal advice.
+Not legal advice. State: 28 December 2026.
 ## Do
 1. Ask of each face and voice: made from words, or from a person? Look into the job's inputs, not into memory.
-2. From a person: get written consent that says who, which recording, for which work, where shown, earning or not, how long, how to take it back. Family members too; for children the parents, and better not at all.
-3. Keep the consent beside the voice. Never use it for a second production without a new yes.
-4. Without a person: describe age, breath, place, tempo, dryness. Never "like" somebody.
-5. Test the result: play it to a fresh judge: "whom does it remind you of?" We cannot hear, so the owner or another person must do it.
-6. Same for faces: designed face at full size, first thought, search in words.
-7. Dead persons: families and studios may still act. Ask.
+2. From a person: written consent on its own page, in plain words: who, which recording, which work, what the copy will say or do, where shown, earning or not, until when, how to take it back. The US office suggests five or ten years at most and no sale for ever; finished works may stay out, new ones need a new yes.
+3. Children: better not at all. The US office asks for extra protection, such as an end at 18.
+4. Keep the consent beside the voice. A second production needs a new yes.
+5. Without a person: describe age, breath, place, tempo. Never "like" somebody.
+6. Test the result with a fresh judge: "whom does it remind you of?" We cannot hear, so the owner or another person must do it. Same for faces, at full size.
+7. Dead persons: families and studios may still act. In the USA some states protect for 20 years, some 100 or longer. Ask.
 8. Politics, sex, crime, illness with a real person: no.
-9. India: protection comes from judges, not from one law. Orders covered name, picture, voice, way of speaking and typical gestures of film people; one dealt with a name used in a film title. Since the middle of 2026 courts became stricter with too wide claims: satire and reporting stay possible, and proof of misuse is asked for. The IT rules forbid cheating or hurtful deepfakes; platforms must act within hours.
+9. By country:
+| Place | Picture |
+|---|---|
+| India | courts, not one law: name, picture, voice, manner, once a name in a film title; stricter with too wide claims since the middle of 2026, satire and news stay possible. A false, deceiving copy of a real person is forbidden by the IT Rules; platforms act within 2 hours of the person's complaint |
+| Japan | no written law; courts know a right to one's picture and a right to a famous name's pull; limits unclear, so ask the person or agency |
+| USA | state by state; even a robot that only called a TV host to mind was enough for a claim; a general law was asked for in 2024 |
+10. A performer recorded by us: written yes for the film; he keeps the right not to be distorted (India, s. 38B).
 ## Avoid
 - "He agreed on the phone."
-- A singer's name in a music prompt; words from an interview as a model for a speech style that everyone knows.
+- "He is not famous": harm to private people counts just as much.
+- "No money in it": hurting and cheating copies are wrong without income too.
 - A look-alike as a joke in the background.
 ## Decide
 | Case | Answer |
@@ -35,10 +42,10 @@ Not legal advice.
 MISSING: consent as a file with end date and allowed productions, checked before `render.py add`.
 ## Checks
 - Do the inputs show that no person stands behind it?
-- Is the consent written for this work and this place?
+- Does the consent name this work, this place and an end date?
 - Has a human listened for resemblance?
 ## Sources
-- [Cyril Amarchand, Personality rights in India (May 2026)](https://disputeresolution.cyrilamarchandblogs.com/2026/05/personality-rights-in-india-in-the-age-of-ai/): Indian orders, names, voice, manner, title (read)
-- [MyCrave, Personality rights and deepfakes in India](https://www.mycrave.co.in/ip-knowledge-bank/personality-rights-india-deepfakes/): narrower orders since mid 2026 (read)
-- [OmniVoice model card](https://huggingface.co/k2-fsa/OmniVoice/raw/main/README.md): ban on unauthorised cloning (read)
-- [MeitY, FAQ on the synthetic content rules (PDF)](https://www.meity.gov.in/static/uploads/2025/10/065b6deb585441b5ccdf8be42502a49c.pdf): forbidden kinds of synthetic content (read in part)
+- [US Copyright Office, Copyright and AI, Part 1](https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-1-Digital-Replicas-Report.pdf), ch. II.A and II.B.3 (read)
+- [Bunka-cho, Copyright Text Reiwa 8 (2026)](https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf), page on portrait rights (read, Japanese)
+- [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 38 to 38B; [MeitY, IT Rules, April 2026](https://www.meity.gov.in/static/uploads/2026/04/93820275c4f00a64fd82884731b6dec4.pdf), rule 3(2), 3(3) (read)
+- [Cyril Amarchand (May 2026)](https://disputeresolution.cyrilamarchandblogs.com/2026/05/personality-rights-in-india-in-the-age-of-ai/), [MyCrave](https://www.mycrave.co.in/ip-knowledge-bank/personality-rights-india-deepfakes/): Indian orders (read)

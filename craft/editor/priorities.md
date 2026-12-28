@@ -29,5 +29,6 @@ Take 1: her cup is in the right place, she only says goodbye. Take 3: cup gone, 
 - Is there a cut that is right but feels nothing, which another take would solve?
 - Was each kept mismatch kept knowingly, and noted?
 ## Sources
+- Roberts, The Editor's Guide to DaVinci Resolve 20, lesson 3: the closer, truer take is kept in spite of a small mismatch; do not look for faults the story covers (read)
 - [Murch, Rule of Six, excerpt on a UC Berkeley course page](https://blogs.ischool.berkeley.edu/i290-viznarr-s12/the-rule-of-six-walter-murch/): the six, their order, tongue-in-cheek values, upper covers lower (read)
 - [Lowerated, Continuity in film](https://www.lowerated.com/post/continuity-in-film): editors choose the better performance; story logic breaks are noticed (read)

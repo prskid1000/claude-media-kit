@@ -18,6 +18,7 @@ Fix for the WHOLE scene before any shot: place and doors, light and its directio
 4. QUESTION: here asked, there answered or refused.
 5. MOVEMENT: same direction and speed, of person or camera.
 6. PLACE ON SCREEN: the new point of interest is where the eye already is.
+Cut a moment after a movement has begun, never with the same action done twice.
 Aim for two carriers at each cut; vary them [ours].
 ## Avoid
 - Each shot with its own small beginning, peak and rest.
@@ -40,15 +41,17 @@ Carriers: sound; look; voice and hand; movement. No shot begins at rest.
 - Anime: held drawings are fine if sound, look or camera carries on.
 - Reel: the question carries most; cut with the voice.
 ## With our tools
-- One take with written cuts keeps room, voice and light together: best for talk (once the kit can write it).
-- Until then: same pinned assets, `before`/`after`, first picture made from the neighbour's state, overlapping action, `early`/`late` sound, one bed of room sound under the scene.
+- One take with `cuts` keeps room, voice and light together: best for talk. `over` is the carrier: write it into both actions.
+- Between takes: same pinned assets, `before`/`after`, first picture made from the neighbour's state, overlapping action, `early`/`late` sound, one bed of room sound under the scene.
 - Judge a joined draft at full speed with sound. Clip by clip approval hides this fault.
-MISSING: a cut list field per shot ("carries_out", "carries_in") that lint demands; a check of the joined scene.
+MISSING: `over` for the cut between two shot files; lint asks for it only inside a take.
 ## Checks
 - Is a carrier written for every cut, and is it visible or audible?
 - With eyes closed, is the scene one place without jumps?
 - Watched once, can a stranger say how many scenes there were, and is it right?
 ## Sources
+- [US Army SS0550, Filming Controlled Action (1988)](https://archive.org/details/ss-0550-filming-controlled-action-edition-8): both lessons: overlapping action hides the cut (read)
+- [US Army SS0547, Field Television Production (1986)](https://archive.org/details/ss-0547-field-television-production-edition-6): lesson 5: cut just after a movement starts, know where the eye is, no doubled action, a reason for each cut (read)
 - [Magliano and Zacks, Continuity editing and event segmentation (2011)](https://bpb-us-e2.wpmucdn.com/sites.wustl.edu/dist/e/952/files/2017/09/maglianoandzacks2011-22vhbrv.pdf): what makes viewers feel a new event (read in part: abstract, discussion)
 - [Smith and Martin-Portugues Santacreu, Match-Action (2016 preprint)](https://eprints.bbk.ac.uk/id/eprint/14904/1/CutDetect_MediaPsych_timjsmith_unblind_preprint.pdf): movement plus sound across the cut hides it; without sound the effect vanished (read in part: discussion)
 - [Murch, Rule of Six, excerpt on a UC Berkeley course page](https://blogs.ischool.berkeley.edu/i290-viznarr-s12/the-rule-of-six-walter-murch/): place on screen of the viewer's interest as a criterion of a cut (read)

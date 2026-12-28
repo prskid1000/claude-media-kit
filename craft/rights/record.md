@@ -4,39 +4,45 @@ roles: rights, producer, keeper, artist, writer
 formats: all
 steps: all
 when: You must show who made what, or protect our own work against copying
-gist: Keep the trail of human choices while you work: sketches, rejected versions, hand changes, order; a prompt alone hardly makes you an author.
+gist: Keep what people made themselves: text, sketches, changes, cut, page order; picking the best of forty takes proves no authorship.
 words: ownership, authorship, who owns, copyright in ai, proof, record, log, evidence, process, sketches, human part, registration
-see: rights/clearance-file, rights/references, keeper/masters, rights/claims
+see: rights/clearance-file, rights/references, rights/permissions, keeper/masters, rights/claims
 ---
-Not legal advice.
+Not legal advice. State: 28 December 2026.
 ## Why
-In several countries only human choices are protected. A court in Genoa refused protection for AI-made characters because nobody could show the creative input. The US office says that prompts alone usually do not give enough control, but own drawings put in, clear changes, and the choice and order of pictures can count. The case about a picture with more than 600 prompts was still open at the end of 2026.
+The US office (January 2025) is plain: a prompt, however long and often rewritten, gives an idea, not the expression; choosing one result from many is no authorship; the number of tries does not count. What counts is what a person made and what can be seen in the result.
 ## Do
-1. Save with date: idea notes, script versions with who wrote what, sketches, blocking, photos we made, choice lists ("take 4, because ..."), masks and hand changes, cut versions.
-2. Make the human part big where it matters: text, staging, lettering, cut, colour, composition of the page.
-3. Write the reason for a choice in one line. The reason is the creative act.
-4. Keep the rejected ones, or at least a small sheet of them.
-5. Describe truthfully in applications: which parts people made, which came from tools.
-6. Remember that logs can be asked for in a lawsuit. So no jokes about "copy that film" in prompts, and no real names.
-7. Private facts of the owner stay out of folders that go to others.
+1. Put a human work in: own sketch, blocking, page layout or photo. If its lines are still visible in the result, that part can be ours. A photo that only received another style was refused.
+2. Make the human part big where it lasts: script, dialogue, staging, lettering, cut, colour, the choice AND order of many pictures and words. A comic made of AI pictures was protected as text plus arrangement; two or three things side by side are usually too little.
+3. Change results by hand where it matters, and keep before and after.
+4. Save with date: notes, script versions with who wrote what, sketches, input pictures, masks, cut versions.
+5. Write a reason beside each choice. It helps the next session and helps show how the work was arranged. By itself it is no proof of authorship.
+6. Applying somewhere? Say which parts people made and which came from tools; the US office requires it when the AI part is more than tiny.
+7. Logs can be asked for in a lawsuit: no "copy that film" in prompts, no real names.
+8. Private facts of the owner stay out of folders for others.
 ## Avoid
-- "We own everything" and "nobody can own AI pictures". Text, cut, music and order may be ours although a single picture is not.
-- A licence saying "you own the outputs" taken as copyright. It only says that the maker claims nothing.
+- "We own everything" and "nobody can own AI pictures". The film as a whole can be protected although single pictures are not.
+- "You own the outputs" in a licence, read as copyright. It only says that the maker claims nothing.
+- A machine named as author or co-author: refused in the USA up to the last court (2026); an Indian entry of 2020 with an AI as co-author got a notice of withdrawal.
 ## Decide
 | Country | Working picture |
 |---|---|
-| USA | human part only, piece by piece |
-| India | author of a computer-made work is the person who causes it to be made; whether that covers AI is not settled, the ministry's second paper had not come by late November |
-| Japan | creative human part needed; records advised |
+| USA | human part only, case by case; the case with 624 prompts still open in July 2026 |
+| India | film and recording: author is the producer, who takes the initiative and responsibility (s. 2(d)(v), 2(uu)); computer-made text, tune, picture: who causes it to be made (s. 2(d)(vi)). Whether this fits AI is not settled |
+| Japan | an instruction that stays an idea gives nothing; content of the instructions, tries, choice and later changes are weighed together; mere effort does not count; parts changed by hand creatively are normally protected |
+| China | one court (Beijing 2023) protected a picture after more than 150 prompts |
+| Korea | only what people changed or arranged |
+Registration in India is not needed for protection, but the register counts as first proof (s. 48).
 ## With our tools
-Every take is kept; `care.py old` keeps earlier states; job log keeps prompts.
-MISSING: choices with reasons are spread over chats; one file `choices.md` per production, written at each pick.
+Every take is kept; `care.py old` keeps earlier states; job log keeps prompts and inputs.
+MISSING: one file per production with the human part: who wrote, drew, changed, arranged, with file and date.
 ## Checks
-- Could a stranger see from the folder what a human decided?
-- Is there a reason beside each picked design?
-- Are tool-made parts described as such?
+- Can a stranger see in the final picture something a person drew or staged?
+- Are changes by hand kept as before and after?
+- Are tool-made parts named as such?
 ## Sources
-- [IPWatchdog, AI and copyright in 2026](https://ipwatchdog.com/2026/12/23/ai-and-copyright-in-2026-what-we-learned-and-whats-ahead/), [IPWatchdog, Copyright Office agenda 2026](https://ipwatchdog.com/2026/12/24/what-the-copyright-offices-2026-agenda-means-for-rights-owners-in-the-new-year/): Genoa, the open US case, logs as evidence (read)
-- [US Copyright Office, Copyright and AI part 2](https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf): prompts, inputs, changes, order (read in part)
-- [Indian Copyright Act 1957, India Code](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), [India AI Rulebook, AI and copyright](https://indiaairulebook.com/learn/ai-policy/ai-and-copyright): Indian author rule and open paper (read)
-- [Abe & Partners, Generative AI copyright litigation 2026, Japan](https://abe-legal.jp/en/news/generative-ai-copyright-litigation-2026): advice to keep prompt records (read)
+- [US Copyright Office, Copyright and AI, Part 2](https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf), ch. II (prompts, expressive inputs, arrangement) and III (abroad) (read in full)
+- [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 2, 17, 48 (read)
+- [Bunka-cho, Copyright Text Reiwa 8 (2026)](https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf), ch. 13, page on AI (read, Japanese)
+- [Duke, Intellectual Property, 2026 supplement](https://law.duke.edu/centers/cspd/2026supplement.pdf): Thaler, Allen (read)
+- [IPWatchdog, AI and copyright in 2026](https://ipwatchdog.com/2026/12/23/ai-and-copyright-in-2026-what-we-learned-and-whats-ahead/): logs as evidence (read)

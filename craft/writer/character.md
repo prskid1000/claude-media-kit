@@ -12,6 +12,10 @@ see: writer/want-need, writer/dialogue, critic/acting
 - **Reaction test**: a rock falls. Running away is anybody. What does only this person do?
 - **Entrance**: bring them in while they want something. Name, hobby and job on a card are not remembered.
 - **Over**: push the trait beyond normal. **Gap**: let the first impression be wrong. One of the two for each main person.
+- **Name**: it tells town, class, faith and generation (grandfather, father and son are not named in one fashion). A name that does not fit needs its story. Lead and rival should also sound unlike.
+- **Life on paper**: four pages or more for a lead, from childhood on; about a fifth reaches the screen. The rest keeps what they do consistent.
+- **Entrance and exit**: how somebody comes in and leaves shows who they are, and they need a reason and a place they came from.
+- **A change is seen**: show the step where the person turns, never let it happen between two scenes or episodes.
 - **Peel**: show a new side every few pages or every scene; not all at once.
 - **Contradiction**: a trait that fights another (brave with dogs, a coward on the phone).
 - **Pairs**: build two people as opposites in one value. A lead alone is hard to make interesting; a relation does it.
@@ -25,7 +29,9 @@ see: writer/want-need, writer/dialogue, critic/acting
 - Random oddness: strange acts without a want push the reader away.
 
 ## Decide
+- A minor one who vows loyalty or hides something makes us wait for a pay-off: give it, or cut the line.
 - Remove a person: does another scene still work? Then merge or cut them.
+- The deciding scene needs two people of equal weight: against somebody simple the lead turns simple too.
 - Two or three people in a scene for our clips; more only as background.
 
 ## Example
@@ -38,6 +44,8 @@ Not: "Mou is careful." But: Mou, a bus conductor, counts the change into a passe
 - Is each person seen wanting something within their first scene?
 
 ## Sources
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 15: names, life sketch, equal weight (read)
+- George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. VII: motive, change on stage, entrances, needless people (read)
 - Jump manga school 5, Riichiro Inagaki (Japanese), https://jump-manga-school.hatenablog.com/entry/05: reactions show character; cut scenes any other person could play (read)
 - Saito, Jump editor's blog 11, over and gap (Japanese), https://www.shonenjump.com/p/sp/2019/saito_blog/blog/011.html: over and gap; peeling like an onion; facts on entrance are forgotten (read)
 - Saito, Jump editor's blog 9, serials (Japanese), https://www.shonenjump.com/p/sp/2019/saito_blog/blog/009.html: people of opposed values against each other (read)

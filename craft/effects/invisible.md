@@ -6,11 +6,12 @@ steps: storyboard, make, edit, review
 when: You repair, remove, extend or add things the viewer must never think of.
 gist: The best effect is not noticed: give it ordinary reality, put it off the middle, and remove a third of what you are proud of.
 words: invisible effects, clean up, remove object, set extension, retouch, paint out, seamless, fix, background, crowd, subtle, too much
-see: effects/sit-in, effects/edges, artist/background-detail, effects/order, effects/tells
+see: effects/screens-signs, effects/tracking, effects/sit-in, effects/edges, artist/background-detail, effects/order, effects/tells
 ---
 ## Do
 - Ask what the eye does here. It looks at the face, at motion, at what is new. Put repairs elsewhere, joins under movement or a passing thing.
 - Take material from the same shot: other moment, other side, mirrored wall without letters. It has the right light and grain.
+- Clean on one good frame, material from close by, patch as small as possible; look whether light on it changes later in the shot.
 - Additions are dull things: an air conditioner, cable, bin, stain, parked cart. Dull things make a new place believable.
 - Use real light and weather of the shot; choose the shot for the effect, not the effect for the shot.
 - Keep something wrong: the extension also has a crooked window.
@@ -41,6 +42,7 @@ MISSING: paint once on one frame and carry it through the clip with camera motio
 - Is the added thing something that people there would have?
 - Have you tried it weaker?
 ## Sources
+- The Visual Effects Guide to DaVinci Resolve 20 (Allen, Gallardo, Scoppettuolo), lesson 4: one clean frame, near source, patch under changing light (read)
 - Where the invisible effects sing (befores and afters), https://beforesandafters.com/2022/11/08/where-the-invisible-effects-sing/ : natural light, own plates, unnoticed as success (read)
 - 2026 contenders, practical and digital (VFX Voice), https://vfxvoice.com/2026-oscar-contenders-blend-the-storytelling-powers-of-practical-and-digital-effects/ : air conditioners, litter and small things in added places; invisible work for authenticity (read)
 - Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : 20 to 30% less, look in context (read)

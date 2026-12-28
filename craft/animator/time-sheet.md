@@ -18,6 +18,8 @@ The sheet is the contract between drawing, sound and compositing. Without it eac
 - Let columns start at different rows. Camera starts after the action, or stops before it, never all together.
 - Mark overlaps, fades and which layer passes in front of which, and where that changes.
 - Give the camera a start field, end field, frames and easing.
+- Count the drawings from the sheet before you make them; the number belongs to the check of the rough.
+- When the edit changes a length, write the sheet anew: shorten a hold, never squeeze a movement.
 - Add spare frames at both ends for the cut.
 ## Avoid
 - "He turns and speaks" with no numbers.
@@ -39,4 +41,5 @@ MISSING: a sheet file read by the kit: drawing, first frame, last frame, per lay
 - Are the holds written, not just left over?
 ## Sources
 - Izutsui, Satsuei course 3 (Anime Style, Japanese), https://animestyle.jp/2016/02/22/9799/ : what a sheet holds, 144 frames a page, line each 6 frames, cel order, fades, camera easing; needed before compositing (read)
+- AJA, Production manual for TV anime (Japanese, 2020), chapter 5: sheet handed in with the rough keys, drawings counted from it, sheet rewritten after the cut (read)
 - Billy Mpetha, Character animation notes (Gobelins workshop), https://billympetha.co.uk/animator-articles/character-animation-notes : small thumbnails with frame timing before drawing (read)

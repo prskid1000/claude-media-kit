@@ -14,17 +14,18 @@ A generator decides the light anew for each shot. The viewer does not name it, b
 1. On the plan from above draw each source: name, wall, height, colour, on or off.
 2. Write one block of at most five clauses: source and wall · height · quality · colour · fall-off and what stays dark.
 3. For each camera spot translate it to the screen: "street side camera: lamp screen left; counter side camera: lamp screen right".
-4. Keep a story clock: 18:40 first shot, 18:52 last. Sky and lamp change by it, not at random.
-5. Make the master first, judge the light there, then edit other angles from it.
-6. In each still test five spots: bright side of the face, shadow of one chosen thing, where light turns to dark on the cheek, is the lamp seen lit, how dark is the ambient.
-7. Colours are matched in the cut last. A wrong side is a new still.
+4. Write the ratio of lit side to shadow side (artist/lighting) and what the hidden help may be: a lamp seen in the picture justifies the light, a stronger one outside the frame does the work, from the same side and in the same colour.
+5. Keep a story clock: 18:40 first shot, 18:52 last. Sky and lamp change by it, not at random.
+6. Make the master first, judge the light there, then edit other angles from it.
+7. In each still test five spots: bright side of the face, shadow of one chosen thing, where light turns to dark on the cheek, is the lamp seen lit, how dark is the ambient.
+8. Colours are matched in the cut last. A wrong side is a new still.
 ## Avoid
 - "Moody light" in one shot and "warm evening" in the next.
 - Eight clauses: the later ones get lost.
 - Changing the block when one shot fails. Change the words for the camera or the picture it starts from.
 ## Decide
 - A reverse shot needs beauty light: move the source a little, never to the other wall.
-- Sun: fixed by window direction and hour. Short scene, one angle.
+- Sun: fixed by window direction and hour. For a real place note where it stands through the day, and photograph every side, also the one behind you. Short scene, one angle.
 - A person walks from lamp to dark: write both states and where they change.
 - Story moves the light (power cut, door opens): show or hear the cause first.
 ## Example
@@ -44,3 +45,4 @@ MISSING: a measure: bright side of the face, left or right, for each still.
 - Reverse key lighting (No Film School), https://nofilmschool.com/advanced-technique-make-your-lighting-instantly-cinematic : key side held for the scene (read)
 - Tanji on the art of Link Click (Pash Plus, Japanese), https://www.pashplus.jp/anime/233439/ : hour changes colour and angle, type of lamp (read)
 - Otsuka Masahiko, CEDEC talk (Denfaminicogamer, Japanese), https://news.denfaminicogamer.jp/kikakuthetower/231226b : night and day confused when it is not written (read)
+- Smith, Lighting for Digital Film (SUNY Milne, CC BY), https://milneopentextbooks.org/lighting-for-digital-film/ : what a light plot shows and what a visit to the place must bring home (ch. 8), motivated light (13), ratio kept (6) (read)

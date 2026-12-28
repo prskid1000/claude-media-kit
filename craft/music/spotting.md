@@ -23,6 +23,10 @@ Spotting fixes point of view and purpose, not only times. If the makers do not a
 - Placing the cue where the temporary music began.
 - Talk about entries only. Exits decide more.
 ## Decide
+- Older school (Lang and West) lets music run a little ahead to prepare. We keep to after the reaction, except where dread is the point.
+- Neutral music that only fills: short, or none.
+- Memory or told story: same cue, other loudness (flow).
+- Just before the climax, at a meeting nearly missed, near death: silence is the first choice.
 - Before the reveal: warns the viewer. After the reaction: lets the actor land it first. Over the cut: ties two places.
 - Not sure: enter later.
 ## Example
@@ -36,4 +40,5 @@ C3, 02:14 to 02:51. Reason: he finds the second plate laid for the dead wife. In
 - Is the first cue really needed as early as it comes?
 ## Sources
 - [How to Prepare for a Spotting Session, Ken Joseph](https://kenjosephmusic.com/how-to-prepare-for-a-spotting-session/) (read): all main points. [Interview with composer Yuki Hayashi, Akihabara Film Festival 2024, Japanese](https://cinema.u-cs.jp/interview/aiff2024_miburo_hayashi/) (read): film meetings set start, peak and vanishing point by line and action.
+- [Musical Accompaniment of Moving Pictures, Lang and West, 1920](https://archive.org/details/musicalaccompani00lang) (read), 2a, Part II, 5: preparing, neutral music, looks back, silence.
 - Hard and soft hits: research/music.md 2B.

@@ -15,13 +15,17 @@ Rhythm is made of timing, pace and the way movements follow each other, to build
 - Within a scene: change the pattern at the turn (faster into it, one long hold on it, or the other way).
 - Read movement inside the picture too: a still view with a running child is fast.
 - Rest after a peak: a wide, a sound, no music.
+- Time for a picture is what it takes to read it: a smile at once; a full room, a letter, a new place longer.
+- Come back to a known view with a small difference: people are at home and see the change.
 - Compare neighbours: a long shot is long only after short ones.
 - Test: beat the cuts on the table without the picture. Is it a clock?
 ## Avoid
 - "Faster" as cure for dull. Many cuts can still feel slow, when each reaction has to wait for its own shot.
+- Arrivals, buildings and doors as filler. Going back to a far view just when we have come close, unless distance is meant.
 - Speed-up in every scene. Music doing the whole work.
 ## Decide
 - Drags: is there a question? If not, cut the beat, not the frames.
+- Slow can be tight: if we know what may happen, waiting is tension.
 - Rushes: give one look back its full time.
 - Numbers: Bordwell found typical Hollywood averages of 8 to 11 s (1930 to 1960) and 3 to 6 s (around 2000), and scenes of equal length with averages of 82 and 4 s. So there is no right number, only a chosen one.
 ## Example
@@ -34,6 +38,8 @@ MISSING: a line of clip lengths per scene with a warning at four alike (named in
 - Is there one hold and one rush in the film that people remember?
 - Does the pattern change at the turn?
 ## Sources
+- [Bordwell, Christopher Nolan: A Labyrinth of Linkages, ch. 1](https://www.davidbordwell.net/books/nolan.php): a remake with under 2 s a shot whose talk is choppy, beside the original at 5.4 s; fillers; repeated views (read)
+- [Sharman, Moving Pictures, ch. 6](https://uark.pressbooks.pub/movingpictures/): how long a picture takes to read (read)
 - [Pearlman, Editing and Cognition Beyond Continuity (2017)](https://womenfilmeditors.princeton.edu/wp-content/uploads/2019/10/Editing_and_Cognition_Beyond_Continuity_Pearlman.pdf): rhythm as time, energy, movement, shaped for tension and release; competent continuity can still lack it (read in part)
 - [Bordwell, Intensified Continuity, Film Quarterly 55/3 (2002)](https://cinecdoque.wordpress.com/wp-content/uploads/2015/03/bordwell-intensified-continuity.pdf): average shot lengths by decade (read in part)
 - [Bordwell, Intensified continuity revisited (2007)](https://www.davidbordwell.net/blog/2007/05/27/intensified-continuity-revisited/): the 82 s and 4 s scenes (read)

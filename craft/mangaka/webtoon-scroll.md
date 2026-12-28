@@ -6,14 +6,16 @@ steps: storyboard, make, review
 when: You plan or judge a vertical scroll, its gaps, reveals and episode end.
 gist: In a scroll distance is time: one piece of information per stop, gaps set by feeling on a real phone, and a long approach before each big picture.
 words: webtoon, scroll, vertical, gap, spacing, episode, phone, swipe, reveal, long panel, tateyomi, infinite canvas, strip
-see: mangaka/rhythm, mangaka/page-turn, mangaka/time-and-silence, mangaka/bubbles
+see: mangaka/talk, mangaka/action, mangaka/rhythm, mangaka/page-turn, mangaka/time-and-silence, mangaka/bubbles
 ---
 ## Why
 There is no facing page and no turn: the reader sees one window, moved by the thumb. Nothing is seen "at once", so the page's tools (spread, turn, contrast side by side) are gone; falling, approach, gap and slow uncovering come in place. koma's editor told her: panels too small, too many for one scene. A cut-up page is therefore no webtoon.
 
 ## Do
-- One information per panel; two if you must, then two panels (Atsushi). Too dense and the thumb stops.
-- Gap: narrow for quick talk, wide for a breath. Guides give at 800 px width 200 px at least, 600 to 1000 px for a change of time or place. Atsushi uses no fixed value: he lays out, then scrolls on a phone. Start with numbers, end with the thumb.
+- One information per panel, one panel per window; at most two and a bubble. If you want to stop and read, it is too dense (Atsushi).
+- Everyday talk is the exception: two or three small panels a window, narrow gaps, bubbles right and left in turn.
+- Serious scene: the opposite. Panels in the middle, even distances; a path that is too smooth makes it light.
+- Gap: narrow for quick talk, none in a blow, as high as a panel or more for a breath. Guides give at 800 px width 200 px at least, 600 to 1000 px for a change of time or place. Atsushi uses no fixed value: he lays out, then scrolls on a phone. Start with numbers, end with the thumb.
 - Big moment: 1.5 to 2 screens high; a view that travels from sky to ground up to 3 screens (Atsushi). Before it a long gap or a cut-in face, because no spread announces it.
 - Use down: falls, stairs, rain, looks downward, a letter unrolling, a figure at the foot of a long wall.
 - Uncover from top to bottom: feet last, or eyes last.
@@ -22,8 +24,10 @@ There is no facing page and no turn: the reader sees one window, moved by the th
 - Petals, wind, sound words cross the gap and tie panels.
 - Bubbles in the gap: before the picture they announce, after it they echo.
 
+- A close-up brakes the thumb: place it where the reader shall stay.
+
 ## Avoid
-- Equal gaps throughout. Wide panels with tiny people. Side-by-side talk that needs left and right reading.
+- Equal gaps throughout (only fear uses them on purpose). Wide panels with tiny people. Side-by-side talk that needs left and right reading.
 - Too many big panels: editors name them as the commonest correction (summary only).
 
 ## Decide
@@ -52,3 +56,4 @@ MISSING: panels narrower than the strip and set left or right; a background that
 - Tatelab, scroll background staging (JA), https://tatelab.sorajima.jp/textbook/ljZoVzqq: tall views, petals between panels. read
 - Tatelab, the imaginary line for webtoon (JA), https://tatelab.sorajima.jp/textbook/OJW33d9m: crossing with a gap. read
 - Clip Studio Tips, mannygart, paneling for webtoon and print, https://tips.clip-studio.com/en-us/articles/9420: 200 and 600 to 1000 px. read
+- Tatelab textbook: why the gaps are wide; panels, bubbles and white; everyday talk; serious scenes; where a close-up belongs (JA), https://tatelab.sorajima.jp/textbook: window, exceptions, brake. read

@@ -18,6 +18,7 @@ Pookutty recorded a library of Indian sounds because none existed for sale: a Lo
 - Keep background voices unclear so that nobody says wrong words.
 ## Avoid
 - Sitar or temple bell as a sign for "India". One horn loop as a street. Call to prayer or chants as mere colour: ask `rights` and the writer.
+- Trust in a foreign sign: what a bell, a horn or a crow means is learned, and differs by country.
 - Every line equally close and echo-free in a street scene, which is the old dub sound.
 ## Decide
 - Rain: roof tin, tarpaulin, leaves, drain are four sounds; choose by what the picture shows.
@@ -34,4 +35,5 @@ Kolkata flat, May, 3 pm, power cut: the fan runs down over four seconds; only no
 - Do voices share the air of the place?
 ## Sources
 - [Interview with Resul Pookutty, audiopolitan](https://www.audiopolitan.com/blog/interview-with-resul-pookutty/) (read in part): library, location performance, ambience as usable sound, sound images. [Yale Film Analysis, Part 5: Sound](https://filmanalysis.yale.edu/sound/) (read): direct sound and dubbing by country.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapter 5 (read in full): meaning of sounds is cultural.
 - Examples and layers are [ours], from general knowledge; not checked on site.

@@ -14,6 +14,7 @@ A shot is finished when the viewer has understood it and wants something else. B
 - Play up to the point and mark where you want to see something else; do it three times. Same place each time: that is the cut [ours].
 - Good places: thought ends (blink, look away), breath before a line, beginning of a movement, the look toward something, a sound.
 - Then ask what the new shot begins with: the news, or preparation for it? Take the preparation off.
+- Two kinds of repair: move the join (one shot longer, the other shorter), or keep the lengths and slip other seconds of the take under it. One join moved often asks for a slip next door.
 - After a strong moment stay a little longer than is comfortable, once.
 ## Avoid
 - Each cut at the end of a sentence.
@@ -21,6 +22,7 @@ A shot is finished when the viewer has understood it and wants something else. B
 - Cutting because the clip has a fault there; find a story reason nearby or another take.
 ## Decide
 - Cut on the look: we want to see what is seen.
+- A picture with much in it, or with letters, stays until it is read; a face can go at once.
 - Cut before the reaction: we wonder. Cut after it: we know.
 - A few frames too long or too short? Try three versions and watch from 10 s before.
 ## Example
@@ -32,6 +34,8 @@ A shot is finished when the viewer has understood it and wants something else. B
 - Is there at least one hold that lets a thought happen?
 - Does no shot start with waiting?
 ## Sources
+- Roberts, The Editor's Guide to DaVinci Resolve 20, lesson 2: roll, slip, repair of the neighbour (read)
+- [Sharman, Moving Pictures, ch. 6](https://uark.pressbooks.pub/movingpictures/): reading time of a picture (read)
 - [FlashBoards, How to edit a dialogue scene](https://flashboards.yaroflasher.com/learn/editing/editing-dialogue-scenes/): blink, glance, breath; pauses are material (read)
 - [Art of the Cut, Lee Percy ACE](https://www.provideocoalition.com/AOTC-PERCY-TMBU/): what is true lies just before and after the words, and holding it changes the pace (read in part)
 - [Pearlman, Editing and Cognition Beyond Continuity (2017)](https://womenfilmeditors.princeton.edu/wp-content/uploads/2019/10/Editing_and_Cognition_Beyond_Continuity_Pearlman.pdf): editors shape timing, pace and movement already in the performance (read in part)

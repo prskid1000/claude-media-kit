@@ -17,7 +17,7 @@ see: writer/dialogue, writer/subtext
 - No "is": "ও আমার দাদা।" Leave out আমি and তুমি where the verb shows it.
 - **Paired verbs**: বলে ফেল, খেয়ে নে, চলে গেল, ভুলে গেছি.
 - Short spoken forms: করছি, গেছে, কেন রে, not করিতেছি or করিয়াছে.
-- Town people of some classes mix in English in mid-line; Ray used it to show new money. Country people do not.
+- Town people of some classes mix in English in mid-line; Ray used it to show new money. In the village fewer and older loan words (labour, single), not none. Strangers call grown women kakima, jethima, boudi; তুই is also said to a household god (`researcher/bengal-home`).
 
 ## Avoid
 | Stiff | Spoken |

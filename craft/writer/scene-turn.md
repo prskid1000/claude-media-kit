@@ -12,7 +12,7 @@ see: writer/flow, writer/subtext, writer/scene-for-takes, critic/dullness
 Fill this card for every scene:
 1. Who wants what from whom?
 2. What happens if they do not get it?
-3. Why now?
+3. Why now? What must they get in the next five minutes?
 4. What is true at the start, and what at the end?
 5. Tactics: at least two changes (charm, then guilt, then threat). Each change is a beat the actor and the camera can follow.
 6. The event: the one thing that cannot be taken back.
@@ -30,6 +30,8 @@ Then: enter as late as possible, leave on or just after the event. Choose a plac
 ## Decide
 - Film still makes sense without the scene: cut it, move its best moment into a needed one.
 - Only information is needed: put it into a fight, a search or a joke.
+- Scene is stuck between two: let a third person in. Who uses them as a shield, who as a weapon?
+- Who gets the last act or line? The one the scene matters to most.
 - Quiet scene wanted: keep the want, lower the voice. Quiet is not empty.
 
 ## Example
@@ -44,6 +46,8 @@ Start: jailer and prisoner. End: mother and daughter who cannot say it. Turn: th
 - Is the scene missed when you skip it?
 
 ## Sources
+- Laura Harrington, Playwriting I, MIT OpenCourseWare 21M.604, https://ocw.mit.edu/courses/21m-604-playwriting-i-spring-2005/, weeks 2, 3, 6: urgency, equal opponents, a third person as obstacle or tactic (read)
+- Candace Rose, FADE IN, https://una.pressbooks.pub/fade-in/, ch. 13: the most important person closes the scene (read)
 - David Mamet, memo to the writers of The Unit, https://nofilmschool.com/2010/10/david-mamet-drama-a-memo-the-unit-writers: the three questions; the need brings them in; failure drives on; talk about a third (read)
 - John August, How to write a scene, https://johnaugust.com/2007/write-scene: what must happen, what if omitted, late entry, three beginnings, place (read)
 - Craig Mazin, Scriptnotes 403 How to Write a Movie (transcript), https://johnaugust.com/2019/scriptnotes-ep-403-how-to-write-a-movie-transcript: a scene starts with one truth and ends with another (read)

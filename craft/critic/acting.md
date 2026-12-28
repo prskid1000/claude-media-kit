@@ -16,10 +16,12 @@ see: writer/subtext, critic/flow, critic/ai-tells-film, critic/blind-spots
 5. **Order**: eyes, then breath or head, then words. In made performances mouth and face often start together.
 6. Compare takes: if all are alike, the direction names a result ("sad"), not a task.
 7. Voice alone, then face alone: do both tell the same thing at the same moment?
+8. **Same film?** Style may be loud or bare, but all players must share one, and it must serve what the story is about.
 
 ## Avoid
 - Judging how much is felt. Too small is seldom the fault; aimed at nobody is.
 - "More emotion" as a note.
+- Refusing a quiet face alone. Viewers read feeling into it from the shots around it (Kuleshov): judge the face with the shot before and after. Blank only if it stays blank there.
 
 | Looks like | It is |
 |---|---|
@@ -54,4 +56,5 @@ Shot: a mother hears that her son has passed. Take 1: smile grows, hand to heart
 - Peter D. Marshall, notes on Judith Weston's Directing Actors, https://filmdirectingcoach.substack.com/p/take-3-my-notes-on-directing-actors-77d: result direction, indicating, listening as the root of flat scenes, verbs, events and transitions (read)
 - Satyajit Ray interviewed by James Blue, Film Comment, https://www.filmcomment.com/article/interview-satyajit-ray/: pauses, thinking instead of mouthing, action with speech (read)
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: bad acting sinks a film; casting is part of it (read)
+- Russell Sharman, Moving Pictures (CC BY-NC-SA), https://uark.pressbooks.pub/movingpictures/, ch 2 How to Watch a Movie, ch 6 Editing, ch 8 Acting: bad acting as "in another film"; Kuleshov; embodied against indicated feeling; the close-up (read)
 - Marks of generated acting in the table: [ours]

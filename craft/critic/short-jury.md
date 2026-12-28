@@ -23,6 +23,13 @@ Sit as someone who has seen forty shorts today.
 
 Then `critic/verdict`.
 
+**Several works, one prize or one slot**
+1. Agree first: best as regards what? Write the criteria down before any favourite is named.
+2. Write two or three sentences for *each* work on what only it does.
+3. Each juror names the strongest rival of their favourite, and why.
+4. Mark by part (script, theme, direction, acting, picture, cutting, sound), leave out what does not apply, take the mean. Compare with your plain ranking: where the two differ, talk.
+5. One juror collects facts, one speaks only for, one only against. A habitual praiser takes "against".
+
 ## Avoid
 - Points for difficulty, for the tool, for being generated or being cheap.
 - Believing that excellence alone selects. Programmes are built from audience, length, mix and time; a refusal by a festival is not proof of a fault, and an acceptance is not proof of greatness.
@@ -51,4 +58,5 @@ Then `critic/verdict`.
 - Jon Gann (festival programmer), Why Was My Film Not Selected, part 2, https://reelplan.substack.com/p/reel-truth-why-was-my-film-not-selected-b97: length against other films, rarely needs 20 minutes, credits 50 s (read)
 - Jon Gann, Why Was My Film Not Selected, part 1, https://reelplan.substack.com/p/reel-truth-why-was-my-film-not-selected: twelve questions of a programmer; excellence is only one (read)
 - Short of the Week, How long should I make my short film, https://www.shortoftheweek.com/news/how-long-should-i-make-my-short-film/: checking the scrub bar; price of 40 minutes against three films (read)
+- Teaching European Cinema, dossier on the European University Film Award (Alphaville 14, 2017), https://www.alphavillejournal.com/Issue14/Dossier.pdf: Brunow, the Hamburg jury meetings (statements, naming the rival); Skopeteas, evaluation criticism (marks by part; in his class both ways chose the same film); Vallejo, role play (six ways of looking)
 - Elegant IFF, Making Your Short Film Too Long, https://elegantiff.com/2026/12/12/what-not-to-do-in-filmmaking-4-making-your-short-film-too-long/: many decide in the first minutes (read)

@@ -6,16 +6,17 @@ steps: storyboard, make, review
 when: You give out hours and tries, or tries are running away
 gist: Budget by scene and by story weight, count tries, and keep a reserve; a shot that eats the reserve needs a new plan, not another seed.
 words: budget, gpu hours, tries, seeds, cost, time, estimate, queue, reserve, contingency, how many, limit, draft, wasted
-see: producer/peak-first, producer/green-light, producer/tracking, director/one-action
+see: producer/schedule, producer/retakes, producer/peak-first, producer/green-light, producer/tracking, director/one-action
 ---
 ## Do
 1. Total first: shots x time per take x tries. Take real numbers from `studio.py estimate`, never from a model page.
-2. Split by weight, not evenly [ours]: peak scene 30 percent, other scenes 45, repairs 15, reserve 10.
+2. Split by weight, not evenly [ours]: peak scene 30 percent, other scenes 45, repairs 15, reserve 10. The tenth in reserve is the trade's usual figure; the rest is ours.
 3. Drafts for the whole film before any final. A draft answers: does the staging read, does it join? Only then resolution.
 4. Set the number of tries before starting and write why a new try will be different. Same words, new seed is not a reason after the second time.
 5. One card = one queue. While it works, think, write, review. Never let it idle at night because nobody queued drafts.
 6. Look at results in the queue's pauses: ten bad takes from one bad still is the classic loss.
-7. Weekly or after each scene: tries used against plan. Move hours openly from a green scene; do not let them leak.
+7. The approved plan is never rewritten. After each scene write hours used, hours still needed, and over or under against the first plan. A plan changed to fit always looks healthy. Hours moved from a green scene are a line in that report.
+8. The reserve belongs to surprises, not to wishes. Who takes from it says for what.
 ## Decide
 - Still not right after its limit: change the picture's plan.
 - Clip has a fault its still already had: stop, repair the still.
@@ -29,12 +30,13 @@ see: producer/peak-first, producer/green-light, producer/tracking, director/one-
 Film of 60 shots, estimate 12 hours for one take each. Plan 26 hours: peak 8, others 12, repairs 4, reserve 2. After scene 3 the repairs are gone: two walking shots eat them. They become one shot from behind, waist up, and the plan holds.
 ## With our tools
 `render.py add ... --why` for a second try, `render.py tries`, `tune.py best`, limits per kind in the kit's PLAN.
-MISSING: hours per scene as a plan the queue can warn about. Today only tries per shot are counted.
+MISSING: a fixed plan of hours per scene the queue can warn about. Today only tries per shot are counted.
 ## Checks
 - Does every scene have an hour number and a weight?
 - Are drafts of the whole scene joined before its first final?
 - Does each repeated try say what is different?
 ## Sources
-- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): reserve; if not affordable change script, time and budget (read in part)
+- [The Business of Film, Open University](https://www.open.edu/openlearn/history-the-arts/film/the-business-film/altformat-printable): week 5, locked budget, cost report over and under, 10 percent contingency (read)
+- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, 10 percent reserve; if not affordable change script, time and budget (read)
 - [CGWire, How to manage dailies](https://blog.cg-wire.com/manage-dailies/): worst and most urgent shots first (read)
-- [ours] the split, the example, the battery finding
+- [ours] the split except the reserve, the example, the battery finding

@@ -146,7 +146,7 @@ Comping across different performance seeds is risky: singer and sound may differ
 | 3 | Score | cue brief | `score.abc` | YuE2 plan, then move Vocal notes to Ins | no notes left in Vocal | - | - |
 | 4 | Render | score, no words | takes | YuE2, style says "instrumental, no vocals" | **voice-leak check**: Demucs vocal stem level and Whisper words | 3 seeds, then use the Demucs no-vocals mix | **Pick the take** |
 | 5 | Fit | take | `cue_M01.wav` | beat detection, small time-stretch (within 3%, start), trim at bars | hard hits within 2 frames | other take, or cut at a different bar | watch against picture |
-| 6 | Mix under dialogue | cue, dialogue | film mix | ffmpeg `sidechaincompress` | speech clear; no clipping | more ducking | **Approve** |
+| 6 | Mix under dialogue | cue, dialogue | film mix | ffmpeg `sidechaincompress` | speech clear; no clipping | thin the music, lower the cue; duck 3 to 4 dB | **Approve** |
 
 - Maths: frames per beat = fps x 60 / BPM. At 24 fps, 120 BPM gives 12 frames and 90 BPM gives 16.
 - Separate **hard** hits (exact frame) from **soft** ones (mood turns). Do not force every cut onto a beat [S31].

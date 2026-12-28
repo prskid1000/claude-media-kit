@@ -6,7 +6,7 @@ steps: review
 when: a verdict was wrong, the critic is too kind, too picky or of no use, or you check your own judgement
 gist: Most bad verdicts judge the parts instead of the whole, the effort instead of the effect, or the wish instead of the screen.
 words: wrong verdict, too lenient, too strict, nitpicking, passed but bad, missed, bias, critic mistake, useless feedback
-see: critic/order, critic/verdict, critic/blind-spots, critic/refusal-notes
+see: critic/order, critic/verdict, critic/blind-spots, critic/refusal-notes, critic/film-form
 ---
 ## Do
 | How it looks | Cause | Cure | Card |
@@ -24,6 +24,12 @@ see: critic/order, critic/verdict, critic/blind-spots, critic/refusal-notes
 | Notes on taste as faults | no effect named | place, effect, cause | refusal-notes |
 | Neat pages praised, nobody reads on | looks before reading | read at speed first | manga-editor |
 | Acting "expressive" | feeling shown to us | watch the listener | acting |
+| A quiet face refused | face judged without its neighbours | look at the shot before and after | acting |
+| "Beautiful shot", no reason | choice not tested | imagine the opposite choice | film-form |
+| Clear scene, thin film | one job per scene | count the jobs | richness |
+| "Looks generated" by polish | weakest cue, makes one too sure | place, second, what a real one shows | ai-tells-film |
+| "No fault, so real" | absence taken as proof | blind round with real ones | blind-test |
+| My taste won | nobody spoke for the other | name the strongest rival and why | short-jury |
 
 (all cards: `critic/...`)
 
@@ -50,5 +56,8 @@ What would have caught it: two dead steps at 0:09 and 0:26 (dullness); single fi
 ## Sources
 - Short of the Week, Greatness: Why Good Isn't Good Enough, https://www.shortoftheweek.com/news/greatness-why-good-isnt-good-enough/: avoiding the bad is not enough (read)
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: "good considering" does not count (read)
+- Chen and Goh, Multimodal Strategies in Deepfake Videos Detection (CHI 2026), https://arxiv.org/abs/2602.01284, 4.3: judging by production quality
+- Elmas, Collaborative AI Detection in r/RealOrAI (2026), https://arxiv.org/abs/2605.24287, RQ1: the more people know of AI, the more real work they accuse
+- Alphaville 14 dossier (2017), https://www.alphavillejournal.com/Issue14/Dossier.pdf: Brunow on naming the rival
 - Kazuaki Ishibashi, name rewriting bible 1 (Japanese), https://note.com/comic_room/n/ne9c44fd46737: an editor's shifting notes over several rounds (read)
 - Black List and Nicholl readers, Kinolime podcast 47 (transcript), https://blog.kinolime.com/articles/what-black-list-and-nicholl-readers-look-for-in-screenwriting-competitions-podcast: flatness is hard to name (read)

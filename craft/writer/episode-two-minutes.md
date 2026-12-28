@@ -24,6 +24,7 @@ see: writer/scene-turn, writer/endings, writer/flow, critic/episode-judge
 - Write the button first, then backwards.
 - Answer the old question early in the next episode, or two later, and pay with a new one.
 - Four kinds of button: reveal, reversal, deadline, interruption. Never one kind three times in a row. Small ones count: a sentence cut off, a head about to turn.
+- Write the whole season as one sentence, then about one paragraph an episode, before any script. Side stories need their own start, middle and end, and must feed the main one.
 - After a reveal write the reaction: what the hands do, where the eyes go.
 - Bigger chain: each episode changes a relation, not only the plot.
 
@@ -31,6 +32,7 @@ see: writer/scene-turn, writer/endings, writer/flow, critic/episode-judge
 - Episode 1 as introduction. The event stands on page one.
 - A calm ending; also the false alarm that is nothing in the next episode.
 - A recap inside dialogue.
+- Three faults of pace: it stands still, it runs so fast that nobody can feel, or it repeats an old situation in new colours. A shock is no cure for any of them.
 
 ## Decide
 - Sources disagree on the hook: 3 s, 5 s, up to 15 s. Take the strictest: frame one.
@@ -50,6 +52,7 @@ Series "Lost Property": a clerk at a station returns things, and reads the lette
 - Did a relation change?
 
 ## Sources
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, units 12.2 to 12.4 (written for 25 minute episodes): one sentence, a page an episode, side stories, faults of pace, end on doubt (read)
 - OpenMicroDrama, How to Write a Micro Drama Script, https://openmicrodrama.com/guides/writing-a-micro-drama-script: engine, 90 s map, button first, four kinds, reaction written out, 60 to 90 s (read)
 - Chi Odogwu, How to Write a Vertical Drama Script, https://verticalwriters.com/articles/how-to-write-a-vertical-drama-script/: three blocks, weak and strong endings, 350 to 500 words (read)
 - SceneMixer, vertical script format, https://scenemixer.com/guides/vertical-short-drama-script-format/: 180 to 360 words (only summary seen)

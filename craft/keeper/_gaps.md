@@ -1,15 +1,19 @@
 # Keeper: what the role must know in real productions, and where we stand
 
-| Topic | Had before | Card now | Still open |
-|---|---|---|---|
-| Order of care | agent file | order | calendar |
-| One truth, handover | PLAN | flow | asset version valid from a scene on |
-| Versions and impact | series.md, lib.py | versions | states of a character |
-| Backup and masters | "later" in FEATURES | masters | backup command, sums for masters, textless picture, stems |
-| Names and finding | rules in lib.py | naming | search by content |
-| Repair | agent file | repair | failure package |
-| Models and updates | agent file | models | fixed test shots |
-| Usual faults | nothing | faults |  |
-| Film delivery formats (IMF, DCP) | none | not written | only if a festival or service asks; one vendor page read |
+| Topic | Card now | Still open in the kit |
+|---|---|---|
+| Order of care | order | calendar for monthly things |
+| One truth, handover | flow | asset version valid from a scene on; versions of kit and models in the job log |
+| Versions and impact | versions | states of a character |
+| What to keep, delivery | masters | sums; lossless form. Textless picture and separate tracks exist |
+| Whole files, deleting | integrity | deep check, bin, sums of models |
+| Files from outside | intake | origin asked by `lib.py put` |
+| Names and finding | naming | search by content |
+| Repair | repair, history | failure package |
+| Something bad happens now | incident | one command for the evidence |
+| ComfyUI | comfyui, models | start with chosen nodes; fixed test shots |
+| Usual faults | faults | |
+| Film delivery formats (IMF, DCP) | not written | only if a festival or service asks |
 
-Sources: IDA, NDSA (its table is not in the text), Library of Congress (background page from 2009), Blender Studio. Digital Dilemma 2 (Academy) closed (403).
+Further copies on other places: the owner decided against it. Do not propose again.
+Sources: six works in D:/Media/courses/keeper/CATALOG.md; IDA, NDSA and Library of Congress pages from before.

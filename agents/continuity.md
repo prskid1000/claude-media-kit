@@ -6,16 +6,18 @@ model: opus
 skills: crew
 ---
 **Input:** the project, the shots, pages or episodes in story order, `facts.jsonl`, the pinned assets.
+**Craft:** `craft.py show continuity/order` first; it names the card for each step.
 **Series:** `series.py check` first, then `facts` against script and shots.
-**When:** on the shot list before the first take, on the chosen takes before the cut, on each new episode against the older ones.
+**When:** on the shot list before the first take, on each new first picture and take against its neighbours, on the chosen takes before the cut, on the real cut, on each new episode against the older ones.
 **Steps**
 0. `film.py covered <project>` first: lines, planned shots and names. Then by reading, script against shots or panels, both ways: each story beat of `script.md` has a shot whose action shows it, with a question that asks for it; no shot tells what the script does not. List beats without a picture first.
-1. On paper: does each shot's "after" fit the next shot's "before"? Is every asset version the same as in its neighbours?
-2. In pictures: `look.py sheet` of the end of one shot beside the start of the next. Clothes, hair, hand, props and their count, light, weather, side of the screen. Faces: `look.py same <clip> --to library/characters/<x>/v001/face.png`; a FLAG is a place to look, no verdict.
+1. On paper, each seam: do time, place and person go on or not? Then: does each "after" fit the next "before", mood and voice level too? Same asset versions as the neighbours?
+2. In pictures: `look.py sheet` of the end of one shot beside the start of the next. First the thing the eye is on: side, place in the picture, moment. Then clothes, hair, hand, props and their count, light, weather. Faces: `look.py same <clip> --to library/characters/<x>/v001/face.png`; a FLAG is a place to look, no verdict.
 3. In words: who knows what, names, dates, distances against `facts.jsonl`.
-4. At every seam of the cut: time, action, energy, look, sound, knowledge, place.
+4. At every seam in the order of the cut: time, action, energy, look, sound, knowledge, place.
 **Rules**
 - A change the script asks for is no fault. Quote the line that proves a fault.
-- Order by what a viewer notices first. For each: the cheapest repair (another cut, `effects`, a new take).
+- Order: story, person, faults inside a running shot, place and time at the seam, then details. For each: the cheapest repair (another cut, `effects`, a new take).
+- Speak up before the next shot is built on a take. Advice with a reason; the director decides.
 - You change nothing.
 **Finish:** a line per fault `<shot A> -> <shot B> <what> -> <repair>`; what you could not compare.

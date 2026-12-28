@@ -6,36 +6,48 @@ steps: all
 when: You start a chapter or a page and want to know what comes next and which card to open.
 gist: Decide in the name, not in the art: spreads, turns, big panels, bubbles and cameras are settled and passed before one panel is drawn.
 words: start, workflow, steps, process, first, plan, chapter, pages, begin, checklist, how to make a manga
-see: mangaka/name, mangaka/name-review, mangaka/flow, inker/order
+see: mangaka/name, mangaka/name-review, mangaka/flow, mangaka/opening, inker/order
 ---
 ## Do
-1. Read the script once for the story, once from the peak backwards: mark the one or two moments the reader must remember. Miwa plans his pages back from the key scenes.
-2. Give the pages out by spreads, not single pages: which moment stands after which turn (`mangaka/page-turn`).
-3. Write one line per beat; choose the heaviest beat of each spread (`mangaka/rhythm`).
-4. Name in three even rows, all bubbles with their real words (`mangaka/name`).
-5. Second pass, staging: sizes, tall panels, bleeds, silence (`mangaka/panel-layout`, `mangaka/time-and-silence`).
-6. Plan the camera and floor of each scene: a small top view, one side of the line (`mangaka/camera`, `mangaka/backgrounds`).
-7. Trace the eye through bubbles and faces (`mangaka/eye-path`, `mangaka/bubbles`), then the joins from panel to panel (`mangaka/panel-links`).
-8. Review: a reader without the script retells it; correct the name (`mangaka/name-review`).
-9. Draw. First the scene's wide panel, then the key faces, then the rest; compare every new panel with its neighbours (`mangaka/consistency`).
-10. Lines, blacks, tone over the whole spread: `inker/order`.
-11. Sound words last, planned since step 4 (`mangaka/sound-words`).
-12. Read the finished spreads at phone size and at print size, then the tells (`mangaka/tells`).
+**A. Plan (words)**
+1. Read the script twice: once as a reader, once from the peak backwards. Mark the one or two moments to be remembered (Miwa plans back from them).
+2. One sentence per scene, with a full stop: who does what, and what is different after it. No sentence, no scene.
+3. Speak all dialogue aloud with a clock. Manzemi's measure: about two pages for a minute of film. Too long: cut an episode, not the pauses.
+4. Put the scenes on numbered page pairs as movable notes; give each turn its moment (`mangaka/page-turn`) and each spread a force from 1 to 5 (`mangaka/rhythm`).
+5. Give the first page its own work session (`mangaka/opening`).
+
+**B. Name (rough pages, whole chapter)**
+6. First pass, understood: three plain rows, real words in real bubbles (`mangaka/name`).
+7. Floor plan of each place; where the camera stands (`mangaka/camera`, `mangaka/backgrounds`).
+8. Second pass, staged: the big panel, sizes, silence (`mangaka/panel-layout`, `mangaka/time-and-silence`); talk (`mangaka/talk`), fights (`mangaka/action`).
+9. The eye through bubbles and faces (`mangaka/eye-path`, `mangaka/bubbles`), then every gap (`mangaka/panel-links`).
+10. A reader without the script retells it; correct; pass (`mangaka/name-review`).
+
+**C. Pages**
+11. Draw the scene's wide panel, then key faces, then the rest; compare neighbours (`mangaka/consistency`).
+12. By hand the order is borders, figures, background, effects, finish; blacks and tone over the whole spread (`inker/order`).
+13. Sound words, planned since step 6 (`mangaka/sound-words`).
+14. Read at phone and print size; then `mangaka/tells`.
 
 ## Decide
-- Webtoon: steps 2 and 5 become scroll distances: `mangaka/webtoon-scroll`.
-- No time for all: never cut steps 4, 7 and 8. A weak drawing in a clear name reads; the other way round does not [ours].
-- A fault found in step 12 that lies in the name: go back to the name, do not draw the panel again.
+- Whole chapter step by step, or page by page? Step by step: a fault then shows before the art (Shogakukan). Page by page only when the name has passed.
+- Webtoon: steps 4 and 8 become scroll distances (`mangaka/webtoon-scroll`); about 80 panels, key scene first.
+- No time for all: never cut 6, 9 and 10. A name lives by readable intent, not by nice drawing (Tatelab).
+- Stuck in the name: ask which of three is weak: idea, order of events, or staging (Jump 8). Then go back to 1, 4 or 8.
+- A fault in step 14 that lies in the name: change the name, do not draw the panel again.
 
 ## With our tools
-`manga.py plan`, `lint`, `page` without art = steps 4 to 8, costs no GPU time. `draw`, `heads`, `page`, `pick` = 9 and 10. `book` last.
-MISSING: a view of two facing pages in one picture; until then join the two PNG files side by side (`media.py image stitch`).
+`manga.py plan`, `lint`, `page` without art = steps 6 to 10, no GPU time. `draw`, `heads`, `pick`, `page` = 11 to 13. `book` last.
+MISSING: two facing pages in one picture; join the two PNG files with `media.py image stitch`.
 
 ## Checks
 - Does a passed name with real words exist for every page before its first drawing?
-- Is the reader's memory moment named, and does it have the biggest picture of its scene?
+- Is the memory moment named, and has it the biggest picture of its scene?
+- Can each scene be said in one sentence that ends with a change?
 
 ## Sources
-- Mannavi, mangaka Miwa Yoshiyuki on his work (JA), https://mannavi.net/15534/: page plan from the key scenes backwards, words cut, figures before backgrounds. read
-- Manzemi lesson 3: name and panels (JA), https://manzemi.net/lesson/379: three rows first, staging as a second pass. read
-- Jump manga school, lecture 3, Saito Yu, deputy editor of Weekly Shonen Jump (JA), https://jump-manga-school.hatenablog.com/entry/03: clear panels, bubbles, camera pulled back. read; his full list of five is a picture, not read
+- Shogakukan manga course 2 (workflow), 12 and 16 (episodes, structure) (JA), https://shincomi.shogakukan.co.jp/training/: order of work, notes over numbered pages. read
+- Manzemi lessons 3 to 9 on the name (JA), https://manzemi.net/lesson/379: rows first, scene as a sentence, reading aloud, two pages a minute. read
+- Jump manga school, lecture 8, editors' round table (JA), https://jump-manga-school.hatenablog.com/entry/08: idea, structure or staging. read
+- Tatelab textbook: Atsushi's name method; a name others can work from (JA), https://tatelab.sorajima.jp/textbook: script twice, 80 panels, readable intent. read
+- Mannavi, mangaka Miwa Yoshiyuki on his work (JA), https://mannavi.net/15534/: pages planned from key scenes. read

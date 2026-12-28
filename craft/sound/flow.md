@@ -12,10 +12,12 @@ see: sound/sound-bridges, sound/dialogue-editing, sound/room-tone-and-ambience, 
 The dialogue editor's first task is to make shots taken at different times sound like one talk in one space at one time (Purcell). When background, voice and effects all begin and end with the picture, the ear hears a new clip each time, even if colours and faces match.
 ### What our films did
 Measured in our own files: in the tea stall film all 4 lines start 0.6 to 1.0 s after their own cut and end before the next; no line crosses a cut; the sound of every take is off; under 10 shots there are 4 single effects and no steps or cloth. Each shot is therefore a sealed box: cut, wait, line, wait, cut. In its trailer the drip track is re-cut at every picture cut. The lamp film has one line that crosses a cut; use that more.
+A steady background gives the ear one place to stand, and so the picture may jump, cut close and turn without losing us (Chion, in Flückiger).
 ## Do
 - Run three threads through the scene and never end two at the same cut: **bed** (place), **body** (steps, cloth, hands, breath), **voice**. Music may be a fourth.
 - Put picture cuts inside lines, not only between them. Hear the end of a line on the listener's face.
 - Let an action's sound begin in one shot and end in the next: a chair pushed back, a kettle set down.
+- A join in the bed itself: put it under a louder sound. The ear fills what was covered, even if it is missing.
 - Change only one thing at a join. If the angle jumps, the bed stays. If the place jumps, a voice or a sound leads (sound-bridges).
 - Vary the gap between a cut and the next voice. Equal gaps are a drum beat nobody asked for.
 - Give a far-off event a course over the scene: a train that comes, passes and goes covers three cuts and says that time runs on.
@@ -36,4 +38,5 @@ Two people, six shots. Rain bed 0 to 31 s. Shot 1 wide: his steps begin. Shot 2 
 - Eyes closed: can you not count the cuts?
 ## Sources
 - [Dialogue Editing for Motion Pictures, John Purcell, publisher's free preview](https://api.pageplace.de/preview/DT0400.9781135040604_A23796517/preview-9781135040604_A23796517.pdf) (chapter 1 read in part, nothing beyond the preview): making shots one space and time. [Yale Film Analysis, Part 5: Sound](https://filmanalysis.yale.edu/sound/) (read): bridges in the continuity style. Our own cut files, read 28 Dec 2026: projects/test-tea-stall and projects/scratch-lamp, edit.json, release-reel.json, release-trailer.json: the measurements.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapters 8 and 10 (read in full): the background that steadies, slow change against jump.
 - Three threads and the one-third value are [ours].

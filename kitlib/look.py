@@ -5,6 +5,7 @@ Usage: python -X utf8 look.py check F [--script "words that must be said"] [--si
        python -X utf8 look.py board A.png B.png ... [--out F.png]        up to 16 pictures side by side with names, no GPU needed
        python -X utf8 look.py close F --at s                             8 frames a second around a doubtful moment
        python -X utf8 look.py same CLIP|PICTURE --to FACE.png [--to OTHER.png ...] [--every 0.5]    is it the same person? the likeness of every face found to each given person, 0 to 1. No GPU needed
+       python -X utf8 look.py seams F [--cuts 2.5,4.0]                   every cut as a row: half a second before, last picture, first picture, half a second after, with the loudness on both sides. The cuts of a finished film are known. No GPU needed
        python -X utf8 look.py zoom PICTURE|CLIP --part x,y,w,h [--at s]  one part enlarged, in shares of the picture: 0.4,0.1,0.3,0.3. No GPU needed
        python -X utf8 look.py mark PICTURE|CLIP --box x,y,w,h "what is wrong" [--box ...] [--at s] [--out F.png]    red numbered boxes on the faults
 Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
@@ -264,6 +265,64 @@ def sheet(o, fps=None, a=None, b=None, name="sheet"):
     return 0
 
 
+STEP = 12   # dB from one side of a cut to the other, above which the ear should judge it
+
+
+def seams(f, at=None):
+    """Rows of 4 pictures for each cut, 8 cuts a sheet. Where two takes do not join shows here, not in the takes."""
+    import numpy as np
+    from concurrent.futures import ThreadPoolExecutor
+    f = Path(f)
+    p, known = media.probe(f), f.with_name(f.name + ".cut.json")
+    if not p["video"]:
+        raise engine.EngineError(f"{f.name} has no picture")
+    if at is None:
+        at = json.loads(known.read_text("utf-8")).get("joins") if known.is_file() else None
+        if at is None:
+            raise engine.EngineError(f"nobody noted the cuts of {f.name}: --cuts 2.5,4.0")
+    rate = eval_rate(p["video"]["r_frame_rate"])
+    if bad := [t for t in at if not 1 / rate <= t <= p["seconds"] - 1 / rate]:
+        raise engine.EngineError(f"no cut at {bad[0]:g} s: {f.name} is {p['seconds']:.2f} s long")
+    if not at:
+        print("no cut in it")
+        return 0
+    a = np.frombuffer(ff("-v", "error", "-i", f, "-ac", 1, "-ar", 8000, "-f", "f32le", "-", binary=True), "<f4") if p["audio"] else None
+    level = lambda x, y: round(max(-70.0, 20 * float(np.log10(np.sqrt(np.mean(np.square(s))) + 1e-9))), 1) if (s := a[max(0, int(x * 8000)):int(y * 8000)]).size else -70.0
+    wide = p["video"]["width"] >= p["video"]["height"]
+    tile, note = 476 if wide else 236, []
+    old = [x for x in f.parent.glob(f"{f.stem}.seams-*.png")]
+    for x in old:   # pictures of an earlier look at the same file
+        x.unlink()
+
+    def row(k):
+        t, n = at[k], round(at[k] * rate)   # n: the first picture after the cut
+        back = min(round(rate / 2), n)
+        want = [0, back - 1, back, back + round(rate / 2)]
+        text = f"{k + 1}   {int(t // 60)}\\:{t % 60:05.2f}"
+        if a is not None:
+            x, y = level(t - 0.4, t), level(t, t + 0.4)
+            jump = abs(x - y) > STEP and max(x, y) > -45   # below that nobody hears a step
+            text += f"   sound {x:.0f} to {y:.0f} dB" + ("   JUMP" if jump else "")
+            if jump:
+                note.append((t, f"LISTEN at {t:.2f} s: the sound goes from {x:.0f} to {y:.0f} dB at the cut"))
+        o = f.with_name(f"{f.stem}.seam{k}.part.png")
+        media.ff("-ss", max(0, (n - back - 0.5) / rate), "-i", f, "-an", "-vf", f"select='{'+'.join(f'eq(n,{w})' for w in dict.fromkeys(want))}',scale={tile}:-2,tile=4x1:padding=4,pad=iw:ih+28:0:28:white,drawtext=fontfile='{FONT}':text='{text}':x=6:y=5:fontsize=18:fontcolor=black", "-frames:v", 1, "-update", 1, o)
+        return o
+
+    try:
+        with ThreadPoolExecutor(4) as pool:
+            rows = list(pool.map(row, range(len(at))))
+        for i in range(0, len(rows), 8):
+            part, out = rows[i:i + 8], f.with_name(f"{f.stem}.seams-{i // 8 + 1}.png")
+            media.ff(*(x for r in part for x in ("-i", r)), "-filter_complex", "".join(f"[{j}:v]" for j in range(len(part))) + f"vstack=inputs={len(part)}" if len(part) > 1 else "null", "-frames:v", 1, "-update", 1, out)
+            print(out)
+    finally:
+        for k in range(len(at)):
+            f.with_name(f"{f.stem}.seam{k}.part.png").unlink(missing_ok=True)
+    print(*(x for _, x in sorted(note)), f"{len(at)} cuts. Each row: does place, light, side, clothes, hand and movement go on? Only a picture strip: watch and hear each doubtful one", sep="\n")
+    return 0
+
+
 def board(files, out=None):
     """Pictures side by side with their names. Runs on the processor, so it never waits for the GPU."""
     fs = [Path(f) for f in files]
@@ -451,6 +510,11 @@ def main(a):
         return 0
     if a[:1] == ["same"]:
         return same(a)
+    if a[:1] == ["seams"] and len(a) > 1:
+        try:
+            return seams(a[1], sorted({float(x) for x in a[a.index("--cuts") + 1].split(",")}) if "--cuts" in a[:-1] else None)
+        except ValueError:
+            raise engine.EngineError("--cuts takes seconds: 2.5,4.0") from None
     if a[:1] == ["zoom"] and len(a) > 1:
         return zoom(a)
     if a[:1] == ["board"] and len(a) > 1:

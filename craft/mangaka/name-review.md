@@ -20,7 +20,10 @@ Four readings, in this order:
 Write at most the five heaviest notes, each: page and panel, what the reader feels, why. No drawing over it.
 The maker answers each: changed, or kept with a reason.
 
+Then five questions to the whole (Shogakukan): can we draw this at all? does luck help? too many people? can the theme be said? does the road only go straight on?
+
 ## Decide
+- Blocked: ask first whether idea, order or staging is weak; staging cannot save an idea (Jump 8).
 - Not understood because the place is missing: pull the camera back, do not add a bubble.
 - Two bubbles cross because of who stands where: swap the people, not the bubbles (Shogakukan).
 - A page is dull but clear: change size and camera before adding panels.
@@ -31,7 +34,7 @@ The maker answers each: changed, or kept with a reason.
 Note: "p6, panel 3: I think the uncle leaves; he only fetches tea. Cause: he goes toward the exit side and we never see the stove." Cure by the maker: stove in the wide panel on p5, uncle turned inwards.
 
 ## With our tools
-A `reader` who has not seen the script gets the PNG of the name only. `critic` gets it after the changes. `studio.py learn` for a fault seen twice.
+A fresh `critic` who has not seen the script gets the PNG of the name only; another gets it after the changes. `studio.py learn` for a fault seen twice.
 MISSING: notes pinned to a panel of the name; until then list them as page/panel lines.
 
 ## Checks
@@ -46,3 +49,4 @@ MISSING: notes pinned to a panel of the name; until then list them as page/panel
 - Interview with mangaka Oima Yoshitoki on staging (JA), https://www.clipstudio.net/oekaki/archives/152311: noting boredom. read
 - Manzemi lesson 4: name basics (JA), https://manzemi.net/lesson/407: copies, notes, going back. read
 - Shogakukan manga course 6: bubbles and words (JA), https://shincomi.shogakukan.co.jp/training/006.html: swap the people. read
+- Shogakukan manga course 16, structure and check list (JA), https://shincomi.shogakukan.co.jp/training/: five questions. read

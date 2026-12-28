@@ -11,9 +11,12 @@ see: mangaka/bubbles, mangaka/panel-layout, mangaka/panel-links
 ## Why
 Saito: the reader follows the bubbles first, the art second. In a well-read hit series the bubbles draw a clean S and the face to be seen lies between two of them, where every reader passes. Eye tracking adds: at the start and end of a spread readers jump over it, drawn to faces, figures, bubbles and the middle; in between they follow the rows. So the spread is seen as a whole once, and secrets are not safe there.
 
+A teacher's order of pull (Manzemi, not a test): words in bubbles; words outside them, sound words and mood marks; handwriting; then the picture.
+
 ## Do
 - Entry corner: top right in right-to-left books, top left in left-to-right. Exit: bottom, other side. First bubble near the entry, last thing near the exit.
 - Draw one line through all bubbles and key faces. It should bend, never go back or cross itself.
+- Shortest way wins: short hops between bubbles, no long jump over an empty picture.
 - Key face or object on the line between two bubbles, not beside it.
 - Lead with lines inside the picture too: a look, an arm, a road, rain, a speed line, the tail of a sound word, all pointing to the next panel.
 - Let people who move forward go in the reading direction; against it reads as return, resistance or looking back (Natsume, for right-to-left; mirrored for ours [ours]).
@@ -49,3 +52,4 @@ MISSING: the path drawn over the name.
 - Jump manga school, lecture 6, mangaka Matsui Yusei (JA), https://jump-manga-school.hatenablog.com/entry/06: binding side. read
 - Natsume Fusanosuke, The Functions of Panels in Manga, transl. Holt and Fukuda, https://www.japanesestudies.org.uk/ejcjs/vol21/iss2/holt_fukuda.html: direction. read
 - Oekaki Zukan, panel layout and eye path (JA), https://oekaki-zukan.com/articles/16236: sound words on the reading line. read
+- Manzemi question box, too much text (JA), https://manzemi.net/lesson/2617: order of pull, short way. read

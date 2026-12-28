@@ -15,15 +15,19 @@ The ear notices a break faster than we admit, and generated clips each bring ano
 - J: next sound first. It pulls forward: a voice, steps, the next place.
 - L: old sound stays. It lets something sink in, or shows the listener.
 - Put the overlap in a pause or under a line end, not two voices at once, unless they fight.
-- Short fades at each join. Real sounds (step, chair) cross the cut whole.
+- Fades at each join that lie OVER the cut, begun some frames before it; places melt into each other more slowly (a guide uses 10 frames for a clip, 24 between two rooms). A sound that swells seems to go on, one that starts hard is noticed.
+- No hole: every gap between lines holds the room. Take it clean from the unused ends of a take; long enough, or its repeat is heard.
+- Real sounds (step, chair) cross the cut whole.
 - Listen once with eyes closed.
 ## Avoid
 - Every cut split by the same amount.
 - Long early sound nobody can place, unless the riddle is wanted.
 - Music that ends on the picture cut.
+- True silence by accident: even a quiet place has air.
 ## Decide
 How long? Makers differ: from a few frames to about one second inside talk, several seconds between scenes. So choose by ear: until the next clear pause or meaning.
 - Straight cut of both: for a blow, a joke, an entrance, the end of a dream.
+- Shots that do not belong together must be one place, or two lines one thought: one music or room sound without a break over all of them.
 - New place: its sound under the last look of the old one.
 ## Example
 Office, she closes the file; under it, very low, swings creak. She looks at the clock. Cut: playground, one child left. The creak was late, like her.
@@ -37,6 +41,10 @@ MISSING: a warning when `early` or `late` is cut short; one bed per scene laid b
 - Do some cuts have sound before and some sound after the picture?
 - Does no word or step get chopped?
 ## Sources
+- Roberts, The Editor's Guide to DaVinci Resolve 20, lesson 2, 3, 8: voice before picture as in life, fades across the join, sound nearly always present (read)
+- [Frame.io Workflow Guide](https://workflow.frame.io/guide): room tone: gaps, loops, where to find it (read in part)
+- [Gardner, Close-Ups, ch. 12](https://ohiostate.pressbooks.pub/introfilm/): one sound makes one place; sound seldom cut with the picture in talk (read)
+- Flückiger, Sound Design, ch. 8: swelling and hard starts (as noted by the sound student; not read here)
 - [Smith and Martin-Portugues Santacreu, Match-Action (2016 preprint)](https://eprints.bbk.ac.uk/id/eprint/14904/1/CutDetect_MediaPsych_timjsmith_unblind_preprint.pdf): sound as scaffold across the cut (read in part: discussion)
 - [Pacing House, J cut and L cut](https://pacinghouse.com/guides/j-cut-and-l-cut/): effects of J and L, room tone, fades, lengths, not at every cut (read)
 - [FlashBoards, How to edit a dialogue scene](https://flashboards.yaroflasher.com/learn/editing/editing-dialogue-scenes/): overlaps make talk flow (read)

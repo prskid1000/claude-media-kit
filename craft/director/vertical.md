@@ -9,9 +9,10 @@ words: vertical, 9:16, reel, short, portrait, microdrama, phone, two people upri
 see: editor/vertical, director/blocking, director/camera-move, director/scene-question
 ---
 ## Why
-The upright frame is narrow: two people side by side become two shoulders. It is tall: near and far, above and below are its strengths. A cropped wide film loses its staging.
+The upright frame is narrow, and narrowest near the lens: two people side by side become two shoulders. It is tall: near and far, above and below are its strengths. A cropped wide film loses its staging.
 ## Do
 - Depth: one near, one behind; both faces to us, one turned away from the other.
+- Let the near one turn away when the far one matters, step aside to show a door or face, and turn back. That is a cut without a cut.
 - Height: standing over sitting, stairs, bunk, counter, a look up.
 - Frame a little looser than usual, so people can move and captions fit.
 - Plan several beats in one shot: look, prop, turn, answer. Each is a cut point.
@@ -22,7 +23,7 @@ The upright frame is narrow: two people side by side become two shoulders. It is
 - Cropping a finished wide scene with two people apart.
 ## Decide
 - Two far apart: one deep behind the other, or two singles; not a split screen by habit.
-- Cutting pace: one vertical director reports cuts about every 4 to 5 s because platforms want them. That is a report of one maker, not a law: a changing face may hold longer.
+- Cutting pace: one vertical director reports cuts about every 4 to 5 s because platforms want them. That is a report of one maker, not a law: a changing face may hold longer. In a study of talking clips faster was not better (`reels/evidence`).
 ## Example
 Stairwell. Below, near us, she holds the parcel. Above, small, he leans over the rail: "Not for me." She turns the label to us. One picture, three beats, no cut.
 ## With our tools
@@ -33,5 +34,6 @@ Stairwell. Below, near us, she holds the parcel. Above, small, he leans over the
 - Is there depth or height in most frames?
 - Is the conflict readable in the first picture without sound?
 ## Sources
+- [Bordwell, On the History of Film Style, 2nd ed. (2018)](https://www.davidbordwell.net/books/onthehistory.php): ch. 6: staging in depth, covering and uncovering; applied to 9:16 by us (read)
 - [Definition, The rise of vertical dramas](https://definitionmagazine.com/features/the-rise-of-vertical-dramas/): several beats per shot, looser frame, track instead of pan, 4 to 5 s reported (read)
 - [TVBEurope, The rise of the microdramas](https://www.tvbeurope.com/production-post/the-rise-of-the-microdramas): sound at big moments; do not just crop existing work (read in part)

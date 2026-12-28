@@ -14,6 +14,8 @@ Usage: python -X utf8 film.py lint <project>                  faults in the shot
        python -X utf8 film.py board <project>                 the storyboard to read or print: every shot with picture, action, camera, line and seconds, above it the colours of the film from first to last shot: out/<project>-board.pdf, and .png with the first 16 pages
        python -X utf8 film.py subs <project> <language> [<name>]     captions in another language at the same times: <film>.<language>.srt. First write lines/<language>.json: {"L1":"...", ...}, one text for each line id
        python -X utf8 film.py dub <project> <language> [<name>]      the same lines spoken in that language by the same voices: puts missing recordings into the queue; when all are there it writes <name>-<language>.json for film.py cut
+       python -X utf8 film.py verdict <project> [<name>] "concept +1 @0:04 why; emotion +1 @0:31 why; craft 0 why; new 0 why; stays 0 why" --strong "@0:04 what; @0:31 what; @1:02 what" --unseen "<what could not be judged>" --by critic
+                                                              the newest cut as a whole, -1, 0 or +1 each; +2 without a -1 passes. deliver asks for it. The owner's own word instead: --owner-said "<their words>"
        python -X utf8 film.py deliver <project> [<name>]      what leaves the house, from the newest cut: out/<film>-vN/ with web.mp4, phone.mp4, master.mkv (no letters in the picture), voice, music and effects as separate files, the captions
 shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},"action","camera","sound","look",
    "line":{"id":"L1","who":"character/x","text","language","how","file":"sound/L1.flac","at":1.0},"still":"stills/s01.png","from":0.4,"questions":[],"before":{},"after":{},"take":null,
@@ -35,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf, cutting, media, render, tune, words   # noqa: E402
 from engine import EngineError   # noqa: E402
-from lib import No, PROJECTS, load, save, talk, version, views   # noqa: E402
+from lib import No, PROJECTS, heard, load, save, talk, version, views, yes   # noqa: E402
 
 DRAFT, FINAL = "864x480", "1344x768"
 ROLES = {"character": ("face", "front"), "place": ("wide",)}   # the pictures the model gets for each kind
@@ -737,8 +739,10 @@ def cut(p, name="edit"):
     if mode == "sing" and said:
         notes.append("sung words: no machine judges them, listen, and watch whether the colour runs with the voice")
     x = out.with_name(out.name + ".look.json")
-    save(out.with_name(out.name + ".cut.json"), {"found": load(x).get("found", []) if x.is_file() else [["HARD", "the check did not finish"]], "bytes": out.stat().st_size, "edit": was})   # what this check knew: a later plain check does not know which black was planned
+    save(out.with_name(out.name + ".cut.json"), {"found": load(x).get("found", []) if x.is_file() else [["HARD", "the check did not finish"]], "bytes": out.stat().st_size, "edit": was, "joins": cutting.joins(h, e)})   # what this check knew: a later plain check does not know which black was planned
     at = cutting.starts(e)[0][1:] + [total]
+    if name != "animatic" and len(e["clips"]) > 1:
+        notes.append(f"JOINS: look.py seams {out}")
     return out, "".join(x + "\n" for x in notes) + r.stdout + r.stderr + looks(h, e, [x[:3] for x in said], at)
 
 
@@ -811,11 +815,8 @@ def subs(p, lang, name="edit"):
     return f, notes
 
 
-LEAK = re.compile(r"class_type|\"(?:prompt|workflow)\"", re.I)   # a ComfyUI graph in the tags of a file
-
-
-def deliver(p, name="edit"):
-    """The newest checked cut as the files other people need."""
+def newest(p, name="edit"):
+    """The newest cut, and what was known when it was made. Refused when the edit file has changed since."""
     h, tag = home(p), p if name == "edit" else f"{p}-{name}"
     films = sorted(((int(m[1]), f) for f in (h / "out").glob(f"{tag}-v*.mp4") if (m := re.fullmatch(re.escape(tag) + r"-v(\d+)\.mp4", f.name))), key=lambda x: x[0])
     if not films or not (h / f"{name}.json").is_file():
@@ -824,8 +825,70 @@ def deliver(p, name="edit"):
     known = load(c) if (c := film.with_name(film.name + ".cut.json")).is_file() else {}
     if known.get("edit") != mark(h, name) or known.get("bytes") != film.stat().st_size:
         raise No(f"{film.name} was not cut from {name}.json as it is now: film.py cut first")
+    return h, tag, film, known
+
+
+POINTS = ("concept", "emotion", "craft", "new", "stays")
+
+
+def second(t, most):
+    """"@1:04" or "@64" as seconds, None without one inside the film."""
+    m = re.search(r"@(?:(\d+):)?(\d+(?:\.\d+)?)", t)
+    s = int(m[1] or 0) * 60 + float(m[2]) if m else None
+    return s if s is not None and s <= most else None
+
+
+def verdict(p, name, marks, strong, unseen, by, owner=None):
+    """What one viewer who did not make it says about the whole work. Good everywhere is zero and does not pass (craft critic/verdict)."""
+    _, _, film, known = newest(p, name)
+    out, most = film.with_name(film.name + ".verdict.json"), media.probe(film)["seconds"]
+    was = load(out) if out.is_file() else {}
+    base = {"bytes": film.stat().st_size, "edit": known["edit"], "before": was.pop("before", []) + ([was] if was else [])}   # an earlier refusal of this cut stays on record
+    again = f" Judged before: {', '.join('pass' if x['pass'] else 'refused' for x in base['before'])}." if base["before"] else ""
+    if owner is not None:
+        if by or marks or strong or unseen:
+            raise No("--owner-said stands alone: never together with marks or --by")
+        said = yes(owner, film.name) + ("" if heard(owner) else " (unconfirmed: these words are in no message of the owner here)")
+        save(out, {**base, "pass": True, "by": "owner", "said": said})
+        return True, f"passed by the owner: {said}.{again}"
+    if by.rstrip("-0123456789") not in ("critic", "continuity"):
+        raise No("--by critic or --by continuity: nobody passes their own work, and the owner speaks through --owner-said")
+    got = {}
+    for x in filter(None, (y.strip() for y in marks.split(";"))):
+        m = re.fullmatch(r"(\w+) ([+-]1|0)\b(.*)", x, re.S)
+        if not m or m[1] not in POINTS or m[1] in got:
+            raise No(f"'{x}': write each of {', '.join(POINTS)} once, as \"concept +1 @0:04 why; emotion 0 why; ...\"")
+        if not re.sub(r"@[\d:.]+", "", m[3]).strip():
+            raise No(f"{m[1]}: say why")
+        if m[2] == "+1" and second(m[3], most) is None:
+            raise No(f"{m[1]} +1 needs the second that proves it, inside the {most:.0f} s: @0:04")
+        got[m[1]] = [int(m[2]), m[3].strip()]
+    if miss := [x for x in POINTS if x not in got]:
+        raise No(f"nothing said about {', '.join(miss)}")
+    best = [x.strip() for x in strong.split(";") if x.strip()]
+    if not unseen.strip():
+        raise No("--unseen \"<what you could not judge: acting by ear, accent, ...>\"")
+    total = sum(v[0] for v in got.values())
+    why = [f"{k} is weak: {v[1]}" for k, v in got.items() if v[0] < 0] + ([f"the sum is {total:+d}, +2 passes: nothing wrong is not enough"] if total < 2 else [])
+    if len({s for x in best if (s := second(x, most)) is not None and re.sub(r"@[\d:.]+", "", x).strip()}) < 3:
+        why.append("fewer than three strengths, each with its own second")
+    save(out, {**base, "pass": not why, "by": by, "marks": got, "strong": best, "unseen": unseen, "why": why})
+    return not why, ("; ".join(why) or f"passed by {by}, {total:+d}. Not judged: {unseen}") + (again and "." + again)
+
+
+LEAK = re.compile(r"class_type|\"(?:prompt|workflow)\"", re.I)   # a ComfyUI graph in the tags of a file
+
+
+def deliver(p, name="edit"):
+    """The newest checked cut as the files other people need."""
+    h, tag, film, known = newest(p, name)
     if hard := [x for x in known.get("found", []) if x[0] == "HARD"]:
         raise No(f"{film.name} has a fault: {hard[0][1]}")
+    v = load(x) if (x := film.with_name(film.name + ".verdict.json")).is_file() else {}
+    if (v.get("edit"), v.get("bytes")) != (known["edit"], known["bytes"]):
+        raise No(f"nobody has judged {film.name} as a whole: a critic watches it, then film.py verdict {p}" + ("" if name == "edit" else f" {name}"))
+    if not v.get("pass"):
+        raise No(f"{film.name} was refused by {v.get('by')}: " + "; ".join(v.get("why", [])))
     e = load(h / f"{name}.json")
     if bad := cutting.faults(h, e):
         raise No("; ".join(bad))
@@ -1100,7 +1163,7 @@ def main(a):
     o = {k: k in a for k in ("--final", "--extra")}
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a[:-1] else None
     why = a[a.index("--why") + 1] if "--why" in a[:-1] else ""
-    r = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--seed", "--why", "--by", "--owner-said", "--what"))]
+    r = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in ("--seed", "--why", "--by", "--owner-said", "--what", "--strong", "--unseen"))]
     if o["--extra"] and "--owner-said" not in a[:-1]:
         raise No("--extra needs --owner-said \"<their words>\"")
     if len(r) == 2 and r[0] == "lint":
@@ -1139,6 +1202,15 @@ def main(a):
         f, t = cut(*r[1:]) if r[0] == "cut" else animatic(r[1])
         print(f, t, sep="\n")
         return 1 if "HARD" in t else 0
+    elif r[:1] == ["verdict"] and len(r) in (2, 3, 4):
+        val = lambda k: a[a.index(k) + 1] if k in a[:-1] else ""
+        own = val("--owner-said") if "--owner-said" in a else None
+        if len(r) == 2 and own is None:
+            raise No("the five marks are missing: film.py without arguments shows them")
+        name, marks = (r[2] if len(r) > 2 else "edit", r[3] if len(r) > 3 else "") if own is not None else (r[2] if len(r) == 4 else "edit", r[-1])
+        ok, t = verdict(r[1], name, marks, val("--strong"), val("--unseen"), val("--by"), own)
+        print("PASS" if ok else "REFUSED", t)
+        return 0 if ok else 1
     elif len(r) in (2, 3) and r[0] == "deliver":
         d, notes = deliver(*r[1:])
         print(d, *notes, sep="\n")

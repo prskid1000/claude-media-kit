@@ -6,7 +6,7 @@ steps: script, design
 when: You decide what the world of a story consists of before places and things are drawn.
 gist: Read the script for what nobody wrote: each place needs the things its people live and work with.
 words: production design, world building, set, art direction, script breakdown, references, mood board, period, street, signs, setting, props list
-see: designer/props-and-papers, designer/ageing, designer/costume, artist/place-sheet, artist/background-detail, artist/colour-script
+see: designer/breakdown, designer/props-and-papers, designer/ageing, designer/costume, artist/place-sheet, artist/background-detail, artist/colour-script
 ---
 ## Do
 1. Go through the script line by line. Three columns: named, needed by the place, shows character. The third is your work.
@@ -16,10 +16,14 @@ see: designer/props-and-papers, designer/ageing, designer/costume, artist/place-
 5. Decide one odd true fact for each place that a stranger could not guess.
 6. Set the rare: colour, material or technology that appears seldom.
 7. A map for the ways: which places join, how long is the walk, what is heard from where.
-8. Give the list to artist, effects (signs), sound (what it sounds like), continuity.
+8. Draw the plan from above for each main place: walls, doors, windows, lamps, furniture, the ways people take. Director, light and continuity work from the same plan. One picture of a room does not say what is behind the camera.
+9. Say in one sentence what the place does to its people (presses on them, forgets them, protects them), and let size, height and gaps of the room say it.
+10. Give the list to artist, effects (signs), sound (what it sounds like), continuity.
 ## Avoid
 - "Indian street", "cosy cafe", "old Tokyo": a label gives you a tourist picture.
 - All of one style and one year. Real rooms are a mix of thirty years.
+- Poor means dirty. Worn but mended and tidy tells of love and pride; the two signs together make the family.
+- Colour as fixed code (red is anger). It is learned and differs by place.
 - Beauty first. The place must serve the acting: where to sit, hide, meet.
 ## Decide
 - Story has no place for the turn: invent a thing the scene can turn on.
@@ -37,8 +41,11 @@ The list goes in the project notes and into asset descriptions; `lib.py put` pla
 - Is there a fact a stranger could not guess?
 - Do things come from different years?
 - Does the place offer the act of the scene something to use?
+- Is there a plan from above that agrees with all pictures?
 - Could this place stand in any other story? (then refuse)
 ## Sources
+- Theatrical Worlds (Univ. Press of Florida, CC BY-NC-ND), https://ufdc.ufl.edu/AA00021870/00001 , ch. 4: room as metaphor and its rules of money and class, worn but cared for, plan and elevations, learned meaning of colours, visual research (read in full)
+- Stanton, Crafting Theatrical Magic (CUNY, CC BY-NC-SA), https://pressbooks.cuny.edu/craftingtheatricalmagic/ , ch. 2 and 5: two readings, sketch, plan, elevation (read in full)
 - Annie Atkins, Hero Props (99% Invisible), https://99percentinvisible.org/episode/hero-props-graphic-design-film-television/transcript/ : breakdown, period and place, then story; real artefacts as start (read)
 - Adam Medley, film prop books, https://www.bookdesignersnotebook.com/p/interview-with-a-film-prop-book-designer : needed things derived from the setting (read)
 - Moving Pictures, Mise-en-scene (Univ. of Wisconsin), https://wisconsin.pressbooks.pub/movingpictures/chapter/mise-en-scene/ : each thing carries meaning (read)

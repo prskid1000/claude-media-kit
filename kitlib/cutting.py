@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf, media, words   # noqa: E402
-from lib import No, load, talk   # noqa: E402
+from lib import No, load, talk, views   # noqa: E402
 
 R = 24   # pictures a second, as the video model makes them
 STILL = (".png", ".jpg", ".jpeg", ".webp")
@@ -571,6 +571,25 @@ def follow(f, what, shape="9:16", every=1.0):
                 keep.append([before, keep[-1][1]])
             keep.append([t, x])
     return [[t, round(x, 3)] for t, x in keep] if len(keep) > 1 else round(float(np.median([x for _, x in got])), 3)
+
+
+def joins(h, e):
+    """Every second where the picture changes: between clips, and at the "cuts" inside a take."""
+    at, total = starts(e)
+    out = set(at[1:])
+    for c, a in zip(e["clips"], at):
+        f = h / "shots" / f"{c.get('shot')}.json"
+        if c.get("file") and not is_still(c) and f.is_file():
+            out |= {round(a + (t - c["from"]) / c.get("speed", 1), 3) for t, _ in views(load(f))[1:] if c["from"] < t < c["to"]}
+    keep = []
+    for t in sorted(out):   # a cut less than a picture from the edge of its clip is not seen as one of its own
+        if 1 / R < t < total - 1 / R:
+            if keep and t - keep[-1] < 1.5 / R:
+                if t in at:
+                    keep[-1] = t
+            else:
+                keep.append(t)
+    return keep
 
 
 def quiet_cuts(e):

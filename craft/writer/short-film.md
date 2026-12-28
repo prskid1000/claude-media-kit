@@ -24,6 +24,7 @@ A shape for 15 minutes [ours, a start to deviate from]:
 | 11:00-13:30 | The choice, in one long unbroken scene |
 | 13:30-14:10 | Last picture, then short credits |
 
+- Teachers place it alike for 20 minutes: question asked by 3, lead decides at 4 to 6, turn at 14 to 16, 1 to 2 after the climax. Ours starts sooner, as programmers ask.
 - 5 to 8 scenes, 2 or 3 people, 2 or 3 places. That is also what our library can hold steady.
 - One tension rules; a second one halves it.
 - Repeat a place or gesture three times with a new meaning, instead of new places.
@@ -47,6 +48,7 @@ A shape for 15 minutes [ours, a start to deviate from]:
 - Can no scene be removed without harm?
 
 ## Sources
+- Candace Rose, FADE IN, https://una.pressbooks.pub/fade-in/, ch. 1, 3, 7: 20 minute table, one goal, few places, story time of hours (read)
 - Jon Gann (festival programmer), Why Was My Film Not Selected, part 2, https://reelplan.substack.com/p/reel-truth-why-was-my-film-not-selected-b97: start after the beginning, end at the climax; 13 against 9 minutes; end credits of at most 50 s (read)
 - Short of the Week, How long should I make my short film, https://www.shortoftheweek.com/news/how-long-should-i-make-my-short-film/: 13:12 average, 40% at 10 to 15 minutes, Cannes 15 (read)
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: too long, slow start, opening credits; hook in five seconds (read)

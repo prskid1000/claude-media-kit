@@ -6,18 +6,18 @@ steps: all
 when: A command fails, gives wrong results, or an old fault is back
 gist: Make the fault happen on purpose, change one thing, and leave behind a test that would have caught it.
 words: bug, fix, error, traceback, reproduce, root cause, comfyui error, out of memory, crash, regression, debug, issue
-see: reader/tests, keeper/models, keeper/faults, reader/risk
+see: keeper/incident, keeper/history, keeper/comfyui, reader/tests, keeper/models, keeper/faults, reader/risk
 ---
 ## Do
-1. Save the exact command, input, output, versions, free memory. Second-hand reports lose the main line.
-2. Repeat it, smaller and smaller: fewer frames, dummy picture, without model. If you cannot repeat it, do not repair; add a message that will tell more next time.
-3. When did it last work? What changed since: update, patch, setting, battery, full disk, another job?
+1. Harm still going on? `keeper/incident` first. Save the exact command, input, output, versions, free memory, and in one line: expected, got instead.
+2. Repeat it, smaller and smaller: fewer frames, dummy picture, without model. A long chain: look in the middle, then in the bad half. If you cannot repeat it, do not repair; add a message that will tell more next time.
+3. When did it last work? What changed since: update, patch, setting, battery, full disk, another job? `keeper/history` finds the change. Try the likely and cheap causes first, and tests whose answer rules one cause out.
 4. Write the cause as one sentence: "because X, at Y happens Z". Predict something else that must then also fail, and try it. If the prediction is wrong, so is the cause.
 5. Change the place where it begins. One change at a time.
 6. Same cause elsewhere? Search the pattern in all scripts.
 7. Test: fails without, passes with. All tests. Then `reader`.
 8. Should a script refuse this from now on? A rule in text is the weaker lock.
-9. Note cause and test at the issue, not only "fixed".
+9. Note cause and test at the issue, not only "fixed". Tries that did not help are noted too: they save the next one the same hour.
 ## Decide
 | Sign | Look first at |
 |---|---|
@@ -27,6 +27,7 @@ see: reader/tests, keeper/models, keeper/faults, reader/risk
 | worked yesterday | update, patch lost |
 | good on one shot, bad on the next | input, not kit: tell the director |
 ## Avoid
+- Taking two things that happen together for cause and effect.
 - "Try again" as a repair. If it passes the second time, the cause is still there.
 - `except: pass`.
 - Repairing taste: a dull take is no bug.
@@ -41,4 +42,5 @@ MISSING: a small package made at each failure (command, input, log, versions), s
 ## Sources
 - [Google, What to look for in a code review](https://google.github.io/eng-practices/review/reviewer/looking-for.html): tests that fail when the code breaks (read)
 - [Google, Small changes](https://google.github.io/eng-practices/review/developer/small-cls.html): one thing per change (read in part)
-- [ours] steps, table from our issues
+- Site Reliability Engineering (Google, 2017), ch. 12 Effective troubleshooting: report, halving, what changed, order of tests, notes, failed tries
+- [ours] table from our issues

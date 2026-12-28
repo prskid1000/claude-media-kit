@@ -14,6 +14,11 @@ see: effects/rain, effects/smoke, animator/timing, effects/fire
 - Top is torn and uneven, base broad. First body, then sheet, then drops.
 - A wave runs out in front; after it calm with rings. The end is as important as the hit.
 - Small water falls fast in the picture, large water seems slow. A sea wave that breaks in half a second is a bath tub.
+- Nothing is lost: what goes in pushes the level up; what a body displaces goes aside or up.
+- Three parts in rough water, each on its own: spray in the air, foam on top, bubbles below. They come from crests, trapped air and high speed.
+- Small water is round and holds together; sheets tear into threads, then drops.
+- Rings run out to all sides, come back from the wall, get weaker step by step.
+- Thickness: honey folds and creeps, oil is slow, water never.
 - Water shows what lies around: sky, lamp, dark bank; it is not blue by itself.
 - Pour: stream gets thinner while falling; the glass fills, foam and tone of sound rise with it.
 - Falling thing: goes on to the ground, bounces less each time, turns, and lies. Picture the way down to the floor.
@@ -41,6 +46,8 @@ MISSING: speed curve inside a clip (fast, slow, normal) in place of one `speed` 
 - Does the thing arrive and stay?
 - Does the level change by what was poured?
 ## Sources
+- Fluid Simulation notes (Bridson, Mueller-Fischer), 1, 6.4, 7, 8: volume, surface pull, rings with walls and damping, particles for spray (read)
+- Blender Manual, fluid, liquid: spray, foam, bubbles and their causes, thickness, calm at small size (read)
 - Ozawa Kazunori, water column (Genkosha, Japanese), https://genkosha.pictures/movie/19091827924 : gravity, splitting, torn top, wave in front, calm at the end (read)
 - Explosion timing (tenp-kukan, Japanese, amateur), https://blog.tenp-kukan.com/10141/ : pause, impact frame, fast then slow, different speeds (amateur) (read)
 - Secrets behind stock effects elements (VFX Voice), https://vfxvoice.com/the-secrets-behind-stock-effects-elements/ : high-speed filming gives scale (read)

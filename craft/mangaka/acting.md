@@ -16,6 +16,13 @@ Urasawa puts acting above all else in manga, and the eyes first. Between joy and
 - Eyes and brows first; if they act, the rest follows. Decide where the look goes: at the person, the hands, away, inward. Small irises give the look more room.
 - Two signals that disagree are richer than two that agree: a smile with a hand held tight behind the back.
 - Body: weight, shoulders, distance to the other. Hands always have a task or a place.
+- Signs seen in life (Darwin), small is enough:
+  - Grief held back: inner ends of the brows up, creases only in the middle of the brow, mouth corners a trace down. The corners give way first, before any tear.
+  - Frown: something is hard or in the way, not thought as such. Lost in thought: smooth brow, empty eyes, head sinking. Puzzled: hand to chin or mouth.
+  - Resolve: mouth shut, breath held. Anger: head up, nostrils wide, mouth shut, feet planted; rage bares teeth.
+  - Contempt: lids half down, face turned off. Guilt: eyes slip aside while the head stays.
+  - "I can't": shoulders and brows up, elbows in, palms open: the opposite of anger in every part.
+- Reaction is character: what would only this person do here? A scene anybody could play is cut (Jump 5).
 - Order: reaction before words, or words over the other's face.
 - Vary force: a chapter has few full-force faces.
 - Signs (sweat, veins, gloom) act like an adjective and change the meaning of any picture. Use them for comedy or as a light accent, not in place of the face.
@@ -50,3 +57,5 @@ Honest limit: fine mixed feelings and hands with a task fail often; choose frami
 - Natsume Fusanosuke, The Structure of Expressions in Manga, https://www.tcj.com/the-structure-of-expressions-in-manga/: signs as modifiers. read
 - Ando Noboru, a professional mangaka looks at a generated manga (JA), https://note.com/noboruando/n/na19713b05959: a stopped hand, an empty chair. read; the paid part not
 - Jump manga school, lecture 3, Saito Yu, deputy editor of Weekly Shonen Jump (JA), https://jump-manga-school.hatenablog.com/entry/03: hands need the medium view. read; his full list of five is a picture, not read
+- Darwin, The Expression of the Emotions, 1872, chapters VII, IX, X, XI, https://www.gutenberg.org/ebooks/1227: the signs listed. read; his remarks on peoples and patients not used
+- Jump manga school, lecture 5, Inagaki (JA), https://jump-manga-school.hatenablog.com/entry/05: reaction shows character. read

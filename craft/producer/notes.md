@@ -26,6 +26,7 @@ see: producer/dailies, producer/script-gate, producer/decisions
 | "pace is slow" | "I knew the answer at 0:10 and got it at 0:25" |
 Editors dislike the word "pace" from audiences: it says that someone was lost, not why.
 ## Decide
+Sort each note first. Technical (jump, unreadable, wrong prop): must be repaired unless it is meant. Taste: the maker may refuse it with a reason. Still at odds: talk, then a third person who made nothing decides.
 The review is there to find the problem, the maker decides the cure. Pixar's group has no power over the director for this reason. In our kit the critic may refuse, but not prescribe.
 ## Example
 "Keep the laugh at 1:05. At 1:20 I was ahead of him: I saw the letter before he did, so his shock is late for me. Aim: we find out together."
@@ -36,6 +37,7 @@ The review is there to find the problem, the maker decides the cure. Pixar's gro
 - Could the maker solve it in three different ways?
 - Is anything in it that belongs to an earlier, closed stage?
 ## Sources
+- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, technical notes against notes of taste, mediator (read)
 - [Scriptnotes 86, Taking notes](https://johnaugust.com/2013/scriptnotes-ep-86-taking-notes-transcript): between too general and too specific; problem before cure; protect the intention (read)
 - [Pixar: The Braintrust, case study](https://julesmorrisphd.com/teaching/case-studies/pixar-the-braintrust/): no authority over the director; aim at the work (read)
 - [Andrea Geremia, Supervisor notes](https://www.andreageremia.it/supervisor_notes.html): describe symptoms, common words of supervisors (read)

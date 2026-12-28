@@ -14,6 +14,7 @@ The viewer feels a scene as one place and one time when what should stay does st
 - Make two lists for the scene. Stays: key side by the plan, darkest tone, colour family, wet or dry, props and hand. Changes: size, side, depth, share of light, distance between people.
 - Let the changes tell the story: from far to near, from cool to warm, from much air to little, in one line over the scene. Not up and down in each cut.
 - Place the main point of each picture with the one before in mind. Near the old point: quick, soft change. Far away: the eye must search; use that for a shock or a breath.
+- Hold the light ratio (artist/lighting) as long as the mood holds; a jump of it is a jump of the evening.
 - Leave an open end: a look out of the frame, a half seen hand, a door with light. Closed, centred, complete pictures end the movement.
 - Show the same place again from new sides, with two or three known marks (lamp, crate, post), so the viewer builds the room.
 - Change light within the scene only with a cause that is seen or heard, and let it change over two or three pictures.
@@ -31,7 +32,7 @@ MISSING: a scene file (plan, light words, stays and changes) that film.py puts w
 - Board in grey: is it one evening?
 - Does the key come from the same thing in the room in each picture?
 - Is there a line of change from first to last picture, in one sentence?
-- Do at least half of the pictures look or point out of themselves? ([ours])
+- Do many pictures look or point out of themselves? (Open frames suggest a world outside; the share "about half" is [ours].)
 - Cover one picture: does the row miss it? If not, take it out.
 ## Sources
 - Lou Romano on colour scripts (Thunder Chunky), https://www.thunderchunky.co.uk/articles/pixar-colour-and-tent-poles-with-lou-romano/ : colour script serves continuity and inspiration (read)
@@ -39,3 +40,4 @@ MISSING: a scene file (plan, light words, stays and changes) that film.py puts w
 - Art of LOOP7 (Anime Hack, Japanese), https://anime.eiga.com/news/column/loop7/120853/ : unexplained light is not allowed, places told apart by shape (read)
 - Lighting continuity across generated shots (Versely, a vendor), https://www.versely.studio/blog/lighting-continuity-across-separately-generated-shots : key side is rolled anew for each generated shot unless written (read)
 - Cinematography of DISC (ProVideo Coalition), https://www.provideocoalition.com/finding-intimacy-in-the-cinematography-of-disc/ : light and lens change as trust grows (read)
+- Smith, Lighting for Digital Film (SUNY Milne, CC BY), https://milneopentextbooks.org/lighting-for-digital-film/ : open and closed frames (ch. 4), ratio kept through the scene (6) (read)

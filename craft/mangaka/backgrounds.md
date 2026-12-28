@@ -6,22 +6,29 @@ steps: storyboard, make
 when: You decide which panels need a background, or places look empty, changing or pasted behind people.
 gist: Draw the place when the reader needs it, with people standing in it; leave it out when the feeling is all, and always for a reason.
 words: background, place, setting, empty, floor, perspective, establishing, room, pasted, float, haikei, scenery, props
-see: mangaka/camera, mangaka/consistency, inker/depth, inker/effect-lines
+see: artist/lens-height, mangaka/camera, mangaka/consistency, inker/depth, inker/effect-lines
 ---
 ## Why
 Two kinds (Shogakukan): scenery tells place, hour and season; effect backgrounds tell the inner state. Beginners save on scenery and lose weight and belief. But full detail everywhere also drowns the figure.
 
 ## Do
 - First panel of a scene or change of place: scenery, with people in it, feet or seat visible once.
-- Floor plan with fixed things: door, window, table, lamp. Each has its side.
+- Floor plan before the picture, people in it; then the rough silhouettes; only then lines and vanishing points (JAniCA). What must stay out of the picture is part of the plan.
+- Fixed things: door, window, table, lamp. Each has its side.
 - After that about a third of a page with background reads well for Miwa; the others by a corner, a chair back, an edge of light.
 - Join figure and place: something overlaps in front, feet meet shadow, hands touch things, same horizon for all people.
 - Draw what the panel needs and drop the rest: for a lane after school no far towers.
 - Crowded behind a head: leave a white rim round the figure, or go to tone.
-- Things tell people: a repaired handle, a second cup. Give each main place three such details and keep them [ours].
+- Things tell people: a repaired handle, a second cup. A foreign world shows in food, clothes and home, not in a text box (Jump 8). Keep the same few in every view.
+- **People on one floor:** the horizon is the eye height. It cuts all who stand on that floor at the same body point, near or far; eyes on the horizon = we stand among them; heads below it = we look from higher up. On steps, slopes or a cliff, measure from the ground each one stands on (Storey).
+- Low horizon: a person or house towers. High: many things, small people.
+- Not everything runs to one point: street and houses share theirs, a pushed chair, a cart, a sign have their own. That is why real places look alive (JAniCA).
+- Three layers; ground and touched things in detail, far ones simple; light from one side in the whole scene (Tatelab).
 
 ## Avoid
 - The same black or white nothing behind each figure of a scene.
+- Vanishing points close together: swollen corners. Stones, grass or waves lined up on the grid.
+- A long street stretched into depth: draw far parts tighter than you think.
 - Vanishing lines that do not fit the figure's eye height.
 - Shop signs, phone numbers, other people's photographs as a source.
 - Detail without use: shelves full of nameless things, planks with random cracks.
@@ -51,3 +58,7 @@ MISSING: a kept room (3D or fixed set of views) from which each panel's backgrou
 - Mannavi, mangaka Miwa Yoshiyuki on his work (JA), https://mannavi.net/15534/: about a third of the page, first panel of a change. read
 - Interview with mangaka Oima Yoshitoki on staging (JA), https://www.clipstudio.net/oekaki/archives/152311: heavy and light pictures. read
 - Ando Noboru, a professional mangaka looks at a generated manga (JA), https://note.com/noboruando/n/na19713b05959: unclear place of figures. read; the paid part not
+- Storey, The Theory and Practice of Perspective, 1910, sections II, III, VII, XXVII to XXIX, XL to XLIII, https://www.gutenberg.org/ebooks/20165: horizon, distance, sizes of figures on level and broken ground. read
+- JAniCA perspective course, basics 1, 3 and 5, practical 3 (JA), https://www.janica.jp/course/perspective/basic01_handout.pdf: plan first, many vanishing points, depth tighter, no grid in nature. read
+- Jump manga school, lecture 8 (JA), https://jump-manga-school.hatenablog.com/entry/08: world by food, clothes, home. read
+- Tatelab textbook, four rules of backgrounds (JA), https://tatelab.sorajima.jp/textbook: layers, one light. read

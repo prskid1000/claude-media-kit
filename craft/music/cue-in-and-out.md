@@ -14,7 +14,7 @@ The entry shifts the viewer's attention; the way out decides what is left. A tai
 ### Entries
 - **Under a sound**: begins below a train, a tap, applause, and is there when it ends.
 - **On a thought**: after the look, not with it.
-- **One note first**: a single held tone, the rest later.
+- **One note first**: a single held tone, the rest later. Very soft, not half loud.
 - **On a hit**: only when the scene really breaks.
 - **From the scene**: radio or hum grows into score.
 ### Exits
@@ -37,4 +37,4 @@ She reads the exam list. No music as she finds the name. She tells nobody, buys 
 - Does each exit have one of the five forms, named?
 - After a hard end: is the place heard?
 ## Sources
-- [Film Scoring Concepts, Sean McMahon, Berklee Online](https://online.berklee.edu/takenote/5-film-scoring-concepts-to-know-for-your-first-movie-score/) (read in part): hard, tail, combined. [How to Prepare for a Spotting Session, Ken Joseph](https://kenjosephmusic.com/how-to-prepare-for-a-spotting-session/) (read): delayed entries, early endings, false completeness. The entry list is [ours].
+- [Film Scoring Concepts, Sean McMahon, Berklee Online](https://online.berklee.edu/takenote/5-film-scoring-concepts-to-know-for-your-first-movie-score/) (read in part): hard, tail, combined. [How to Prepare for a Spotting Session, Ken Joseph](https://kenjosephmusic.com/how-to-prepare-for-a-spotting-session/) (read): delayed entries, early endings, false completeness. [Musical Accompaniment of Moving Pictures, Lang and West, 1920](https://archive.org/details/musicalaccompani00lang) (read), 2d (in part), 5: joining, silence. [Principles of Orchestration, Rimsky-Korsakov](https://www.gutenberg.org/ebooks/33900) (read), IV: a new group enters softly under the one that grows; start very soft or clear, not at half strength. Entry under a sound or on a thought is [ours].

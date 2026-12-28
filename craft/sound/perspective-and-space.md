@@ -6,7 +6,7 @@ steps: sound, edit
 when: Voices or effects sound pasted on, all equally close, or the room does not match the picture.
 gist: Distance is dry against room, bright against dull, not only loud against quiet; follow the camera for effects, but move voices much less.
 words: perspective, distance, reverb, echo, room, far away, close-up sound, wide shot, pasted voice, dry voice, stereo, pan, space, acoustics
-see: sound/room-tone-and-ambience, sound/point-of-view, sound/mix-and-loudness
+see: sound/hearing, sound/room-tone-and-ambience, sound/point-of-view, sound/mix-and-loudness
 ---
 ## Why
 Hecker moves his microphone with the camera: far shot far, close-up close, and mixes a near with a distant one so that the sound melts into the scene. Swanscott's team recorded inside a turned-over tank to get a lifeboat. A sound without the space of its picture sticks out.
@@ -17,9 +17,14 @@ Hecker moves his microphone with the camera: far shot far, close-up close, and m
 - Voices: keep words clear at any distance. Viewers accept hearing a far-off talk in a long shot (Purcell), so shift voices slightly and beds more.
 - A door or wall between: dull it, then open it at the cut or the opening.
 - Use distance as story: the same mill heard blocks away, then at the gate (Thom).
+- Know the three signs of a room: **first echo** (late = big: 30 to 50 ms in a large hall, over 50 ms a separate echo), **length of the tail**, **colour** (carpet and curtain eat the top, tile and concrete give it back). A tiled bath has a long tail but an early first echo: never the same setting as a church.
+- Tail lengths: furnished living room 0.4 to 0.5 s, classroom 0.6 to 0.9, theatre 1.1 to 1.4, concert hall about 2, cathedral over 5.
+- Twice as far is 6 dB less, in the open. In a room the share of echo tells distance better than level does.
+- Let the picture be narrow and the sound wide: most modern scenes show a piece and let us hear the whole place.
 ## Avoid
+- A wide landscape with dry studio voices and nothing else. A long tail on words: speech is short sounds and drowns first.
 - New reverb at each angle of a talk: it makes the cuts audible.
-- Everything wide in stereo. Voices stay in the middle; steps may cross only with a visible walk [ours].
+- Everything wide in stereo. Voices stay in the middle; steps may cross with a visible walk [ours]. Check the mix once in mono.
 ## Decide
 - Cut from wide to close inside a scene: bed same or a touch lower, voice a touch drier, effects follow the camera.
 - Inner moment: leave true perspective on purpose (point-of-view).
@@ -36,3 +41,4 @@ Stairwell. Wide from above: her steps ring, small. Medium: ring less, sole scrap
 ## Sources
 - [Foley 101 with Gary Hecker, No Film School](https://nofilmschool.com/foley-101-master-foley-artist-gary-hecker) (read): microphone follows camera, two microphones inside, one outside. [The Art of Foley, Twenty Thousand Hertz, Warner Bros. foley team](https://www.20k.org/episodes/foleyartists) (read, transcript): far steps get more room. [Jason Swanscott on Foley, Edinburgh Napier University](https://blogs.napier.ac.uk/sounddesign/2026/06/22/foley-sound-performance/) (read in part): lifeboat.
 - [Dialogue Editing for Motion Pictures, John Purcell, publisher's free preview](https://api.pageplace.de/preview/DT0400.9781135040604_A23796517/preview-9781135040604_A23796517.pdf) (chapter 1 read in part, nothing beyond the preview): accepted distance in long shots. [Designing a Movie for Sound, Randy Thom, 1999, university course copy](https://people.willamette.edu/~gorr/classes/ids252/lectures/DesigningSoundRandyThom.pdf) (read): near and far as contrast.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapters 4 and 10 (read in full): signs of a room, narrow picture with wide sound. [MIT 21M.380 Recording Techniques, Hollerweger, 2016](https://ocw.mit.edu/courses/21m-380-music-and-technology-recording-techniques-and-audio-production-fall-2016/), sessions 2, 4, 16, 18 (read in full): tail lengths, distance, mono check.

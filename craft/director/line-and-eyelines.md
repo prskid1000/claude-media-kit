@@ -14,14 +14,16 @@ Left and right are how the viewer remembers who is where. A flipped side makes t
 - Two people: the line joins them. One person: it runs along the nose or the direction of travel.
 - Write per view: A looks right, B looks left; and HEIGHT: standing to sitting looks down, the answer looks up.
 - Name the target, not only the side: his eyes, the ring, the door behind him.
-- Closer views: the look goes nearer to the lens, same side [ours].
+- Closer views: the face turns more to us, about 45 degrees or less, and the look goes nearer to the lens, same side [ours: nearer to the lens].
+- Leave room in front of the face, on the side of the look.
+- Travel: out at the right means in from the left, as long as the way goes on.
 - When a person moves across, draw a new line from the new places.
 - Three people: keep the main pair's line; re-anchor with a wide view when the pair changes.
 ## Avoid
 - Treating the line as law, so that all angles become dull.
 - Mirroring a clip as repair: writing, clothes, hands and doors flip too.
 ## Decide
-To cross without confusion: let the camera or a person cross INSIDE a shot; or put a view on the line itself; or an insert between; or a wide view. To cross for effect: at a turn, a break, a shock, and only once.
+To cross without confusion: let the camera or a person cross INSIDE a shot; or put a view on the line itself (straight on, or from behind); or an insert between; or a wide view. To cross for effect: at a turn, a break, a shock, and only once.
 ## Example
 He sits, she stands with the keys. Hers: looks down to frame left. His: looks up to frame right. She sits down in a shot that shows both; from now on both looks are level.
 ## With our tools
@@ -34,5 +36,8 @@ MISSING: `looks` (target, left or right, up or down) as a field with a lint rule
 - Does the height of each look fit who sits and who stands?
 - Is each jump over the line shown or meant?
 ## Sources
+- [US Army SS0550, Filming Controlled Action (1988)](https://archive.org/details/ss-0550-filming-controlled-action-edition-8): lesson 2: ways to change direction: show the turn, a view on the line, a cutaway, a landmark in both views (read)
+- [US Army SS0547, Field Television Production (1986)](https://archive.org/details/ss-0547-field-television-production-edition-6): lesson 3: room for the look, face about 45 degrees to the camera (read)
+- [Livingstone, No-Nonsense Filmmaking (LMU, 2025)](https://lmu.pressbooks.pub/filmmaking/): Screen Direction: three ways over the line (read)
 - [千ザキタツヤ, 映像ディレクションの作法 04 イマジナリーライン](https://note.com/eizou_sahou/n/n11941a6c1a10): the line for pairs and single persons, ways to cross, crossing as accent (read)
 - [ナイトてんしょん, ショートドラマの目線合わせ](https://nightension.com/shortdramalab/blog177/): target, height and reason of a look; mirror repair and its dangers (read)

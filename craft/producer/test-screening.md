@@ -9,7 +9,7 @@ words: test screening, preview, audience, focus group, feedback, survey, viewers
 see: producer/tells, producer/notes, producer/script-gate, producer/lock
 ---
 ## Do
-1. Show a whole rough cut with temporary music, before picture lock, while changes are still cheap.
+1. First look inside the crew WITHOUT music: music hides a dead scene. Then repair, add rough music, and show the whole cut to others, before picture lock.
 2. Promise the right thing. People are invited with two honest comparison films; a false promise gives a false result.
 3. Say it is unfinished: colour, sound, some effects. Then be quiet.
 4. Watch the people, not the film: moving, laughing at the wrong place, checking the phone.
@@ -35,6 +35,7 @@ MISSING: a question sheet with real viewers' answers per second of the film, and
 - Is there an answer to "what kept it from excellent"?
 - Was a change tested on a new viewer, not on the old one?
 ## Sources
+- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, first cut without music, second with (read; the reason is ours)
 - [Hollywood Reporter, Test screenings (2006)](https://www.hollywoodreporter.com/business/business-news/test-screenings-138436/): ratings, recruiting, 3 to 5 screenings, examples (read; 2006)
 - [Kevin Goetz podcast with producer Neal Moritz, transcript](https://dontkillthemessenger.kevingoetz360.com/2026579/episodes/11698737-neal-moritz-producer-discusses-the-film-industry-filmmaking-and-more): why not excellent; first answers; the vague "okay" (transcript read in part)
 - [QRCA Views, interview with Kevin Goetz](https://www.qrcaviews.org/2022/03/02/going-behind-the-scenes-of-the-movie-research-business-with-audience-ologist-kevin-goetz/): say what is liked, then the main problem (read)

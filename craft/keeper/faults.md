@@ -4,35 +4,40 @@ roles: keeper, producer, reader
 formats: all
 steps: review
 when: Files are lost, versions mixed or the same technical fault returns
-gist: A thing in one place is a thing half lost; a repair without its cause is a fault with a new date.
-words: faults, lost file, corrupt, wrong version, comes back, backup missing, chaos, disk full, broken after update, archive problems
-see: keeper/masters, keeper/versions, keeper/repair, keeper/naming, keeper/models
+gist: Most losses come from our own hands and scripts and are found weeks later; look for what touched the thing last, and close the cause, not the sign.
+words: faults, lost file, corrupt, wrong version, comes back, deleted, chaos, disk full, broken after update, archive problems, metadata leak
+see: keeper/masters, keeper/versions, keeper/repair, keeper/naming, keeper/models, keeper/integrity, keeper/comfyui, keeper/history, keeper/intake, keeper/order
 ---
 ## Do
 | How it looks | Cause | Cure | Card |
 |---|---|---|---|
-| Folder "backup2", nobody knows what is in it | copy without a list | list with sums, date, place | `keeper/masters` |
-| Film cannot be mixed again | only the mixed file was kept | stems, picture without titles, dialogue list | `keeper/masters` |
-| Copy exists but does not open | never tried | read test at fixed times | `keeper/masters` |
+| Delivered film carries prompt and model names inside | ComfyUI writes them, copying takes them along | take the recipe out, keep the AI notice, search the file | `keeper/masters` |
+| Many files gone at once | a clean-up whose filter was empty: "nothing" was read as "all" | empty choice must refuse; list before delete | `keeper/integrity` |
+| File is there but does not open | damaged long ago, nobody looked | sums and a read test on fixed days | `keeper/integrity` |
+| "Error while deserializing header" | model file cut short or damaged | compare size and sum, fetch again | `keeper/comfyui` |
+| "Value not in list" | model or file has another name or place | correct name; do not take a similar one | `keeper/comfyui` |
+| Node missing after a start that looked fine | import failed, start went on | read the start log | `keeper/comfyui` |
 | Shot 12 has the old jacket | "newest" used, not a version | pins | `keeper/versions` |
 | Fault returns after an update | patch not saved | `setup.py save-patch`, test | `keeper/models` |
 | Three repairs, still broken | guessed, changed several things | repeat first, one change | `keeper/repair` |
-| Bengali file name breaks a tool | signs in names | plain names, title in the data | `keeper/naming` |
+| Nobody knows which change broke it | many matters in one save | halve the history; one matter each | `keeper/history` |
+| Sound or picture of unknown origin | came in without a note | hold it back until known | `keeper/intake` |
+| File name breaks a tool | signs or gaps in names | plain names, title in the data | `keeper/naming` |
 | Disk full in the night | tries of six months | clean leftovers, ask owner for the rest | `keeper/order` |
 | Rule written, nobody follows | only text | let a script refuse | `keeper/repair` |
 ## Avoid
-- Calling a sync folder or a second folder on the same disk a backup.
+- Taking two things that happen together for cause and effect.
+- Naming a person as the cause. Ask what made the wrong step easy.
 - Deleting "old" takes: they are the owner's and our proof of making.
 - Repairing at the place where it shows, not where it begins.
 ## Decide
-Can it be made again within a day? Then losing it is a nuisance. Can it not (voice of a person, approved face, final mix, script)? It needs copies today.
-## With our tools
-MISSING: copy of library, projects and kit to a second drive. All stands on one laptop disk; its loss would end every production. It is the greatest open danger in this group.
+Can it be made again from recipe and versions? Then losing it costs hours. Can it not (a person's voice, an approved face, a script)? Then nothing may delete or overwrite it without the owner's word.
 ## Checks
-- Name the last date on which a copy was opened. Is there one?
 - Has the same fault been closed twice?
 - Is there any folder nobody can explain?
+- Would today's check have found this fault the day it began?
 ## Sources
-- [IDA, DIY Digital Preservation (Linda Tadic, 2025)](https://www.documentary.org/sites/default/files/2025-09/DIY%20Digital%20Preservation%20Tips%20for%20Independent%20Producers%20.pdf): missing stems, unclear backups, drives that die within some years (read)
-- [NDSA, Levels of digital preservation](https://ndsa.org/publications/levels-of-digital-preservation/): levels: copies, sums, access, form, list (read; the table itself not in the text)
-- [ours] table
+- Site Reliability Engineering (Google, 2017), ch. 12, 13 Emergency response, 15 Postmortem culture, 26 Data integrity: empty filter, late discovery, cause without blame
+- Digital Preservation Handbook (DPC, 2015), Fixity and checksums; Risk and change management
+- [ComfyUI documentation](https://docs.comfy.org), Troubleshooting: model issues, custom node issues; Workflow metadata
+- [ours] rows on jacket, disk and rules, from our issues; first row measured on our own delivery, 2026-12-28

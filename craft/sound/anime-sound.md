@@ -18,6 +18,8 @@ In Japan one sound director answers for voices, effects and music, and acts as i
 - Mix a real source with a synthetic one, as Arai did with a wet glass and synthesiser.
 - Size by voice: calling up to a giant differs from talking to a person of your height.
 - On a held picture run a small sound forward: cicadas, a kettle, cloth in wind.
+- Voices against pictures in colour if there are any: line drawings do not tell the actor the situation. For the first episode colour is a must.
+- Lay effects and music only against the final pictures, with all retakes already swapped in; else every hit moves.
 ## Avoid
 - Sound for each detail because the drawing is rich: too much becomes odd and unclear (Nishimura).
 - Sparkle, whoosh and sweat sounds in serious scenes. Realistic steps under a figure on twos that slides.
@@ -35,3 +37,4 @@ A girl stands on a roof, one drawing, six seconds. School bell far, wind in the 
 - Is at least one visible event left silent by choice?
 ## Sources
 - [Interview with sound director Masafumi Mima, Japan Foundation, Japanese](https://www.jff.jpf.go.jp/article/masafumimima/) (read). [Interview with sound effects artist Nishimura, Gundam The Origin, Japanese](https://www.gundam-the-origin.net/special/interview39.html) (read). [Interview with sound director Takumi Ito, Japanese](https://narenare-anime.com/interview/183/) (read). [One Piece: effects (Arai) and music selection (Jinbo), Japanese](https://one-piece.com/usop/o20140514_0199/index.html) (read): Arai's glass. [Real Sound on the book of sound directors Iwanami, Tsuruoka, Mima, Japanese](https://realsound.jp/book/2025/03/post-1958046.html) (read; a review, not the book): duties of the role. [Interview with composer Yuki Hayashi, Akihabara Film Festival 2024, Japanese](https://cinema.u-cs.jp/interview/aiff2024_miburo_hayashi/) (read): hit and delay.
+- [Manual for production assistants, AJA, 2020, Japanese](https://aja.gr.jp/jigyou/ikusei), parts on voice recording, dubbing, retakes, master (read): colour pictures, final pictures, one sound director.

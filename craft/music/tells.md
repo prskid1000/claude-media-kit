@@ -23,6 +23,8 @@ see: music/song-writing, music/song-production, sound/tells, music/faults
 | Chorus copied without change | one word, one part, one harmony different |
 | Everything arrives at bar 9, 17, 25 | a short or long bar in the score, an early voice |
 | Watery top, swirling cymbals | fewer cymbals, brushes, darker top, layer a clean real or synthetic percussion |
+| Default key and loop, all on the beat | home chord by decision, some notes early (harmony, song-form) |
+| Raga as a scale, a band under a lone folk song | raga-and-tala, bengal-songs |
 | No real beginning or end | write them in the score |
 | Score with constant swell | few parts, gaps, hard end |
 | Style mix that never was | one place, one time, one band size |
@@ -38,4 +40,4 @@ A leading voice in close hearing for three minutes; a choir with words; classica
 - Is there a breath before long lines?
 - Does no eight-bar block return unchanged more than twice? [ours]
 ## Sources
-- [Echoes of Humanity, NeurIPS 2025 Creative AI](https://arxiv.org/pdf/2509.25601) (read in part): test, comments. Musicians of over 10 years did better. Table answers are [ours].
+- [Echoes of Humanity, NeurIPS 2025 Creative AI](https://arxiv.org/pdf/2509.25601) (read in part): test, comments. Musicians of over 10 years did better. Table answers are [ours], supported for chords and early notes by [Open Music Theory v2](https://viva.pressbooks.pub/openmusictheory/) (chapters read).

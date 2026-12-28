@@ -14,9 +14,12 @@ Readers go to the bubbles before the art (Saito). A bubble's place decides what 
 ## Do
 - Who speaks first stands on the entry side. If bubbles cross, change the people's places in the drawing (Shogakukan).
 - Close to the speaker; tail clear and aimed at the mouth. No sound exists here, so the tail is the only voice.
+- Cut before placing: drop what is known, use shorter words; two thirds of the first draft is normal (Manzemi).
 - Break lines at sense units. Split a long speech in two bubbles: the gap is the breath.
 - Use height: higher comes earlier, a drop is a pause, a joined pair is one breath.
 - Bubble size and air: a small line in a big bubble sounds lonely, tight text sounds pressed [ours].
+- Words above a head are read before the person, words at the feet after him (Atsushi).
+- Size of letters acts too: smaller for a mutter, larger for a call.
 - Let one or two bubbles break the border into the next row to pull the eye, on purpose.
 - Form has a tone: round calm, spikes loud, another outline for phone and loudspeaker, thought without a tail.
 - Important words away from the fold and inside the safe frame.
@@ -31,6 +34,8 @@ Readers go to the bubbles before the art (Saito). A bubble's place decides what 
 - No room: cut words, then split the panel, then crop wider. Never shrink letters first.
 - Jump's old count gave about 10 text blocks a page (Manzemi), another count about 8 (`research/manga.md`): a limit of 8 is a sound warning, not a law. Silent pages lower the mean.
 - Speaker off frame: no tail or a tail to the edge, and only when the voice is known.
+
+- Scroll: a bubble of four lines or more is split; bubbles go right, left, right close to their speaker, and only the key line stands in the middle.
 
 ## Example
 "I sold the house because of the debts, and I didn't want you to hear it from the neighbours." Bubble 1, high, his side: "I sold the house." Empty wall. Bubble 2, low, small, near the binding: "Before the neighbours tell you." The debts are a pile of letters in the drawing.
@@ -52,3 +57,5 @@ MISSING: bubble outlines with a living line; ours are perfect ellipses of one wi
 - Jump manga school, lecture 6, mangaka Matsui Yusei (JA), https://jump-manga-school.hatenablog.com/entry/06: fewer characters, binding side. read
 - Manzemi lesson 5: panel counts (JA), https://manzemi.net/lesson/416: about 10 text blocks. read
 - Natsume Fusanosuke, The Structure of Expressions in Manga, https://www.tcj.com/the-structure-of-expressions-in-manga/: outline carries mood. read
+- Manzemi question box, too much text (JA), https://manzemi.net/lesson/2617: cutting. read
+- Tatelab textbook: panels, bubbles and white; Atsushi's name method; everyday talk (JA), https://tatelab.sorajima.jp/textbook: over and under the head, zigzag, four lines. read

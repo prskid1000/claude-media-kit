@@ -18,12 +18,15 @@ Each panel is a beat. Natsume reads rows of same-sized panels as a steady pulse 
 - **Hours:** empty panels shrinking in reading direction, light or tone going from pale to dark (haru-buro: one or two for minutes or hours, more for a day). Same view, other light.
 - **Years:** other hair, uniform, season, a tree grown.
 - **Meanwhile:** two places side by side, wide gap between, narrow gap below, so that both read as one time.
+- **Before a shock:** long white, or one thing alone (a kettle, a curtain), then the picture.
+- **Slow words:** one line split over several bubbles with room between.
 - **Quiet as a sound:** wide panel, small figure, far camera, no words, white or even tone.
 
 ## Avoid
 - Three dots in a bubble in place of a drawn pause.
 - "Later..." boxes when light or clothes could tell it.
 - A silent page before the reader knows what to think about: silence needs a loaded question.
+- All means at once: one kind of pause a scene, or it drags (Tatelab).
 - Words over the silent picture "to be safe".
 
 ## Decide
@@ -47,3 +50,4 @@ Layouts `breath` and `steady-3`. For a hold, make the second picture with `media
 - Urasawa Naoki as award judge, Big Comic Bros (JA), https://bigcomicbros.net/79267/: pause and look as acting. read
 - haru-buro, panels for passing time (JA), https://haru-buro.com/komawari-jikan/: time by empty panels, wide and narrow gaps. read
 - Ouma, six kinds of scene change in manga (JA), https://note.com/ouma/n/ne1aa925555aa: many small panels, one picture divided. read
+- Tatelab textbook, "ma" without drag; everyday talk (JA), https://tatelab.sorajima.jp/textbook: white, inserts, split lines, not all at once. read

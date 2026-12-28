@@ -14,7 +14,9 @@ In a scroll colour does what the page's black and white design did: it says at o
 ## Do
 - Colour line for the episode: one small swatch row per scene, in order. Neighbouring scenes differ, the peak has the strongest or the emptiest.
 - Flats: each area closed, by exact value from the list; then one shade tint per base, hard edge. Hard-edged shade also reads better on a phone and repeats easily.
-- Test in grey: person and ground must part without colour.
+- Test in grey: person and ground must part without colour. Safest way in: take a grey plan that works, colour one grey at the same darkness, then the next (Dow).
+- One cool or one warm key; one colour rules by area, one small strong spot among greyed neighbours lights the group.
+- Mix all from few colours: they hold together by themselves.
 - Hours: morning long soft shadows; noon nearly white, short and hard; evening warm and long; night cool ground with warm lamps. Seasons by light and plants.
 - Mood: less saturation behind for loss and threat, more for joy; the person keeps his colour. Slight softness behind for feeling; sharp when the place matters.
 - Take some of the ground's colour into the person's shade, so both share one air.
@@ -24,8 +26,11 @@ In a scroll colour does what the page's black and white design did: it says at o
 ## Avoid
 - Black shade over all colours; airbrush glow on every edge; light from another side in each panel.
 - Five strong colours in one window.
+- Red against blue, equally strong, touching: part them by a dark or white line, or shift one (Crane).
+- White gaps between line and flat: let the flat run about 2 px under the line.
 
 ## Decide
+- Looks wrong: it is hue, darkness or strength of one colour. Change one dial at a time, darkness first; then the area: the same colours clash in other amounts.
 - Looks muddy: raise the difference of value, reduce the number of colours.
 - Person is lost: change the ground, not the person.
 - Colour of the lines: dark on faces and outer edges; tinted lines only for light, glow, far things [ours].
@@ -35,7 +40,6 @@ Hospital scene: pale green-white, only her yellow raincoat keeps full colour. Sh
 
 ## With our tools
 Method for black and white pages with colour laid under kept lines: `research/manga.md`, "Colouring". Same colour list and light sentence in each prompt; `image match` to the scene's key panel afterwards; check the strip of all panels at thumbnail size.
-Study was thin here: working colourists were found only in short web lessons; treat numbers in other guides with care.
 MISSING: palette per scene in the page file, checked against the finished panel.
 
 ## Checks
@@ -51,3 +55,6 @@ MISSING: palette per scene in the page file, checked against the finished panel.
 - Tatelab, scroll background staging (JA), https://tatelab.sorajima.jp/textbook/ljZoVzqq: memory by paler colour. read
 - Nettoon, light and shade for webtoon, https://nettoon.one/color-lettering/lighting-and-shading-techniques-for-webtoons/: hard-edged shade, fixed tint. only summary seen
 - Multic, colouring basics for comics, https://multic.com/guides/coloring-basics-for-comics/: colour line of an episode. only summary seen
+- Dow, Composition (1913), https://www.gutenberg.org/ebooks/45410, chapters XIV to XVI: three dials, colour from a value plan. read
+- Crane, Line and Form (1900), https://www.gutenberg.org/ebooks/25290, chapter X: key, proportion, dividing line. read
+- Krita Manual, https://docs.krita.org/en/, Flat Coloring, Colorize Mask, Mixing Colors: flats under lines. read

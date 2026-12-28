@@ -23,6 +23,8 @@ Kinds of step and what carries them [ours, common practice]:
 
 Change of scene, from Ouma's six kinds: a view of the new place; a remembered line on grey; a character names the next act and the turn jumps to it; a sentence begun by the child and finished by the adult; words alone on tone; one picture cut into many small panels. Put such a panel at a natural break, often the top entry corner of a page (haru-buro), and let it carry a line of the old scene or the first of the new one.
 
+Two jobs in one panel spare a gap: the face and, behind it, the burning house (Matsui). The space won goes to the big panel.
+
 ## Avoid
 - Same person, same size, same angle, only the mouth differs.
 - Three moments of one simple act (reaches, holds, lifts) when nothing depends on it.
@@ -51,3 +53,4 @@ Write the carried thing into both `picture` texts in the same words ("the bent l
 - Ouma, six kinds of scene change in manga (JA), https://note.com/ouma/n/ne1aa925555aa: six kinds of scene change. read
 - haru-buro, panels for passing time (JA), https://haru-buro.com/komawari-jikan/: place of the time panel. read
 - Jump manga school, lecture 3, Saito Yu, deputy editor of Weekly Shonen Jump (JA), https://jump-manga-school.hatenablog.com/entry/03: distance and position must be readable. read; his full list of five is a picture, not read
+- Jump manga school, lecture 6, mangaka Matsui Yusei (JA), https://jump-manga-school.hatenablog.com/entry/06: one panel with two jobs. read

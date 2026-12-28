@@ -15,9 +15,11 @@ see: researcher/language, researcher/pictures, researcher/fact-sheet, researcher
 4. Light: what burns in the evening, how far does it reach? It changes staging more than costumes do.
 5. Sounds: engines, birds, sellers, radio hours, silence.
 6. Ideas: what was shame, what was duty, who spoke first? Today's common sense differs from theirs more often than objects do.
-7. Prices, letters, travel times: they make plots impossible or give them.
-8. Fiction next to documents: show the main course as known; invent where nothing is known; do not show the opposite of what is known without saying so to the owner.
-9. The colour of old photos is not the colour of the time. Do not make 1955 brown.
+7. Names: which did people say in that year? Bombay became Mumbai in the mid-1990s; the station VT was renamed in March 1996. Old speakers keep the old name.
+8. Working hours: in the Bombay mills shifts ran 8 to 14, 14 to 20, 20 to 1. They decide who is awake, asleep, alone at home.
+9. Prices, letters, travel times: they make plots impossible or give them.
+10. Fiction next to documents: show the main course as known; invent where nothing is known; do not show the opposite of what is known without saying so to the owner.
+11. The colour of old photos is not the colour of the time. Do not make 1955 brown.
 ## Avoid
 - Film about film: copying the look of other period films.
 - Overloading. A director of a period scene said he did not want to load it with design; only what helps the event.
@@ -37,3 +39,4 @@ Picture models smooth every decade into "vintage". Name objects one by one and f
 - [Todai Shimbun, Kuramoto on 時代考証 (Japanese)](https://www.todaishimbun.org/drkuramoto_20231228/), [Rekishi Kaido, Owada on 時代考証 (Japanese)](https://rekishikaido.php.co.jp/detail/7713): tasks and limits of historical advisers (read)
 - [Film Companion, the Jallianwala Bagh scene of Sardar Udham](https://www.filmcompanion.in/features/sardar-udhams-recreation-of-the-jallianwala-bagh-massacre-vicky-kaushal-shoojit-sircar), [Scroll, Shoojit Sircar on the research for Sardar Udham](https://scroll.in/reel/1007108/how-shoojit-sircar-travelled-back-in-time-for-his-udham-singh-biopic): how a 1919 scene was built, faces, restraint (read)
 - [Interview with Aditya Kanwar, designer of Lootera](https://shayoridutta.wordpress.com/2014/10/01/the-creator-of-visual-identity-for-a-film-aditya-kanwar/): 1950s Calcutta from library books and articles (read)
+- [Feeding the City, Sara Roncaglia](https://zenodo.org/records/19845757): names of city and station, mill shifts, ch. 1 (read)

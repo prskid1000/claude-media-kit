@@ -12,6 +12,9 @@ see: reels/hook, reels/loops, writer/reel-script, writer/endings
 There is no room to explain, and none to earn a big feeling slowly. Vertical director Poon found that people, stakes and care survive the format, while the long build does not. So the story must stand on something viewers know already: a queue, a gift, a lie to a mother.
 ## Do
 - Give the want an object that can be seen and held.
+- Someone wants something and acts, and something stands against it: without both there is no drama. The viewer must know what is lost if it fails.
+- A small daily event is enough to start it. Two things from life that share one theme make a better idea than one big invention.
+- For each beat ask: is it needed, can it be held back, can it be implied? Let viewers put two and two together.
 - Start after the beginning, stop before the end is explained.
 - Build the turn from something shown early. Test: do you want to look again?
 - Two people at most who matter, one place, one time.
@@ -20,6 +23,8 @@ There is no room to explain, and none to earn a big feeling slowly. Vertical dir
 ### Shapes that hold [ours]
 - **Reveal**: we read it wrongly, one thing corrects us. **Escalation**: three tries, the last answers differently. **Exchange**: two people want one thing. **Confession**: talk about A, meaning B. **Result first**.
 ## Avoid
+- A last scene of the new normal: a short ends on the result and leaves a question.
+- A thought in the script that nobody can see or hear.
 - Moral at the end. A narrator who tells the picture. Dream, death or phone prank as twist.
 - Three ideas. Names and past history.
 ## Decide
@@ -36,4 +41,4 @@ There is no room to explain, and none to earn a big feeling slowly. Vertical dir
 - Is there a face after the turn?
 - Silent: still understood?
 ## Sources
-- [Vertical micro-dramas: director Sabrina Poon and actress Nicole Lee, fzine](https://www.fzine.com/culture/vertical-micro-dramas-are-trending-social-media-what-are-they-and-what-goes-producing-them) (read): what survives the format. The shapes, word counts and beat numbers are [ours].
+- [Vertical micro-dramas: director Sabrina Poon and actress Nicole Lee, fzine](https://www.fzine.com/culture/vertical-micro-dramas-are-trending-social-media-what-are-they-and-what-goes-producing-them) (read): what survives the format. [Short Film Screenwriting, Dermer 2026](https://openbooks.fitchburgstate.edu/preproduction/) (chapters on screenplay, hero's journey, step outline, characters): want, act, block, stakes, small event, end on the result, what to hold back. The shapes, word counts and beat numbers are [ours].

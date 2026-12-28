@@ -14,16 +14,24 @@ see: sound/flow, sound/tells, sound/order
 |---|---|---|---|
 | Each shot feels new | lines, bed or take sound begin and end at cuts | overlap one thread at each cut | flow |
 | Talk like a quiz | equal gaps, each line in its own shot | gaps by feeling, listener's face | dialogue-editing |
+| Read out, sing-song | no word leads, one tune | mark the peak, two files for two thoughts | line-reading |
+| Same person, two voices | tone and level differ by line | one setting for each person | voice-tone |
 | Voices pasted on | dry voice, no body, no room | shared space, bed, cloth | perspective-and-space |
 | Dolls instead of people | no steps, no cloth, no breath | body pass | foley |
 | Rain and nothing else | one flat loop | tone, life, events | room-tone-and-ambience |
 | Muddy | too many alike | remove the nearest in kind | density |
 | Big moment is small | no contrast before it | fill, remove, return | silence |
-| Words lost | music in the way | speech first, dip, thin music | mix-and-loudness |
+| Words lost | music or a bang covers them | lower music by a slow move, thin it, move the bang | mix-and-loudness, hearing |
+| Music heaves up and down | deep, quick ducking | 3 dB at most by ducker | mix-and-loudness |
+| Too loud when nobody speaks | whole far above speech | at most 5 LU over speech | mix-and-loudness |
 | Everything sounds, nothing matters | no key sound | choose one | effects-choice |
 | Scene is cold | nobody listens | name a listener | point-of-view |
+| Cold strangeness without reason | too much echo, or silence as peace | drier; friendly sounds | silence |
+| Inside-the-head moment seems broken | no normal hearing before it | show the place first | point-of-view |
 | Wrong country | generic bed | own list of place sounds | indian-sound |
-| A click or repeat every few seconds | hard loop | overlap copies | room-tone-and-ambience |
+| Click, dip or repeat | hard edge, wrong fade, loop | fades, equal power, overlap | clean-joins |
+| Machine-like steps or drops | even spacing | vary time, level, pitch | tells |
+| Hit felt late | off by a frame or more | place to 0.03 s | foley |
 | Mouth moves, no voice | take longer than the line | cut to the listener | dialogue-editing |
 | Announced cuts | whoosh on changes | bridge or straight cut | sound-bridges |
 ## Checks
@@ -31,7 +39,9 @@ see: sound/flow, sound/tells, sound/order
 1. List starts and ends of all sounds beside the cut times. More than half of the starts within 1 s after a cut: refuse.
 2. `look.py sheet` on the sound: flat band = dead bed; holes to the floor = missing tone; equal blobs = quiz talk.
 3. Mute speech by reading `effects` from `film.py deliver`: does it tell where we are and who moves?
-4. Whisper on the final mix for words.
-5. Say plainly: "measured, not heard". Timbre, acting and taste need a listener.
+4. Whisper on the final mix for words. Loudness of the speech track against the whole: over 5 LU apart, refuse.
+5. Two lines of one person after each other: compare level and tone.
+6. Say plainly: "measured, not heard". Timbre, acting and taste need a listener.
 ## Sources
-- Our own cut files, read 28 Dec 2026: projects/test-tea-stall and projects/scratch-lamp, edit.json, release-reel.json, release-trailer.json. [Elevating Your Trailer Editing: Baseline, Derek Lieu](https://www.derek-lieu.com/blog/2020/7/14/elevating-your-editing-baseline) (read): undipped music. [Room Tone: The Invisible Glue, Systematic Sound](https://systematic-sound.com/room-tone-the-invisible-glue-of-dialogue-editing/) (read; a sound-library seller): drop to nothing. The table and the limits are [ours], drawn from the cards named.
+- Our own cut files, read 28 Dec 2026: projects/test-tea-stall and projects/scratch-lamp, edit.json, release-reel.json, release-trailer.json. [Elevating Your Trailer Editing: Baseline, Derek Lieu](https://www.derek-lieu.com/blog/2020/7/14/elevating-your-editing-baseline) (read): undipped music. [Room Tone: The Invisible Glue, Systematic Sound](https://systematic-sound.com/room-tone-the-invisible-glue-of-dialogue-editing/) (read; a sound-library seller): drop to nothing. [Fairlight Audio Guide to DaVinci Resolve 20, Plummer](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Fairlight-Audio-Post.pdf), chapters 2 and 9; [EBU Tech 3343](https://tech.ebu.ch/docs/tech/tech3343.pdf), 9.4 (both read in full): ducking, tone, speech against whole.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapters 4, 7, 8, 12 (read): echo, silence, regularity, timing. The share of starts after a cut is [ours].

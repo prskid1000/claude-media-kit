@@ -6,7 +6,7 @@ steps: edit, sound
 when: Lines are recorded and picked and must become a talk between people instead of a row of files.
 gist: Edit the talk as one piece of music first, with pauses, overlaps and breaths that differ, then lay the pictures against it.
 words: dialogue editing, lines sound pasted, pauses, overlap, breath, conversation rhythm, line timing, gaps, reaction, interrupt, off screen voice, choppy talk
-see: sound/flow, sound/voice-performance, sound/room-tone-and-ambience, editor/flow
+see: sound/flow, sound/line-reading, sound/voice-tone, sound/room-tone-and-ambience, editor/flow
 ---
 ## Why
 Two actors in a cut talk were perhaps never in one room; the edit must make us believe they were (Purcell). Lines made one by one have no memory of the line before them, so timing is where the talk is built.
@@ -17,6 +17,10 @@ Two actors in a cut talk were perhaps never in one room; the edit must make us b
 - Choose whose face we see by who is changed, not by who speaks.
 - Take one voice off screen in each longer scene. An unseen speaker makes the room larger.
 - Replace a mumbled syllable from another take rather than a whole line that acts well.
+- One track for each person; breath, sigh and laugh stay on it. Sounds of the set that are worth keeping go to a track of their own.
+- Build a line from the best two or three takes, phrase by phrase, on one breath and one level. A wide shot's line may take its sound from the close-up's cleaner take.
+- Tighten by ear a frame or two at a time and stop early: some pauses are acting. Give each piece a tiny fade at both ends.
+- Finished means: levels even, noises out, and the talk holds alone, without music or effects.
 ## Avoid
 - Each line in its own shot with air on both sides.
 - Pauses squeezed out everywhere (`tight`): right for a talking reel, wrong for a scene.
@@ -36,4 +40,4 @@ Bad: cut, 0.8 s, "You are leaving." 0.8 s, cut, 0.8 s, "Tomorrow." Better: "You 
 - Is no gap digitally silent?
 ## Sources
 - [Dialogue Editing for Motion Pictures, John Purcell, publisher's free preview](https://api.pageplace.de/preview/DT0400.9781135040604_A23796517/preview-9781135040604_A23796517.pdf) (chapter 1 read in part, nothing beyond the preview): tasks of the dialogue editor. [Designing a Movie for Sound, Randy Thom, 1999, university course copy](https://people.willamette.edu/~gorr/classes/ids252/lectures/DesigningSoundRandyThom.pdf) (read): wall-to-wall talk, listening. Our own cut files, read 28 Dec 2026: projects/test-tea-stall and projects/scratch-lamp, edit.json, release-reel.json, release-trailer.json: equal gaps of 0.6 to 1.0 s.
-- The pause list is [ours].
+- [Fairlight Audio Guide to DaVinci Resolve 20, Plummer](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-20-Fairlight-Audio-Post.pdf), chapter 2 (read in full): tracks, composite takes, filling, tightening, when it is finished. [The Art of Public Speaking, Esenwein and Carnegie](https://www.gutenberg.org/ebooks/16317), chapter VI (read in full): a pause needs a reason. The list of reasons is [ours].

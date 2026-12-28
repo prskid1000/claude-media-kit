@@ -15,16 +15,21 @@ Colour tells time, warmth, danger, distance before anyone thinks. But if the vie
 - Write the way of colour over the film: how do home, street and the end differ?
 - Keep people apart from the ground by light, colour or contrast. Beige person, beige wall: change it in design.
 - Soft shoulders: no hard black and white edges. Gentle curve.
-- A fine grain over all shots alike ties them together.
+- A fine grain over all shots alike ties them together, also made and real parts; last of all.
+- Strong tint: give skin back its own colour, so that people part from the place. Leave one small thing of the opposite colour in view, or the eye gets used to the tint and stops seeing it.
+- Lead the eye: surroundings a little darker, soft edge. If someone notices it, it is too much. Check on a thumbnail.
+- Teach the meaning of a colour early in this film, then use it.
 - Look on a phone and on a big screen.
 ## Avoid
 - Orange faces against blue as a default. "Cinematic" as an aim.
 - One dictionary of colours: red is not always danger; meaning grows by use in this film.
-- Smoothing skin. Every complexion pushed to one tone.
+- Smoothing skin until pores and lines go: plastic. Every complexion pushed to one tone; the skin line on a scope is a guide only.
+- False colours of skin, sky or grass without a reason in the story: everybody knows these.
 ## Decide
 - Skin suffers: weaken the look; do not cover it with more warmth.
 - Two times (now, then): change one thing, for instance contrast, and keep it.
-- Guides differ: finish the look on the hero and match the rest to it, or match first and style last (search summaries only). Neither lays a look over unmatched shots.
+- Order: match first, one look for each scene over the matched shots, then what binds the film (grain). You may try the look on the hero first to see where you go. A look brings out differences you missed: go back to that clip, not to the look.
+- A ready film table (LUT) that stays: put it in before you correct, else some shots suffer.
 ## Example
 A film about a shop that closes. Beginning: many small colours, soft. Each scene loses one colour from the shelves, not from the filter. Last scene: empty room, only his jacket still red. The grade hardly changes.
 ## With our tools
@@ -35,6 +40,8 @@ MISSING: looks for skin apart from the ground; halation; scene looks inside one 
 - Can the viewer not say "nice filter"?
 - Does colour change when the story does?
 ## Sources
+- Fissoun, The Colorist Guide to DaVinci Resolve 20, lesson 3: leading the eye, skin, memory colours; 7: look for each scene after matching, tables, grain (read)
+- [Frame.io Workflow Guide](https://workflow.frame.io/guide): meaning learned from the film, the eye gets used to a cast (read in part)
 - [Pushing Pixels, interview with colourist Norman Nisbet](https://www.pushing-pixels.org/2017/04/09/the-art-and-craft-of-color-grading-interview-with-norman-nisbet.html): grading as carrying the viewer unseen; separation of skin in a beige room; soft curves (read in part)
 - [Interview with colourist Christoph Hanisch](https://hkzero851997457.wordpress.com/2020/12/04/color-grading-interview-with-christoph-hanisch/): grain, halation, expose for skin (read)
 - [The Visual Appearance of Skin in Motion Picture (thesis, Lowepost)](https://lowepost.com/uploads/pages_media/0_180509_Visual_Appearance_Of_Skin.pdf): skin as half of the job; separation by light, clothes; preferences differ by culture (read in part)

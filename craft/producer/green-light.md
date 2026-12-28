@@ -9,10 +9,10 @@ words: green light, go, feasible, can we make it, scope, too big, approve budget
 see: producer/budget, producer/peak-first, producer/animatic-gate, producer/script-gate
 ---
 ## Why
-Taste and feasibility are two questions. In the film school whose handbook we read, the teachers who guide the art do not give the green light; it is given for safety and for being able to finish. In our kit one mind does both, so ask them one after the other.
+Taste and feasibility are two questions. In one film school the script is approved first by its teachers; the green light comes later, from others, only for safety and for being able to finish. Funded films go further: a guarantor outside the film checks script, plan and budget, then watches the work. In our kit one mind does both, so ask one after the other, and let a fresh agent who made nothing read the page.
 ## Do
 1. First answer the story question (`producer/script-gate`). A dull film that fits the budget is still refused.
-2. Put on one page: seconds, shots, new designs, speaking shots, hard things, hours from `studio.py estimate`, free disk space, spare time.
+2. Put on one page, before the day of decision: seconds, shots, new designs, speaking shots, hard things, hours from `studio.py estimate`, free disk space, spare time.
 3. Prove each hard thing with a test at draft size. "The model should be able to" is not a proof.
 4. List what must come from the owner: money, consent, private pictures. Ask now, all at once.
 5. If it is too big: cut places first, then people, then shots. Cut whole scenes before thinning each one.
@@ -24,6 +24,7 @@ Taste and feasibility are two questions. In the film school whose handbook we re
 | Hard thing not tested | no, test first |
 | Estimate above the time we have | cut scenes, then ask again |
 | More than one unproven method | keep one; do the other in a study |
+| No reserve left in the plan | no: a tenth stays free |
 | Ending depends on the hardest shot | change the staging now |
 ## Avoid
 Small studios fail by scope. Blender's small open film was set to about two minutes and four months, with few technical problems on purpose.
@@ -39,6 +40,7 @@ MISSING: one command that turns a shot list into total hours with the usual shar
 - Is the plan B for the worst shot written down?
 - Would we still say yes if everything took half again as long?
 ## Sources
-- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): who gives the green light, what happens when it is not affordable (read in part)
+- [The Business of Film, Open University](https://www.open.edu/openlearn/history-the-arts/film/the-business-film/altformat-printable): week 2, stages where a project may be dropped; week 6, completion guarantee (read)
+- [UGA MFA Film, production handbook](https://mfafilm.uga.edu/wp-content/uploads/2023/09/UGA-MFA-FTV_PROD-HANDBOOK_v10_REV_POTTER_06_26_23_NL-2.pdf): part II, two separate approvals, file handed in ahead, what happens when it is not affordable (read)
 - [Blender Studio, Announcing Pet Projects](https://studio.blender.org/blog/announcing-pet-projects-a-new-open-movie/): scope chosen small, few technical challenges (read)
 - [ours] table and one-new-method rule

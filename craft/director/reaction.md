@@ -14,6 +14,7 @@ A speaker tells us what they want us to know. A listener shows what it does. If 
 - For each line mark: who is CHANGED by it? That face is the first choice.
 - Hold one person through two or three lines when it is their scene.
 - Listening is action: she compares, doubts, waits to interrupt, decides not to.
+- The listener looks at the speaker. The moment the look drops or leaves is the reaction, so allow it once, on the word that hurts.
 - Order inside a reaction: hears, understands, hides or shows, then answers.
 - Keep both in one frame when the timing between them is the point.
 - Match the two sides in size, height and distance; break it on purpose to show weight.
@@ -23,6 +24,7 @@ A speaker tells us what they want us to know. A listener shows what it does. If 
 - A reaction that only repeats what we already know.
 ## Decide
 - The line's delivery is the event (a joke, a confession): stay on the speaker.
+- The strongest answer may be hidden: she turns her back, and we wait to see her face.
 - Bad news: listener, before the sentence ends.
 - A lie: the liar just after the line, when the face is left alone.
 ## Example
@@ -36,6 +38,8 @@ A speaker tells us what they want us to know. A listener shows what it does. If 
 - Does the listener change during the shot?
 - Are there places where one face stays through more than one line?
 ## Sources
+- [Bordwell, Poetics of Cinema (2008), ch. 11 Who Blinked First?](https://www.davidbordwell.net/books/poetics.php): steady looks between talkers, the break as event (read)
+- [Bordwell, On the History of Film Style, 2nd ed. (2018)](https://www.davidbordwell.net/books/onthehistory.php): ch. 6, faces turned away from us that make us wait for the reaction (read)
 - [FlashBoards, How to edit a dialogue scene](https://flashboards.yaroflasher.com/learn/editing/editing-dialogue-scenes/): whose reaction tells the story; ping-pong; listener prompts for generated shots (read)
 - [Art of the Cut, Lee Percy ACE](https://www.provideocoalition.com/AOTC-PERCY-TMBU/): finish a line over the person about to speak; truth lies before and after lines (read in part)
 - [Bordwell, The Cross (2010)](https://www.davidbordwell.net/blog/2010/06/01/the-cross/): one line per single makes a scene feel slower because reactions must wait (read)

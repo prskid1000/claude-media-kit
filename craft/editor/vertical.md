@@ -6,7 +6,7 @@ steps: edit
 when: You cut a reel, a short or an episode for phones
 gist: Open inside the event, let every cut bring news, and end on a turn, not on a goodbye.
 words: reel, short, vertical, 9:16, hook, retention, pace, tiktok, scroll, first seconds, phone, loop, fast cuts
-see: director/vertical, editor/rhythm, editor/cut-point, editor/sound-over-cut
+see: reels/evidence, director/vertical, editor/rhythm, editor/cut-point, editor/sound-over-cut
 ---
 ## Why
 The viewer decides with the thumb. What holds is an open question, not the number of cuts; still, waiting and repetition are punished at once.
@@ -24,7 +24,9 @@ The viewer decides with the thumb. What holds is an open question, not the numbe
 - An episode simply cropped and shortened.
 ## Decide
 - Cut or hold? Hold while the face is changing.
-- 4 to 5 s per cut is what one vertical maker says platforms ask; use it as a warning sign for a dead stretch, not as a beat.
+- How often? No rate is proved. One maker says platforms want a cut every 4 to 5 s; successful talking clips in a study ran from one in 8 s to nearly one a second, and faster was not better (`reels/evidence`).
+- From a wide film: go through every shot with the upright frame laid over it and mark: fits, move the frame, make new. Letters and logos are placed anew. A frame that slides from one person to another only when nobody speaks; else two shots.
+- An automatic frame follows whoever is in front: name the person, look at the whole clip.
 - From a film scene: take the turn, then only what must be known for it.
 ## Example
 0 s a hand tears a ticket in two. 1 s his face: relief. 3 s voice, off: "Say you lost it." 5 s the second hand, a child's, holding the other ticket. The rest answers: who stays?
@@ -35,6 +37,8 @@ Limits, lengths, captions: `research/series.md` part 6 and the editor note. `bea
 - Can any second be removed without loss? Then remove it.
 - Does the end make one want to see it again or see more?
 ## Sources
+- Roberts, The Editor's Guide to DaVinci Resolve 20, lesson 9: upright copy of a film, mark, move, replace, choose the person (read)
+- Dost and Huang 2026, in `reels/evidence`: cuts in successful clips (from the reels cards; not read here)
 - [Definition, The rise of vertical dramas](https://definitionmagazine.com/features/the-rise-of-vertical-dramas/): cutting pace as reported, several beats per shot (read)
 - [TVBEurope, The rise of the microdramas](https://www.tvbeurope.com/production-post/the-rise-of-the-microdramas): clear sound at big moments; cropping does not do (read in part)
 - [Pacing House, J cut and L cut](https://pacinghouse.com/guides/j-cut-and-l-cut/): early sound as pull; tight trims need handles (read)

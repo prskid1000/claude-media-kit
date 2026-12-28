@@ -12,6 +12,7 @@ see: director/coverage, editor/dialogue, continuity/order
 A list of shots does not show holes. Lines beside the text do: read across any word and count the choices.
 ## Do
 - One column per view. Straight mark while the person is seen; wavy while only heard.
+- In the plan the lines are wishes; after the takes draw them again from what is usable.
 - Begin and end the mark exactly where the usable seconds begin and end, not where planned.
 - At each planned cut both columns must be marked: that is the overlap.
 - Mark the turn; it needs its best view and a listener.
@@ -41,4 +42,6 @@ MISSING: this table made from shot files and picks, with overlap.
 - Has the turn two choices?
 ## Sources
 - [Script supervisor template: the 4 forms](https://scriptsupervisor.com.br/blog/script-supervisor-template/): straight and wavy marks, reading across for the number of angles, uncovered lines (read)
+- [Dermer, Short Film Screenwriting and Pre-Production Planning](https://openbooks.fitchburgstate.edu/preproduction/), The Shot List: lines drawn before the shoot, ticks at the ends, hatching for unseen speakers (read)
+- [Feuillette, Le métier de scripte (2004)](https://www.lesscriptesassocies.org/IMG/pdf/me_moire_le_me_tier_de_scripte.pdf), III.1.C: "is all the text covered" asked before each day's shots (read)
 - [Studio Hero, Film continuity report](https://thestudiohero.com/film-continuity-report/): lined script as part of the records for the edit (read in part)

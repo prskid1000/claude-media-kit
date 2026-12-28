@@ -29,6 +29,10 @@ A reader put it well: disappointment is easy to explain, flatness is not. So a c
 - you foresaw the end at half time
 - a scene can be taken out and nothing is missed
 
+**Join the steps.** Between two steps say "therefore" or "but". Only "and then" fits: the chain is broken there, even if each step is fine.
+
+**Fear or surprise?** A flat stretch often comes alive if the viewer knows the danger before the person does. Test this before asking for new events.
+
 **Drift log.** During the first viewing note where you looked at the time code or thought about technique. That is boredom reporting.
 
 ## Avoid
@@ -58,4 +62,5 @@ Our tea film, plan of 30 s. 0-4 he serves tea: no question. 4-9 "from tomorrow c
 - Alexander Mackendrick, Slogans for the Screenwriter's Wall, https://thestickingplace.com/alexander-mackendrick/slogans-for-the-screenwriters-wall/: drama is expectation mingled with uncertainty; tension often grips too late (read)
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: nothing happens; more fun to make than to watch (read)
 - Elegant IFF, Making Your Short Film Too Long, https://elegantiff.com/2026/12/12/what-not-to-do-in-filmmaking-4-making-your-short-film-too-long/: let fresh viewers watch and note where they shift in the seat (read)
+- Graig Uhlin, Introduction to Film & TV (CC BY), https://open.library.okstate.edu/introfilmtv/, part I Narrative: therefore/but, how much the viewer knows (read)
 - Our plan: script of the tea film, version 4

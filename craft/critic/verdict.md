@@ -41,7 +41,8 @@ Judged on the script only: reel, 12 s, a rain cloud follows a girl. Concept +1 (
 Tea film. Concept 0, emotion 0, craft 0, innovation -1, memorability -1. Sum -2: reject.
 
 ## With our tools
-- MISSING: a field for this verdict, with proofs, that `film.py deliver` and `manga.py book` demand.
+- `film.py verdict <project> "concept +1 @0:04 why; ..." --strong ... --unseen ... --by critic`: `film.py deliver` asks for it, and again after each new cut.
+- MISSING: the same for `manga.py book`.
 
 ## Checks
 - Has each +1 its second or page?

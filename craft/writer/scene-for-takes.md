@@ -14,7 +14,7 @@ Our tea film: 7 planned shots of 4 or 5 s, one action or one line in each, each 
 ## Do
 1. Write the scene as prose: what happens without a stop, with speech in it.
 2. Mark **where the viewer's interest moves** (to a hand, to the listener). Those are the cuts. Lengths follow and will differ widely.
-3. Group cuts into **stretches of unbroken time** of 4 to 15 s. One stretch is one take where the kit allows it.
+3. Group cuts into **stretches of unbroken time** of 4 to 14 s. One stretch is one take where the kit allows it.
 4. Start each stretch in the middle of an action, end it before the action is done.
 5. For each stretch write the state going in and out: hands, breath, mood, where they look.
 6. Lines may cross a cut. The listener's face can carry the end of a line.
@@ -35,7 +35,7 @@ Our tea film: 7 planned shots of 4 or 5 s, one action or one line in each, each 
 Stretch A, 11 s, three cuts inside: Noor is already winding wool from Dida's hands. Wide; close on Dida's thumbs, which stop; Noor, still winding, "You've gone tight." / stretch B, 6 s, one shot: Dida lets the wool slip and does not pick it up / insert, 1.5 s: the ball rolls out through the door. Lengths 11, 6, 1.5, not 5, 5, 5.
 
 ## With our tools
-- MISSING: `film.py` writes one shot into a clip; a take with several cuts needs a scene file with cut times (a fix is being tested). Until then plan long single takes with moving people, and inserts.
+- One take can hold several cuts: `"cuts"` in the shot file, each with `at`, `camera`, `action` and `over` (what goes on across it). `film.py lint` wants a second at least for each picture.
 - `film.py animatic` with real voices shows the lengths before any GPU time.
 
 ## Checks

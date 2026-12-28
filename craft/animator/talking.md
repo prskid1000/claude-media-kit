@@ -15,6 +15,7 @@ see: animator/eyes, animator/acting, animator/timing, animator/time-sheet, anima
 - Mouth shape follows the feeling: a shouted mouth pulls cheeks and jaw, a mumble hardly opens. Draw three mouths for each mood, not one set for the film.
 - Let head or hand change pose once in the line, at the turn of its meaning, in a quick move. Then hold again.
 - Cut away in the line: listener, hands, thing spoken of. The voice goes on.
+- The face is ready before the first word: look and hand start the thought, the voice confirms it.
 - Let the face live before and after the words: half a second more is acting time. [ours]
 ## Avoid
 - Speaker, cut, speaker, cut, each exactly as long as the line.
@@ -38,4 +39,5 @@ see: animator/eyes, animator/acting, animator/timing, animator/time-sheet, anima
 ## Sources
 - Otsuka Masahiko, CEDEC talk (Denfaminicogamer, Japanese), https://news.denfaminicogamer.jp/kikakuthetower/231226b : talking cut is one held drawing plus three mouths; director adjusts voice timing (read)
 - Watanabe Hideo, paper on limited animation (J-STAGE, Japanese), https://www.jstage.jst.go.jp/article/jjas/17/1/17_25/_pdf : body held, line over the listener (read)
+- Delaumosne, The Delsarte System, Part Second, Gesture: gesture before speech (read)
 - tarepan, speaker cuts and off-voice cuts (Japanese blog), https://tarepan.hatenablog.com/entry/2024/12/16/140730 : speaker-only cutting ties rhythm to line length (read)

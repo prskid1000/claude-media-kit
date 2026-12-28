@@ -6,17 +6,20 @@ steps: make, review
 when: You draw or correct the key drawings from which a movement is made.
 gist: The key pose must tell the thought in outline alone; the drawing between two keys, not the even middle, gives the movement its character.
 words: key pose, genga, breakdown, in-between, off model, model sheet, line of action, weight, balance, stiff pose, silhouette, correction, sakkan
-see: animator/acting, animator/timing, animator/layout, artist/character-sheet, animator/action-cut
+see: animator/weight, animator/walk, animator/acting, animator/timing, animator/layout, artist/character-sheet, animator/action-cut
 ---
 ## Do
 - See the action in your head before drawing; act it out and note the times. Without the image in the head, more drawings do not help.
 - Order: thumbnails with frame numbers, key, key, then breakdown, then the rest.
 - The breakdown is the choice: which part leads, does the head dip, does the hand swing wide or low, does a true feeling flash there and vanish?
 - Weight: decide the leg that carries. The chest never moves without the hips. Shoulders and hips tilt against each other.
+- Joints bend by different amounts in each drawing; equal joints make a puppet. In a very fast passage a hand may be drawn roughly, never in the key.
+- Each strong movement goes from drawn together to stretched and back.
 - No twins: arms, hands, brows differ left from right.
 - Turn head and neck within what a body can do; past a quarter turn the shoulders come along.
 - Look at the drawing upside down or mirrored after a break. Beginners see single parts; look at the solid form. Classic faults: ears too high, forearm too long.
 - Correct in this order: pose, proportion, face place, eyes, hair shape, line, colour. Never polish a wrong pose.
+- Round things: the long axis of the oval stands at a right angle to the axis of cup or wheel. Tilted ovals are a classic fault.
 - Exaggerate what matters and leave out the rest. Evenly complete drawings look generated.
 ## Avoid
 - Tracing a photo's outline. Collect several, understand, then draw.
@@ -41,5 +44,7 @@ MISSING: a middle picture inside one clip (first, breakdown, last).
 - Billy Mpetha, Character animation notes (Gobelins workshop), https://billympetha.co.uk/animator-articles/character-animation-notes : key, breakdown, weight, asymmetry, thumbnails with timing (read)
 - Masuyama Ryoji, note on observation (Japanese), https://note.com/masuyama56/n/ncfa69180158e : solid forms, common faults, references without tracing (read)
 - Inoue Toshiyuki interview 3 (style.fm, Japanese), https://www.style.fm/log/01_talk/inoue03.html : image in the head first (read)
+- Lutz, Animated Cartoons (1920), chapters V and VIII: joints, contraction and stretch, rough hands in fast parts (read)
+- AJA, Animator's workbook (Japanese, 2021), exercise 4: oval in the box (read)
 - Jarrett Martin, How anime is made, https://www.jarrettmartin.jp/how-anime-is-made-republished/ : correction for acting first, then for the model (read)
 - Critique of AI animation (note, Japanese, one writer), https://note.com/koukoku_miruyo/n/n9ab04a2358ac : missing choice of what to exaggerate or omit (read)

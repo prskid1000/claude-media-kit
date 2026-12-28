@@ -4,42 +4,49 @@ roles: keeper, producer
 formats: all
 steps: all
 when: Something in the kit is broken, missing, full or must be handed over
-gist: Safe copy first, then repeat the fault, one cause, one change, one test, second reader; and leave the shelf so that a stranger finds things.
+gist: Stop the damage first, keep the evidence, one cause, one change, one test, a second reader; look after files on fixed days, not when they are missed.
 words: order, steps, maintenance, kit, archive, assets, library, repair, storage, daily work, keeper, start
-see: keeper/repair, keeper/versions, keeper/masters, keeper/naming, keeper/models, keeper/faults
+see: keeper/incident, keeper/repair, keeper/history, keeper/comfyui, keeper/intake, keeper/naming, keeper/versions, keeper/integrity, keeper/models, keeper/masters, keeper/faults
 ---
 ## Do
-Repair:
-1. Is anything in danger (disk, queue, owner's file)? Stop the queue, save the state.
-2. Repeat, find cause, change, test: `keeper/repair`. Then a `reader`.
-Library:
-3. New asset: name and roles right, source and maker noted, rights answer there: `keeper/naming`.
-4. Changed asset: what uses it? `keeper/versions`.
-Regular:
-5. Each day of making: free space, stuck jobs, leftovers. Below 25 GB the queue waits.
-6. After each production: master folder, second copy, proof that it opens: `keeper/masters`.
-7. Each month: read test of masters and copies, list of models not used, updates in one go and only between productions: `keeper/models`.
-8. Lessons into tools: a rule that a script can hold belongs into the script, and its text is deleted.
+Something fails:
+1. Is damage still going on (files vanish, wrong results in many shots, disk filling)? `keeper/incident`: stop, save evidence, then search.
+2. Repeat, find cause, change, test: `keeper/repair`. A picture job: `keeper/comfyui`. It worked before: `keeper/history`.
+3. A `reader` who did not write it, then one save for one matter.
+Something comes in:
+4. File from outside: hold it apart, look, note origin and rights: `keeper/intake`. Name: `keeper/naming`.
+5. Model or node: `keeper/models`.
+Something changes:
+6. Approved asset: who uses it, then a new version: `keeper/versions`.
+Fixed days:
+7. Each day of making: free space, stuck jobs, leftovers. Below 25 GB nothing big starts.
+8. At each delivery: complete, our prompts out, AI notice in, opened and watched: `keeper/masters`.
+9. Each month, and after a crash, power cut or full disk: sums and references: `keeper/integrity`.
+10. Between productions: updates, one at a time.
+11. A rule that a script can hold goes into the script; its text is then deleted. Code nobody calls goes too: the history keeps it.
 Handover:
-9. Write state, last good version, open faults, next command. Test it: can a fresh agent go on with it alone?
+12. Write state, last good version, open faults, next command. The next one repeats it back before you leave.
 ## Decide
 | Question | Answer |
 |---|---|
-| repair or work around in a running production? | work around, note it, repair after the scene, unless results are wrong |
+| repair or work around in a running production? | work around, note it, repair after the scene; wrong results: stop and repair now |
 | delete to gain space? | only own leftovers; rest: owner |
 | new tool or repair the old one? | repair, unless a job cannot be done at all |
+| two things wrong | first what destroys, then what blocks, then what annoys |
 ## Avoid
 - Updating on the day of a render.
-- Tidying by moving files that productions point to.
-- Growing instructions. Each new line costs every agent.
+- Moving files that productions point to.
+- Growing instructions: each line costs every agent.
+- Proposing a second store: the owner decided against it. Care goes into the one we have.
 ## With our tools
-`care.py disk`, `clean`, `lint`, `change`, `save`; `lib.py check`; `setup.py check`; `learn.py`.
-MISSING: a calendar for the monthly things; today nothing reminds us.
+`care.py disk`, `clean`, `lint`, `change`, `save`; `lib.py check`; `setup.py check`; `learn.py digest`.
+MISSING: a calendar for the monthly things.
 ## Checks
-- Is there a second copy of everything that cannot be made again?
+- Is the damage stopped, or only explained?
 - Could a fresh agent continue from the written state?
 - Was the change read by someone else?
 ## Sources
-- [IDA, DIY Digital Preservation (Linda Tadic, 2025)](https://www.documentary.org/sites/default/files/2025-09/DIY%20Digital%20Preservation%20Tips%20for%20Independent%20Producers%20.pdf): inventory, copies, checks at fixed times (read)
-- [Blender Studio, Pipeline proposal 2019](https://studio.blender.org/tools/archive/pipeline-proposal-2019/introduction): clear duty per task, work files apart from results (read)
-- [ours] order and table
+- Site Reliability Engineering (Google, 2017), ch. 9 Simplicity, 12 Effective troubleshooting, 14 Managing incidents: stop first, dead code, spoken handover
+- Digital Preservation Handbook (DPC, 2015), Acquisition and appraisal, Fixity and checksums: intake, checks at fixed times and after events
+- [Blender Studio Pipeline](https://studio.blender.org/tools/), Workflow: check before each publish
+- [ours] 25 GB, monthly rhythm, order of two faults

@@ -6,26 +6,32 @@ steps: all
 when: You start a scene and need the steps from script to finished takes
 gist: Plan the scene as one event first, then its positions, then its cuts, and only then single shots and takes.
 words: order, steps, workflow, how to start, plan a scene, shot list, checklist, process, prep, where to begin
-see: director/scene-question, director/blocking, director/coverage, director/flow, director/one-action, director/faults, director/tells
+see: director/scene-question, director/blocking, director/attention, director/groups, director/tempo, director/coverage, director/flow, director/one-action, director/action-scene, director/faults, director/tells
 ---
 ## Do
-1. Read the whole script, then the scene before and after. Write question, turn and end state: `director/scene-question`.
-2. Give each person a want, a tactic per beat and a secret: `director/subtext`, `director/performance`.
-3. Draw the floor plan: doors, light, furniture, people; move people at the beats: `director/blocking`.
-4. Choose whose scene it is and what is withheld: `director/point-of-view`.
-5. Draw the line and give each eyeline a target: `director/line-and-eyelines`.
-6. Choose shots by what changes, then sizes and moves: `director/coverage`, `director/shot-size`, `director/camera-move`.
-7. Write the CUT LIST: for every cut, what carries over it: `director/flow`.
-8. Decide the way in and out of the scene: `director/transitions`.
-9. Group shots into takes of 4 to 15 s; mark hard physical things: `director/one-action`.
-10. `film.py lint`, `covered`, `animatic`. Watch the scene at full speed; repair the plan, not the pictures.
-11. Shoot the anchor first (widest view that shows all positions), then the turn, then the rest.
-12. Join drafts early. Judge the joined scene, then single takes.
+UNDERSTAND
+1. Read the whole script once like a viewer, without notes; write what you felt and where. Then the scene and its neighbours: question, turn, end state (`scene-question`), weight and seconds (`tempo`).
+2. Each person: want, 3 to 5 tactics, secret, what they know now (`performance`, `subtext`).
+3. HEAR it: the lines spoken in order, before any picture. A talk that is dull to hear goes back to the writer.
+STAGE
+4. Floor plan: doors, light, furniture, people with distances; move them at the beats (`blocking`, `groups`; `action-scene`).
+5. Whose scene, what is withheld (`point-of-view`). The line, and a target for each look (`line-and-eyelines`).
+6. Play it in your head in ONE standing view: where is the eye in each second (`attention`)? Only what this view cannot give becomes another view.
+CUT
+7. Views by what changes, sizes, the rare move (`coverage`, `shot-size`, `camera-move`, `lens`).
+8. Cut list: for each cut what carries over it (`flow`); the way in and out (`transitions`).
+9. Group views into takes of 4 to 14 s, `cuts` where people stay in one place; hard contact alone (`one-action`).
+10. `film.py lint`, `covered`, `animatic`. Watch once at full speed, as a stranger. Repair the plan, not the pictures.
+MAKE
+11. First the view that shows all positions, then the turn, then the rest. A talk in story order, so that state and feeling follow; action in the order that is easiest.
+12. Each take: what is good, ONE thing to change. Keep a better accident if it serves the question.
+13. Join drafts early; judge the joined scene, then single takes (`faults`, `tells`).
 ## Avoid
-Writing shot files straight from script sentences: it gives one illustration per sentence and nothing that connects them [ours].
+Shot files straight from script sentences: one picture per sentence, nothing between them.
 ## Decide
 - The animatic is dull: change question, order or staging. A better picture will not save it.
-- A take fails twice on the same physical thing: change the staging, not the seed.
+- A take fails twice on the same physical thing: change thing, task or staging, not the seed.
+- You know the scene by heart and find it long: ask fresh eyes before cutting something viewers need.
 ## With our tools
 Scene facts belong in every shot file of the scene: `sides`, `before`, `after`, place, light, sound.
 MISSING: a scene file (question, plan, line, light, room sound, cut list) that all its shots inherit.
@@ -34,6 +40,9 @@ MISSING: a scene file (question, plan, line, light, room sound, cut list) that a
 - Does every cut have a written carrier?
 - Was the joined scene watched before finals were made?
 ## Sources
-- [DGA Quarterly, interview David Nutter (2013)](https://www.dga.org/craft/dgaq/issues/1304-fall-2013/dga-interview-david-nutter): blocking rehearsed with actors before the crew arrives; storyboards for tone (read in part)
-- [DGA Quarterly, interview Dan Attias (2018)](https://www.dga.org/craft/dgaq/issues/1803-summer-2018/dga-interview-dan-attias): preparing means finding what the scene is about first; plan point of view, key moments, staging, number of shots (read in part)
-- [ours] the order of steps 7 and 9 to 12
+- [Garcia, Directing (2020)](https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Directing_%28Garcia%29): ch. 1.2, 2, 3, 8.1 to 8.4: first reading, analysis, reading aloud, staging, runs, one correction at a time (theatre) (read)
+- [Milne, Motion Picture Directing (1922)](https://archive.org/details/motionpicturedir00miln): ch. 2 and 3 see every shot before making it; 4 to 6 story order for character films; 26 keep the first, fresh view (read)
+- [US Army SS0547, Field Television Production (1986)](https://archive.org/details/ss-0547-field-television-production-edition-6): lesson 2: the director sees it scene by scene and draws the key views (read)
+- [Livingstone, No-Nonsense Filmmaking (LMU, 2025)](https://lmu.pressbooks.pub/filmmaking/): Preproduction, Montage, student texts: shoot for the edit, leave room for accidents (read)
+- [DGA Quarterly, interview Dan Attias (2018)](https://www.dga.org/craft/dgaq/issues/1803-summer-2018/dga-interview-dan-attias): first what the scene is about, then view, staging, number of shots (read in part)
+- [ours] steps 6 and 9: their place in the order

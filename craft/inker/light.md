@@ -18,7 +18,8 @@ Martin calls it the first act of inking a panel: every later choice of width fol
 - From behind: face in shade, rim of white: secrecy, farewell, entrance.
 - From the side: half the face, inner conflict.
 - Night in town: light comes from below, roofs black; windows lit in rows across, not in columns.
-- Simple shadow shapes: one edge, no fringe. Test: squint.
+- Simple shadow shapes: one edge, no fringe. Test: squint. Lines inside lie the way the light falls, open enough to see the wall through them (Maginnis).
+- Soft light from all sides throws no black shadow (Harper): grey day, pale shade.
 - Second light only for highlights; line weight follows the first.
 - Shadow on the ground under each standing thing; reflection under things on a wet floor.
 
@@ -51,3 +52,5 @@ MISSING: a light field in book.json per scene.
 - Charles Merritt Houghton, A Working Inker's Field Guide, https://cmerritthoughton.substack.com/p/art-a-working-inkers-field-guide: shade for the read. read
 - Tatelab, light tells time and season (JA), https://tatelab.sorajima.jp/textbook/AdxNSail: hours, direction, warmth. read
 - Okazaki Tsuku, making art look less amateur (JA), https://note.com/okanote/n/nf6b85ebf50df: one source, dark corners of rooms. read
+- Maginnis, Pen Drawing (1903), https://www.gutenberg.org/ebooks/17502, chapter VI: direction of light decides the values, open shadows. read
+- Harper, Drawing for Modern Methods of Reproduction (1894), https://www.gutenberg.org/ebooks/60972, The making of a pen-drawing: diffuse light. read

@@ -26,9 +26,9 @@ A boy drops a coin. Cut 1, wide: his hand is already in the pocket when the pict
 ## With our tools
 - Ask for clips longer than needed and use the middle: cut away the settled start and the finished end (`from`, `to`).
 - `first` of a shot can be the last picture of the shot before when place and size agree; for another angle draw the same pose.
+- People stay in one place: write one take with `cuts` in the shot file (4 to 14 s). Pose, light and movement are carried over each cut; name in `over` what goes on.
 - Let sound run over cuts with `early` and `late`; one rain or room bed for the scene.
-MISSING: film.py writes one shot per clip; several cuts in one take would carry an action through by itself.
-MISSING: a field for "comes in with / goes out with" that lint compares between neighbours.
+- Between takes: write the same keys, for example `pose`, `look`, `motion`, into `after` of one shot and `before` of the next. `film.py lint` names each difference; a key that one side forgot passes in silence, so write both.
 ## Checks
 - Does any cut begin with everybody still and end with everybody still?
 - Do three cuts in a row have the same length within half a second?

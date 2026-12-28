@@ -13,15 +13,20 @@ see: effects/fire, effects/flow, effects/sit-in, artist/figure-ground, animator/
 - Source: narrow and quick at the start, wider and slower, then only a change of brightness.
 - One air in the scene: the window draws it left in all shots. People passing leave a swirl.
 - Size: fine quick threads are small; large rolls turn slowly. Speed gives the size away first.
+- Drive: heat lifts, own weight and cooling pull down. Cold mist and dust sink and creep; warm steam climbs, also over a hot road or stove.
+- It slides along walls and round people, never through. A closed room fills.
+- Swirls live on. Clear borders between smoke and air, above all in large clouds; soft all over looks like cheap calculation.
+- A moving source gives its motion to the smoke.
 - Seen by light behind it before dark. In front light it is a grey veil.
 - Takes contrast from what lies behind: lifts black there, not on the near person.
 - Drawn: sliding smoke with inner lines; rolling smoke by shadow shapes only. One large drawing in three tones, slid slowly, gives a wide bank. Order of layers: haze, smoke, fire, thing.
 - Steam of a drink: weak, broken, gone within a hand's length or two; pulled when the cup moves; stops when tea is cold. ([ours])
 ## Avoid
+- Fine detail upon a coarse slow motion: a huge cloud turns into a small one.
 - The same steam loop on each cup, straight up in wind.
 - Haze as general beauty, with beams from no window.
 - Smoke without end: a room fills or it draws off.
-- White smoke with a hard edge.
+- White smoke with a hard, cut line (clear swirls are right, a cut mask is not).
 ## Decide
 - For depth only: slight haze between two layers, still, no particles.
 - To hide: smoke passes the lens and the cut lies in it. Once in a film.
@@ -40,6 +45,8 @@ MISSING: smoke and steam as moving layer with screen blend and depth; long loops
 - Does the loop show in the time of the shot?
 - Does steam change with time in the scene?
 ## Sources
+- Fluid Simulation notes (Bridson, Mueller-Fischer), 5 and 1: heat and weight, sliding along walls, swirls and sharp borders lost by calculation, volume stays (read)
+- Blender Manual, fluid, gas and noise: swirl amount, false scale by fine detail, moving source, fade fast then slow (read)
 - Ozawa Kazunori, smoke (Genkosha, Japanese), https://genkosha.pictures/movie/19091928111 : inner lines for sliding, shadow for rolling, one drawing in three tones slid, order of layers (read)
 - Secrets behind stock effects elements (VFX Voice), https://vfxvoice.com/the-secrets-behind-stock-effects-elements/ : scale by speed, elements lit as the plate (read)
 - Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : atmosphere and scale as notes (read)

@@ -5,39 +5,49 @@ formats: film, series, anime, reel
 steps: make, review
 when: A composite or effect looks false and you must name the cause.
 gist: Turn the vague word ("floats", "crunchy", "does not sit") into one measurable cause before you touch anything.
-words: faults, fake, floating, pasted, halo, green edge, crunchy, boiling, flicker, does not sit, too strong, looks CGI, cut out, beginner
-see: effects/sit-in, effects/edges, effects/grain-lens, effects/rain, effects/fire, effects/smoke, effects/water, effects/invisible, effects/tells
+words: faults, fake, floating, pasted, halo, green edge, crunchy, boiling, flicker, does not sit, too strong, looks CGI, cut out, beginner, slides, banding
+see: effects/sit-in, effects/edges, effects/grain-lens, effects/tracking, effects/light-maths, effects/screens-signs, effects/sky-place, effects/rain, effects/fire, effects/smoke, effects/water, effects/invisible, effects/flow
 ---
 ## Do
 Word → cause → cure → card.
-- "Floats" → no contact shadow, foot slides → shadow, dark under the edge, fix the track → sit-in
-- "Does not sit in" → black and white points, then colour of shadows, then sharpness → sit-in
-- "Cut out" → edge too hard or eaten away → softness as in the plate, light over the edge → edges
-- "Halo" → rest of the old ground, sharpening → repair edge colour, not a smaller mask → edges
-- "Boils" → mask changes each frame → mask over time, or held mask with motion → edges
-- "Crunchy" → too sharp, too much contrast, upscaled → soften to the plate → grain-lens
-- "Too clean" → no grain, no lens, no air → grain-lens
-- "Toy", "small" → too fast, detail too large → slower, finer, more air → smoke, fire
-- "In front of everything" → no layers → far, middle, near and something covers it → rain
-- "Burns nothing" → fire without fuel, light or smoke → fire
-- "Too much" → maker fell in love → 20 to 30% off → invisible
-- "Something is odd in this shot" → look at neighbours: black tone, grain → flow
+- "Floats" → no contact shadow → dark under the edge → sit-in
+- "Slides" → bad points followed, or a moving thing among them → steady the shot by the track: does it stand? → tracking
+- "Jumps once" → track handed over at one frame → blend old and new over some frames → tracking
+- "Does not sit in" → black and white point, then middle, then sharpness → sit-in
+- "Cut out" → edge too hard, no light of the ground over it → edges
+- "Halo, coloured rim" → colour of the old ground, or colour changed on a half-clear edge → repair the edge colour → edges, light-maths
+- "Hair flickers" → key too tight → a calm, slightly softer edge beats a sharp one that comes and goes → edges
+- "Boils" → mask differs each frame → fewer points, mask over time → edges
+- "Patch seen after a while" → one frozen frame under changing light → soft edge at that side, or several frames → screens-signs
+- "Looks like a sticker" → folds and shadows of the thing lost → screens-signs
+- "Crunchy", dark line round lamps → sharpened, hard resize → grain-lens
+- "Steps in the sky" → 8-bit, strong pull → light-maths
+- "Glow is grey or dull" → added or blurred in display values → light-maths
+- "Toy, small" → too fast, or too much fine detail on a coarse motion → smoke, fire, water
+- "Mush, no form in the smoke" → swirls die → smoke
+- "Rain starts now" → element begins at frame 1 → rain, flow
+- "Far thing too clear" → no air before it → sky-place
+- "In front of everything" → no layer covers it → rain
+- "Burns nothing" → no fuel, light, smoke → fire
+- "Too much" → 20 to 30% off → invisible
+- "Something is odd here" → compare neighbours → flow
 ## Avoid
-- Colour changes against a fault of place, size or motion.
+- Colour work against a fault of place, size or motion.
 - Shrinking the mask until hair is gone.
-- Judging on a bright screen only: lift the picture by several stops to see black tones, lower it to see lights.
+- Judging at one brightness: lift the picture by several stops for black tones, lower it for lights.
 ## Decide
-- Still frame wrong: tones, edges, light.
-- Only motion wrong: track, speed, boiling edge.
-- Only in the cut wrong: match the neighbours.
+- Wrong in the still frame: tones, edges, light. Only in motion: track, speed, boiling. Only in the cut: neighbours.
 - Two causes: cure the bigger one alone first.
 ## Checks
 - Has the note a cause, a place and a second?
-- Was the picture seen brightened up and darkened?
-- Was it seen in motion, once, at normal speed?
+- Seen brightened, darkened, and in motion at normal speed?
+- Do shadows have the same colour and depth in the whole shot when lifted?
 - Is the cure smaller than the fault?
 ## Sources
-- Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : dictionary of supervisor words and their causes, dial back (read)
-- Compositing tech check (Compstart), https://compstart.pro/lessons/tech-check : exposure up to see blacks, order of tests, neighbours (read)
-- Secrets behind stock effects elements (VFX Voice), https://vfxvoice.com/the-secrets-behind-stock-effects-elements/ : size, speed and light must agree with the plate (read)
-- [ours] links to cards
+- Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : supervisor words and causes (read)
+- Cinematic Color (Selan), 3.3 to 3.5: stops up and down, flat black patches, ringing, banding (read)
+- Blender Manual, tracking, stabilisation, keying, fluid noise: drift, jumps, flickering hair, false scale (read)
+- The Visual Effects Guide to DaVinci Resolve 20, lessons 1, 4, 5: rim after colour work, frozen patch, creases (read)
+- Advanced Visual Effects in DaVinci Resolve 20, lessons 2, 3, 5: light over the edge, rain already falling, haze (read)
+- Fluid Simulation notes (Bridson, Mueller-Fischer), 5: swirls lost (read)
+- Secrets behind stock effects elements (VFX Voice), https://vfxvoice.com/the-secrets-behind-stock-effects-elements/ : size, speed, light (read)

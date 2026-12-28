@@ -33,7 +33,7 @@ see: writer/episode-two-minutes, writer/endings, critic/reel-judge
 
 ## With our tools
 - Platform sizes, safe areas, caption limits: research/series.md section 6.
-- One take of up to 15 s can hold most reels. Prefer it to three joined clips.
+- One take of up to 14 s can hold most reels. Prefer it to three joined clips.
 
 ## Checks
 - Does frame one alone raise a question?

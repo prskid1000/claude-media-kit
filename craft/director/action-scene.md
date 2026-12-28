@@ -1,0 +1,42 @@
+---
+id: director/action-scene
+roles: director, animator, editor, sound
+formats: film, series, anime, reel
+steps: storyboard, make, edit
+when: A fight, chase, fall, accident or any strong physical burst
+gist: Pause, burst, pause: one clear movement per view, built from parts, with a short stillness before and after each blow.
+words: action, fight, chase, punch, kick, fall, accident, stunt, hit, impact, martial arts, violence, slow motion
+see: director/one-action, director/tempo, director/tells, editor/match-on-action, sound/foley
+---
+## Why
+More cuts and a shaking camera do not make force. Hong Kong's action film makers got it from clear, single movements set between tiny rests, each view made for one movement. This also suits a video model, which fails when bodies touch in one long view.
+## Do
+- Decide first what the fight changes and its one FEELING (clumsy, icy, desperate). One decision falls inside it.
+- Break it into parts: who sees the danger; start of the move; the hit; the effect; the face. Each part a view of its own; no angle twice.
+- One movement, one path, readable in half a second against a plain ground.
+- Rests: about 1/8 to 1/2 s of stillness around a blow. The rest makes the burst look fast.
+- The blow is the shortest view, its effect stays longer. Show what it did.
+- Carry direction: out at the right, in from the left. Cut during the movement.
+- Use the place and what lies there: a chair, a door, a wet floor.
+- End on one clear picture of the result.
+## Avoid
+- The same even speed all through; people fast in one view and slow in the next.
+- Close, shaking pieces without a view that says who is where.
+- Slow motion as decoration: only to see what would be missed, or to make us wait.
+## Decide
+- Contact looks false: cut on it; show the start, then the effect, with the sound between.
+- Real pain or shame matters, not skill: far away, half hidden, or only heard.
+- Chase: same speed and direction until something stops it. Straight toward the lens looks slow, across the picture fast.
+## Example
+Bus stop, a thief. 1 his hand stops above the bag (rest). 2 the pull, across the picture, 0.4 s. 3 she is turned round by the strap, 0.8 s. 4 the strap holds; both stand still, looking (rest). 5 he runs, out right. 6 her hand, red from the strap; she has not let go.
+## With our tools
+- Order 4 s for a part and cut 0.3 to 1 s out of it. `cuts` inside a take need at least 1 s each, so fast parts are separate takes, joined in edit.json.
+- Exact movement: `media.py video make --guide`. Impact, breath and cloth near and dry; silence between [ours].
+## Checks
+- Can someone tell afterwards who did what to whom?
+- Is there a rest around each blow? Is the effect longer than the blow?
+- Did the fight change something in the story?
+## Sources
+- [Bordwell, Planet Hong Kong, 2nd ed. (2011)](https://www.davidbordwell.net/books/planethongkong.php): ch. 8 Motion Emotion: pause and burst with measured rests, views made for one movement, building from parts, feeling of a fight, result shown (read)
+- [US Army SS0550, Filming Controlled Action (1988)](https://archive.org/details/ss-0550-filming-controlled-action-edition-8): both lessons: direction, exits and entries, speed across and toward the lens (read)
+- [Milne, Motion Picture Directing (1922)](https://archive.org/details/motionpicturedir00miln): ch. 13: a chase must keep one speed (read)

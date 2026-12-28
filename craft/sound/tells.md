@@ -25,6 +25,7 @@ Listeners pick out synthetic speech when odd shifts or timing meet pauses that b
 | Murmur of nonsense in crowds | invented speech | replace, check with Whisper |
 | Watery, swishing top on effects | model sound | choose another take, dull the top, layer a clean one |
 | Steps that do not meet the floor | sync by chance | shift to the contact frame, or show no feet |
+| Beats and gaps exactly even | a machine; nature always varies | shift each step, drop or wave a little in time, level and pitch |
 | Nothing happens off screen | world ends at the frame | off-screen life |
 ## With our tools
 ### What our tools probably cannot do yet
@@ -39,4 +40,5 @@ Listeners pick out synthetic speech when odd shifts or timing meet pauses that b
 - Blind test: ours among real scenes of the same kind, sound only, by a person who does not know which is ours. Not done = say so.
 ## Sources
 - [Finding the Human Voice in AI, Interspeech 2025](https://www.isca-archive.org/interspeech_2025/bakkouche25_interspeech.pdf) (read): pitch, pauses, clones compared. [Dialogue Editing for Motion Pictures, John Purcell, publisher's free preview](https://api.pageplace.de/preview/DT0400.9781135040604_A23796517/preview-9781135040604_A23796517.pdf) (chapter 1 read in part, nothing beyond the preview): what breaks belief. [Designing a Movie for Sound, Randy Thom, 1999, university course copy](https://people.willamette.edu/~gorr/classes/ids252/lectures/DesigningSoundRandyThom.pdf) (read): grunts and breaths can also be overdone.
+- [Sound Design, Barbara Flückiger, 7th ed. 2023, German](https://library.oapen.org/handle/20.500.12657/76523), chapter 8 (read in full): exact regularity is heard as made; designers mix in chance.
 - The table beyond speech is [ours], from craft cards and our own cuts.

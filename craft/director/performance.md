@@ -15,6 +15,8 @@ Feeling is a by-product of trying to get something. Asked for "angrier", an acto
 - Facts instead of moods: "you have just learned who told him".
 - A task with the hands that the feeling disturbs.
 - An obstacle: what stops him from saying it.
+- Give each person 3 to 5 tactics for the scene and a secret the others do not know.
+- Say WHAT must happen, leave open HOW, first; show the exact way only when it fails.
 - An arc within the scene: write size 1 to 5 per beat; the peak once.
 - Vary the attempt: ask, joke, threaten, give up. Same want, new tactic.
 ## Avoid
@@ -23,8 +25,9 @@ Feeling is a by-product of trying to get something. Asked for "angrier", an acto
 - A face that acts while the body waits.
 ## Decide
 - Too much: smaller verb, stronger task, wider shot.
+- A thing looks clumsy in the hand after two tries: change the thing or the task, not the person.
 - Nothing visible: raise the obstacle or let the hands fail at the task.
-- Unsure how large: make a small and a larger version of the key shot, and choose in the joined scene.
+- Unsure how large: correct one thing at a time and name what was good; make a small and a larger version of the key shot, and choose in the joined scene.
 ## Example
 Not: "She is devastated." But: "She folds the shirt to finish before he returns; the sleeve will not lie flat; she smooths it three times, then leaves her hand on it." Want: to look as if nothing happened.
 ## By format
@@ -40,6 +43,8 @@ MISSING: performance takes compared side by side in the scene; a clip can only b
 - Is the emotion word absent from the action text?
 - Is the strongest moment of the scene also the strongest acting?
 ## Sources
+- [Milne, Motion Picture Directing (1922)](https://archive.org/details/motionpicturedir00miln): ch. 4 to 6 and 26. De Mille tells actors what, never how; Neilan shows them; both got good work. An awkward prop is changed (read)
+- [Garcia, Directing (2020)](https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Directing_%28Garcia%29): ch. 8.2 one correction at a time, 9.1 objective, tactics, secret (theatre) (read)
 - [Peter D. Marshall, notes on Judith Weston, Directing Actors (second hand, not the book)](https://filmdirectingcoach.substack.com/p/take-3-my-notes-on-directing-actors-77d): result direction and its cure: verbs, facts, physical tasks (read in part)
 - [DGA Quarterly, interview Lesli Linka Glatter (2015)](https://www.dga.org/craft/dgaq/issues/1502-spring-2015/dga-interview-lesli-linka-glatter): modulate size with the actor, bigger and smaller versions; turning points in a long two-person scene (read in part)
 - [DGA Quarterly, interview Dan Attias (2018)](https://www.dga.org/craft/dgaq/issues/1803-summer-2018/dga-interview-dan-attias): remind the actor of the fact just learned; hold the whole story for them (read in part)

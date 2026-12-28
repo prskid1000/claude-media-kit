@@ -19,7 +19,9 @@ In manga sound words stand between picture and speech (Natsume). They give time 
 - Line: along the movement, growing toward the reader when it comes near, repeated and changing in size when it rolls. On the reading diagonal so the eye rides on it.
 - Depth: in front of the figure with a rim; behind the figure for noise of the room. Letters partly covered by the figure join the picture.
 - Black letters are heavy, white ones light. Must-read words belong in bubbles; drawn words may be skipped by a hurried reader.
-- One hand for the whole book: 3 or 4 forms (hit, machine, weather, inner state) [ours].
+- Two jobs, two looks (Tatelab): information (a knock, a phone) must be legible and stand in time order at its source; effect (a crash) may be broken and cut by the edge.
+- Heavy: across the width, lying flat, it stops the eye. Light: thin, slanted, white around it. Colour as the effect it belongs to.
+- One hand for the whole book, few forms [ours].
 
 ## Avoid
 - The same straight font at every size. Letters over a face, hand or the thing that sounds.
@@ -50,3 +52,4 @@ MISSING: sound words as shapes: bent on a path, perspective, letters growing one
 - Shogakukan manga course 6: bubbles and words (JA), https://shincomi.shogakukan.co.jp/training/006.html: drawn words may be skipped, rims. read
 - Natsume Fusanosuke, The Structure of Expressions in Manga, https://www.tcj.com/the-structure-of-expressions-in-manga/: between language and image. read
 - Oekaki Zukan, panel layout and eye path (JA), https://oekaki-zukan.com/articles/16236: on the reading diagonal. read
+- Tatelab textbook: placing sound words; bubbles and drawn letters (JA), https://tatelab.sorajima.jp/textbook: information and effect, heavy and light. read

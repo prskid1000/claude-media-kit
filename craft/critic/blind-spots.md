@@ -22,6 +22,8 @@ A silent gap is read as a pass. Our film was passed on stills that were all righ
 | Laugh, tears | reasoning about them | "expected effect, not observed" |
 | Boredom | question curve on paper | "by curve, not by an audience" |
 
+**What people can and cannot hear**: copied voices were taken as human about as often as real ones (58 to 70%), voices made up from a description far less (about 40%). So an invented voice needs a human ear first. These were single clean English sentences; nothing is proven for acting, Hindi or Bengali.
+
 - Every verdict ends with this list, only the lines that apply.
 - Raise the density where it matters: `look.py close` on the turn and on each cut instead of one sheet of 16 for a minute.
 - **Check yourself**: from time to time a planted fault (`tune.py control`), and a real released scene in the pile. If you refuse the real one for what you forgive in ours, or the reverse, your measure is bent.
@@ -31,6 +33,7 @@ A silent gap is read as a pass. Our film was passed on stills that were all righ
 
 ## Avoid
 - Saying "natural", "moving", "smooth" about something seen as stills.
+- "No fault found, so it looks real." In tests more time helped people find fakes, never to confirm real ones: absence of faults is weak proof.
 - Machine checks with green marks as proof of quality: they prove absence of some faults.
 - Endless zoom: a doubt that a viewer at normal speed cannot see costs no new take.
 
@@ -53,5 +56,7 @@ A silent gap is read as a pass. Our film was passed on stills that were all righ
 - How do people watch AI-generated videos of physical scenes, https://arxiv.org/pdf/2602.03374: belief steers looking (read)
 - DF26: We Cannot Tell Fake From Real Anymore, https://arxiv.org/html/2609.07369v1: people too call real clips fake (read)
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: the maker cannot see the work as others do (read)
+- Lavan and others, Voice clones sound realistic (PLOS One 2025), https://doi.org/10.1371/journal.pone.0332692, experiments 1a, 1b, 2
+- Davodi, Barrington, Farid, Cooper (Berkeley 2026), Perceptual Judgments of Video Authenticity, results 3.1 and discussion
 - Order effects and judging without history: research/review.md 2.3
 - The table: [ours]

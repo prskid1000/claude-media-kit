@@ -10,10 +10,10 @@ Lists used: [Follows, 118 film jobs](https://stephenfollows.com/p/who-does-what-
 4. **Performance (casting, acting coach, voice direction).** Director, animator and sound each hold a third of it. Nobody decides one acting line for face, body and voice together. Proposal: the director writes one acting line per beat, which both picture and voice job receive.
 5. **Story editor / manga editor (担当編集) beside the writer.** The critic refuses at the end; nobody asks questions in the middle. Proposal: a second `writer` agent as partner (`producer/manga-editor`, `critic/script-coverage`).
 6. **Director of photography.** Light and lens are split between director, artist and effects; no one answers for the light of the whole scene. Proposal: a light plan per scene, written by the artist, signed by the director (`artist/light-plan`, `director/lens`).
-7. **World research for the story, and a reader from the place.** The researcher was asked for models only. Proposal: a step in /produce before the script (`researcher/order`); a native reader for Bengali and Hindi: the owner or someone he names.
+7. **World research for the story, and a reader from the place.** In /produce since step 2 (`researcher/order`). Still open: a native reader for Bengali and Hindi: the owner or someone they name.
 8. **Production runner (制作進行).** Producer does it by the way. Proposal: state table with "seen in the scene" (`producer/tracking`).
 9. **Test audience and research on it.** Agents play viewers but feel no boredom. Real viewers: the owner's decision (`producer/test-screening`).
-10. **Archivist with a second drive.** All work stands on one disk (`keeper/masters`).
+10. **Archivist.** Checks of sums and references (`keeper/integrity`). No second copy: the owner decided against it.
 11. **Trailer editor who did not cut the film**, and **publicity** (texts, timing, which viewers). Proposal: a fresh editor agent for the trailer (`reels/trailer-structure`).
 12. **Colour as own job in anime (色彩設計) and grading.** A table of colours per light (day, evening, lamp) for each character does not exist as a file. Cards: `artist/colour-script`, `inker/colour`, `editor/colour-match`.
 13. **Quality control of the finished file** by someone outside: whole length, phone and speakers, subtitles, loudness. Today a part of `look.py`; see `producer/lock`.
@@ -63,7 +63,7 @@ No new agent is needed for 1 to 15 [ours]: a new role adds another handover. Bet
 | Poster, trailer, publicity | designer, editor, producer | designer/poster, reels/trailer-structure | thin |
 | Test screening | critic | producer/test-screening, critic/blind-test | thin: no people |
 | Quality control, delivery | look.py, sound | producer/lock | thin |
-| Archivist | keeper | keeper/masters | nobody makes the second copy |
+| Archivist | keeper | keeper/masters | one disk, by the owner's decision |
 
 ## Anime
 | Real job | Here | Card | State |

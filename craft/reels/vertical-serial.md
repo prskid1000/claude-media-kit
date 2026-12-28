@@ -14,6 +14,8 @@ Two working directors describe the same shape: 60 to 90 parts of about 90 s to 2
 - Write the whole as one long story with ups and downs; then look for breaks, and strengthen those by a line or a look on set.
 - Break inside a scene: the sentence falls, the answer comes in the next part. No need to finish.
 - Start the next part on the reaction, not with a repeat.
+- Feeds show parts to strangers: on TikTok only about one view in ten came from a followed account. So each part must be clear alone within seconds: who wants what from whom, by act and picture, not by recap.
+- Keep what returns the same in all parts: people, frame, title design, kind of opening, day of release. Plan only as many as can be kept up.
 - One change of power for each part: who is on top now?
 - Think of the wish that pulls through the whole; pay part of it every few parts.
 - Upright: near faces, depth instead of width, stairs and doors, one behind the other.
@@ -36,4 +38,4 @@ Part 3 ends: "The flat is not mine. It is" - lift door opens. Part 4 starts on t
 - Do ends of three parts in a row differ in kind?
 - Joined: does it play as one film?
 ## Sources
-- [Vertical-series director Danny Farber, edited transcript](https://thetranscriptdesk.substack.com/p/how-these-1-minute-movies-are-making) (read in part): breaks, juice, bond, act breaks. [Vertical micro-dramas: director Sabrina Poon and actress Nicole Lee, fzine](https://www.fzine.com/culture/vertical-micro-dramas-are-trending-social-media-what-are-they-and-what-goes-producing-them) (read): length, cliffhanger, 15 seconds. Kinds of end are [ours].
+- [Vertical-series director Danny Farber, edited transcript](https://thetranscriptdesk.substack.com/p/how-these-1-minute-movies-are-making) (read in part): breaks, juice, bond, act breaks. [Vertical micro-dramas: director Sabrina Poon and actress Nicole Lee, fzine](https://www.fzine.com/culture/vertical-micro-dramas-are-trending-social-media-what-are-they-and-what-goes-producing-them) (read): length, cliffhanger, 15 seconds. [TikTok data donations, Zannettou et al., CHI 2024](https://arxiv.org/pdf/2301.04945) (sections 5 to 6.2): followed accounts. [Playbook for Creative Advertising, Google 2017](https://www.thinkwithgoogle.com/_qs/documents/6165/_Playbook_for_Creative_Advertising_-UK-_DEx45cw.pdf) (part on series): sameness, rhythm of release. Kinds of end are [ours].

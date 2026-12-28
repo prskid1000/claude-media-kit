@@ -19,15 +19,22 @@ The name is a working plan for editor and artist. Manzemi splits it like film wo
 - One panel or line does several jobs (Matsui: place, person and threat in one picture), so fewer panels are needed.
 - Cut words: Matsui counts about 50 bubbles in a weekly chapter and takes about 3 characters out of each.
 - Decide the big panel of the spread first, then fit the others around it. Drawing from the first panel on in order is one cause of flat layouts (Okazaki's notes).
+- Cut text to two thirds, at times to half: shorter words, nothing the reader knows (Manzemi). Say all lines aloud first.
+- Neighbouring panels differ in framing; four pages between two like pictures. Five to seven striking pictures in 30 pages are enough, the rest plain.
+- Write beside the panel what a sketch cannot show: who, which feeling, which prop.
 - Second pass: join two beats into one row, open one, delete one. Keep the first version.
 
 ## Avoid
 - Starting a talk with the topic in panel 1 and the answer in panel 2 when both fit in one: wasted panel, slow start (Urasawa).
+- Everything large, bleeding and close: the sign of having no reason for size (Manzemi). A key scene may be small on purpose.
 - Planning the art and leaving words "for later": there will be no room.
 
 ## Decide
 - 3 or 4 rows? Begin with 3; from 3 you can go to 4, back again the panels get squeezed (Manzemi).
 - Panels a page: published pages mostly 4 to 7, 5 most often; Shogakukan's course says at most 8, about 5 for a calm read; Jump counted about 6. Okazaki's notes give 3 to 5 for phone reading. The content decides.
+
+- The story will not end: draw the last scene first, then the road to it. At most three episodes in a short work.
+- Three rows here, four on the facing page: enough change for a spread.
 
 ## Example
 Script: "She finds the shop empty." Row 1: door pushed open, bell swinging, her hand. Row 2: she from inside, small, shelves bare. Row 3: her eyes find one jar left on the counter. Second pass: row 2 grows to half the page, row 1 shrinks to a strip.
@@ -50,3 +57,6 @@ Script: "She finds the shop empty." Row 1: door pushed open, bell swinging, her 
 - Urasawa Naoki's demonstration of a talk scene, reported by Real Sound (JA), https://realsound.jp/book/2023/06/post-1354108.html: getting into the talk. read; the video itself not seen
 - MangaForge, panel layout measured on 15,607 Manga109 pages, https://mangaforge.jp/guides/manga-panel-layout/: 4 to 7 panels. read; a tool maker's own counting
 - Shogakukan manga course 4: panel layout, part 1 (JA), https://shincomi.shogakukan.co.jp/training/004.html: 8 at most, about 5 for calm. read
+- Manzemi question box, composition; too much text (JA), https://manzemi.net/lesson/2576: framing, striking pictures, cutting. read
+- Manzemi lessons 8 to 10 (JA), https://manzemi.net/lesson/379: lines aloud, last scene first, few episodes. read
+- Tatelab textbook, a name others can work from (JA), https://tatelab.sorajima.jp/textbook: notes for what a sketch cannot show. read

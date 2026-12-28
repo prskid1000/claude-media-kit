@@ -21,7 +21,8 @@ How a professional notices it, and the cure:
 - **Small state jumps:** strap, wet hair, cup level, buttons. Cure: strip and scene sheet.
 - **Typed sound words, perfect ellipses, exact gaps.** Cure: `mangaka/sound-words`; a breath of unevenness.
 - **Even rhythm.** Each panel the same importance. Cure: `mangaka/rhythm`.
-- **Generic staging.** The first idea of anybody. Cure: write the first idea down, then use the third [ours].
+- **Generic staging.** The first idea of anybody. Cure: write the first idea down, then move it: another person's eyes, another place, an hour later (Manzemi).
+- **Nature on a grid.** Stones, waves, leaves in rows along the perspective. Cure: uneven groups (JAniCA).
 - **Talk that tells the picture.** Cure: cut.
 
 ## Avoid
@@ -45,3 +46,5 @@ MISSING: blind test set and a command that mixes the pages.
 - Miyoshino Tomo, why generated 4-panel manga look generated (JA), https://note.com/miyoshino_tomo/n/ne37f9fe5e1b4: over-dense hair and eyes, too much finish. read
 - ACGWorlds, checking generated manga pages (JA), https://acgworlds.co.jp/blog.php?p=ai-manga-how-to: state jumps between pages. only summary seen
 - Jump manga school, lecture 3, Saito Yu, deputy editor of Weekly Shonen Jump (JA), https://jump-manga-school.hatenablog.com/entry/03: beginners show the same first fault. read; his full list of five is a picture, not read
+- Manzemi question box: likeness to other works; first page (JA), https://manzemi.net/lesson/2544: change the angle. read
+- JAniCA, practical perspective course 3, supplement (JA), https://www.janica.jp/course/perspective/practical03_AdditionalText.pdf: ground and water not on the grid. read

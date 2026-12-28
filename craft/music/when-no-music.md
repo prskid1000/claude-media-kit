@@ -16,6 +16,7 @@ Mima: with feeling fully in the acting, music is not needed. Hayashi, a composer
 - The viewer should not be told what to feel. Place sound carries the moment.
 - A big cue comes soon: the gap before it is part of it.
 - A long speech has its own rhythm.
+- The climax is about to come, two people nearly meet, somebody has died: accompanists of silent films, who had no other sound, stopped playing here.
 ### Put it in when
 - Something inner has no outer sign. Time or places must be tied together.
 - The view must widen from the event to what it means.
@@ -34,4 +35,4 @@ Two brothers repair a radio, not speaking of their father. No score. The radio w
 - Is there a gap in the film long enough to miss music?
 - Is the share of music a written choice?
 ## Sources
-- [Interview with sound director Masafumi Mima, Japan Foundation, Japanese](https://www.jff.jpf.go.jp/article/masafumimima/) (read). [Interview with composer Yuki Hayashi, Akihabara Film Festival 2024, Japanese](https://cinema.u-cs.jp/interview/aiff2024_miburo_hayashi/) (read). [How to Prepare for a Spotting Session, Ken Joseph](https://kenjosephmusic.com/how-to-prepare-for-a-spotting-session/) (read). [Interview with composer Go Shiina on Demon Slayer, Japanese](https://cho-animedia.jp/article/2019/06/21/12914.html) (read): 17 of 22. [The Shantanu Moitra interview, Scroll, 2018](https://scroll.in/reel/873639/the-shantanu-moitra-interview-the-word-hit-has-an-aggressiveness-i-dont-like) (read). Our own cut files, read 28 Dec 2026: projects/test-tea-stall and projects/scratch-lamp, edit.json, release-reel.json, release-trailer.json.
+- [Interview with sound director Masafumi Mima, Japan Foundation, Japanese](https://www.jff.jpf.go.jp/article/masafumimima/) (read). [Interview with composer Yuki Hayashi, Akihabara Film Festival 2024, Japanese](https://cinema.u-cs.jp/interview/aiff2024_miburo_hayashi/) (read). [How to Prepare for a Spotting Session, Ken Joseph](https://kenjosephmusic.com/how-to-prepare-for-a-spotting-session/) (read). [Interview with composer Go Shiina on Demon Slayer, Japanese](https://cho-animedia.jp/article/2019/06/21/12914.html) (read): 17 of 22. [The Shantanu Moitra interview, Scroll, 2018](https://scroll.in/reel/873639/the-shantanu-moitra-interview-the-word-hit-has-an-aggressiveness-i-dont-like) (read). Our own cut files, read 28 Dec 2026: projects/test-tea-stall and projects/scratch-lamp, edit.json, release-reel.json, release-trailer.json. [Musical Accompaniment of Moving Pictures, Lang and West, 1920](https://archive.org/details/musicalaccompani00lang) (read), 5: silence.

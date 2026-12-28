@@ -13,18 +13,21 @@ see: continuity/order, continuity/light, continuity/series-state, continuity/act
 ## Do
 Per scene, one sheet:
 - STORY DAY and hour; what happened just before (rain, running, crying).
-- PERSON: clothes and their condition; hair; wounds with their age; tired or fresh.
+- PERSON: clothes and their condition; hair; wounds with their age; mood, pace, voice level.
 - HANDS: what in which hand, turned how.
-- THINGS THAT CHANGE: level in a glass, candle, food, ash, open or closed, on or off. Write the direction of change.
+- THINGS THAT CHANGE, tied to a line of text: level in a glass, candle, food, ash, open or closed, on or off. Write the direction of change.
 - ROOM: doors, curtains, lamps, chairs, and what lies where from the left.
 - WHEN on which word things are taken, put down, sat upon.
 - SOUND of the room: what runs all the time.
 Keep it to what is in frame.
+Over the whole film, one table first: scenes across, people down, in each cell the look and its state. An empty cell or a change without a cause shows at once.
+Anime crews keep this table (香盤表) per episode: shot range, length, place, hour and LIGHT SOURCE, who, clothes, small things, content. It is made as soon as the storyboard is final, passed by the episode director, then given to all who draw, colour and composite.
 ## Avoid
 - Things that burn, fill or melt without need. Each one is a clock you must keep right.
 - Describing the plan after the anchor exists: describe the anchor.
 ## Decide
 - Wound: day 1 fresh, day 3 darker, day 6 a line. Fix the steps beforehand.
+- Each crew member may keep their own part; only this sheet knows all of it.
 - Two sheets disagree: the passed picture wins; the script is changed, or the shot remade.
 ## Example
 Sc 7, day 2, about 19:00, after rain. Lena: green coat open, left cuff torn since sc 5, hair wet at the front. Key in RIGHT hand until "never", then on the table, left of the bread. Lamp on, curtain half shut. Tap drips throughout.
@@ -36,6 +39,10 @@ MISSING: a scene sheet that fills `before` from the neighbour's `after`.
 - Has every changing thing a level per shot?
 - Is the first state of the scene explained by the scene before?
 ## Sources
+- 日本動画協会, 制作進行のマニュアル (2020), https://aja.gr.jp/jigyou/ikusei: p. 17 香盤表 (read)
+- US Army, SS0550 Filming Controlled Action (1988), https://archive.org/details/ss-0550-filming-controlled-action-edition-8: lesson 1, event 3, note on master shots: glass level, hand and height on the same line; a picture at each new setup (read)
+- [Feuillette, Le métier de scripte (2004)](https://www.lesscriptesassocies.org/IMG/pdf/me_moire_le_me_tier_de_scripte.pdf), I.1.C breakdowns; III.1.B each department its part, the scripte the whole; mood (read)
+- [Stanton, Crafting Theatrical Magic](https://pressbooks.cuny.edu/craftingtheatricalmagic/), ch. 7 Costume Paperwork, Makeup Plots: table of looks by scene (read: these parts)
 - [Script supervisor template: the 4 forms](https://scriptsupervisor.com.br/blog/script-supervisor-template/): wardrobe with its state, props with hand and condition, action, screen direction, clock (read)
 - [Lowerated, Continuity in film](https://www.lowerated.com/post/continuity-in-film): notes for a small scene; changing levels as fault; reduce what can go wrong (read)
 - [Studio Hero, Film continuity report](https://thestudiohero.com/film-continuity-report/): list of details to record (read in part)

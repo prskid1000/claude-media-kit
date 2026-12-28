@@ -24,7 +24,8 @@ A spoken feeling leaves the viewer nothing to do and the face nothing to play. A
 2. Which moment makes us ask? Place it just after that.
 3. Give it a job: to hurt, win, hide, sell. Or let somebody get it wrong.
 4. Prefer a thing seen: a second toothbrush, a crossed-out name. One act may show person and world at once.
-5. Plant a tool or talent early, for another reason. Coincidence may get people into trouble, never out.
+5. People who know each other well speak in shorthand and never explain. Let them **haggle over a problem that exists only because of the fact**; the viewer infers it. Or bring in a stranger who truly must be told.
+6. Plant a tool or talent early, for another reason. Coincidence may get people into trouble, never out.
 
 ## Avoid
 - "As you know", "since father died". The same fact in speech, thought and picture.
@@ -46,6 +47,7 @@ Fact: the ferry stops for good tonight. A boy counts out the fare; the ferryman 
 - With the sound off, is more than half still clear?
 
 ## Sources
+- Laura Harrington, Playwriting I, MIT OpenCourseWare 21M.604, https://ocw.mit.edu/courses/21m-604-playwriting-i-spring-2005/, week 4, high and low context: behaviour instead of explanation, negotiate the problem, newcomer (read)
 - Peter D. Marshall, notes on Judith Weston's Directing Actors, https://filmdirectingcoach.substack.com/p/take-3-my-notes-on-directing-actors-77d: subtext, verbs instead of feelings (read)
 - Chinmoy Guha on Ray's dialogue (Bengali; reports Ray's 1963 essay), https://robbar.in/mixed-bag/a-series-about-satyajits-dialogue-writing-in-films/: Ray: much in few words, a hint is better still (read)
 - Alexander Mackendrick, Slogans for the Screenwriter's Wall, https://thestickingplace.com/alexander-mackendrick/slogans-for-the-screenwriters-wall/: exposition bores outside present tension; 60 to 80 percent clear in a foreign language; coincidence (read)

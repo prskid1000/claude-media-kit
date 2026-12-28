@@ -13,6 +13,9 @@ Had = agent file and research/*.md on 28 Dec 2026. Cards are in this folder unle
 | Logo | SVG, open fonts | logo | drawing to clean vector |
 | Poster, thumbnail | nothing about ideas | poster | - |
 | Manga cover | nothing | manga-cover | template for spine, band, bleed |
-| Reading | thumbnail and grey test | type-readability | contrast number per frame |
-| Devanagari and Bengali lettering as drawing | font must have the script | only a line in type-readability and logo | needs study with teachers of these scripts |
-| Print of a real book (paper, colour, trim) | nothing | short in manga-cover | ask a printer when needed |
+| Reading | thumbnail and grey test | type-readability, type-choice, layout | contrast number per frame |
+| Devanagari and Bengali | font must have the script | indian-scripts (typesetting) | drawing these letters: no free teaching book found |
+| Drawing Latin letters | nothing | lettering | - |
+| Ideas, colour | nothing | ideas, colour | grey and colour-blind sheet |
+| List of things and clothes by scene; hair | nothing | breakdown, hair-makeup | states as data |
+| Print of a real book (paper, colour, trim) | nothing | print, manga-cover | print file with bleed and spine |

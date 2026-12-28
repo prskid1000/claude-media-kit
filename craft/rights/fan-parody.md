@@ -6,17 +6,24 @@ steps: story, script, release
 when: The idea uses, quotes, mocks or continues somebody else's work
 gist: Loving a work gives no right to it; take what moved you, find your own people and world, or keep the piece at home.
 words: fan art, parody, homage, remake, satire, fan fiction, doujinshi, quote, tribute, crossover, based on, inspired by, fair use
-see: rights/idea-title, rights/design-compare, rights/music, rights/people-voices
+see: rights/idea-title, rights/design-compare, rights/music, rights/permissions, rights/people-voices
 ---
 Not legal advice.
 ## Do
 1. Ask what the owner loves in the work: the bond, the pace, the world, the look? Write it without names.
 2. Build a new carrier for it: other place, job, age, conflict. Then the result can be shown and sold.
 3. Homage by craft: a held shot, a colour turn, a silence. Not a copied frame with the same pose, clothes and line.
-4. Parody and satire are treated differently from country to country. Courts look at whether it comments on the original or only borrows its fame, and how much it takes. If publishing depends on this, a lawyer must look at it.
+4. Parody and quoting differ by country:
+| Place | Rule |
+|---|---|
+| India | fair dealing only for private use, criticism or review, news (s. 52(1)(a)); parody is not named |
+| Japan | quoting: work is out already, needed for the point, clearly marked, ours is the main part, source named (art. 32); translating is allowed, reworking not |
+| USA | open test. Mocking the work itself weighs for you; using it to mock the world, or only for its fame, needs its own reason. A new look or new meaning alone is not enough when both serve the same market (Warhol, 2023) |
+   The author's right against distortion comes on top (India, s. 57; Japan). If publishing depends on this, a lawyer must look.
 5. Private fun stays private: mark the production "home only" at its start, so that no agent puts it into a release pack.
 6. The makers of some works publish rules for fan works. Read them; they may allow drawings but not video, or no earning.
 ## Avoid
+- "Fair use" as a word for the whole world.
 - Changing the name only.
 - "Everybody does it": being tolerated is no permission, and it can end any day.
 - Training a small model on frames of the work.
@@ -37,6 +44,8 @@ Manga: the fan market in Japan lives with silent tolerance and customs; that doe
 - Is the piece marked "home only" if it cannot?
 - Would a fan recognise a scene, not just a feeling?
 ## Sources
+- [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 52(1)(a), 57 (read); [Bunka-cho, Copyright Text Reiwa 8 (2026)](https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf), ch. 13, art. 32 and ch. 6 (read, Japanese)
+- [Duke, Intellectual Property casebook, 6th ed. (2024)](https://web.law.duke.edu/cspd/casebook/), ch. 13.3 and 13.5: Campbell, SunTrust, Warhol (read)
 - [Raja Pocket Books v. Radha Pocket Books, 1996, judgment](https://indiankanoon.org/doc/1572079/): ideas free, sum of features not (read)
 - [MyCrave, Personality rights and deepfakes in India](https://www.mycrave.co.in/ip-knowledge-bank/personality-rights-india-deepfakes/): Indian courts leave room for satire (read)
 - [Abe & Partners, Generative AI copyright litigation 2026, Japan](https://abe-legal.jp/en/news/generative-ai-copyright-litigation-2026): names in prompts count against you (read)

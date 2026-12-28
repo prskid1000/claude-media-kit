@@ -18,6 +18,8 @@ A viewer feels a film as one thing when a question is always open. If a shot clo
 
 **Unfinished business.** No shot may end with everything settled. End it on a look, a half-done move, a question or a sound from outside; the next shot takes that up.
 
+**Between problems: overlap.** Show the next obstacle before the present one is solved. Once a problem is closed, the viewer starts to leave; a new one after that feels like another film. They learn in the air that the man has moved on, not after landing.
+
 **Between scenes: a hook.** The end of A is completed by the start of B. Four kinds:
 - sound to sound: a question here, its answer there, in another place
 - sound to picture: "nobody will notice" / a crowd staring
@@ -47,6 +49,8 @@ One flow: he is untangling a string of festival lights, she holds the other end.
 - Does each person enter a shot in the state they left the last one?
 
 ## Sources
+- Nick Garcia, Playwriting (LibreTexts, CC BY), https://human.libretexts.org/Bookshelves/Theater_Film_and_Storytelling/Playwriting_(Garcia), ch. 1.06: overlapping obstacles (read)
+- Tommy Jenkins, From Idea to Screen, https://ncstate.pressbooks.pub/screenwriting/, ch. 7: viewers fill in journeys and greetings (read)
 - Trey Parker and Matt Stone at NYU, https://speakola.com/arts/matt-stone-trey-parker-nyu-writing-class-2014: "therefore" or "but" between beats, never "and then" (read)
 - David Bordwell, The Hook: Scene Transitions, http://www.davidbordwell.net/essays/hook.php: levels of unity, four kinds of hook, dangling cause, hooks can mask weak plots (read)
 - Alexander Mackendrick, Slogans for the Screenwriter's Wall, https://thestickingplace.com/alexander-mackendrick/slogans-for-the-screenwriters-wall/: cause and effect like dominoes; a scene's end points to the next (read)

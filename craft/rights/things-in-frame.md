@@ -12,8 +12,15 @@ Not legal advice.
 ## Do
 1. Look at each approved still at full size, edges first: shirts, bottles, shoes, cars, shop signs, wall pictures, tattoos, phone screens, papers.
 2. Three heaps: ours (designed by us), harmless (common shape), foreign (recognisable). Foreign: replace, turn, blur by focus, crop.
-3. Design our own brands early: tea, soap, bus company, newspaper, phone. A small set makes the world closer too, since it returns.
-4. Art on a wall: old and free, or made by us. India allows a film to show art that stands for good in a public place, and other art only as passing background. Other countries draw this line elsewhere.
+3. Design our own brands early: tea, soap, bus company, newspaper. A small set returns and makes the world closer [ours].
+4. Art on a wall: old and free, or made by us. The line differs by country and by kind of work:
+| Where | What stays free |
+|---|---|
+| India, film | art that stands for good in a public place; other art only as background or passing detail (s. 52(1)(u)) |
+| India, drawing or manga | buildings, sculpture and craft works in public places (s. 52(1)(s), (t)); a wall painting is not named, so invent it |
+| Japan | a small thing caught by chance, minor in the picture and fairly used, also online (art. 30-2); outdoor art and buildings, but not for selling copies of the art (art. 46) |
+   These rules speak of things that were there. We choose what is drawn: a poster put into our set was no accident. A US court: an art poster seen for 27 seconds in nine short shots behind the actors was not too little.
+   A real brand name may be spoken or seen when the story truly speaks of that thing, no more than needed, and nobody can think the maker stands behind us (US rule); our default stays the invented brand.
 5. Buildings: fine as a place; care with modern landmarks as main picture, light shows, and trade marks.
 6. Letters in other scripts: have them read. Generated Bengali or Hindi signs are often nonsense or, worse, a real name.
 7. A product shown in a bad role: always invented.
@@ -34,6 +41,8 @@ MISSING: reading all text in a picture and listing it for the rights agent.
 - Do our invented brands appear at least twice?
 - Has someone who reads the script checked each sign?
 ## Sources
-- [Indian Copyright Act 1957, India Code](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content): section 52(1)(u), art in films (read)
+- [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), s. 52(1)(s) to (u) (read)
+- [Bunka-cho, Copyright Text Reiwa 8 (2026)](https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf), ch. 13, arts. 30-2 and 46 (read, Japanese)
+- [Duke, Intellectual Property casebook, 6th ed. (2024)](https://web.law.duke.edu/cspd/casebook/), ch. 8 (naming a brand) and ch. 12 (small copying) (read)
 - [Marc Pariser, E&O requirements](https://www.marcpariser.com/resources/hollywood-insider-industry-navigation/errors-and-omissions-insurance-requirements), [Kelly Insurance, E&O clearance procedures](https://kellyinsurancegroup.com/film-production-television-producers-errors-omissions-clearance-procedures/): logos, numbers, names (read)
 - [ours] own small brand family

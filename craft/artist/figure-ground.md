@@ -4,23 +4,25 @@ roles: artist, animator, effects, inker, designer
 formats: all
 steps: design, make, review
 when: The person gets lost in the background, or stands on it like a sticker.
-gist: Separate by brightness first, then by colour, edge and sharpness; join with shared black tone, shared light and contact.
+gist: Separate by brightness at the head and the act, and let the outline melt into the ground elsewhere; clear all round is a sticker.
 words: separation, figure ground, readability, lost, pops out, sticker, pasted, contrast, silhouette, background too busy, character colour, blend
-see: artist/lighting, artist/composition, animator/satsuei, artist/colour-script, effects/sit-in
+see: artist/lighting, artist/composition, animator/satsuei, artist/colour-script, effects/sit-in, effects/edges
 ---
 ## Do
 Separate:
-- In grey, person and what lies behind differ by a clear step: dark on light or light on dark. Decide for the scene.
+- In grey, person and what lies behind differ by a clear step at head and acting hand: dark on light or light on dark. Decide for the scene.
 - Keep the colours of clothes out of the walls behind them; choose both together.
 - Quiet part behind the head: no lines, no lamp, no sign.
 - Fine detail in the place falls away toward the face.
 - Air: farther is paler, less contrast.
 Join:
+- Lose the outline in some places: dark sleeve into dark wall, lit shoulder into window. Lost and found edges take turns.
+- Flesh turns away softly. The sharpest edges belong to small unimportant things near the face: collar, chain, loose hair.
 - Same darkest tone. In haze nobody has pure black.
 - Light of the place on the person: floor colour from below, sky from above, lamp on one side.
 - Contact shadow; something overlaps the person: table edge, steam, passing shoulder.
 - Lines at the edge of a drawn figure take a bit of the colour behind.
-- Same sharpness and grain.
+- Same sharpness and grain. One focus for the whole picture.
 ## Avoid
 - White or glowing rim around everybody as separation.
 - Blur of the entire place for each near shot.
@@ -35,7 +37,8 @@ Grey pump attendant at dusk before a grey wall. Instead of rim light: the wall b
 ## With our tools
 Look at the still small and in grey (`look.py board` makes it small; MISSING: a grey view). Change the ground by `media.py image edit` or a mask; colour of clothes on the sheet before the first shot. Layers: a haze picture between place and person.
 ## Checks
-- Grey and small: is the outline of the main person whole?
+- Grey and small: is the person clear at head and act?
+- Is the outline lost in at least one place? (Flat cel style: may be whole, then join by tone and contact.)
 - Is something bright, striped or lettered behind the head?
 - Do person and place share the darkest tone?
 - Does the place colour the person anywhere?
@@ -45,3 +48,5 @@ Look at the still small and in grey (`look.py board` makes it small; MISSING: a 
 - Ishiguro on colour design (Real Sound, Japanese), https://realsound.jp/movie/2024/05/post-1670331.html : character colours set from the background, variants for light (read)
 - James Gurney, Shape Welding, http://gurneyjourney.blogspot.com/2007/10/shape-welding.html : join values to shapes (read)
 - Andrea Geremia, Supervisor notes, https://www.andreageremia.it/supervisor_notes.html : floating means missing contact; black tones, edges, atmosphere (read)
+- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638 : sharp against the ground in one part, merged in others; relieved all round looks inlaid (X); air (XVII) (read)
+- Speed, The Practice and Science of Drawing (1913), https://www.gutenberg.org/ebooks/14264 : soft flesh, sharp accents, lost and found edges (XIII) (read)

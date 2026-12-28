@@ -6,7 +6,7 @@ steps: design, edit, release
 when: You make the main title, credits, chapter or end titles.
 gist: The title is the first scene of the story, not a label: one idea, words big enough, starting and ending with something that happens.
 words: title sequence, opening, credits, main title, title card, typography, opening titles, end credits, chapter, lower third, fade in text
-see: designer/type-readability, designer/logo, designer/flow, designer/order, animator/time-sheet
+see: designer/ideas, designer/type-choice, designer/indian-scripts, designer/type-readability, designer/logo, designer/flow, designer/order, animator/time-sheet
 ---
 ## Do
 - Ask what the viewer must feel or know in advance. One symbol, one act, one place may say it. A title can also tell the time before the story.
@@ -20,7 +20,7 @@ see: designer/type-readability, designer/logo, designer/flow, designer/order, an
 - End titles: same family of letters, calm, room for the music's end.
 ## Avoid
 - White thin capitals, wide spaced, fade in, fade out, in the middle, over a drone picture. Everybody's title.
-- Letters that fly, shine and burn.
+- Letters that fly, shine and burn. Hindi and Bengali moved letter by letter: signs jump; move words.
 - Black card, name, black card, name: a stop each time.
 - Words over faces, or over a line that is spoken.
 ## Decide
@@ -42,4 +42,5 @@ MISSING: words fixed to a place in a moving shot; words passing behind a person 
 ## Sources
 - Saul Bass on title sequences, https://medium.com/art-science/saul-bass-on-his-approach-to-designing-movie-title-sequences-47fd537c457b : made from the start of the film, one symbol, prologue, length as needed (read)
 - Sarofsky titles (Art of the Title), https://www.artofthetitle.com/title/captain-america-the-winter-soldier/ : themes, many directions, one idea each, strong simple type, red kept rare (read)
+- R. Ishida, Devanagari (Hindi) Orthography Notes, https://r12a.github.io/scripts/deva/hi : a syllable may not be split by effects on letters (read in full)
 - Eric Demeusy (type.today), https://type.today/en/journal/eric-demeusy : 3 to 5 directions, no thin letters, legal order, type as part of the sequence (read)
