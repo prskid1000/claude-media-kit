@@ -18,8 +18,10 @@ song   make --style "Hindi, warm female voice, folk, 92 BPM, ..." --text "[Verse
 audio  trim F --from s --to s   join A B ...   mix A B ... [--gains 0,-12]   gain F --db N   fade F [--in s] [--out-fade s]   speed F --by 1.1   pitch F --by 2 (half tones, the length stays)
        through F --what phone|radio|room|hall|cave|wall|far     as heard through or in it, with a real echo; as loud as before
        tight F [--pause 0.35]     long pauses become this short; also video tight, picture and sound together
+       stems F [--what karaoke|voice|all]     takes a finished song or mix apart: karaoke = everything but the voice, voice alone, or both and drums, bass, other. Traces stay: listen
        eq F --low dB --mid dB --high dB   denoise F   loudness F [--lufs -16]   convert F --to wav|mp3|flac
 video  make [REF picture ...] --text "..."|@file [--seconds 5] [--size 864x480] [--first PICTURE] [--last PICTURE] [--say VOICE [--say-at 0.6]] [--ref VOICE] [--seed N]
+            --guide CLIP [--guide-as pose|line|ready] [--strength 0.6]: the new clip moves like this one: pose = one person's body, line = the outlines of all of it, ready = a pose, line or depth clip as it is
             new clip with sound, 5 to 15 s. References are <Picture 1>, <Picture 2>; --say: this exact recording is spoken in the clip, then silence; --ref: only the voice's sound
        extend F [REF picture ...] --text "what happens next" [--seconds 5]     the take goes on where it ends, picture and sound; the result is the old and the new part in one clip
        edit F [REF picture ...] --text "Change ..." [--sound new|old] [--say VOICE --say-at 0.6]     one thing in a finished clip changes (clothes, an object, the weather), the movement stays; the whole picture is made again, 15 s at most. --say: the lips speak this recording instead, --text "<who> says <d>[English] the words</d>"
@@ -637,6 +639,8 @@ def audio(o):
     v, F, sfxs = o.verb, o.files, Path(o.files[0]).suffix.lower()
     bare = ["-map_metadata", "-1"]   # the note where the words end is wrong after a cut
     out = Path(f"{o.out}{'.' + o.to if v == 'convert' else sfxs if sfxs in ('.wav', '.flac', '.mp3') else '.flac'}")
+    if v == "stems":
+        return stems(o)
     if v == "trim":
         ff("-i", F[0], "-af", f"atrim={o.start}:{o.end or 1e6},asetpts=N/SR/TB,afade=t=in:d=0.005", *bare, out)
     elif v == "join":
@@ -670,6 +674,52 @@ def audio(o):
             raise SystemExit(f"audio has no verb {v}")
         ff("-i", F[0], "-af", f, *(bare if v == "speed" else []), *(["-b:a", "320k"] if out.suffix == ".mp3" else []), out)
     return {"files": [out]}
+
+
+STEMS = ("bass", "drums", "other", "voice")   # the order the node gives them in
+
+
+def stems(o):
+    """A mix taken apart. Karaoke is the mix minus the voice, so nothing else is lost and it stays as long as the song."""
+    f, what = o.files[0], o.what or "karaoke"
+    if what not in ("karaoke", "voice", "all"):
+        raise SystemExit("--what karaoke, voice or all")
+    p = probe(f)
+    if not p["audio"]:
+        raise EngineError(f"{f} has no sound")
+    mix = Path(f"{o.out}.mix.wav")   # two sides first: of a film's six the node hears only the front left and right, and speech sits in the centre
+    ff("-i", f, "-map", "0:a:0", "-af", "aresample=48000:async=1:first_pts=0", "-ac", 2, "-c:a", "pcm_f32le", mix)
+    try:
+        return unmix(o, f, mix, what, p)
+    finally:
+        mix.unlink(missing_ok=True)
+
+
+def unmix(o, name, f, what, p):
+    import numpy as np
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", str(f), "-vn", "-ac", "1", "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
+    if not len(x) or x.std() < 1e-5:   # the node divides by this: silence came back as full noise
+        raise EngineError(f"{name} is silent" + (" when both sides are added up" if len(x) and levels(f)["peak"] > -80 else ""))
+    g = Graph()
+    s = g.add("AudioSeparation", audio=g.add("LoadAudio", audio=engine.put(f)), chunk_fade_shape="linear", chunk_length=10.0, chunk_overlap=0.1)
+    want = STEMS if what == "all" else ("voice",)
+    for n in want:
+        g.add("SaveAudio", audio=Graph.out(s, STEMS.index(n)), filename_prefix=f"kit/{n}")
+    names = [f"{o.out}-{n}.flac" for n in ([] if what == "voice" else ["karaoke"]) + ([] if what == "karaoke" else list(want))]
+    r = engine.run(g, out=None, tag="audio.stems", size=f"{p['seconds']:.0f}s", final=names, prompt=what)
+    got, files = {n: next(x for x in r["files"] if x.name.startswith(n)) for n in want}, []
+    same = f"aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{p['seconds']:.4f}"
+    if what != "voice":
+        out = Path(f"{o.out}-karaoke.flac")
+        ff("-i", f, "-i", got["voice"], "-filter_complex", f"[0:a:0]{same}[a];[1:a]{same},volume=-1[b];[a][b]amix=inputs=2:normalize=0,alimiter=limit=0.95:level=false:latency=true[k]", "-map", "[k]", "-map_metadata", "-1", out)   # by name: a cover picture taken along hangs for ever
+        files.append(out)
+    for n in want if what != "karaoke" else ():
+        out = Path(f"{o.out}-{n}.flac")
+        ff("-i", got[n], "-af", same, "-map_metadata", "-1", out)
+        files.append(out)
+    for x in got.values():
+        x.unlink()
+    return {**r, "files": files}
 
 
 def talking(f, pause=0.35):
@@ -765,9 +815,33 @@ def h3_video(o):
     return r
 
 
+def guided(g, o, m, vae, w, h, n):
+    """The movement of another clip, laid on the model: H3 Fun ControlNet."""
+    if not 0 < o.strength <= 2:
+        raise SystemExit("--strength above 0, up to 2")
+    p = probe(o.guide)
+    if not p["video"] or seen(p) < 0.5:
+        raise EngineError(f"--guide {o.guide} is no clip")
+    if seen(p) < n / 24 - 0.1:
+        print(f"the guide ends after {seen(p):.1f} s, the clip after {n / 24:.1f}: its last picture stands to the end")
+    fit = Path(f"{o.out}.guide.mp4")   # the clip's own rate and shape first: a pose is read in the frame it is used in
+    ff("-i", o.guide, "-an", "-vf", f"fps=24,scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},setsar=1", "-t", f"{n / 24:.4f}", *X264[:8], fit)
+    im = g.add("GetVideoComponents", video=g.add("LoadVideo", file=engine.put(fit)))
+    fit.unlink()
+    if o.guide_as == "pose":
+        k = g.add("CheckpointLoaderSimple", ckpt_name="sdpose_wholebody_fp16.safetensors")
+        im = g.add("SDPoseDrawKeypoints", keypoints=g.add("SDPoseKeypointExtractor", model=k, vae=Graph.out(k, 2), image=im, batch_size=8), draw_body=True, draw_hands=True, draw_face=True, draw_feet=False, stick_width=4, face_point_size=2, score_threshold=0.3, draw_head=True)
+    elif o.guide_as == "line":
+        im = g.add("Canny", image=im, low_threshold=0.15, high_threshold=0.35)
+    g.add("SaveVideo", video=g.add("CreateVideo", images=im, fps=24.0), filename_prefix="kit/w", **{"format": "auto", "format.codec": "auto"})
+    return g.add("MiniMaxH3FunControlNetApply", model=m, model_patch=g.add("ModelPatchLoader", name="minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors"), vae=vae, strength=o.strength, start_percent=0.0, end_percent=1.0, control_video=im)
+
+
 def h3_run(g, o, pos, lat, vae, avae, size, text, out, final=None):
     m = g.add("MiniMaxH3SigmaShift", model=g.add("UNETLoader", unet_name=FAST["model"], weight_dtype="default"), shift_video=12.0, shift_audio=3.0)
     m = g.add("BlockSparseAttention", model=g.add("ModelAttentionBackend", model=m, attention="comfy kitchen attention"), **{"selection": "vsa", "selection.keep_percent": 10.0})
+    if getattr(o, "guide", None):
+        m = guided(g, o, m, vae, *(int(x) for x in size.split("x")))
     s = g.add("SamplerCustomAdvanced", noise=g.add("RandomNoise", noise_seed=o.seed), guider=g.add("BasicGuider", model=m, conditioning=pos), sampler=g.add("KSamplerSelect", sampler_name=FAST["sampler"]),
               sigmas=g.add("BasicScheduler", model=m, scheduler=FAST["scheduler"], steps=FAST["steps"], denoise=1.0), latent_image=lat)
     v = g.add("CreateVideo", images=g.add("VAEDecode", samples=s, vae=vae), audio=g.add("VAEDecodeAudio", samples=s, vae=avae), fps=24.0)
@@ -1029,7 +1103,7 @@ def parser():
     p.add_argument("kind", choices=["image", "voice", "sfx", "song", "audio", "video"])
     p.add_argument("verb")
     p.add_argument("files", nargs="*")
-    for n in ("--out", "--aspect", "--size", "--at", "--way", "--color", "--ref", "--ref-text", "--text", "--voice", "--what", "--mask", "--style", "--abc", "--ref-mask", "--first", "--last", "--say", "--gains", "--audio", "--back", "--srt"):
+    for n in ("--out", "--aspect", "--size", "--at", "--way", "--color", "--ref", "--ref-text", "--text", "--voice", "--what", "--mask", "--style", "--abc", "--ref-mask", "--first", "--last", "--say", "--gains", "--audio", "--back", "--srt", "--guide"):
         p.add_argument(n)
     p.add_argument("--mode", default="normal")
     p.add_argument("--sound", choices=["old", "new"], default="old")
@@ -1041,6 +1115,8 @@ def parser():
         p.add_argument(n, type=int, default=0)
     p.add_argument("--count", type=int, default=20)
     p.add_argument("--sure", type=float, default=0.5)
+    p.add_argument("--guide-as", choices=["pose", "line", "ready"], default="pose")
+    p.add_argument("--strength", type=float, default=0.6)   # at 1 the picture turns dark and patterned: seen with this fast model
     p.add_argument("--fill", action="store_true")
     p.add_argument("--hold", action="store_true")
     p.add_argument("--times", type=int, default=2)
@@ -1069,6 +1145,8 @@ def ready(a, coming=()):
         o = parser().parse_intermixed_args([str(x) for x in a])
     except SystemExit:
         return ["wrong arguments: media.py without arguments prints the help"]
+    if o.guide and (o.kind, o.verb) != ("video", "make"):
+        return ["--guide belongs to video make"]
     if o.kind not in ("image", "video") or o.verb not in ("make", "edit", "extend"):
         return []
     if o.kind == "video" and o.verb != "make":
@@ -1076,7 +1154,7 @@ def ready(a, coming=()):
         t = "" if lost else Path(o.text[1:]).read_text("utf-8") if (o.text or "").startswith("@") else o.text or ""
         return ([] if o.files else ["which clip?"]) + [f"no such file: {f}" for f in [*o.files, *filter(None, (o.say,))] if not Path(f).is_file() and str(Path(f).resolve().with_suffix("")).lower() not in coming] + ([] if t.strip() else ["the text is empty or its file is missing"])
     there = lambda f: Path(f).is_file() or str(Path(f).resolve().with_suffix("")).lower() in coming
-    bad = [f"no such file: {f}" for f in [*o.files, *filter(None, (o.first, o.last, o.say))] if not there(f)]
+    bad = [f"no such file: {f}" for f in [*o.files, *filter(None, (o.first, o.last, o.say, o.guide))] if not there(f)]
     t = o.text or ""
     if t.startswith("@"):
         if not Path(t[1:]).is_file():
@@ -1120,7 +1198,7 @@ def main(a):
     o.end = float(o.to) if o.verb == "trim" and o.to else None
     if o.size and not re.fullmatch(r"[1-9]\d*x[1-9]\d*", o.size):
         raise EngineError(f"--size is written 864x480, not {o.size}")
-    for f in [*o.files, *filter(None, (o.ref, o.audio, o.srt, o.mask, o.first, o.last, o.say, o.abc, o.ref_mask))]:
+    for f in [*o.files, *filter(None, (o.ref, o.audio, o.srt, o.mask, o.first, o.last, o.say, o.abc, o.ref_mask, o.guide))]:
         if not Path(f).is_file():
             raise EngineError(f"no such file: {f}")
     if (o.text or "").startswith("@"):   # for every kind: image make once drew the file's name into eight panels
@@ -1131,8 +1209,9 @@ def main(a):
         raise SystemExit("which file?")
     o.out = o.out or str(WORK / o.kind / f"{Path((o.files or [o.verb])[0]).stem}-{o.verb}-{time.strftime('%H%M%S')}")
     Path(o.out).parent.mkdir(parents=True, exist_ok=True)
-    src = {str(Path(f).resolve()).lower() for f in o.files}
-    if any(str(Path(o.out + e).resolve()).lower() in src for e in ("", ".png", ".mp4", ".wav", ".flac", ".mp3")):
+    src = {str(Path(f).resolve()).lower() for f in [*o.files, *filter(None, [o.guide])]}
+    more = [".mix.wav", *(f"-{n}.flac" for n in ("karaoke", *STEMS))] if (o.kind, o.verb) == ("audio", "stems") else ["-guide.mp4", ".guide.mp4"] if o.guide else []
+    if any(str(Path(o.out + e).resolve()).lower() in src for e in ("", ".png", ".mp4", ".wav", ".flac", ".mp3", *more)):
         raise EngineError("--out would overwrite the source file")
     r = {"image": image, "voice": voice, "sfx": sfx, "song": song, "audio": audio, "video": video}[o.kind](o)
     print(*r["files"], sep="\n")

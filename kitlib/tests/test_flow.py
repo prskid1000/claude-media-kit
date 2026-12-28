@@ -63,7 +63,7 @@ class T(unittest.TestCase):
         self.add("slow", "a"); self.go("render.py", "start")
         self.until(lambda: (self.r / "slow.start").exists() and "child" in json.loads((self.s / "queue/00001.json").read_text()))
         w = json.loads((self.s / "queue/worker.json").read_text())
-        subprocess.run(["taskkill", "/PID", str(w["pid"]), "/T", "/F"], capture_output=True)
+        for pid in (w["pid"], json.loads((self.s / "queue/00001.json").read_text())["child"]["pid"]): subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"] if pid != w["pid"] else ["taskkill", "/PID", str(pid), "/F"], capture_output=True)   # the worker first, or it still notes its job as failed
         self.assertIn("ask the owner", self.go("studio.py", "hook", "start", stdin="{}"))
         self.assertIn("cut the queue", self.go("render.py", "start", code=1)); self.go("render.py", "start", "--owner-said", "go on")
         self.until(lambda: self.states() == ["done", "done"])

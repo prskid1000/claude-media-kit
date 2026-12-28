@@ -363,6 +363,7 @@ def covered(p, name=None):
         if (m := re.search(r"-([a-z]{2,3})(?:-\d+x\d+)?$", name)) and (t := h / "lines" / f"{m[1]}.json").is_file():   # a dubbed cut speaks the other language
             words_ |= {i: x for i, x in load(t).items() if i in words_}
         cut_ = {c.get("shot") for c in e.get("clips", [])}
+        out += [f"{f}: in {name}.json, but there is no such file" for f in dict.fromkeys(c["file"] for c in e.get("clips", []) if c.get("file")) if not (h / f).is_file()]
         out += [f"{s['id']}: not in {name}.json" for s in ss if s["id"] not in cut_]
         said, total = cutting.spoken(h, e), cutting.starts(e)[1]
         for i, t in words_.items():
@@ -460,7 +461,7 @@ def lint(p):
 
 
 def takes(p, s):
-    return sorted((home(p) / "takes").glob(f"{s}-v*.mp4"), key=lambda f: int(re.search(r"-v(\d+)", f.name)[1]))
+    return sorted((f for f in (home(p) / "takes").glob(f"{s}-v*.mp4") if not f.stem.endswith("-guide")), key=lambda f: int(re.search(r"-v(\d+)", f.name)[1]))
 
 
 def boxed(p, f, bad):

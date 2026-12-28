@@ -4,11 +4,12 @@ Usage: python -X utf8 look.py check F [--script "words that must be said"] [--si
        python -X utf8 look.py sheet F [--from s --to s] [--every fps]    16 frames with times (or one sound picture)
        python -X utf8 look.py board A.png B.png ... [--out F.png]        up to 16 pictures side by side with names, no GPU needed
        python -X utf8 look.py close F --at s                             8 frames a second around a doubtful moment
+       python -X utf8 look.py same CLIP|PICTURE --to FACE.png [--to OTHER.png ...] [--every 0.5]    is it the same person? the likeness of every face found to each given person, 0 to 1. No GPU needed
        python -X utf8 look.py zoom PICTURE|CLIP --part x,y,w,h [--at s]  one part enlarged, in shares of the picture: 0.4,0.1,0.3,0.3. No GPU needed
        python -X utf8 look.py mark PICTURE|CLIP --box x,y,w,h "what is wrong" [--box ...] [--at s] [--out F.png]    red numbered boxes on the faults
 Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
 Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage."""
-import argparse, difflib, itertools, json, re, subprocess, sys, unicodedata
+import argparse, difflib, itertools, json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -234,7 +235,7 @@ def check(o):
             sound_checks(f, p, o, say, num, skipped)
         elif not o.silent:
             say("FLAG", "no sound track")
-    skipped += ["who is in it", "hands, text, action: open the sheet"] if p["video"] else ["how it sounds: the owner listens"]
+    skipped += ["who is in it (look.py same)", "hands, text, action: open the sheet"] if p["video"] else ["how it sounds: the owner listens"]
     found.sort(key=lambda x: x[0] != "HARD")
     bad = any(x == "HARD" for x, _ in found)
     f.with_name(f.name + ".look.json").write_text(json.dumps({"found": found, **num}, ensure_ascii=False, indent=1), "utf-8")
@@ -286,6 +287,106 @@ def board(files, out=None):
     g += "".join(f"[p{i}]" for i in range(len(fs))) + (f"xstack=inputs={len(fs)}:layout={spots}:fill=white" if len(fs) > 1 else "null")
     media.ff(*(x for f in fs for x in ("-i", f)), "-filter_complex", g, "-frames:v", 1, "-update", 1, out)
     print(out)
+    return 0
+
+
+LIKE = 0.363   # the makers' own border for "the same person" (OpenCV Zoo, SFace, cosine)
+
+
+def faces(im):
+    """[(share of the height, box, fingerprint)] of every face in a picture (BGR), largest first."""
+    os.environ.setdefault("OPENCV_LOG_LEVEL", "ERROR")   # it warns twice a picture about its own insides
+    import cv2
+    d = engine.BASE / "models" / "faces"
+    fs = d / "face_detection_yunet_2023mar.onnx", d / "face_recognition_sface_2021dec.onnx"
+    if not all(f.is_file() for f in fs):
+        raise engine.EngineError("the face models are missing: fetch.py")
+    k = min(1.0, 1280 / max(im.shape[:2]))
+    im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else im
+    h, w = im.shape[:2]
+    _, got = cv2.FaceDetectorYN.create(str(fs[0]), "", (w, h), 0.85).detect(im)   # at 0.7 a fist was a face
+    rec = cv2.FaceRecognizerSF.create(str(fs[1]), "")
+    return sorted(((float(f[3]) / h, [round(float(v), 3) for v in (f[0] / w, f[1] / h, f[2] / w, f[3] / h)], rec.feature(rec.alignCrop(im, f)).copy()) for f in (got if got is not None else [])), key=lambda x: -x[0])
+
+
+def cut_short(f, p):
+    """How far the data of a clip really goes, when that is clearly less than the file says, else None. Read, not decoded: quick."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "packet=stream_index,pts_time,duration_time", "-of", "json", str(f)], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+    d = json.loads(r or "{}")
+    ends = {}
+    for x in d.get("packets", []):
+        if x.get("pts_time"):
+            ends[x["stream_index"]] = max(ends.get(x["stream_index"], -1e9), float(x["pts_time"]) + float(x.get("duration_time") or 0))
+    v, num = p["video"], lambda x: float(x or 0)
+    got = ends.get(v["index"], 0)
+    if v.get("duration") and got < num(v.get("start_time")) + num(v["duration"]) - 0.5:
+        return got
+    return got if max(ends.values(), default=0) < p["seconds"] - 0.5 else None
+
+
+def same(a):
+    """Every face of a clip or picture against the given persons. A turned or very small face says little: those are counted, not judged."""
+    os.environ.setdefault("OPENCV_LOG_LEVEL", "ERROR")
+    import cv2
+    import numpy as np
+    to = [a[i + 1] for i, x in enumerate(a[:-1]) if x == "--to"]
+    try:
+        every = float(a[a.index("--every") + 1]) if "--every" in a else 0.5
+    except (ValueError, IndexError):
+        every = 0
+    if len(a) < 2 or a[1].startswith("--") or not to or not 0.04 <= every <= 60:
+        print("NO: same CLIP|PICTURE --to FACE.png [--to OTHER.png] [--every 0.5]")
+        return 2
+    if gone := [f for f in (a[1], *to) if not Path(f).is_file()]:
+        raise engine.EngineError(f"no such file: {gone[0]}")
+    read = lambda f: cv2.imdecode(np.fromfile(f, np.uint8), cv2.IMREAD_COLOR)   # imread cannot open a Hindi file name
+    who = {}
+    for f in to:
+        im = read(f)
+        got = faces(im) if im is not None else []
+        if not got:
+            raise engine.EngineError(f"no face found in {f}: give a picture from the front, of a real person or a lifelike one: drawn faces are often not seen")
+        n = Path(f).stem if not re.fullmatch(r"v\d+", Path(f).parent.name) else Path(f).parent.parent.name   # library/characters/<name>/v001/face.png
+        who[n if n not in who else f"{n}-{len(who) + 1}"] = got[0][2]
+    still, rows = Path(a[1]).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"), []
+    if still:
+        pics = [(0.0, read(a[1]))]
+    else:
+        p = media.probe(a[1])
+        v = p["video"]
+        if not v:
+            raise engine.EngineError(f"{a[1]} has no picture")
+        if (end := cut_short(a[1], p)) is not None:
+            raise engine.EngineError(f"{a[1]} is damaged or half copied: its picture ends at {end:.1f} s, before the file says")
+        begin = [float(s.get("start_time") or 0) for s in (v, p["audio"]) if s]   # the picture may start after the sound, and a file's clock need not start at 0
+        late = begin[0] - min(begin)
+        w, h = media.square(v)
+        raw = ff("-v", "error", "-i", a[1], "-vf", f"setpts=PTS-STARTPTS,fps={1 / every:.5f}:round=up,scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-", binary=True)
+        pics = [(late + k * every, x) for k, x in enumerate(np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3))]
+    if not pics or pics[0][1] is None:
+        raise engine.EngineError(f"{a[1]} cannot be read: damaged or half copied")
+    small = 0
+    for t, im in pics:
+        for tall, box, x in faces(im):
+            if tall < 0.08:
+                small += 1
+                continue
+            score = {n: float((x @ y.T).item() / (np.linalg.norm(x) * np.linalg.norm(y))) for n, y in who.items()}
+            rows.append((t, box, max(score, key=score.get), score))
+    if not rows:
+        print(f"no face large enough to compare in {len(pics)} pictures" + (f", {small} too small" if small else ""))
+        return 0
+    for n in who:
+        s = sorted((r[3][n], r[0], r[1]) for r in rows if r[2] == n)
+        if s:
+            print(f"{n}: {len(s)} faces, likeness {s[len(s) // 2][0]:.2f} in the middle, lowest {s[0][0]:.2f} at {s[0][1]:.1f} s {s[0][2]}")
+        else:
+            print(f"{n}: no face is closest to this one")
+    low = [r for r in rows if r[3][r[2]] < LIKE]
+    if low:
+        print(f"FLAG {len(low)} of {len(rows)} faces are below {LIKE}, the border for the same person: look at {', '.join(f'{r[0]:.1f} s' for r in low[:6])}. A turned head also scores low")
+    if small:
+        print(f"not compared: {small} faces lower than 8% of the picture")
     return 0
 
 
@@ -348,6 +449,8 @@ def main(a):
         except ValueError:
             raise engine.EngineError("--box x,y,w,h needs four numbers, --at a second")
         return 0
+    if a[:1] == ["same"]:
+        return same(a)
     if a[:1] == ["zoom"] and len(a) > 1:
         return zoom(a)
     if a[:1] == ["board"] and len(a) > 1:

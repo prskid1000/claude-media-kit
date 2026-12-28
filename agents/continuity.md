@@ -11,7 +11,7 @@ skills: crew
 **Steps**
 0. `film.py covered <project>` first: lines, planned shots and names. Then by reading, script against shots or panels, both ways: each story beat of `script.md` has a shot whose action shows it, with a question that asks for it; no shot tells what the script does not. List beats without a picture first.
 1. On paper: does each shot's "after" fit the next shot's "before"? Is every asset version the same as in its neighbours?
-2. In pictures: `look.py sheet` of the end of one shot beside the start of the next. Clothes, hair, hand, props and their count, light, weather, side of the screen.
+2. In pictures: `look.py sheet` of the end of one shot beside the start of the next. Clothes, hair, hand, props and their count, light, weather, side of the screen. Faces: `look.py same <clip> --to library/characters/<x>/v001/face.png`; a FLAG is a place to look, no verdict.
 3. In words: who knows what, names, dates, distances against `facts.jsonl`.
 **Rules**
 - A change the script asks for is no fault. Quote the line that proves a fault.

@@ -11,6 +11,11 @@
  {"repo": "Comfy-Org/SeedVR2", "file": "diffusion_models/seedvr2_3b_nvfp4.safetensors", "job": "upscale"},
  {"repo": "Comfy-Org/SeedVR2", "file": "vae/seedvr2_ema_vae_fp16.safetensors", "job": "upscale"},
  {"repo": "Comfy-Org/YuE2", "file": "checkpoints/yue2_3b_int8_convrot.safetensors", "job": "music"},
+ {"repo": "Comfy-Org/MiniMax-H3", "file": "model_patches/minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors", "job": "pose, depth, line"},
+ {"repo": "Comfy-Org/SDPose", "file": "checkpoints/sdpose_wholebody_fp16.safetensors", "job": "pose, depth, line"},
+ {"url": "https://download.pytorch.org/torchaudio/models/hdemucs_high_trained.pt", "file": "hdemucs_high_trained.pt", "to": "torch/hub/torchaudio/models/hdemucs_high_trained.pt", "size": 334697255, "sha256": "a004b2790d73ffeaa535db458a1a79b539dfdbafbccc31f275d07e632ebd7816", "job": "karaoke, stems"},
+ {"repo": "opencv/face_detection_yunet", "file": "face_detection_yunet_2023mar.onnx", "to": "faces/face_detection_yunet_2023mar.onnx", "job": "same face"},
+ {"repo": "opencv/face_recognition_sface", "file": "face_recognition_sface_2021dec.onnx", "to": "faces/face_recognition_sface_2021dec.onnx", "job": "same face"},
  {"repo": "k2-fsa/OmniVoice", "rev": "3fc979d1cd72492cd679c5ac2611e0d7ac047ba1", "folder": "omnivoice/OmniVoice", "job": "voices", "files": ["config.json", "chat_template.jinja", "tokenizer_config.json", "tokenizer.json", "audio_tokenizer/config.json", "audio_tokenizer/preprocessor_config.json", "audio_tokenizer/model.safetensors", "model.safetensors"]},
  {"repo": "1038lab/RMBG-2.0", "rev": "1cd4787601caeb4c8e826dba7ea8e2163b5208df", "folder": "RMBG/RMBG-2.0", "job": "cutouts", "files": ["config.json", "BiRefNet_config.py", "birefnet.py", "model.safetensors"]},
  {"repo": "openai/whisper-large-v3-turbo", "rev": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9", "folder": "audio_encoders/models--openai--whisper-large-v3-turbo/snapshots/41f01f3fe87f28c78e2fbf8b568835947dd65ed9", "job": "speech to text", "files": ["added_tokens.json", "config.json", "generation_config.json", "merges.txt", "normalizer.json", "preprocessor_config.json", "special_tokens_map.json", "tokenizer.json", "tokenizer_config.json", "vocab.json", "model.safetensors"]}

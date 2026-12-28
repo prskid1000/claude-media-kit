@@ -161,6 +161,72 @@ class T(unittest.TestCase):
         with mock.patch.object(media, "hear", hear): num, found = {}, []; o = mock.Mock(script=said, silent=False); look.sound_checks(f, media.probe(f), o, lambda *a: found.append(a), num, [])
         self.assertEqual(asked, [False, True]); self.assertEqual(num["heard"], said); self.assertFalse([x for x in found if "words" in x[1]])
 
+    def test_a_song_is_taken_apart(self):
+        d = self.d; from unittest import mock; import numpy as np; ff_ = media.ff; ff_("-f", "lavfi", "-i", "sine=f=300:r=44100:d=3", d / "v.flac"); ff_("-f", "lavfi", "-i", "sine=f=1500:r=44100:d=3", d / "m.flac"); ff_("-i", d / "v.flac", "-i", d / "m.flac", "-filter_complex", "amix=normalize=0,aresample=48000", d / "song.wav"); asked = []
+        def run(g, **k):
+            asked.append([x["class_type"] for x in g.values()]); out = []
+            for x in g.values():
+                if x["class_type"] == "SaveAudio": n = x["inputs"]["filename_prefix"].split("/")[1]; f = d / f"{n}_1_.flac"; f.write_bytes((d / "v.flac").read_bytes()); out.append(f)
+            return {"job": "j", "files": out[::-1], "texts": [], "seconds": 1, "peak_mb": 1}
+        level = lambda f, hz: (lambda x: abs(np.dot(x, np.exp(-2j * np.pi * hz * np.arange(len(x)) / 48000))) / len(x))(np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "48000", "-f", "f32le", "-"], capture_output=True).stdout, np.float32))
+        with mock.patch.object(media.engine, "run", run), mock.patch.object(media.engine, "put", lambda f: Path(f).name), contextlib.redirect_stdout(io.StringIO()):
+            media.main(["audio", "stems", str(d / "song.wav"), "--out", str(d / "k")]); k = d / "k-karaoke.flac"; self.assertGreater(level(k, 1500), 20 * level(k, 300)); self.assertAlmostEqual(media.probe(k)["seconds"], 3, delta=0.02)
+            media.main(["audio", "stems", str(d / "song.wav"), "--what", "all", "--out", str(d / "a")]); self.assertEqual(sorted(x.name for x in d.glob("a-*.flac")), [f"a-{n}.flac" for n in ("bass", "drums", "karaoke", "other", "voice")]); self.assertEqual([len([y for y in x if y == "SaveAudio"]) for x in asked], [1, 4])
+            with self.assertRaises(SystemExit): media.main(["audio", "stems", str(d / "song.wav"), "--what", "guitar", "--out", str(d / "a")])
+            ff_("-f", "lavfi", "-i", "color=red:s=64x64", "-frames:v", 1, d / "c.jpg"); ff_("-i", d / "song.wav", "-i", d / "c.jpg", "-map", "0:a", "-map", "1:v", "-c:v", "copy", "-disposition:v", "attached_pic", d / "cover.mp3"); media.main(["audio", "stems", str(d / "cover.mp3"), "--out", str(d / "c")]); self.assertAlmostEqual(media.probe(d / "c-karaoke.flac")["seconds"], 3, delta=0.1)
+            ff_("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=1", d / "none.wav"); n = len(asked)
+            ff_("-i", d / "song.wav", "-filter_complex", "[0:a]aformat=channel_layouts=mono,pan=5.1|FC=c0[a]", "-map", "[a]", d / "six.wav"); media.main(["audio", "stems", str(d / "six.wav"), "--out", str(d / "s6")]); self.assertGreater(level(d / "s6-karaoke.flac", 1500), 0.05); self.assertFalse(list(d.glob("*.mix.wav"))); n = len(asked)
+            for f, out in (("none.wav", "z"), ("a-voice.flac", "a")):   # silence, and a source its own stem would replace
+                with self.assertRaises(media.EngineError): media.main(["audio", "stems", str(d / f), "--what", "all", "--out", str(d / out)])
+            self.assertEqual(len(asked), n)
+
+    def test_is_it_the_same_person(self):
+        d = self.d; from unittest import mock; import numpy as np; from PIL import Image; e = lambda *v: np.array([v], np.float32)
+        for n in ("mira", "tom"): (d / n / "v001").mkdir(parents=True, exist_ok=True); Image.new("RGB", (100, 100), "white").save(d / n / "v001" / "face.png")
+        media.ff("-f", "lavfi", "-i", "color=red:s=320x180:r=24:d=2", d / "f.mp4"); seen = iter([[(.5, [0, 0, 1, 1], e(1, 0))], [(.5, [0, 0, 1, 1], e(0, 1))], [(.3, [.1, .1, .1, .3], e(1, .1))], [(.3, [.1, .1, .1, .3], e(.1, 1)), (.05, [0, 0, .1, .05], e(1, 1))], [], [(.3, [.2, .1, .1, .3], e(-1, .1))]])
+        def go(*a, code=0):
+            with contextlib.redirect_stdout(io.StringIO()) as t: self.assertEqual(look.main(["same", *map(str, a)]), code)
+            return t.getvalue()
+        with mock.patch.object(look, "faces", lambda im: next(seen)): t = go(d / "f.mp4", "--to", d / "mira/v001/face.png", "--to", d / "tom/v001/face.png")
+        self.assertIn("mira: 1 faces", t); self.assertIn("tom: 2 faces", t); self.assertIn("FLAG 1 of 3 faces", t); self.assertIn("look at 1.5 s", t); self.assertIn("not compared: 1", t); go(d / "f.mp4", code=2); go(code=2)
+        with mock.patch.object(look, "faces", lambda im: []), self.assertRaises(media.EngineError): go(d / "f.mp4", "--to", d / "mira/v001/face.png")
+        (d / "video pics").mkdir(); Image.new("RGB", (99, 99), "white").save(d / "video pics/dev.png"); (d / "bad.png").write_bytes(b"x" * 99); mira, dev = d / "mira/v001/face.png", d / "video pics/dev.png"; go(d / "f.mp4", "--to", mira, "--every", "x", code=2); go(d / "f.mp4", "--to", mira, "--every", code=2)
+        with mock.patch.object(look, "faces", lambda im: [(.5, [0, 0, 1, 1], e(1, 0) if im.shape[0] == 100 else e(0, 1))]):
+            t = go(mira, "--to", mira, "--to", dev); self.assertIn("mira: 1 faces", t); self.assertIn("dev: no face is closest", t)
+            with self.assertRaisesRegex(media.EngineError, "cannot be read"): go(d / "bad.png", "--to", mira)
+            media.ff("-f", "lavfi", "-i", "testsrc2=s=320x180:r=24:d=4", "-movflags", "+faststart", d / "whole.mp4"); go(d / "whole.mp4", "--to", mira); b = (d / "whole.mp4").read_bytes(); (d / "half.mp4").write_bytes(b[:len(b) * 6 // 10])
+            with self.assertRaisesRegex(media.EngineError, "half copied"): go(d / "half.mp4", "--to", mira)
+            media.ff("-f", "lavfi", "-i", "sine=d=6", "-itsoffset", 2, "-i", d / "whole.mp4", "-map", "0:a", "-map", "1:v", "-c:v", "copy", "-movflags", "+faststart", d / "late.mp4"); b = (d / "late.mp4").read_bytes(); (d / "half2.mp4").write_bytes(b[:len(b) * 3 // 4])
+            media.ff("-i", d / "whole.mp4", "-c", "copy", d / "clock.ts"); media.ff("-itsoffset", 2, "-i", d / "whole.mp4", "-c", "copy", d / "alone.mkv")
+            for f in ("clock.ts", "alone.mkv"): self.assertIn("at 0.0 s", go(d / f, "--to", mira))
+            for step in ("0.5", "3", "10"):
+                self.assertIn("at 2.0 s", go(d / "late.mp4", "--to", mira, "--every", step))
+                for f in ("half.mp4", "half2.mp4"):
+                    with self.assertRaisesRegex(media.EngineError, "half copied"): go(d / f, "--to", mira, "--every", step)
+
+    def test_a_clip_that_moves_like_another(self):
+        d = self.d; from unittest import mock; media.ff("-f", "lavfi", "-i", "color=red:s=720x576:r=30:d=1", "-vf", "setsar=64/45", d / "g.mp4"); asked = []
+        def run(g, **k): asked.append(g); f = d / "o.mp4"; f.write_bytes(b"x"); return {"job": "j", "files": [f], "texts": [], "seconds": 1, "peak_mb": 1}
+        with mock.patch.object(media.engine, "run", run), mock.patch.object(media.engine, "put", lambda f: Path(f).name), contextlib.redirect_stdout(io.StringIO()) as t:
+            for k in ("pose", "line", "ready"): media.main(["video", "make", "--text", "a man walks", "--guide", str(d / "g.mp4"), "--guide-as", k, "--out", str(d / "o")])
+            with self.assertRaisesRegex(media.EngineError, "belongs to video make"): media.main(["video", "edit", str(d / "g.mp4"), "--text", "red", "--guide", str(d / "g.mp4"), "--out", str(d / "o")])
+            for name, out in (("g", "g"), ("t-guide", "t")):   # the guide is never written over
+                (d / f"{name}.mp4").write_bytes(was := (d / "g.mp4").read_bytes()); n = len(asked)
+                with self.assertRaisesRegex(media.EngineError, "overwrite"): media.main(["video", "make", "--text", "a man walks", "--guide", str(d / f"{name}.mp4"), "--out", str(d / out)])
+                self.assertEqual(((d / f"{name}.mp4").read_bytes(), len(asked)), (was, n))
+            for bad in ("--strength", "0"), ("--guide-as", "dance"):
+                with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()): media.main(["video", "make", "--text", "a man walks", "--guide", str(d / "g.mp4"), *bad, "--out", str(d / "o")])
+        kinds = [{x["class_type"] for x in g.values()} for g in asked]; self.assertTrue(all("MiniMaxH3FunControlNetApply" in k for k in kinds)); self.assertEqual(["SDPoseDrawKeypoints" in k for k in kinds], [True, False, False]); self.assertEqual(["Canny" in k for k in kinds], [False, True, False]); self.assertIn("its last picture stands", t.getvalue()); self.assertFalse((d / "o.guide.mp4").exists())
+
+    def test_a_drawing_beside_the_clip_never_takes_its_name(self):
+        d = self.d; from unittest import mock; en = media.engine; (d / "output" / "kit").mkdir(parents=True); log = []
+        for f in ("w_1.mp4", "v_1.mp4"): (d / "output/kit" / f).write_text(f)
+        out = {str(n): {"images": [{"filename": f, "subfolder": "kit", "type": "output"}]} for n, f in enumerate(("w_1.mp4", "v_1.mp4"))}
+        call = lambda path, data=None, timeout=30: {"prompt_id": "p"} if path == "/prompt" else {"p": {"status": {"status_str": "success"}, "outputs": out}}
+        with mock.patch.multiple(en, BASE=d, call=call, start=lambda *a: None, gpu=lambda *a: contextlib.nullcontext(), fill=lambda g: g, Watch=lambda: mock.Mock(peak=1), record=lambda *a, **k: log.append(k["made"]) or "j"):
+            g = {"1": {"class_type": "S", "inputs": {"filename_prefix": "kit/w"}}, "2": {"class_type": "S", "inputs": {"filename_prefix": ["1", 0]}}}; r = en.run(g, out=d / "p", limit=9); self.assertRegex(g["1"]["inputs"]["filename_prefix"], r"^kit/w_\w{8}$"); self.assertEqual(g["2"]["inputs"]["filename_prefix"], ["1", 0]); (d / "output/kit/v_1.mp4").write_text("v"); out.pop("0"); en.run({}, final=[str(d / "k1"), str(d / "k2")], limit=9); self.assertEqual([Path(x).name for x in log[1]], ["k1", "k2", "v_1.mp4"])
+        self.assertEqual([(f.name, f.read_text()) for f in r["files"]], [("p.mp4", "v_1.mp4"), ("p-guide.mp4", "w_1.mp4")]); self.assertTrue(log[0][0].endswith("p.mp4"))
+
     def test_a_face_sheet_from_one_master(self):
         d = self.d; from PIL import Image; from unittest import mock; m = d / "master.png"; Image.new("RGB", (300, 400), "white").save(m); asked = []
         def one(o): asked.append((o.files, o.text)); f = Path(o.out + ".png"); Image.new("RGB", (300, 396), "red").save(f); return {"files": [f]}

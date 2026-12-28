@@ -70,7 +70,7 @@ def start(wait=180):
         log.replace(log.with_suffix(".old.log"))
     with log.open("wb") as h:
         p = subprocess.Popen([str(PY), "-X", "utf8", str(BASE / "ComfyUI" / "main.py"), "--base-directory", str(BASE), *FLAGS],
-                             stdout=h, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=BASE,
+                             stdout=h, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=BASE, env={**os.environ, "TORCH_HOME": str(BASE / "models" / "torch")},   # the splitter's model lies with the others
                              creationflags=subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
     import render   # late: render needs lib, not the engine
     (STATE / "engine.pid").write_text(f"{p.pid} {render.born(p.pid)}")
@@ -208,8 +208,8 @@ WAIT = 0   # seconds to wait for a busy GPU when the caller names none
 
 
 def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **facts):
-    """Run a graph. out = target path without suffix (files copied there as out.ext, out-2.ext) or None (left in ComfyUI's output).
-    final: the file the caller makes from the result; the log names it too, so a verdict on it finds this job.
+    """Run a graph. out = target path without suffix (files copied there as out.ext, out-2.ext, a drawing saved as kit/w as out-guide.ext) or None (left in ComfyUI's output).
+    final: the file (or list of files) the caller makes from the result; the log names it too, so a verdict on it finds this job.
     Returns {files, texts, seconds, peak_mb}; raises EngineError with the failing node."""
     if limit is None:
         import tune   # late: tune needs lib, not the engine
@@ -222,7 +222,11 @@ def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **f
         w.start()
         t = time.time()
         try:
-            pid = call("/prompt", {"prompt": fill(graph), "client_id": uuid.uuid4().hex})["prompt_id"]
+            fill(graph)
+            for n in graph.values():   # a name of its own each run: an unchanged part is not made again, and its old file, long moved away, would be named
+                if isinstance(n["inputs"].get("filename_prefix"), str):
+                    n["inputs"]["filename_prefix"] += "_" + uuid.uuid4().hex[:8]
+            pid = call("/prompt", {"prompt": graph, "client_id": uuid.uuid4().hex})["prompt_id"]
             while True:
                 h = call(f"/history/{pid}").get(pid)
                 if h:
@@ -258,16 +262,17 @@ def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **f
                         files.append(BASE / "output" / i.get("subfolder", "") / i["filename"])
                 elif isinstance(i, str) and k in ("text", "string"):
                     texts.append(i)
-    files = list(dict.fromkeys(files))
+    side = lambda f: Path(f).name.startswith("w_")   # prefix kit/w: a drawing beside the result, never the result itself
+    files = sorted(dict.fromkeys(files), key=side)
     if out:
         done, base = [], Path(out)
         base.parent.mkdir(parents=True, exist_ok=True)
         for n, f in enumerate(files, 1):
-            d = base.with_name(base.name + ("" if n == 1 else f"-{n}") + f.suffix)
+            d = base.with_name(base.name + ("-guide" if side(f) else "" if n == 1 else f"-{n}") + f.suffix)
             shutil.move(f, d)
             done.append(d)
         files = done
-    job = record(tag, size, sec, w.peak, True, made=[str(Path(f).resolve()) for f in [*([final] if final else []), *files]], **facts)
+    job = record(tag, size, sec, w.peak, True, made=[str(Path(f).resolve()) for f in [*(final if isinstance(final, list) else [final] if final else []), *files]], **facts)
     return {"job": job, "files": files, "texts": texts, "seconds": sec, "peak_mb": w.peak}
 
 

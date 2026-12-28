@@ -13,6 +13,7 @@ def dest(i): return MODELS / i.get("to", i["file"])
 def part(i): d = dest(i); return d.with_name(d.name + ".part")
 
 def info(i):
+    if "url" in i: return i["size"], i["sha256"]   # from the maker's own server: size and sum are written down here
     req = urllib.request.Request(f"https://huggingface.co/api/models/{i['repo']}/revision/{i.get('rev', 'main')}?blobs=true", headers={"User-Agent": "python-urllib"})
     for s in json.load(urllib.request.urlopen(req, timeout=60))["siblings"]:
         if s["rfilename"] == i["file"]: return s["size"], (s.get("lfs") or {}).get("sha256") or s["blobId"]
@@ -35,7 +36,7 @@ def fetch(i):
         have = p.stat().st_size if p.exists() else 0
         if have >= size: break
         subprocess.run(["curl", "-sSfL", "-C", "-", "--connect-timeout", "30", "--speed-limit", "1000", "--speed-time", "60",
-                        "-o", str(p), f"https://huggingface.co/{i['repo']}/resolve/{i.get('rev', 'main')}/{i['file']}"])
+                        "-o", str(p), i.get("url") or f"https://huggingface.co/{i['repo']}/resolve/{i.get('rev', 'main')}/{i['file']}"])
         if (p.stat().st_size if p.exists() else 0) < size: time.sleep(10)
     h = hashlib.sha256() if len(sha) == 64 else hashlib.sha1(b"blob %d\0" % size)   # small files carry only a git hash
     with p.open("rb") as f:

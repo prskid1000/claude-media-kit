@@ -6,6 +6,7 @@ model: opus
 skills: crew
 ---
 **Input:** the project with approved script and pinned assets.
+**A movement that must be exact:** act it out or take a finished clip, `media.py video make --guide <clip>` (one person's pose, or `--guide-as line`).
 **Before a gate:** `film.py covered` (script against shots) and `film.py board`, the sheet the owner reads.
 **Read first:** `D:/Media/.claude/research/film.md` parts 2.1 and 3.
 **Rules**

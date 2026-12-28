@@ -308,7 +308,7 @@ Order to build [mine]: `status`, `lint`, `shoot`, `check`, `cut` first. That is 
 | Measure whether a voice is the same | Partly, by ear | **None now.** If drift is heard, WeSpeaker ResNet34-LM (CC-BY 4.0) runs on ONNX Runtime, already listed. More popular: SpeechBrain ECAPA (Apache 2.0), which needs an extra package | 26.5 MB / 83 MB | 0 (CPU) | https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM , https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb |
 | Lip sync | Yes, H3 | **None.** Only if our test fails: LatentSync 1.5 | 5.07 GB + small helpers | 8 GB | https://huggingface.co/ByteDance/LatentSync-1.5 |
 | First and last frame | Yes, guides in Ref2VA | None | - | - | S5, S6 |
-| Pose or depth control | Mostly, with a reference video | None. H3 ControlNet exists if a camera move cannot be described | 4.53 GB | not published | https://huggingface.co/Comfy-Org/MiniMax-H3 |
+| Pose or depth control | Mostly, with a reference video | **In the kit since December 2026:** `media.py video make --guide`, H3 Fun ControlNet 2.0, strength 0.6 with the fast model | 4.53 GB | about 2.5 min for 5 s at 864x480 here | https://huggingface.co/Comfy-Org/MiniMax-H3 |
 | Upscale | Yes, SeedVR2 | None. H3's own latent upscaler is a small option | 0.69 GB | not published; does not lower peak use | https://huggingface.co/Comfy-Org/MiniMax-H3 |
 | Judging pictures | Yes, the agent reads frames | None | - | - | - |
 | Splitting voice from H3's mixed track | No | None. Avoid the need: music off in H3, voice pinned and replaced | - | - | - |

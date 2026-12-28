@@ -24,6 +24,10 @@
   "ComfyUI-Whisper": {
    "url": "https://github.com/yuvraj108c/ComfyUI-Whisper",
    "commit": "006a709848259ed3d69e2f9fcfd7a75f6c860ddd"
+  },
+  "audio-separation-nodes-comfyui": {
+   "url": "https://github.com/christian-byrne/audio-separation-nodes-comfyui",
+   "commit": "ac339561973f0c1e56db2f9d40f11b0fddda6763"
   }
  }
 }

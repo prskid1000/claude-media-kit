@@ -87,6 +87,9 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 | Script breakdown: every line, planned shot, person and thing of the script is in the shots, in the assets and in the cut | `film.py covered` | new |
 | The whole film upright, square or 4:5, the frame follows who speaks; two people it cannot tell apart are named | `film.py shape` | new |
 | Storyboard to print, with the colours of the film from first to last shot | `film.py board` | new |
+| Is it the same person: every face of a clip against the character's picture | `look.py same` | new |
+| A new clip that moves like another one: body pose or outlines | `media.py video make --guide` | new |
+| Karaoke, voice alone, drums and bass alone from a finished song | `media.py audio stems` | new |
 | Logo, picture in picture, split screen, round or half clear | `"overlays"` in edit.json | new |
 | A mask that goes along with a person through a clip; everything around them blurred, grey, dark or another place | `media.py video mask`, `apart` | new |
 | Covers with a phone view, a vertical frame that follows a person | `words.py cover`, `cutting.py follow` | new |

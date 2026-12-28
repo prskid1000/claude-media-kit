@@ -286,7 +286,7 @@ Generic video scores are poor judges: some ranked weak animation above real anim
 | In-between model (ToonCrafter) | **None.** 512x320, 16 frames | - | [S26] |
 | On-twos LoRA | **None.** Needs the unpruned model (34.04 GB int8), non-turbo | 1.88 GB each | [S28] |
 | Colouring | **None.** Look at Iroha only if the user draws line art | - | [S25] |
-| Line-art or pose control | **None.** Start frames cover it; H3 Fun ControlNet int8 is 2.30 GB if needed | - | [Comfy-Org](https://huggingface.co/Comfy-Org/MiniMax-H3) |
+| Line-art or pose control | Start frames cover most of it; exact movement: `media.py video make --guide` (H3 Fun ControlNet 2.0, 4.53 GB), not yet tried on drawn figures | - | [Comfy-Org](https://huggingface.co/Comfy-Org/MiniMax-H3) |
 | Anime voice | **None.** Test OmniVoice first | - | [S42] |
 
 **FL2VA in detail.** H3's Add Guide node can also place frames with the Ref2VA file [S2], so the gap is precision, not a missing function. The dB figures come from one author and one frame. If disk space is tight, first test Ref2VA with Add Guide on five cuts.

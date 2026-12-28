@@ -19,7 +19,7 @@ STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 STOP = 25   # GB free: start nothing big; the first warning: conf disk.warn
 DAY = 86400
 LEFT = [(ROOT / ".comfyui" / "temp", 1), (ROOT / ".comfyui" / "output", 7), (ROOT / ".comfyui" / "input" / "kit", 14)]   # folder, days kept
-CAPS = {"CLAUDE.md": 3000, "ROUTER.md": 3200, "MAP.md": 4500, "agents": 2600, "skills": 3000}   # characters: what every session or agent carries
+CAPS = {"CLAUDE.md": 3000, "ROUTER.md": 3200, "MAP.md": 5000, "agents": 2600, "skills": 3000}   # characters: what every session or agent carries
 
 
 def size(p):

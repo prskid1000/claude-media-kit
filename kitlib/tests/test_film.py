@@ -170,6 +170,11 @@ class T(unittest.TestCase):
             self.assertRaises(film.No, film.shape, "f", "9:16"); self.assertRaises(film.No, film.shape, "f", "2:1"); self.assertRaises(film.No, film.shape, "f", "1:1", what={"s09": "x"}); self.assertRaises(film.No, film.shape, "f", "16:9"); f, notes = film.shape("f", "1:1"); self.assertTrue(any("nobody in it" in x for x in notes)); self.assertFalse(any("fits more than one" in x for x in notes)); (self.p / "edit-1x1.json").unlink()
         with mock.patch.object(film, "home", lambda p: self.p), mock.patch.object(film.cutting, "follow", follow), mock.patch.object(film, "pictures", lambda p, s: [("character/mira", "an old man", []), ("character/tom", "a young man", [])]): self.assertTrue(any("'man' fits more than one" in x for x in film.shape("f", "1:1")[1]))
 
+    def test_a_drawing_is_no_take(self):
+        sys.path.insert(0, str(KIT)); import film; from unittest import mock
+        for n in ("s01-v2", "s01-v2-guide", "s01-v10"): (self.p / "takes" / f"{n}.mp4").write_bytes(b"x")
+        with mock.patch.object(film, "home", lambda p: self.p): self.assertEqual([f.stem for f in film.takes("f", "s01")], ["s01-v2", "s01-v10"])
+
     def test_the_script_is_covered(self):
         f = self.p / "script.md"; w = lambda more="", l="| L1 | 1 | Mira | \u091a\u093e\u092f\u0964 |": f.write_text(f"## Mira (id: mira)\n## Shop (id: tea-shop)\n\n| Line | Shot | Speaker | Hindi |\n|---|---|---|---|\n{l}\n\n| Shot | Seconds | Time | Action |\n|---|---|---|---|\n| 1 | 2 | 0-2 | she lifts it |\n| 2 | 2 | 2-4 | she waits |\n{more}", "utf-8")
         w(); self.assertIn("compared: 1 lines, 2 shots, 2 names: nothing is missing", self.go("covered", "f"))
@@ -177,7 +182,8 @@ class T(unittest.TestCase):
         for x in ("line L2 (Mira) is in no shot: one two three", "Ravi in the script", "shot 2b of the plan does not exist", "brass-key: named"): self.assertIn(x, t)
         w(l="| L1 | 1 | Mira | \u092a\u093e\u0928\u0940 |"); self.assertIn("other words", self.go("covered", "f", code=1)); w()
         ff("-f", "lavfi", "-i", "color=red:s=320x192:r=24:d=3", self.p / "takes" / "s01-v1.mp4"); (self.p / "edit.json").write_text(json.dumps({"size": "320x192", "clips": [{"shot": "s01", "file": "takes/s01-v1.mp4", "from": 0, "to": 2, "db": -99}], "sounds": []}))
-        t = self.go("covered", "f", code=1); self.assertIn("s02: not in edit.json", t); self.assertIn("line L1: nobody says it", t)
+        t = self.go("covered", "f", code=1); self.assertIn("s02: not in edit.json", t); self.assertIn("line L1: nobody says it", t); self.assertNotIn("no such file", t)
+        x = json.loads((self.p / "edit.json").read_text()); x["clips"].append({"shot": "s02", "file": "takes/s02-v9.mp4", "from": 0, "to": 2}); (self.p / "edit.json").write_text(json.dumps(x)); self.assertIn("takes/s02-v9.mp4: in edit.json, but there is no such file", self.go("covered", "f", code=1))
 
     def test_covered_never_says_all_there_without_looking(self):
         f = self.p / "script.md"; go = lambda t, *a, code=0: (f.write_text(t, "utf-8"), self.go("covered", "f", *a, code=code))[1]; say = "| Line | Speaker | Words |\n|---|---|---|\n"; plan = "| Shot | Action |\n|---|---|\n"; tea = "\u091a\u093e\u092f"
