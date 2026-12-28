@@ -227,6 +227,19 @@ class T(unittest.TestCase):
                 with self.assertRaises(media.EngineError): media.main(["audio", "stems", str(d / f), "--what", "all", "--out", str(d / out)])
             self.assertEqual(len(asked), n)
 
+    def test_a_voice_too_short_for_its_words_says_so(self):
+        d = self.d; from unittest import mock; import contextlib, io, media; words = "one two three four five six seven eight nine ten"
+        ff_ = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)
+        ff_("-f", "lavfi", "-i", "sine=300:d=3", d / "ok.flac"); ff_("-f", "lavfi", "-i", "sine=300:d=1.5", "-af", "apad=pad_dur=2", d / "bad.flac"); ff_("-f", "lavfi", "-i", "anullsrc=d=3", d / "none.flac")
+        self.assertEqual(media.hurried(d / "ok.flac", words), ""); self.assertEqual(media.hurried(d / "bad.flac", "one two three four five six seven"), "")
+        self.assertIn("10 words in 1.5 s", media.hurried(d / "bad.flac", "[sigh] " + words)); self.assertIn("LOOK", media.hurried(d / "none.flac", words))
+        with mock.patch.object(media.engine, "run", lambda g, **k: {"job": "j", "files": [d / "bad.flac"], "seconds": 1, "peak_mb": 1}), contextlib.redirect_stdout(io.StringIO()) as t:
+            media.main(["voice", "design", "--voice", "female", "--text", words, "--out", str(d / "v")])
+        self.assertIn("--seconds 3", t.getvalue()); self.assertEqual(media.hurried(d / "bad.flac", words, 2.0), ""); self.assertEqual(media.hurried(d / "bad.flac", "well \u2014 " * 5), "")
+        for what in ("probe", "subprocess"):   # a broken check must not cost the finished voice
+            with mock.patch.object(media, what, side_effect=OSError("paging file"), **({"run": mock.Mock(side_effect=OSError("paging file"))} if what == "subprocess" else {})), mock.patch("learn.signal") as sig:
+                self.assertEqual(media.hurried(d / "bad.flac", words), ""); self.assertEqual(sig.call_count, 1)
+
     def test_is_it_the_same_person(self):
         d = self.d; from unittest import mock; import numpy as np; from PIL import Image; e = lambda *v: np.array([v], np.float32)
         for n in ("mira", "tom"): (d / n / "v001").mkdir(parents=True, exist_ok=True); Image.new("RGB", (100, 100), "white").save(d / n / "v001" / "face.png")

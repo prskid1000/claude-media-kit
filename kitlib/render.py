@@ -7,7 +7,7 @@ Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after 
 States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
 Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L26-96 queue · L97-174 add · L175-280 recover · L281-317 power · L318-441 work · L442-537 command line"""
+Sections: L26-96 queue · L97-174 add · L175-280 recover · L281-317 power · L318-441 work · L442-542 command line"""
 import json, os, re, subprocess, sys, time
 from pathlib import Path
 
@@ -519,6 +519,11 @@ def main(a):
             time.sleep(1)
         js = [get(i) for i in ids]
         print("\n".join(f"{j['id']} {j['state']} {j['project']} {j['shot']}" + (f": {j['cmd'][j['cmd'].index('--out') + 1]}" if j["state"] == "done" and "--out" in j["cmd"][:-1] else f": render.py log {j['id']}" if j["state"] == "failed" else "") for j in js))
+        for j in js:   # a warning in a log nobody opens helps nobody
+            f = Q / f"{int(j['id']):05d}.log"
+            for x in (f.read_text("utf-8", "replace").splitlines() if j["state"] == "done" and f.exists() else []):
+                if x.startswith("LOOK: "):
+                    print(f"{j['id']} {x}")
         return 0 if all(j["state"] == "done" for j in js) else 1
     elif v == "work":
         work()

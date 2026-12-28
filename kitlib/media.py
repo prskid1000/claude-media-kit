@@ -34,8 +34,8 @@ More verbs, and all of one kind: media.py image | audio | voice | sfx | song | v
 --text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100).
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
-Sections: L133-150 graph · L151-522 pictures · L523-584 image verbs · L585-672 voice · L673-875 audio · L876-914 video · L915-1161 clips · L1162-1244 video
-verbs · L1245-1278 more verbs · L1279-1607 command line"""
+Sections: L133-150 graph · L151-522 pictures · L523-584 image verbs · L585-698 voice · L699-901 audio · L902-940 video · L941-1187 clips · L1188-1270 video
+verbs · L1271-1304 more verbs · L1305-1633 command line"""
 import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -620,7 +620,33 @@ def voice(o):
     else:
         raise SystemExit(f"voice has no verb {o.verb}")
     g.add("SaveAudio", audio=out, filename_prefix="kit/v")
-    return engine.run(g, out=o.out, tag=f"voice.{o.verb}", size=f"{len(o.text.split())}w", seed=o.seed, prompt=o.text)
+    r = engine.run(g, out=o.out, tag=f"voice.{o.verb}", size=f"{len(o.text.split())}w", seed=o.seed, prompt=o.text)
+    if t := hurried(r["files"][0], o.text, o.speed or 1.0):
+        r["say"] = [*r.get("say", []), t]
+    return r
+
+
+PACE = 3.4, 4.5   # words a second in 107 voices of ours, pauses left out: the middle, and what 9 of 10 stay under (29 Dec 2026)
+
+
+def hurried(f, text, speed=1.0):
+    """A sentence when the words cannot all have been spoken well in this time, else "". A voice made too short leaves words out or rushes.
+    Languages without blanks between words are not checked. A fault in here never costs the finished voice."""
+    try:
+        return pace(f, text, speed)
+    except Exception as e:
+        import learn
+        learn.signal("failure", f"pace of a voice not measured: {type(e).__name__}: {e}"[:200], "media.py voice")
+        return ""
+
+
+def pace(f, text, speed):
+    n = sum(any(c.isalnum() for c in w) for w in re.sub(r"\[[^\]]*\]", "", text).split())
+    p = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(f), "-vn", "-af", "silencedetect=noise=-45dB:d=0.25", "-f", "null", "-"], capture_output=True, text=True, errors="replace").stderr
+    s = max(probe(f)["seconds"] - sum(map(float, re.findall(r"silence_duration: ([\d.]+)", p))), 0.1)
+    if n < 8 or n / s <= PACE[1] * max(speed, 1.0):   # a few words may be quick
+        return ""
+    return f"LOOK: {n} words in {s:.1f} s of speech, {n / s:.1f} a second: words are missing or rushed. Make it again with --seconds {n / PACE[0] / max(speed, 1.0) + 0.5:.0f}, or in two parts"
 
 
 def sfx(o):
@@ -1589,7 +1615,7 @@ def main(a):
         upright(o, d)
         r = guarded(lambda: {"image": image, "voice": voice, "sfx": sfx, "song": song, "audio": audio, "video": video}[o.kind](o), src, Path(o.out).resolve())
     engine.seal(r.get("job"), r["files"], f"{o.kind}.{o.verb}", given)
-    print(*r["files"], sep="\n")
+    print(*r["files"], *r.get("say", []), sep="\n")
     if "seconds" in r:
         print(f"job {r['job']}: {r['seconds']} s, peak {r['peak_mb']} MB")
     return 0

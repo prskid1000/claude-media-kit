@@ -85,7 +85,7 @@ class T(unittest.TestCase):
             for i in (1, 2): j = render.get(i); j.update(state="running", tries=1, started=time.time() - 60, cwd=str(self.r)); render.put(j)
             from PIL import Image; (self.r / "k.png").write_bytes(b"1"); self.assertFalse(render.finished(render.get(1))); Image.new("L", (4, 4)).save(self.r / "k.png"); Image.new("L", (4, 4)).save(self.r / "k2.new.png"); render.recover()
             self.assertEqual([render.get(i)["state"] for i in (1, 2)], ["done", "waiting"])
-            self.assertIn("1 done", self.go("render.py", "wait", "1"))
+            (self.s / "queue" / "00001.log").write_text("k.flac\nLOOK: 10 words in 1.5 s\n", "utf-8"); t = self.go("render.py", "wait", "1"); self.assertIn("1 done", t); self.assertIn("1 LOOK: 10 words", t)
             for m in ("lib", "conf", "care", "learn", "mail", "render"): sys.modules.pop(m, None)
 
     def test_cut_agents_are_seen(self):
