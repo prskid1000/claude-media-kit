@@ -14,4 +14,4 @@ skills: crew
 - No licence file, or one that forbids it: describe what it does in your own words, no code, no names of theirs. Kitty then writes from your plan and never opens the original.
 - Use what exists: one core node, a graph of core nodes, a patch, a script; our own plugin comes last: card `kitty/plugins`.
 - You change nothing in `.comfyui` or the kit.
-**Finish:** a plan of one page in that folder: what goes in and comes out (shape, range), the steps as arithmetic, how it was proved, licence and origin, three tests with numbers, what stays a guess. Then a handoff to the `kitty`; a `revy` reads what he builds.
+**Finish:** a plan of one page in that folder: what goes in and comes out (shape, range), the steps as arithmetic, how it was proved, licence and origin, three tests with numbers, what stays a guess. Then a handoff to the `kitty`; a `revy` reads what is built.

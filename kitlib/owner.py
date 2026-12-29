@@ -138,13 +138,13 @@ def letter(me, to, kind, asked=False, h=None):
         return ""
     if to == "crew":
         return "only bossy writes to the whole crew: tell bossy what all must know"
-    ds = director(h)
+    ds = ("bossy",) if me in TOOLS else director(h)   # the kit's own people belong to no production
     if to == "bossy" or to in ds and me != to:
         return ""
     if me == to:
         return "that is you: write it into the claim or the project's notes"
     if kind == "blocked":
-        return f"what blocks you goes to bossy, or to {' or '.join(ds)} who directs"
+        return "what blocks you goes to " + " or ".join(dict.fromkeys(("bossy", *ds)))
     if {me, to} == {"picky", "matchy"}:
         return "two judges do not talk before both have judged: give your grade; bossy opens studio.py split if you differ"
     if me in ds and to in (*MAKERS, *CHECKS, "rechy"):

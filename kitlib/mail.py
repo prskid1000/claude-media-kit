@@ -1,6 +1,6 @@
 """mail: messages between agents and events for bossy. They reach an agent by themselves, after its next tool call.
 Usage: python -X utf8 mail.py send <to> "<text>" --from <who> [--project P] [--kind note|order|question|blocked|handoff|done]
-           to: bossy, crew (everyone at work on that project), or a role (scripty arty inky posty panely camy toony echoy soundy tuney fxy cutty picky matchy righty kitty rechy)
+           to: bossy, crew (everyone at work on that project), or a role (scripty arty inky posty panely camy toony echoy soundy tuney fxy cutty picky matchy righty rechy kitty reversy revy)
            who may write to whom: owner.py talk [<role>]. A question waits for its answer:
        python -X utf8 mail.py answer <number> "<text>" --from <who>      goes back to the one who asked
        python -X utf8 mail.py open                     questions nobody has answered yet

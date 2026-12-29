@@ -14,8 +14,8 @@ Usage: python -X utf8 story.py next <project>                    each shot or pa
        python -X utf8 story.py mark <project> <name> | marks <project> | back <project> <name>     keeps all plans under a name; back puts the plans back (after marking the present ones). Takes, approvals, rules and questions stay
 Files: reads projects/<name>/ and .state/*.jsonl; writes "decisions" in project.json and .state/wip/<name>/mark-*.
 Exit codes: 0 ok, 1 refused or something uncovered, 2 usage.
-Sections: L37-120 history · L121-201 cost · L202-253 next · L254-283 touches · L284-324 facts of one work · L325-394 fields · L395-429 decisions · L430-468
-versions · L469-536 marks · L537-594 command line"""
+Sections: L37-120 history · L121-201 cost · L202-253 next · L254-283 touches · L284-324 facts of one work · L325-401 fields · L402-436 decisions · L437-475
+versions · L476-543 marks · L544-601 command line"""
 import datetime, json, re, shutil, sys, time
 from pathlib import Path
 
@@ -324,6 +324,11 @@ def facts(p, who=""):
 
 # ---- fields: many shots or panels in one list, one changed by command
 MINE = ("bossy", "camy", "toony", "panely", "inky", "arty", "scripty", "echoy", "fxy", "posty")
+def inside(v):
+    """Every field name in a value, at any depth."""
+    return set(v) | {n for x in v.values() for n in inside(x)} if isinstance(v, dict) else {n for x in v for n in inside(x)} if isinstance(v, list) else set()
+
+
 JUDGED = {"take", "art", "seen", "seen_by", "passed", "still", "heard", "id", "of", "of_pictures", "coloured", "coloured_by", "coloured_seen"}
 
 
@@ -383,6 +388,8 @@ def put(p, name, pairs, by):
                 v = json.loads(v)
             except ValueError:
                 pass
+            if inside(v) & JUDGED - {"id"}:
+                raise No(f"{k}: {', '.join(sorted(inside(v) & JUDGED))} is written by pick and the judges, not by hand")
             if v == "":
                 d.pop(last, None) if isinstance(d, dict) else d.pop(last)
             else:

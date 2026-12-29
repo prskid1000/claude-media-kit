@@ -619,8 +619,8 @@ def work(q):
             body += empty("Nothing fits this choice" if k or v else "Nothing there yet")
         if total <= n and (one or 0 < len(ts) <= 40):   # few things: every file behind them has room too
             tiles, m = files_of([one] if one else ts, max(60, n), () if one else {t["main"] for t in ts})
-            if tiles:
-                more = f"<h4 class=ev>{'All its files' if one else 'Every version'} <span class=cnt>{m}</span></h4><div class='wall sml' data-list>{tiles}</div>"
+            if tiles and (one or m > 7):   # fewer: each card shows its older ones itself, and a short row would leave a hole
+                more = f"<h4 class=ev>{'All its files' if one else 'Every version'} <span class=cnt>{m}</span></h4><div class='wall sml{'' if one else ' fill'}' data-list>{tiles}</div>"
     foot = f"<button type=button data-set='work.n={n + 48}'>Show more</button> <span class=m>{min(n, total - len(bare))} of {total - len(bare):,}</span>" if total - len(bare) > n else ""
     return h + f"<div class=wkt><div class=wl>{tree(p, all_)}<div class=ws>{beside(top, x["items"] and [] if p == "newest" else x["things"], all_)}</div></div><div class=wm data-node='{e(p)}'>{head}{body}{f'<p class=under>{foot}</p>' if foot else ''}{more}</div></div>"
 

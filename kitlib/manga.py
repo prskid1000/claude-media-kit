@@ -717,7 +717,7 @@ def said_in(p, n, d, lang):
 def number(p, n, d):
     """The page number, or None: off, a scroll, a page that says "number": false, or one whose last row fills the paper's edge."""
     b = book(p)
-    if b.get("numbers") in (None, "") or b["numbers"] is False or b["format"] == "scroll" or d.get("number") is False or d["rows"][-1].get("bleed"):
+    if b.get("numbers") in (None, "") or b["numbers"] is False or b["format"] == "scroll" or d.get("number") is False or d["rows"][-1].get("bleed") is True or "bottom" in str(d["rows"][-1].get("bleed")):
         return None
     first = 1 if b["numbers"] is True else int(b["numbers"])
     before = pages(p)

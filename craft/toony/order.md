@@ -6,9 +6,10 @@ steps: all
 when: You start drawn animation for a scene and need to know what comes before what.
 gist: Finish the rough of the whole scene before any finished drawing, pass place and movement together, and retake first what takes longest.
 words: workflow, pipeline, order of work, where to start, steps, process, genga, douga, konte, planning a scene, rough first, retake, layout check
-see: arty/drawing-director, toony/between-check, toony/ekonte, toony/layout, toony/key-poses, toony/time-sheet, toony/satsuei, toony/spend-drawings, toony/flow, toony/acting, toony/talking, toony/loops, toony/breath, toony/retakes, toony/faults, toony/measure, toony/comedy
+see: toony/anime-look, arty/drawing-director, toony/between-check, toony/ekonte, toony/layout, toony/key-poses, toony/time-sheet, toony/satsuei, toony/spend-drawings, toony/flow, toony/acting, toony/talking, toony/loops, toony/breath, toony/retakes, toony/faults, toony/measure, toony/comedy
 ---
 ## Do
+0. A look not drawn before: words and trials first, face before figure. Card anime-look.
 1. Read the whole board, not your cut only. Before and after decide pose, side and speed. Card ekonte.
 2. List for each scene: cuts, seconds, place, hour and lamp, persons, clothes, things. Mark cuts from the same camera and pictures used again. Every later question is answered from this list. Card retakes has the columns.
 3. Cut film of timed stills (`film.py animatic`). Repair here: seconds now, an hour later.

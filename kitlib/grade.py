@@ -1,5 +1,5 @@
 """grade: every piece is graded as soon as it is made, beside a real work; the next step stays shut until it passes. So a fault is mended where it began, not five steps later.
-Usage: python -X utf8 grade.py ask <item> [<project>]    what is asked about it; a project with "study_of": "<work, author, pages>" (a work that exists, retold for practice, never released as ours) has its own questions for the script
+Usage: python -X utf8 grade.py ask <item> [<project>]    what is asked about it; a project with "study_of": "<work, author, pages>" (a work that exists, retold for practice) has its own questions for the script
        python -X utf8 grade.py give <project> <item> "<yes @place what; no @place fault -> cure; bad @place .. -> ..>" --beside <real work> --by picky-2|matchy [--blind "won,tie"] | --by owner --owner-said "<words>" [--file <ours>]
        python -X utf8 grade.py open <project>            what waits for a grade, in the order of the work; exit 1 while something does
        python -X utf8 grade.py table <project>           all grades, with those that no longer count
