@@ -169,6 +169,12 @@ class T(unittest.TestCase):
         b = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "t.png", 600, 400, [.5, .5], {"dot": 4}, 2))); self.assertGreater(b[380:412, 580:620].mean(), 150)
         self.assertEqual(a[:, 600].max(), 0); self.assertEqual(a[:, :586].min(), 255); self.assertEqual(a[:, 614:].min(), 255)
 
+    def test_hair_is_ordered_only_where_a_head_is_seen(self):
+        sys.path.insert(0, str(KIT)); import manga
+        for t in ("only his hand with a syringe", "just the feet on the stairs", "a coat on a hook, no person"): self.assertTrue(manga.NO_HEAD.search(t), t)
+        for t in ("he holds only one hand up and laughs", "her face, only the eyes in the light"): self.assertFalse(manga.NO_HEAD.search(t), t)
+        self.assertNotIn("hair", manga.PEN.replace("hair-thin", ""))
+
     def test_a_turned_head_says_what_is_seen(self):
         sys.path.insert(0, str(KIT)); import manga
         hit = lambda t: bool(manga.TURNED.search(t) and not manga.SEEN_SIDE.search(t))

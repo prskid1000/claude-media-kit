@@ -25,6 +25,9 @@ One test page took 16 drawings for 4 panels. With the points below, a new seed g
 11. **Colour:** `manga.py colour`, last, from the picked ink. Its order names only who is in the panel: a list of the whole cast put a mask on a bare face.
 
 ## Avoid
+- Words of what the panel does not show. The pen text spoke of hair in every order: a hand with a syringe got a fringe in the corner. `manga.py draw` now adds hair only where a head is seen; begin a panel without one with "only a hand".
+- Nose, mouth or breath in the words of a masked face: the nose is drawn on the cloth. Say "one closed piece of cloth" and leave the rest out.
+- "Grey" near skin: name the skin as bare white paper.
 - "Radial lines" or "very large" for eyes: staring. "Hundreds of strokes" for all hair: noise. "Heavy outer contour": sticker look.
 - Effects the scene does not ask for: speed lines behind a quiet face.
 - Drawing again with the same words. First find the sentence that caused it.

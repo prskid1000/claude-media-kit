@@ -27,12 +27,13 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    panel "effects":[{"kind":"focus","at":[0.5,0.4],"clear":0.42,"amount":0.5},{"kind":"speed","angle":20,"clear":0.5},{"kind":"dark"|"light","from":"top"},{"kind":"sweat"|"anger"|"spark"|"heart"|"shock"|"gloom"|"sigh","at":[0.6,0.2],"size":0.12}], "white": true for white lines
    panel "shape": "ellipse" | "cloud" | [[0,0.2],[1,0],[1,1],[0,0.8]] corners in shares of its box: memories, dreams, a splinter of glass.
    page "spread": true = one picture over two pages of an open book, drawn at double width and cut in the middle by manga.py book; faces and words keep off the fold.
+   narration "open": true = printed on the picture with a white edge, no box: leave that corner of the picture light.
    words "shape": "jagged" (phone, radio) | "wavy" (fear, ghosts) | "double" (power, monsters) | "square" (robots); "tail": {"bend": 0.4} bends the tail, minus to the other side.
    words also: "join": true = one shape with the bubble before it (same speaker); "off": true = speaks outside the picture, no tail; "behind": true = a sound word behind the figure of "front"; "white", "dark"; kind "title" for a cover; {漢字/かんじ} sets the small reading above.
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Files: projects/<name>/: reads book.json, pages/*.json; writes panels, out/ (png, html, pdf, cbz, faults.json).
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L73-214 pages · L215-270 heads · L271-296 panels · L297-406 lint · L407-573 draw · L574-667 words · L668-855 page · L856-977 out · L978-1044 command
+Sections: L75-216 pages · L217-272 heads · L273-298 panels · L299-410 lint · L411-578 draw · L579-672 words · L673-865 page · L866-987 out · L988-1054 command
 line"""
 import base64, json, math, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
@@ -62,11 +63,12 @@ BUBBLES = ("jagged", "wavy", "double", "square")   # other outlines than the kin
 SHAPES = ("ellipse", "cloud")
 FOLD = 40   # pixels beside the middle of a spread that the binding eats
 EFFECTS = ("focus", "speed", "dark", "light", "sweat", "anger", "spark", "heart", "shock", "gloom", "sigh")
+NO_HEAD = re.compile(r"(?:^|[,.:;]|\bof|\bpanel|\bshot) *(?:only|just|nothing but) (?:one |his |her |their |the |a |two |both )*(?:\w+ )?(?:hands?|feet|foot|arms?|legs?|fingers?|shoes?)\b|\bno (?:head|face|hair|person)\b", re.I)
 _SIDE = r"(?:(?:slightly|half|a little|three[ -]quarters?|far) )*(?:to (?:the|his|her|their) )?(?:left|right)(?= *(?:[,.;:]|$|and\b))"
 TURNED = re.compile(rf"\b(?:head|face)(?: is)? turned {_SIDE}|\bturns? (?:his|her|their|the) (?:head|face) {_SIDE}|\bthree[ -]quarter view,? (?:facing|turned) {_SIDE}", re.I)
 SEEN_SIDE = re.compile(r"\bnose (?:points|to)\b|\b(?:his|her|their|one|near|far|visible|left|right) (?:visible )?(?:ear|cheek)\b|\bprofile\b|\bfrom behind\b|\bback of (?:his|her|their|the) head\b", re.I)
 PANEL = {"id", "w", "h", "under", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "heads_art", "words", "questions", "seen", "seen_by", "effects", "border", "front", "box", "faces", "note", "shape", "colours", "coloured", "coloured_by", "coloured_seen"}
-WORDS = {"who", "text", "kind", "at", "size", "turn", "join", "off", "behind", "white", "dark", "shape", "tail"}
+WORDS = {"who", "text", "kind", "at", "size", "turn", "join", "off", "behind", "white", "dark", "shape", "tail", "open", "over"}
 TALLEST = 16000   # pixels: more the browser cannot draw in one picture
 MARGIN, ROW_GAP, GAP, SMALLEST = 60, 34, 18, 26   # at 1600 wide; below 26 it is unreadable on a phone
 BROWSERS = ("C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
@@ -380,6 +382,8 @@ def lint(p):
                     out.append(f"{i}: tail is {{\"bend\": -1 to 1}}")
                 if t.get("kind", "speech") not in KINDS:
                     out.append(f"{i}: kind {t['kind']} is not one of {', '.join(KINDS)}")
+                if "open" in t and (t["open"] is not True or t.get("kind") != "narration"):
+                    out.append(f"{i}: open is true, for narration")
                 if len(t.get("text", "").split()) > 25 or not t.get("text"):
                     out.append(f"{i}: a bubble needs 1 to 25 words")
                 if t.get("size", 34) < SMALLEST:
@@ -414,7 +418,8 @@ COLOUR = re.compile(r"\b(red|green|blue|yellow|orange|purple|pink|brown|golden|t
 
 
 PEN = ("Black and white manga panel drawn in ink with a very fine steel nib: contour lines that breathe, hair-thin on the side of the light and heavier on the side of the shadow and where forms meet, every line ending in a fine taper; skin and large areas are bare white paper; grey only as screentone would lie: a middle grey on dark cloth, a light grey for cast shadows, and one soft grey that fades out to white where a form turns to the light; one light, all shadows fall to the same side; "
-       "fine hand-drawn hatching of uneven length that thins out at its ends, only in the shadows named here; dark hair solid black at the crown and the neck, breaking into many fine tapered strands at the shines and the tips.")   # four panels right at one try each (29 Dec 2026)
+       "fine hand-drawn hatching of uneven length that thins out at its ends, only in the shadows named here.")   # four panels right at one try each (29 Dec 2026)
+HAIR = " Dark hair is solid black at the crown and the neck, breaking into many fine tapered strands at the shines and the tips."   # only where a head is seen: in an order for a hand alone it put hair into the corner
 
 
 def prompt(p, n, q):
@@ -437,7 +442,7 @@ def prompt(p, n, q):
         if not files[-1].is_file():
             raise No(f"book.json: no picture {m} for the manner")
         defs.append(f"<Picture {k}>: only the manner of drawing, its pen and its strokes; the drawing is done exactly in this manner.")
-    look = style or ("Full-colour comic drawing, clean ink outlines, flat cel colours with one shadow tone." if b["colour"] else PEN)
+    look = style or ("Full-colour comic drawing, clean ink outlines, flat cel colours with one shadow tone." if b["colour"] else PEN + (HAIR if any(a.startswith("character/") for a in q.get("assets") or []) and not NO_HEAD.search(f"{q.get('shot') or ''} {q['picture']}") else ""))
     seen = re.sub(r"\{([^}]+)\}", lambda m: names.get(m[1], m[1]), q["picture"]).rstrip(".")
     return f"{look.rstrip('. ')}. One single full-frame drawing, {q.get('shot') or 'medium shot'}. {seen}. {f'The light comes {light}; every shadow falls to the other side. ' if light else ''}{'Redraw the people, things and place of the reference pictures in this drawn style, with the same faces, hair and clothes. ' if names else ''}The upper part of the background is calm and simple. All surfaces are plain and unmarked.\n" + "\n".join(defs), files
 
@@ -766,8 +771,13 @@ def screened(src, out, w, h, focus, t, scale):
     peaks = [v for v in peaks if not any(abs(v - w) < 10 and (count[w], w) > (count[v], v) for w in peaks)]   # one grain of noise has several tips
     if peaks:   # a flat grey stays one grey: what lies round a peak goes with it, or it falls into patches between two steps
         near = np.array(peaks, np.float32)[np.abs(np.arange(256)[:, None] - np.array(peaks)[None]).argmin(1)][(base * 255).astype(np.uint8)] / 255
-        base = np.where(np.abs(base - near) < 14 / 255, near, base).astype(np.float32)
+        off = (base - near) * 255
+        base = np.where(np.abs(off) < 14, near, np.where(np.abs(off) < 28, near + (off - 14 * np.sign(off)) * 2 / 255, base)).astype(np.float32)   # without a jump at its rim
     dark = np.round((1 - base) * steps) / steps
+    calm = cv2.blur(base, (int(12 * scale) | 1,) * 2)   # a glow or a rounded form: its grey runs on without steps, or rings appear
+    reach = box(int(24 * scale) | 1)
+    span = cv2.dilate(calm, reach) - cv2.erode(calm, reach)
+    dark = np.where((span > 0.03) & (clean > 0) & (np.abs(base - calm) < 0.05), 1 - calm, dark)
     cut = np.interp(1 - dark, np.linspace(0, 1, len(level)), level)   # so many dots that the area is as dark as the grey was
     dots = s > cv2.resize(cut.astype(np.float32), (g.shape[1] * 2, g.shape[0] * 2), interpolation=cv2.INTER_NEAREST)
     white = 1 - cv2.resize(dots.astype(np.float32), (g.shape[1], g.shape[0]), interpolation=cv2.INTER_AREA)

@@ -7,6 +7,7 @@
 svg{position:absolute;left:0;top:0}
 .t{position:absolute;text-align:center;line-height:@LEAD@;font-style:@SLANT@;color:#111;font-weight:@WEIGHT@;font-family:@FONT@,'Nirmala UI','Comic Sans MS',sans-serif;text-wrap:balance}
 .sfx,.title{font-weight:900;line-height:1.05;white-space:nowrap;-webkit-text-stroke:10px #fff;paint-order:stroke fill}
+.open{-webkit-text-stroke:7px #fff;paint-order:stroke fill}
 .light{color:#fff;-webkit-text-stroke-color:#111}.dark{color:#fff}rt{font-size:.5em}
 </style>
 <div id="pg"></div><script type="application/json" id="d">@DATA@</script><script>
@@ -85,9 +86,9 @@ for (const [n, p] of D.panels.entries()) {
   const over = D.panels.filter((o, i) => i > n && o.inset).map(o => [o.box[0], o.box[1], o.box[0] + o.box[2], o.box[1] + o.box[3]]), room = r => [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]]].every(c => inside(p.poly, ...c)) && !over.some(o => hit(r, o, 6));
   const made = p.words.map(q => {
     const t = document.createElement('div'), box = q.kind == 'narration', fx = q.kind == 'sfx' || q.kind == 'title', name = `${p.id} "${q.text.slice(0, 18)}"`;
-    t.className = `t ${q.kind}${q.white ? ' light' : ''}${q.dark ? ' dark' : ''}`; fill(t, q.text); t.style.fontSize = q.size + 'px'; t.style.zIndex = q.behind ? 2 * D.panels.length + 4 : top + 1; if (D.fonts[q.kind]) t.style.fontFamily = `'${D.fonts[q.kind]}','Nirmala UI',sans-serif`; pg.append(t);
+    t.className = `t ${q.kind}${q.white ? ' light' : ''}${q.dark ? ' dark' : ''}${q.open ? ' open' : ''}`; fill(t, q.text); t.style.fontSize = q.size + 'px'; t.style.zIndex = q.behind ? 2 * D.panels.length + 4 : top + 1; if (D.fonts[q.kind]) t.style.fontFamily = `'${D.fonts[q.kind]}','Nirmala UI',sans-serif`; pg.append(t);
     let tw = 0, th = 0, best = null;
-    if (!fx) for (let m = q.size * 3; m <= w * .8; m += q.size / 2) { t.style.width = 'max-content'; t.style.maxWidth = m + 'px'; const r = t.getBoundingClientRect(), want = box ? 3 : HAND ? .95 : 1.7, c = Math.abs(Math.log(r.width / r.height / want)) + (t.scrollWidth > r.width + 1 ? 9 : 0); if (!best || c < best[0]) best = [c, m] }
+    if (!fx) for (let m = q.size * 3; m <= w * .8; m += q.size / 2) { t.style.width = 'max-content'; t.style.maxWidth = m + 'px'; const r = t.getBoundingClientRect(), want = box ? (q.open ? 1.1 : 3) : HAND ? .95 : 1.7, c = Math.abs(Math.log(r.width / r.height / want)) + (t.scrollWidth > r.width + 1 ? 9 : 0); if (!best || c < best[0]) best = [c, m] }
     if (best) t.style.maxWidth = best[1] + 'px'; ({ width: tw, height: th } = t.getBoundingClientRect());
     const big = q.kind == 'shout' ? 1.2 : { jagged: 1.22, wavy: 1.12, double: 1.2 }[q.shape] || 1, flat = q.shape == 'square', a = fx ? tw / 2 : box ? tw / 2 + 16 : flat ? tw / 2 + 22 : HAND ? (tw / 2 + q.size * .75) * big : (tw * .66 + 8) * big, b = fx ? th / 2 : box ? th / 2 + 10 : flat ? th / 2 + 18 : HAND ? (th / 2 + q.size * .8) * big : (th * .72 + 8) * big, at = (cx, cy) => [cx - a, cy - b, cx + a, cy + b], c = q.at && [x + q.at[0] * w, y + q.at[1] * h];
     if (c) fixed.push(at(...c)); return { t, box, fx, name, tw, th, a, b, at, c } });
@@ -120,7 +121,7 @@ for (const [n, p] of D.panels.entries()) {
     if (!fx && !box && g && heads.some(z => z !== g && far(c, mid(z)) < far(c, mid(g)) * .8)) bad.push(`${name}: is nearer to another person than to ${q.who}`);
     if (!fx && !box && p.src && q.who && !g && !q.off && !joined) bad.push(`${name}: no head measured for ${q.who}, so no tail`);
     if (joined && far(c, prev.c) > 1.6 * (Math.max(a, prev.a) + Math.max(b, prev.b))) bad.push(`${name}: too far from the bubble it is joined to`);
-    const rec = { r, name }; all.push(rec); if (!fx) last = c; if (fx) return;
+    const rec = { r, name }; all.push(rec); if (!fx) last = c; if (fx || box && q.open) return;   // open: told on the picture itself, without a box
     let body = '', tail = '';
     if (box) body = `M${r[0]} ${r[1]}H${r[2]}V${r[3]}H${r[0]}Z`;
     else {

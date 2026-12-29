@@ -3,7 +3,7 @@ Usage: python -X utf8 dash_view.py <section>     prints one section; sections: f
 In code: part(name, query) -> HTML or None; frame(key, version, theme, note, full) -> the page around them.
 Colours stand for one thing each: green = amount, five colours = kind of work, blue, red and yellow with a sign = passed, refused, out of date. Exit codes: 0 ok, 2 usage.
 Sections: L23-136 words · L137-158 flags · L159-194 now · L195-256 before the first work · L257-366 productions · L367-586 work · L587-614 large view · L615-712
-machine · L713-790 quality · L791-858 kit · L859-877 library · L878-920 settings"""
+machine · L713-797 quality · L798-865 kit · L866-884 library · L885-927 settings"""
 import html, json, sys, time
 from collections import Counter
 from pathlib import Path
@@ -785,7 +785,14 @@ def quality(q):
     bn = "".join(f"<li class=op data-fk><b>{e(n)}</b>" + (f"<span class=m>{a_:.0f} s → {b_:.0f} s</span><span class='{'v-refused' if b_ > 1.1 * a_ else 'm'}'>{100 * (b_ / max(.1, a_) - 1):+.0f}%</span>{f'<span class={chr(34)}{'v-refused' if k < .95 else 'm'}{chr(34)}>likeness {k:.2f}</span>' if k else ''}" if a_ is not None and b_ is not None else f"<span class=m>{e(t)}</span>") + "</li>" for n, a_, b_, k, t in x["bench"])
     ms = "".join(f"<li class=op data-fk><i class='sg s-refused'>✕</i><span>{e(w)} <span class=m>at {at:.1f} s{', ' + e(on) if on else ''}</span></span></li>" for w, at, on in x["misses"])
     f = "" if not bn and not ms else fig("bench", "Did a change of the kit make it better?", (f"<ul class=pl>{bn}</ul>" if bn else "") + (f"<h4>Faults the machine check missed</h4><ul class=pl>{ms}</ul>" if ms else ""), "The same jobs before and after a change of the kit (tune.py bench). Below: faults that only an eye or ear found, kept to teach the check", cls="half")
-    return f"<div class=pack data-min=600>{a}{b}{c}{d}{f}</div>"
+    new = D.work(n=24)["items"]
+    wall = fig("paced", "The newest work and its time", f"<div class='last wide' data-list>{''.join(tile(i, dur(i['s']) if i['s'] else '') for i in new)}</div>", "Each piece with the time it took and what was said about it. Click: all about it", cnt=f"{len(new)} newest", span=9) if new else ""
+    none = [w for w, there in (("right at the first try", order), ("why takes were refused", ps), ("the best settings", tune)) if not there]
+    b, c, d = b if order else "", c if ps else "", d if tune else ""
+    left = fig("asked", "What each piece has to pass", f"<div class=pack data-min=300>{bars()}</div>", "These questions decide whether the next step opens", cnt=f"Not recorded yet: {', '.join(none)}", say="They come from work that goes through the queue and is picked there", span="" if any((b, c, d)) else 9) if none else ""
+    if not any((b, c, d, f)):   # alone in its row: the whole width
+        a = a.replace("<section ", "<section data-span=9 ", 1)
+    return f"<div class=pack data-min=600>{a}{b}{c}{d}{f}{wall}{left}</div>"
 
 
 # ---- kit: section 5, crew, learning, models and engine as one part
