@@ -14,8 +14,8 @@ Usage: python -X utf8 story.py next <project>                    each shot or pa
        python -X utf8 story.py mark <project> <name> | marks <project> | back <project> <name>     keeps all plans under a name; back puts the plans back (after marking the present ones). Takes, approvals, rules and questions stay
 Files: reads projects/<name>/ and .state/*.jsonl; writes "decisions" in project.json and .state/wip/<name>/mark-*.
 Exit codes: 0 ok, 1 refused or something uncovered, 2 usage.
-Sections: L37-120 history · L121-201 cost · L202-253 next · L254-283 touches · L284-324 facts of one work · L325-401 fields · L402-436 decisions · L437-475
-versions · L476-543 marks · L544-601 command line"""
+Sections: L37-120 history · L121-201 cost · L202-253 next · L254-283 touches · L284-324 facts of one work · L325-407 fields · L408-442 decisions · L443-481
+versions · L482-549 marks · L550-607 command line"""
 import datetime, json, re, shutil, sys, time
 from pathlib import Path
 
@@ -324,12 +324,20 @@ def facts(p, who=""):
 
 # ---- fields: many shots or panels in one list, one changed by command
 MINE = ("bossy", "camy", "toony", "panely", "inky", "arty", "scripty", "echoy", "fxy", "posty")
-def inside(v):
-    """Every field name in a value, at any depth."""
-    return set(v) | {n for x in v.values() for n in inside(x)} if isinstance(v, dict) else {n for x in v for n in inside(x)} if isinstance(v, list) else set()
+def theirs(way, v, over=""):
+    """Fields that pick and the judges write, on the way to a value and inside it; the same words are free where the makers use them. over: the field it lies in."""
+    out = set()
+    for w in way:
+        if not w.isdigit():
+            if w in JUDGED and (over, w) not in OURS and not (over and w == "id"):
+                out.add(w)
+            over = w
+    parts = [([k], x) for k, x in v.items()] if isinstance(v, dict) else [([], x) for x in v] if isinstance(v, list) else []
+    return out.union(*(theirs(k, x, over) for k, x in parts))
 
 
 JUDGED = {"take", "art", "seen", "seen_by", "passed", "still", "heard", "id", "of", "of_pictures", "coloured", "coloured_by", "coloured_seen"}
+OURS = {("mend", "of"), ("line", "heard"), ("cuts", "still")}   # what is mended, how a voice is heard, the picture of a cut
 
 
 def items(p):
@@ -376,8 +384,6 @@ def put(p, name, pairs, by):
             k, eq, v = t.partition("=")
             if not eq or not re.fullmatch(r"[\w-]+(\.[\w-]+)*", k):
                 raise No(f"<field>=<value>, not {t[:40]}")
-            if set(k.split(".")) & JUDGED:
-                raise No(f"{k} is written by pick and the judges, not by hand")
             *way, last = k.split(".")
             d = x[2]
             for w in way:
@@ -388,8 +394,8 @@ def put(p, name, pairs, by):
                 v = json.loads(v)
             except ValueError:
                 pass
-            if inside(v) & JUDGED - {"id"}:
-                raise No(f"{k}: {', '.join(sorted(inside(v) & JUDGED))} is written by pick and the judges, not by hand")
+            if bad := theirs(k.split("."), v):
+                raise No(f"{k}: {', '.join(sorted(bad))} is written by pick and the judges, not by hand")
             if v == "":
                 d.pop(last, None) if isinstance(d, dict) else d.pop(last)
             else:

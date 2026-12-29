@@ -37,7 +37,7 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Files: projects/<name>/: reads book.json, pages/*.json; writes panels, out/ (png, html, pdf, cbz, faults.json).
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L85-232 pages · L233-288 heads · L289-315 panels · L316-439 lint · L440-632 draw · L633-726 words · L727-919 page · L920-1041 out · L1042-1118 command
+Sections: L85-232 pages · L233-288 heads · L289-315 panels · L316-441 lint · L442-634 draw · L635-728 words · L729-921 page · L922-1043 out · L1044-1120 command
 line"""
 import base64, json, math, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
@@ -316,6 +316,7 @@ def refs(p, n, q):
 # ---- lint: faults before drawing
 def lint(p):
     out, b, fs = [], book(p), pages(p)
+    source = load(film.home(p) / "project.json").get("study_of")
     if b["direction"] not in ("ltr", "rtl") or b["format"] not in ("page", "scroll"):
         return ["book.json: direction is ltr or rtl, format page or scroll"]
     if not 1 <= b["scale"] <= 4 or not re.fullmatch(r"#[0-9a-fA-F]{6}", b["paper"]):
@@ -366,8 +367,9 @@ def lint(p):
             out.append(f"{n}: {len(bx)} panels, wanted 1 to {most}")
         if len(set(ids)) < len(ids) or None in ids:
             out.append(f"{n}: every panel needs its own id")
-        if len(words) > 8 and b["format"] == "page":
-            out.append(f"{n}: {len(words)} texts, more than 8 is hard to read")
+        said = [w for w in words if w.get("kind") not in ("sfx", "title")]   # a drawn sound is seen, not read
+        if len(said) > 8 and b["format"] == "page" and not source:   # a page of a work that exists has as many as it has
+            out.append(f"{n}: {len(said)} texts to read, more than 8 is hard to read")
         for q, (_, _, w, h) in bx:
             i = f"{n} {q.get('id')}"
             out += [f"{i}: unknown word {k}" for k in sorted(set(q) - PANEL)] + [f"{i}: unknown word {k} in words" for t in q.get("words", []) for k in sorted(set(t) - WORDS)]

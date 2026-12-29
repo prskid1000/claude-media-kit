@@ -39,8 +39,8 @@ edit.json: clips, pictures with a slow move, cards, changes between clips, title
    caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
 Files: projects/<name>/: reads script.md, shots/*.json, edit.json; writes shots, stills, takes, out/<cut>.mp4 with .cut.json and .verdict.json, release/.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L58-168 shots · L169-262 prompt · L263-564 first pictures · L565-694 lint · L695-885 takes · L886-926 shoot · L927-1036 cut · L1037-1106 subtitles ·
-L1107-1284 verdict · L1285-1475 cards · L1476-1560 command line"""
+Sections: L58-168 shots · L169-262 prompt · L263-567 first pictures · L568-697 lint · L698-888 takes · L889-929 shoot · L930-1039 cut · L1040-1109 subtitles ·
+L1110-1287 verdict · L1288-1478 cards · L1479-1563 command line"""
 import difflib, hashlib, json, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -411,7 +411,10 @@ def letters(t):
 def script_has(p, text):
     """A spoken or lettered line must stand in script.md word for word; True without a script."""
     f = home(p) / "script.md"
-    return not f.is_file() or f" {letters(text)} " in f" {letters(f.read_text('utf-8'))} "
+    if not f.is_file():
+        return True
+    t = f.read_text("utf-8")
+    return f" {letters(text)} " in f" {letters(t)} " if letters(text) else text.strip() in t   # "..." and "?!" have no letters
 
 
 def tables(text):

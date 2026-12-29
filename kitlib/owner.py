@@ -10,12 +10,12 @@ Messages (mail.py asks here): owner -> bossy -> the one who directs this kind of
 Files: none of its own; the operations are in operations/*.json, the things in place.py.
 Exit codes: 0 ok, 1 no owner, 2 usage.
 line
-Sections: L21-73 operations · L74-197 messages · L198-431 the door"""
+Sections: L21-73 operations · L74-197 messages · L198-437 the door"""
 import os, re, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import LIB, PROJECTS, No, load, owned, who   # noqa: E402
+from lib import about, LIB, PROJECTS, No, load, owned, who   # noqa: E402
 
 
 # ---- operations: who does what
@@ -269,6 +269,8 @@ def owners(a, h=None, t=""):
 
 def say(a, me, h, t):
     """The reason why `me` may not run this, or ""."""
+    if len(a) < (5 if Path(str(a[0])).name == "media.py" else 4) and a[-1] in ("--help", "-h"):   # only the bare question; with more words the command would still run
+        return ""
     rs = owners(a, h, t)
     k = verb(a)
     if rs is None:
@@ -322,6 +324,10 @@ def enter(script, a):
         if me not in CREW:
             raise No(f"--as is one of {', '.join(CREW)}")
         del a[i:i + 2]
+    if script != "media.py" and Path(sys.argv[0]).name == script and len(a) < 3 and a[-1:] in (["--help"], ["-h"]):   # answered here for all of them; nothing runs
+        doc = sys.modules["__main__"].__doc__ or ""
+        print(about(doc, a[0]) or doc)
+        sys.exit(0)
     if os.environ.get("MEDIA_JOB") or not (me or os.environ.get("CLAUDECODE")):
         return a
     c = flat([script, *a])

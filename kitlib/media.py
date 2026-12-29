@@ -35,7 +35,7 @@ More verbs, and all of one kind: media.py image | audio | voice | sfx | song | v
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
 Sections: L134-151 graph · L152-529 pictures · L530-587 image verbs · L588-702 voice · L703-912 audio · L913-951 video · L952-1201 clips · L1202-1284 video
-verbs · L1285-1334 more verbs · L1335-1706 command line"""
+verbs · L1285-1334 more verbs · L1335-1709 command line"""
 import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -1645,10 +1645,13 @@ def mine(f):
 def work(a):
     if any(x in ("--help", "-h") and not a[max(0, i - 1)].startswith("--") or x == "--help" == a[0] for i, x in enumerate(a)):   # not the words of --text
         x = elsewhere(a)
-        print(f"media.py {a[0]} {a[1]} {x[1]}     {x[2]}" if x else __doc__)
+        print(f"media.py {a[0]} {a[1]} {x[1]}     {x[2]}" if x else f"media.py {a[0]} {a[1]}{t}" if len(a) > 1 and (t := helps(a[0], a[1])) else __doc__)
         return 0
     if len(a) < 2:
         print(verbs(a[0]) if a and a[0] in MORE else __doc__)
+        return 2
+    if len(a) == 2 and (re.match(r"[^\[]", x[1].strip()) if (x := elsewhere(a)) else helps(*a)):   # the bare verb: how it is used; one that needs no words runs
+        print(f"media.py {a[0]} {a[1]} {x[1]}     {x[2]}" if x else f"media.py {a[0]} {a[1]}{helps(*a)}")
         return 2
     if "--goes" in a:
         a = placed(a)

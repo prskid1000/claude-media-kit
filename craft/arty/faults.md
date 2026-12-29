@@ -31,6 +31,9 @@ Looks like → cause → cure → card.
 - Lamp glows behind her, not on her → glow painted as background → its colour on cheek, sleeve, hand on that side → light-plan
 - Black behind the subject again and again → place skipped → at most one in four, else a wall, a horizon → place-sheet
 - Unknown people in an empty place → people words in the order → count people against the shot → order
+- Wound, bandage or ring on both sides → only the one side was told → say the other too: "his right leg is whole and bare", and the place in the picture → order
+- A big head lies over a whole figure → a close face and a figure asked in one sheet from two pictures → the face has its own sheet → character-sheet
+- Flat, stout or Western drawn people in an anime → words that ask for emptiness → toony/anime-look
 - Lined up like a group photo → all faces shown, equal gaps → one leads, others overlap and turn away → groups
 ## Avoid
 - Adding "cinematic, detailed, beautiful" to the words. It pushes to the average picture.

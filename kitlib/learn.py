@@ -18,7 +18,7 @@ Usage: python -X utf8 learn.py signal <kind> "<what happened>" [--about <script 
 Lessons themselves: studio.py learn, count, lessons.
 Files: .state/: signals.jsonl, issues.json, lessons.json, habits.json, limits.json, retro.json, todo.json, context/seen-*.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L47-84 signals · L85-166 issues · L167-326 lessons · L327-390 habits · L391-505 limits · L506-555 to do · L556-654 memory · L655-722 command line"""
+Sections: L47-85 signals · L86-167 issues · L168-327 lessons · L328-391 habits · L392-506 limits · L507-556 to do · L557-655 memory · L656-723 command line"""
 import hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
 
@@ -64,6 +64,7 @@ def verb(argv):
     """media.py video make a.png ... -> 'media.py video make': what issues and cues are about."""
     s = Path(argv[0]).name if argv else ""
     n = 2 if s == "media.py" else 1
+    argv = [x for i, x in enumerate(argv) if x != "--as" and argv[i - 1:i] != ["--as"]]   # who runs it may stand first
     return " ".join([s, *(x for x in argv[1:1 + n] if re.fullmatch(r"[a-z-]+", x))])
 
 
