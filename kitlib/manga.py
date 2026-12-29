@@ -10,6 +10,7 @@ Usage: python -X utf8 manga.py lint <project>                    faults in the p
        python -X utf8 manga.py slices <project>                  a scroll in pictures 800 wide for upload by the owner, cut between panels, never through a bubble: out/scroll/
        python -X utf8 manga.py reel <project>                    every panel with its words as a moving vertical reel: writes reel.json, then film.py cut <project> reel
 book.json: {"title","direction":"ltr"|"rtl","format":"page"|"scroll","language":"hi","width":1600,"height":2263,"colour":false,"style":"...","font":"Nirmala UI","fonts":{"shout":"Impact"},
+   "look": {"hand": true, "border": 2.5, "bubble": 2.5, "weight": 400, "lead": 1.0, "slant": false}: hand = bubbles close to the words, uneven as from a pen, cut off by the frame they touch ("over": true in the words: this one lies over it); widths of the lines in pixels of the page; weight of the letters, lead = height of a line, slant = leaning letters. Fonts lying in the project's fonts/ are known by their name,
    "scale": 2 for print (twice the pixels, same page), "inches": 7.17 (page width in the pdf), "paper":"#ffffff", "numbers": true for page numbers (or the first number), "tone": {"dot":7,"angle":45,"steps":5} greys become printed dots,"drawn":{"character/x":["refs/x.png"]},"describe":{"character/x":"the look without colour words"}}
    drawn: ink versions of the assets, made once with image edit. Without them photo references leave photo backgrounds in the panels. describe: colour words in an asset's text make a black and white panel coloured.
    A place in "assets" pulls every panel into its wide view: give it to wide shots only, and put the background of a close-up into "picture".
@@ -28,9 +29,9 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Files: projects/<name>/: reads book.json, pages/*.json; writes panels, out/ (png, html, pdf, cbz, faults.json).
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L66-207 pages · L208-263 heads · L264-289 panels · L290-391 lint · L392-465 draw · L466-559 words · L560-688 page · L689-803 out · L804-863 command
+Sections: L67-208 pages · L209-264 heads · L265-290 panels · L291-394 lint · L395-468 draw · L469-562 words · L563-714 page · L715-829 out · L830-889 command
 line"""
-import json, math, re, shutil, subprocess, sys, tempfile, zipfile
+import base64, json, math, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
 from pathlib import Path
 
@@ -294,8 +295,10 @@ def lint(p):
         return ["book.json: direction is ltr or rtl, format page or scroll"]
     if not 1 <= b["scale"] <= 4 or not re.fullmatch(r"#[0-9a-fA-F]{6}", b["paper"]):
         return ["book.json: scale 1 to 4, paper like #ffffff"]
-    if (t := b.get("tone")) and (b["colour"] or not isinstance(t, dict) or not 3 <= t.get("dot", 4) <= 30 or not 2 <= t.get("steps", 5) <= 12):
-        out.append("book.json: tone is for black and white, dot 3 to 30, steps 2 to 12")
+    if (k := b.get("look")) is not None and (not isinstance(k, dict) or set(k) - {"hand", "border", "bubble", "weight", "lead", "slant"} or not all(isinstance(k.get(x, False), bool) for x in ("hand", "slant")) or not isinstance(k.get("lead", 1), (int, float)) or isinstance(k.get("lead", 1), bool) or not 0.8 <= k.get("lead", 1) <= 2 or not all(isinstance(k.get(x, 5), (int, float)) and not isinstance(k.get(x, 5), bool) and 0.5 <= k.get(x, 5) <= 20 for x in ("border", "bubble")) or k.get("weight", 400) not in range(100, 1000, 100)):
+        out.append("book.json: look is hand true or false, border and bubble 0.5 to 20, weight 100 to 900, lead 0.8 to 2, slant true or false")
+    if (t := b.get("tone")) and (b["colour"] or not isinstance(t, dict) or not 2 <= t.get("dot", 4) <= 30 or not 2 <= t.get("steps", 5) <= 12):
+        out.append("book.json: tone is for black and white, dot 2 to 30, steps 2 to 12")
     if not fs:
         return out + ["no pages/*.json"]
     for f in fs:
@@ -616,26 +619,48 @@ def screened(src, out, w, h, focus, t, scale):
     size = (w * scale, max(h * scale, round(im.height * k * scale))) if w / im.width >= h / im.height else (max(w * scale, round(im.width * k * scale)), h * scale)
     g = np.asarray(im.resize([int(x) for x in size], Image.LANCZOS), np.uint8)
     dot, steps, o = t.get("dot", 4) * scale, t.get("steps", 5), np.radians(t.get("angle", 45))
-    base = cv2.medianBlur(g, int(max(3, dot)) // 2 * 2 + 1).astype(np.float32) / 255
+    box = lambda n: np.ones((int(n), int(n)), np.uint8)
     fine = g.astype(np.float32) / 255
+    # two layers as in print: the ink, sharp and whole, and under it the grey, which never sees the ink
+    paper = cv2.dilate(cv2.morphologyEx(g, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(8 * scale) + 1,) * 2)), box(3 * scale + 1)).astype(np.float32) / 255
+    ink = np.maximum(np.clip((0.45 * paper + 0.08 - fine) / 0.16, 0, 1), np.clip((0.16 - fine) / 0.08, 0, 1))
+    under = cv2.subtract(cv2.morphologyEx(g, cv2.MORPH_CLOSE, box(2 * scale + 3)), g)   # what is thin
+    beside = cv2.dilate((ink > 0.5).astype(np.uint8), box(6 * scale + 1)) > 0
+    thin = cv2.dilate((under > np.where(beside, 70, 36)).astype(np.uint8), box(3)) > 0   # a pale thin line is ink too, a pale sliver beside a dark line is tone
+    depth = np.maximum(cv2.dilate(under, box(2 * scale + 3)), 36).astype(np.float32)
+    ink = np.maximum(ink, np.where(thin, np.clip((under / depth - 0.35) / 0.3, 0, 1), 0))
+    clean = cv2.erode((ink < 0.02).astype(np.uint8), box(2 * scale + 1)).astype(np.float32)   # grey is measured only where no pen was near
+    size_ = (int(5 * scale) * 2 + 1,) * 2
+    much = cv2.blur(clean, size_)
+    base = np.where((clean > 0) | (paper < 0.6), cv2.medianBlur(g, 5).astype(np.float32) / 255, np.where(much > 0.004, cv2.blur(fine * clean, size_) / np.maximum(much, 0.004), 1))
     Y, X = np.mgrid[0:g.shape[0] * 2, 0:g.shape[1] * 2].astype(np.float32) / 2   # twice as fine, then halved: round dots with soft edges
     s = (np.cos(2 * np.pi * (X * np.cos(o) + Y * np.sin(o)) / dot) + np.cos(2 * np.pi * (Y * np.cos(o) - X * np.sin(o)) / dot)) / 4 + 0.5
     level = np.sort(s[:400, :400].ravel())
     dark = np.round((1 - base) * steps) / steps
     cut = np.interp(1 - dark, np.linspace(0, 1, len(level)), level)   # so many dots that the area is as dark as the grey was
-    ink = s > cv2.resize(cut.astype(np.float32), (g.shape[1] * 2, g.shape[0] * 2), interpolation=cv2.INTER_NEAREST)
-    white = cv2.resize(ink.astype(np.float32), (g.shape[1], g.shape[0]), interpolation=cv2.INTER_AREA)
-    white = 1 - white
+    dots = s > cv2.resize(cut.astype(np.float32), (g.shape[1] * 2, g.shape[0] * 2), interpolation=cv2.INTER_NEAREST)
+    white = 1 - cv2.resize(dots.astype(np.float32), (g.shape[1], g.shape[0]), interpolation=cv2.INTER_AREA)
     white[base > 0.93] = 1
-    line = np.clip((base - fine - 0.08) / 0.18, 0, 1)   # darker than what is around it: a drawn line
-    white = np.minimum(white, 1 - line)
-    white[base < 0.12] = 0
-    light = np.clip((fine - base - 0.12) / 0.18, 0, 1)   # rain and shine on black
-    done = Image.fromarray((np.maximum(white, light) * 255).astype(np.uint8))
+    over = cv2.subtract(g, cv2.morphologyEx(g, cv2.MORPH_OPEN, box(2 * scale + 3))) > 30   # rain, shine and speed lines on grey
+    white = np.maximum(white, np.where(over, np.clip((fine - base - 0.12) / 0.18, 0, 1), 0))
+    done = Image.fromarray((np.minimum(white, 1 - ink) * 255).astype(np.uint8))
     if clear:
         done.putalpha(clear.resize(done.size, Image.LANCZOS))
     done.save(out)
     return out
+
+
+def own_fonts(h):
+    """The fonts of the production, inside the page itself: nothing has to be installed."""
+    from PIL import ImageFont
+    out = []
+    for f in sorted(x for x in (h / "fonts").glob("*") if x.suffix.lower() in (".ttf", ".otf")):
+        try:
+            family, style = ImageFont.truetype(str(f), 20).getname()
+        except OSError:
+            raise No(f"fonts/{f.name} is no font that can be read") from None
+        out.append(f"@font-face{{font-family:'{re.sub(r'[^\w -]', '', family)}';font-style:{'italic' if 'italic' in (style or '').lower() else 'normal'};font-weight:{'700' if 'bold' in (style or '').lower() else '400'};src:url(data:font/{f.suffix[1:].lower()};base64,{base64.b64encode(f.read_bytes()).decode()})}}")
+    return "".join(out)
 
 
 def build(p, n, lang=None):
@@ -666,10 +691,11 @@ def build(p, n, lang=None):
                      "focus": q.get("focus", [0.5, 0.5]), "heads": q.get("heads"), "shot": q.get("shot"), "picture": q.get("picture", ""),
                      "words": [{"kind": "speech", "size": {"sfx": 90, "title": 150}.get(w.get("kind"), 34), **w} for w in q.get("words", [])]})
     face = lambda x: re.sub(r"[^\w \-]", "", x)
+    look = {"hand": False, "border": 5, "bubble": 4, "weight": 600, "lead": 1.28, "slant": False, **(b.get("look") or {})}
     page_html, png = h / "out" / f"{name}.html", h / "out" / f"{name}.png"
     t = Path(__file__).with_name("manga_page.html").read_text("utf-8")
-    for k, v in {"W": W, "H": H, "PAPER": b["paper"], "FONT": f"'{face(b['font'])}'", "GREY": "" if b["colour"] or b.get("tone") else "filter:grayscale(1) contrast(1.08)",
-                 "DATA": json.dumps({"rtl": b["direction"] == "rtl", "fonts": {k: face(v) for k, v in (b.get("fonts") or {}).items()}, "number": (no := number(p, n, d)), "fold": FOLD if d.get("spread") else 0, "panels": data}, ensure_ascii=False).replace("<", "\\u003c")}.items():   # the words come last: an @ in them stays theirs
+    for k, v in {"FACES": own_fonts(h), "WEIGHT": look["weight"], "LEAD": look["lead"], "SLANT": "italic" if look["slant"] else "normal", "W": W, "H": H, "PAPER": b["paper"], "FONT": f"'{face(b['font'])}'", "GREY": "" if b["colour"] or b.get("tone") else "filter:grayscale(1) contrast(1.08)",
+                 "DATA": json.dumps({"look": look, "rtl": b["direction"] == "rtl", "fonts": {k: face(v) for k, v in (b.get("fonts") or {}).items()}, "number": (no := number(p, n, d)), "fold": FOLD if d.get("spread") else 0, "panels": data}, ensure_ascii=False).replace("<", "\\u003c")}.items():   # the words come last: an @ in them stays theirs
         t = t.replace(f"@{k}@", str(v))
     page_html.write_text(t, "utf-8")
     m = re.search(r'id="report">(.*?)</script>', chrome("--dump-dom", page_html.as_uri()), re.S)

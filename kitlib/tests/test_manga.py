@@ -151,6 +151,30 @@ class T(unittest.TestCase):
         self.assertRaises(manga.No, manga.shapes, b, {"rows": [{"panels": [P("a", under=True)]}]}); self.assertRaises(manga.No, manga.shapes, b, {"rows": [{"panels": [P("a"), P("b", under=True, h=0)]}]})
         self.run_("plan", "m", "009", "tall"); ps = json.loads((self.p / "pages/009.json").read_text("utf-8"))["rows"][0]["panels"]; self.assertEqual([(q.get("w"), q.get("h"), q.get("under")) for q in ps], [(2, None, None), (3, 1, None), (None, 1.2, True)]); self.assertIn("3(1 over 1.2)", self.run_("plan"))
 
+    def test_a_pen_line_has_no_hem_of_dots(self):
+        import numpy as np
+        sys.path.insert(0, str(KIT)); import manga
+        g = np.full((400, 600), 255, "uint8"); g[:, 296:304] = 0; Image.fromarray(g).save(self.p / "g.png")
+        a = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "s.png", 600, 400, [.5, .5], {"dot": 3, "steps": 8}, 2)))
+        for v in (170, 195, 210):   # a pale line stays a line, at a scale between too
+            g[:, 296:304] = 255; g[:, 299:301] = v; Image.fromarray(g).save(self.p / "g.png")
+            for sc in (1, 1.5):
+                b = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "t.png", 600, 400, [.5, .5], {"dot": 4}, sc))); self.assertLess(b[:, int(300 * sc)].mean(), 40)
+        for ground, line, least, most in ((100, 255, 240, 255), (60, 255, 240, 255), (0, 255, 240, 255), (100, 20, 0, 20)):   # white on grey and on black, dark on grey
+            g[:] = ground; g[:, 299:301] = line; Image.fromarray(g).save(self.p / "g.png"); b = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "t.png", 600, 400, [.5, .5], {"dot": 4}, 1)))
+            self.assertTrue(least <= b[:, 299:301].mean() <= most, (ground, line, b[:, 299:301].mean()))
+        g[:] = 255; g[190:206, 290:310] = 210; Image.fromarray(g).save(self.p / "g.png")   # a pale patch is no ink
+        b = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "t.png", 600, 400, [.5, .5], {"dot": 4}, 2))); self.assertGreater(b[380:412, 580:620].mean(), 150)
+        self.assertEqual(a[:, 600].max(), 0); self.assertEqual(a[:, :586].min(), 255); self.assertEqual(a[:, 614:].min(), 255)
+
+    def test_the_look_of_a_hand_and_own_fonts(self):
+        src = Path("C:/Windows/Fonts/comic.ttf"); (self.p / "fonts").mkdir(exist_ok=True); shutil.copy(src, self.p / "fonts" / "own.ttf")
+        self.js("book.json", {"title": "x", "font": "Comic Sans MS", "look": {"hand": True, "border": 2, "bubble": 2, "weight": 400, "lead": 1, "slant": True}})
+        self.page([{"who": "character/x", "text": "HELLO THERE", "at": [.9, .1]}]); t = self.run_("page", "m", "001", code=1); self.assertNotIn("leaves the page", t); self.assertNotIn("cuts into", t)
+        h = (self.p / "out" / "001.html").read_text(encoding="utf-8"); self.assertIn("font-family:'Comic Sans MS'", h); self.assertIn("font-style:italic", h)
+        self.page([{"who": "character/x", "text": "HELLO THERE", "at": [.99, .1]}]); self.assertIn("cuts into the words", self.run_("page", "m", "001", code=1))
+        self.js("book.json", {"title": "x", "look": {"border": 0}}); self.assertIn("look is hand", self.run_("lint", "m", code=1))
+
     def test_free_place_is_found(self):
         self.page([{"who": "character/x", "text": "मुट्ठी में क्या छुपा रही है?"}, {"who": "character/y", "text": "नई दुकान की चाबी।"}, {"kind": "sfx", "text": "टप", "at": [.5, .8]}, {"kind": "narration", "text": "रात", "at": [.95, .06]}, {"who": "character/x", "text": "हाँ!", "kind": "shout"}])
         t = self.run_("page", "m", "001", code=1)   # b and c have no art
