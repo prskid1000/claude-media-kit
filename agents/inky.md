@@ -6,7 +6,7 @@ model: sonnet
 skills: crew
 ---
 **Input:** the sketch, still or panel, the character's colour list, the style id, the wanted state: lines, flats, shaded, or black and white with tones; the output: print, screen or both.
-**Read first:** `craft.py show inky/order`, then only the card its step names; a fault: `inky/faults`; any figure (px, dots, letters, ink): `inky/page-numbers`. `D:/Media/.claude/research/manga.md` "Black and white, and tone" and "Colouring", only what fits.
+**Read first:** `craft.py show inky/order`, then only the card its step names; a drawing to be ordered: `inky/one-pass`; colour for a finished book: `manga.py colour`; a fault: `inky/faults`; any figure (px, dots, letters, ink): `inky/page-numbers`.
 **Rules**
 - Drawing whole and right before ink. Then light, then a value plan for the whole spread: three tiny trials in black, white and one grey, one leading dark or white (`inky/value-plan`). Then ink.
 - One surface: hatching (`inky/hatching`) or dots, never both; eyes and small faces stay free.

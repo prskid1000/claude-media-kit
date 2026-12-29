@@ -72,6 +72,12 @@ const top = 2 * D.panels.length + 10; fronts.forEach(f => pg.append(f));
 const svg = layer(); svg.style.zIndex = top; pg.append(svg);
 
 // ---- words
+const byHand = (t, seed) => {   // a sound word as from a brush: each letter its own size, lean and height, the edge a little rough
+  if (t.querySelector('ruby') || !/^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Common}]+$/u.test(t.textContent)) return;   // only letters that stand alone: joined ones and those from right to left stay whole
+  const z = rnd(seed), s = t.textContent, up = s.length > 1 ? 1 / (s.length - 1) : 0; t.textContent = '';
+  [...s].forEach((c, i) => { const e = document.createElement('span'); e.textContent = c; if (c != ' ') Object.assign(e.style, { display: 'inline-block', transformOrigin: '50% 80%', margin: '0 -.015em', transform: `translateY(${((z() - .5) * .16).toFixed(3)}em) rotate(${((z() - .5) * 13).toFixed(1)}deg) scale(${(.92 + .2 * z()).toFixed(2)},${(.92 + .3 * i * up + .16 * z()).toFixed(2)})` }); t.append(e) });
+  if (!document.getElementById('brush')) document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute"><filter id="brush" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5" result="ink"/><feMorphology in="ink" operator="dilate" radius="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 6 0"/><feMerge><feMergeNode/><feMergeNode in="ink"/></feMerge></filter></svg>');
+  t.style.webkitTextStroke = '0'; t.style.filter = 'url(#brush)' };   // the white edge lies under all letters, or it eats the one before
 const held = (k, id) => { const g = document.createElementNS(NS, 'g'); k.replaceWith(g); g.append(k); g.setAttribute('clip-path', `url(#${id})`) };   // cut around it: its own transform must not move the frame
 const fill = (t, text) => { for (const part of text.split(/(\{[^{}\/]+\/[^{}]+\})/)) { const m = part.match(/^\{([^{}\/]+)\/([^{}]+)\}$/); if (!m) { t.append(part); continue } const r = document.createElement('ruby'), s = document.createElement('rt'); s.textContent = m[2]; r.append(m[1], s); t.append(r) } };
 for (const [n, p] of D.panels.entries()) {
@@ -102,7 +108,7 @@ for (const [n, p] of D.panels.entries()) {
       }
       if (!c) { bad.push(`${name}: no free place, shorten it or crop the panel wider`); c = [x + w / 2, y + b + 14] }
     }
-    const r = at(...c), g = p.hd[q.who]; t.style.left = c[0] - tw / 2 + 'px'; t.style.top = c[1] - th / 2 + 'px'; if (q.turn) t.style.rotate = q.turn + 'deg';
+    const r = at(...c), g = p.hd[q.who]; t.style.left = c[0] - tw / 2 + 'px'; t.style.top = c[1] - th / 2 + 'px'; if (q.turn) t.style.rotate = q.turn + 'deg'; if (HAND && q.kind == 'sfx' && !q.white && !q.dark) byHand(t, n * 13 + j * 5 + 2);
     const cutoff = HAND && !fx && !box && !q.over, z_ = cutoff ? [c[0] - tw / 2, c[1] - th / 2, c[0] + tw / 2, c[1] + th / 2] : r, rim = cutoff ? 10 : 20;   // cut off by the frame: only the words have to stay inside
     if (z_[0] < rim || z_[1] < rim || z_[2] > W - rim || z_[3] > H - rim) bad.push(`${name}: leaves the page`);
     if (cutoff && q.at && ![[z_[0] - 6, z_[1]], [z_[2] + 6, z_[1]], [z_[0] - 6, z_[3]], [z_[2] + 6, z_[3]]].every(e => inside(p.poly, ...e))) bad.push(`${name}: the frame cuts into the words`);

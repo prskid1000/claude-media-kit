@@ -12,7 +12,7 @@ What stays shut: approving an asset by the crew until it is graded; every pictur
    the next scene or page until the one before passed. A grade is for exactly this content: a change makes it void. Single stills, takes and panels are judged by film.py pick and manga.py pick.
 Files: writes projects/<name>/grades.jsonl, library/grades.jsonl. The board for it: real.py.
 Exit codes: 0 ok, 1 refused or something open, 2 usage.
-Sections: L57-104 content · L105-174 gates · L175-291 grades"""
+Sections: L58-109 content · L110-179 gates · L180-296 grades"""
 import hashlib, json, os, re, sys, tempfile, time
 from pathlib import Path
 
@@ -43,7 +43,8 @@ OTHER = [BLIND, "a cold viewer says what it is, whose and when?", "the same in a
 EAR = ("voice", "music", "sound", "radio")   # figures carry words, waits, levels, clipping; age, accent, feeling, belief need an ear
 TWO = ("script", "character", "pilot")   # what everything after it stands on
 PASS = "AB"
-LOOSE = {"art", "seen_by", "heads", "focus", "passed", "front", "effects"}   # of a page: what comes after its sketch
+PAINTED = {"colours", "coloured", "coloured_by", "coloured_seen"}   # the colour version comes after the page
+LOOSE = PAINTED | {"art", "seen_by", "heads", "focus", "passed", "front", "effects"}   # of a page: what comes after its sketch
 book = lambda p, i: (LIB if "/" in i else PROJECTS / p) / "grades.jsonl"
 sha = lambda b: hashlib.sha256(b).hexdigest()[:16]
 kind = lambda i: i.split("/")[0] if "/" in i else i.split(":")[0]
@@ -55,6 +56,10 @@ def on(where):
 
 
 # ---- content: what exactly was graded, by its fingerprint
+def inked(d):
+    return {k: inked(v) for k, v in d.items() if k not in PAINTED} if isinstance(d, dict) else [inked(x) for x in d] if isinstance(d, list) else d
+
+
 def bare(x):
     return {k: bare(v) for k, v in x.items() if k not in LOOSE} if isinstance(x, dict) else [bare(v) for v in x] if isinstance(x, list) else x
 
@@ -94,7 +99,7 @@ def now(p, i, f=None, used=False):
         return sha(" ".join((h / "script.md").read_text("utf-8").split()).encode()) if (h / "script.md").is_file() else ""
     if k in ("name", "page"):
         g = h / "pages" / f"{n}.json"
-        return sha(json.dumps(load(g) if k == "page" else bare(load(g)), sort_keys=True).encode()) if g.is_file() else ""
+        return sha(json.dumps(inked(load(g)) if k == "page" else bare(load(g)), sort_keys=True).encode()) if g.is_file() else ""
     if k == "scene":
         t = {s["id"]: s.get("take") for s in shots(p) if scene(s) == n}
         return sha(json.dumps([t, joined(h, set(t.values()))], sort_keys=True).encode()) if t and all(t.values()) else ""

@@ -6,7 +6,7 @@ steps: make, review, release
 when: You start line, black and tone work on a drawing, page or chapter.
 gist: Finish the drawing, try the values small, fix light and blacks for the spread, then ink faces, figures, places, effects; tone last, at final size.
 words: start, workflow, steps, process, inking order, finish, cleanup, layers, begin, checklist, first
-see: inky/value-plan, inky/flow, inky/light, inky/blacks, inky/line-weight, panely/order
+see: inky/one-pass, inky/value-plan, inky/flow, inky/light, inky/blacks, inky/line-weight, panely/order
 ---
 ## Do
 1. **Size.** Final print or screen size, smallest line, dots per inch (`inky/page-numbers`, `inky/print-and-screen`).

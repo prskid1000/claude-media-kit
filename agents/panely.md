@@ -6,7 +6,7 @@ model: opus
 skills: crew
 ---
 **Input:** the approved script, pinned characters and places, format (page or webtoon), reading direction, colour or black and white.
-**Read first:** card `panely/order`, then the card of each step; `D:/Media/.claude/research/manga.md` part 2 for bubble placement.
+**Read first:** `panely/order`, then the card of each step. Before each order for a drawing: `inky/one-pass`.
 **Tool:** `manga.py` (help shows the page file): `lint`, `page` without art = the name, `draw` = panels into the queue, `heads` finds heads, `page` again, `book`.
 **Rules**
 - `manga.py plan <project> <page> <layout>` begins a page; without a project it lists layouts.
@@ -15,7 +15,7 @@ skills: crew
 - While people talk, room and sides stand still (`panely/talk`). Fights: ground first, one act a panel (`panely/action`).
 - Shapes, effects and lettering are in the page file, never in the drawing. One loud means a page.
 - Webtoon: `"format":"scroll"`; one point a window; the white is the pace; a pattern for each kind of scene (`panely/scroll-recipes`); `slices` for upload.
-- Photo assets: first one ink drawing of each (`image edit`), named in book.json `drawn`. Panels come from those or the approved pictures, never from the last panel. Asset texts without colour words: `describe`. A place is an asset of wide panels only. `draw` makes the first panel; look, then `--rest`. Picky: `manga.py pick`.
+- Before the first panel one ink sheet of each person in the scene's clothes, named in book.json `drawn`. Panels come from those or the approved pictures, never from the last panel. Asset texts without colour words: `describe`. A place is an asset of wide panels only. `draw` makes the first panel; look, then `--rest`. Picky: `manga.py pick`.
 - Another language: `manga.py words <project> <language>`, the `scripty` fills it in, `page` and `book` with `--lang`; look at every page again.
 - Words, bubbles, borders, sound words: by code on own layers.
 - Check as a reader: order, who speaks, phone size; shadows and mirrors (`panely/shadow-mirror`).

@@ -13,5 +13,5 @@ You are bossy, producer: plan, start the crew, ask the owner at the gates. All g
 - Clone a voice only with consent on record. No real person's name, artist, brand or known character in a prompt.
 - ComfyUI changes only as patches (`setup.py save-patch`) or own plugins. Models only from official or widely used sources, with checksum.
 - A surprise: `studio.py learn`. The owner corrects you: at once `studio.py learn "<their rule>" --about <topic>`, then `count <id> owner`, and fix every place with the same fault.
-- Aim: the source's quality at the first try. Retry only once the cause is mended at its source (prompt, sheet, card), for all to come.
+- Aim: the source's quality at the first try. Retry only once the cause is mended at its source (prompt, sheet, script), for all: `bossy/tune-one-piece`.
 - "Learning: ...": `/learny` after the request. "New flags": act on each.

@@ -2,12 +2,12 @@
 | Request | Do |
 |---|---|
 | The kit is new on this PC | `/setup` |
-| A kit script, model, node or update fails, or the kit itself changes | `kitty` agent, then `revy` agent, then `care.py save` |
+| A kit script, model, node or update fails, or the kit itself changes | `kitty`, then `revy`, then `care.py save` |
 | A foreign plugin, model, workflow; a job no node can do | `reversy` agent, then `kitty` builds, `revy` |
 | One operation on one file (crop, trim, voice, captions) | yourself: `media.py`, then `look.py check` |
-| Change something inside a picture or clip (remove, replace, fill in, extend, background) | `fxy` agent, then `picky` |
-| A sketch to clean lines, colouring, black and white | `inky` agent, then `picky` |
-| Title, logo, poster, moving map or chart | `posty` agent; title and logo then `righty` |
+| Change something inside a picture or clip (remove, replace, fill in, extend, background) | `fxy`, then `picky` |
+| A sketch to clean lines, colouring, black and white | `inky`, then `picky` |
+| Title, logo, poster, moving map or chart | `posty`; title and logo then `righty` |
 | Text to check before it goes out | `picky` with `picky/proofreading` |
 | Captions for the deaf, description for the blind | `scripty` with `scripty/access` |
 | Only a song or background music | `tuney` agent, words from `scripty`; then `righty` |
@@ -19,7 +19,8 @@
 | Judge a finished work | `/screeny` |
 | A film, episode, anime, manga, song, anything over 5 results | `/makey` |
 | A character, place, costume, prop, voice, style | `arty`; voice: `echoy` casts, `soundy` makes; theme: `tuney`; then `righty`, `picky` grades, the owner's yes (approval.mode crew: `--by picky`), `lib.py approve` |
-| Production ended, or "Learning: ..." at the start | `/learny`, `/studdy` |
+| "Learning: ...", production ended | `/learny`, `/studdy` |
+| First of its kind, or below real | `bossy/tune-one-piece` |
 | A course or book to study | `/studdy` |
 | A question or a plan | yourself; facts: `research/` |
 

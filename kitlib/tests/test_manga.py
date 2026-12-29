@@ -163,9 +163,25 @@ class T(unittest.TestCase):
         for ground, line, least, most in ((100, 255, 240, 255), (60, 255, 240, 255), (0, 255, 240, 255), (100, 20, 0, 20)):   # white on grey and on black, dark on grey
             g[:] = ground; g[:, 299:301] = line; Image.fromarray(g).save(self.p / "g.png"); b = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "t.png", 600, 400, [.5, .5], {"dot": 4}, 1)))
             self.assertTrue(least <= b[:, 299:301].mean() <= most, (ground, line, b[:, 299:301].mean()))
+        g[:] = np.clip(np.random.default_rng(1).normal(178.5, 3, (50, 75)), 165, 192).repeat(8, 0).repeat(8, 1); Image.fromarray(g).save(self.p / "g.png")   # a grey between two steps stays one
+        b = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "t.png", 600, 400, [.5, .5], {"dot": 4, "steps": 5}, 1)), float).reshape(50, 8, 75, 8).mean((1, 3)); self.assertLess(b.std(), 10)   # patches of two greys: 25
         g[:] = 255; g[190:206, 290:310] = 210; Image.fromarray(g).save(self.p / "g.png")   # a pale patch is no ink
         b = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "t.png", 600, 400, [.5, .5], {"dot": 4}, 2))); self.assertGreater(b[380:412, 580:620].mean(), 150)
         self.assertEqual(a[:, 600].max(), 0); self.assertEqual(a[:, :586].min(), 255); self.assertEqual(a[:, 614:].min(), 255)
+
+    def test_small_marks_stay_and_a_fading_line_ends_whole(self):
+        import numpy as np
+        sys.path.insert(0, str(KIT)); import manga
+        go = lambda g, sc: np.asarray(Image.open(manga.screened((Image.fromarray(g).save(self.p / "g.png"), self.p / "g.png")[1], self.p / "t.png", g.shape[1], g.shape[0], [.5, .5], {"dot": 4}, sc)), float)
+        for sc in (1, 2):
+            for ground, ink in ((255, 0), (255, 150), (255, 190), (120, 0)):   # stipple and short strokes, pale ones and on dark cloth
+                g = np.full((200, 600), ground, "uint8")
+                for x in range(30, 580, 50): g[60:63, x:x + 3] = ink; g[120:122, x:x + 14] = ink
+                a = go(g, sc)
+                for x in range(30, 580, 50): self.assertLess(a[61 * sc, (x + 1) * sc], 110, (sc, ground, ink)); self.assertLess(a[120 * sc:122 * sc, (x + 2) * sc:(x + 12) * sc].mean(), 110, (sc, ground, ink))
+        g = np.full((200, 600), 255, "uint8"); g[100:102, 300:] = 0; g[100:102, 200:300] = 175
+        for x in range(170, 200, 5): g[100:102, x:x + 2] = 190
+        a = go(g, 1); self.assertGreater(a[95:107, 165:192].mean(), 250); self.assertLess(a[100:102, 205:].mean(), 60)
 
     def test_the_look_of_a_hand_and_own_fonts(self):
         src = Path("C:/Windows/Fonts/comic.ttf"); (self.p / "fonts").mkdir(exist_ok=True); shutil.copy(src, self.p / "fonts" / "own.ttf")
@@ -174,6 +190,24 @@ class T(unittest.TestCase):
         h = (self.p / "out" / "001.html").read_text(encoding="utf-8"); self.assertIn("font-family:'Comic Sans MS'", h); self.assertIn("font-style:italic", h)
         self.page([{"who": "character/x", "text": "HELLO THERE", "at": [.99, .1]}]); self.assertIn("cuts into the words", self.run_("page", "m", "001", code=1))
         self.js("book.json", {"title": "x", "look": {"border": 0}}); self.assertIn("look is hand", self.run_("lint", "m", code=1))
+
+    def test_the_colour_version_of_a_book(self):
+        v = self.p.parents[1] / "library" / "characters" / "x" / "v001"; v.mkdir(parents=True); (v / "face.png").write_bytes(b"x"); (self.p / "x.png").write_bytes(b"x"); drawn = {"drawn": {"character/x": ["x.png"]}}
+        (v.parent / "asset.json").write_text(json.dumps({"id": "character/x", "kind": "character", "current": 1, "tags": [], "versions": {}})); (v / "data.json").write_text(json.dumps({"id": "character/x", "text": "a tall man", "files": {"face": "face.png"}}))
+        self.js("project.json", {"name": "m", "assets": {"character/x": 1}}); (self.p / "script.md").write_text("HELLO", "utf-8")
+        two = lambda **k: self.page([{"who": "character/x", "text": "HELLO", "at": [.3, .2]}], assets=["character/x"], art="panels/001-a-v1.png", **k)
+        self.js("book.json", {"title": "x", "tone": {"dot": 7}, **drawn}); two(colours="a yellow wall"); self.assertIn("says nothing about character/x", self.run_("colour", "m", "001", "a", code=1))
+        self.js("book.json", {"title": "x", "tone": {"dot": 7}, **drawn, "colours": {"character/x": "black hair, red shirt", "character/y": "a blue cap"}})
+        self.assertIn("a-colour version 1", self.run_("colour", "m", "001", "a"))
+        t = (self.p / "panels" / "001-a-colour-v1.txt").read_text("utf-8"); self.assertIn("red shirt", t); self.assertIn("yellow wall", t); self.assertNotIn("blue cap", t)   # only who is in the panel
+        self.assertIn("no colour for this ink", self.run_("page", "m", "001", "--colour", code=1))
+        Image.new("RGB", (800, 600), (200, 40, 40)).save(self.p / "panels" / "001-a-colour-v1.png"); self.run_("page", "m", "001", "--colour", code=1)
+        px = lambda f: Image.open(self.p / "out" / f).convert("RGB").getpixel((800, 700)); r = px("001.colour.png"); self.assertGreater(r[0] - r[1], 100)
+        self.assertIn("001-a-colour-v1.png", self.run_("pick", "m", "001", "a-colour", "1", "yes; yes; yes", "--by", "picky")); self.assertEqual(json.loads((self.p / "pages" / "001.json").read_text("utf-8"))["rows"][0]["panels"][0]["coloured"]["of"], "001-a-v1.png")
+        for x in ("png", "json"):
+            shutil.copy(self.p / "panels" / f"001-a-colour-v1.{x}", self.p / "panels" / f"001-a-colour-v2.{x}")
+        self.run_("pick", "m", "001", "a-colour", "2", "no a second man; yes; yes", "--by", "picky", code=1); self.assertIn("colour-v1.png", (self.p / "pages" / "001.json").read_text("utf-8"))   # a refused one leaves the picked one alone
+        self.run_("page", "m", "001", code=1); r = px("001.png"); self.assertLess(max(r) - min(r), 6)   # the black and white page stays
 
     def test_free_place_is_found(self):
         self.page([{"who": "character/x", "text": "मुट्ठी में क्या छुपा रही है?"}, {"who": "character/y", "text": "नई दुकान की चाबी।"}, {"kind": "sfx", "text": "टप", "at": [.5, .8]}, {"kind": "narration", "text": "रात", "at": [.95, .06]}, {"who": "character/x", "text": "हाँ!", "kind": "shout"}])

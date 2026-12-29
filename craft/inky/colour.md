@@ -42,7 +42,7 @@ In a scroll colour does what the page's black and white design did: it says at o
 Hospital scene: pale green-white, only her yellow raincoat keeps full colour. She hangs it up. From that panel on no yellow in the scene, until the nurse brings the coat back.
 
 ## With our tools
-Method for black and white pages with colour laid under kept lines: `research/manga.md`, "Colouring". Same colour list and light sentence in each prompt; `image match` to the scene's key panel afterwards; check the strip of all panels at thumbnail size.
+Black and white book in colour: `manga.py colour`, colours of each person once in book.json `colours`, then `page --colour`; the order names only who is in the panel (`inky/one-pass`). Same colour list and light sentence in each prompt; `image match` to the scene's key panel afterwards; check the strip of all panels at thumbnail size.
 MISSING: a colour table in the page file, checked against the panel.
 
 ## Checks

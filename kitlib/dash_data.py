@@ -616,7 +616,7 @@ def poster(p):
     fs = tree(PROJECTS / p)
     new = lambda pat: max((f for f in fs if re.fullmatch(pat, f)), key=lambda f: fs[f][1], default="")
     pick = [s["take"] for s in shots(p) if isinstance(s.get("take"), str) and s["take"] in fs]
-    f = new(r"release/[^/]*\.(png|jpg)") or new(r"panels/(?!.*mask)[^/]*\.png") or new(r"out/0*1\.png") or (pick[0] if pick else "") or new(r"out/(?!.*animatic)[^/]*\.mp4") or new(r"stills/[^/]*(?<!mask)(?<!sheet)\.png") or new(r"panels/[^/]*\.png") or new(r"(design|refs)/[^/_]*\.png")
+    f = new(r"release/[^/]*\.(png|jpg)") or new(r"panels/(?!.*(?:mask|-colour-))[^/]*\.png") or new(r"out/0*1\.png") or (pick[0] if pick else "") or new(r"out/(?!.*animatic)[^/]*\.mp4") or new(r"stills/[^/]*(?<!mask)(?<!sheet)\.png") or new(r"panels/[^/]*\.png") or new(r"(design|refs)/[^/_]*\.png")
     return f"{base_of(p)}{f}" if f else ""
 
 
@@ -808,7 +808,7 @@ def production(n):
 PARTS = {"cuts": "Finished and cuts", "versions": "Versions", "stems": "Stems", "video": "Lyric video", "characters": "Characters", "places": "Places", "props": "Props", "voices": "Voices", "scenes": "Scenes", "pages": "Pages", "sounds": "Sounds and music", "parts": "Masks, titles, plates, notes", "release": "Release pack", "other": "Other files"}
 PLURAL = {"character": "characters", "place": "places", "prop": "props", "voice": "voices"}
 BOOKS = (".pdf", ".cbz", ".epub")
-HELP = re.compile(r"(^|[._/-])(mask|sheet|sheets|review|raw|seams|match|close|crop|contact_sheet|tmp|refs?)([._-]|$)|(mask|sheet)\.png$", re.I)   # made on the way to something, never the thing itself
+HELP = re.compile(r"(^|[._/-])(mask|sheet|sheets|review|raw|seams|match|close|crop|contact_sheet|tmp|refs?)([._-]|$)|(mask|sheet)\.png$|panels/.*-colour-v\d+\.|out/.*\.colour\.", re.I)   # made on the way to something, never the thing itself
 PLAN = re.compile(r"(floor|_)?(plan|board|casting|rooms|sheets?|animatic|contact)", re.I)
 PEOPLE, SPOTS = re.compile(r"(man|woman|boy|girl|couple|child|people|crowd|oldman)s?$"), re.compile(r"(room|hut|house|office|street|well|hall|landing|lab|place|tree|roof|yard|lake|shop|pantry)s?$")
 VIEWS = ("face", "front", "wide", "main", "master", "three", "side", "back")

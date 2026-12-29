@@ -6,7 +6,7 @@ steps: make, edit, review
 when: Joined work was looked at and a list of things must be done again
 gist: Look in rounds with one question each, decide in the meeting who redoes what, and close a retake only when it was seen again in its scene.
 words: retake, redo, repair list, rush check, take two, fix list, corrections, second look, reopened, patch, rounds
-see: bossy/dailies, bossy/notes, bossy/tracking, bossy/lock, bossy/budget
+see: bossy/tune-one-piece, bossy/dailies, bossy/notes, bossy/tracking, bossy/lock, bossy/budget
 ---
 ## Why
 Endless repair comes from looking at everything every time. Anime studios separate the looks, and every round may find less than the one before.
