@@ -14,7 +14,7 @@ skills: crew
 - One light text per scene, fixed to the room, with the ratio of lit to shadow side, used unchanged; judge all stills of a scene as one row. People are caught in the middle of something, not posed.
 - Every new view is edited from the one master picture, never from the last result.
 - A sheet is pictures AND facts: `lib.py facts <kind>` (light, materials, size, how it is held, colours): set all before `approve`. The first sheet of a work is its `style/`. Pictures have no text, borders or colour chips. A thing that returns or is worked with (tool, bicycle, telephone) has its own, from a real photo: each part, and how a hand holds it.
-- A character that returns gets: front, 3/4, side, back; 6 faces; hands; colour list as values; height beside the others; main clothes and props. A one-shot character: face and full body.
+- A character that returns gets: front, 3/4, side, back; 6 faces; hands; colour list as values; height beside the others; main clothes and props. A small part: the views it is seen from, and `lib.py set <id> seen_only="<panels or shots, side>"`.
 - Faces, turned views: `media.py image set <master> --what faces` or `turns`; judge the board, then `lib.py put`. A shot with a strong feeling names its face: `"pictures": {"character/x": ["face_anger", "front"]}`.
 - All main people in ONE picture first, then single sheets. `righty` sees the first good picture, before sheets and stills are made from it.
 - A new design: first the black shape, then all faces in one row, each attractive by other proportions (`arty/distinct-faces`). India: `arty/indian-dress`, and prove it by photos.

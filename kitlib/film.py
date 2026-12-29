@@ -414,7 +414,7 @@ def script_has(p, text):
     if not f.is_file():
         return True
     t = f.read_text("utf-8")
-    return f" {letters(text)} " in f" {letters(t)} " if letters(text) else text.strip() in t   # "..." and "?!" have no letters
+    return f" {letters(text)} " in f" {letters(t)} " if letters(text) else bool(text.strip()) and text.strip().replace("\u2026", "...") in t.replace("\u2026", "...")   # "..." and "?!" have no letters
 
 
 def tables(text):
@@ -656,7 +656,7 @@ def lint(p):
                 out.append(f"{i}: a sigh or laugh stands in \"text\": put it into \"say\", captions show \"text\"")
             elif l.get("say") and (bad := media.strange(l["say"])):
                 out.append(f"{i}: the voice reads [{bad[0]}] aloud: it knows [" + "], [".join(media.FEEL) + "]")
-            elif l.get("say") and media.unsaid(l["say"]) != " ".join(l["text"].split()):
+            elif l.get("say") and media.unsaid(l["say"]) != " ".join(l.get("text", "").split()):
                 out.append(f"{i}: \"say\" has other words than \"text\"")
             a = home(p) / l.get("file", "-")
             if l["who"] not in s["assets"] and not l.get("heard"):

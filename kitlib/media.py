@@ -34,8 +34,8 @@ More verbs, and all of one kind: media.py image | audio | voice | sfx | song | v
 --text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100). --seed N: whatever a model makes, the same again.
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
-Sections: L134-151 graph · L152-529 pictures · L530-587 image verbs · L588-702 voice · L703-912 audio · L913-951 video · L952-1201 clips · L1202-1284 video
-verbs · L1285-1334 more verbs · L1335-1709 command line"""
+Sections: L134-151 graph · L152-529 pictures · L530-587 image verbs · L588-707 voice · L708-917 audio · L918-956 video · L957-1206 clips · L1207-1289 video
+verbs · L1290-1339 more verbs · L1340-1716 command line"""
 import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile
 from pathlib import Path
 
@@ -624,7 +624,12 @@ def voice(o):
     else:
         raise SystemExit(f"voice has no verb {o.verb}")
     g.add("SaveAudio", audio=out, filename_prefix="kit/v")
-    r = engine.run(g, out=o.out, tag=f"voice.{o.verb}", size=f"{len(o.text.split())}w", seed=o.seed, prompt=o.text)
+    try:
+        r = engine.run(g, out=o.out, tag=f"voice.{o.verb}", size=f"{len(o.text.split())}w", seed=o.seed, prompt=o.text)
+    except EngineError as e:
+        if "SaveAudio" in str(e) and "Errno 12" in str(e):   # its own clean-up cuts all under -50 dB: nothing was left to save
+            raise EngineError("the voice model gave back silence. No memory fault and no matter of the seed: most likely --ref-text is not what the sample says, word for word") from e
+        raise
     if t := hurried(r["files"][0], o.text, o.speed or 1.0):
         r["say"] = [*r.get("say", []), t]
     return r
@@ -1574,16 +1579,21 @@ def guarded(do, src, to):
     return r
 
 
+def opened(o):
+    """Every option written @file gets the words of that file: a file's name was once drawn into eight panels, and given to the voice as what its sample says."""
+    for k, v in vars(o).items():
+        if isinstance(v, str) and v.startswith("@") and k != "out":
+            if not Path(v[1:]).is_file():
+                raise EngineError(f"no text file: {v[1:]}")
+            setattr(o, k, Path(v[1:]).read_text("utf-8").strip())
+
+
 def other(do, o):
     """Runs a verb of another file under the same rules: files exist, no source is written over, text from @file."""
     given = [str(v) for k, v in vars(o).items() if k not in ("out", "files", "kind", "verb") and isinstance(v, str)]
     if lost := [f for f in o.files if not Path(f).is_file()]:
         raise EngineError(f"no such file: {lost[0]}")
-    for k, v in vars(o).items():
-        if isinstance(v, str) and v.startswith("@") and k in ("text", "words", "style"):
-            if not Path(v[1:]).is_file():
-                raise EngineError(f"no text file: {v[1:]}")
-            setattr(o, k, Path(v[1:]).read_text("utf-8"))
+    opened(o)
     o.out = o.out or mine(places.trial(o.kind, o.verb, o.files))
     to = Path(o.out).resolve()
     to.parent.mkdir(parents=True, exist_ok=True)
@@ -1669,10 +1679,7 @@ def work(a):
     for f in [*o.files, *filter(None, (o.ref, o.audio, o.srt, o.mask, o.first, o.last, o.abc, o.ref_mask, o.guide)), *(f for _, f in says(o))]:
         if not Path(f).is_file():
             raise EngineError(f"no such file: {f}")
-    if (o.text or "").startswith("@"):   # for every kind: image make once drew the file's name into eight panels
-        if not Path(o.text[1:]).is_file():
-            raise EngineError(f"no text file: {o.text[1:]}")
-        o.text = Path(o.text[1:]).read_text("utf-8")
+    opened(o)
     if o.kind in ("image", "audio", "video") and o.verb != "make" and not o.files:
         raise SystemExit("which file?")
     o.out = o.out or mine(places.trial(o.kind, o.verb, o.files))

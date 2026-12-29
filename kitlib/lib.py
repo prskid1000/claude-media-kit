@@ -1,6 +1,6 @@
 """lib: the shared asset library. A character, place or voice is made once, approved by the owner, then every film, episode, short and manga uses that exact version.
 Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tags a,b]     kinds: character costume place prop voice music sound style graphic
-       lib.py put <id> <role>=<file> ...        add files to the draft (needed: character face front side back; costume front back; place wide; prop main; voice sample; more roles are free, a place also reverse)
+       lib.py put <id> <role>=<file> ...        add files to the draft (needed: character face front side back; costume front back, or front alone with seen_only="<where, from which side>" for a small part; place wide; prop main; voice sample; more roles are free, a place also reverse)
        lib.py drop <id> <role> ...              take files out of the draft
        lib.py facts <kind>                      what a sheet of this kind must say in words before it can be approved
        lib.py set <id> <field>=<value> ...      change the draft (value may be JSON)
@@ -11,7 +11,7 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage.
-Sections: L38-143 productions · L144-381 basics · L382-530 assets · L531-620 approval · L621-652 overview · L653-734 command line"""
+Sections: L38-143 productions · L144-381 basics · L382-530 assets · L531-621 approval · L622-653 overview · L654-735 command line"""
 import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
@@ -584,9 +584,10 @@ def approve(i, said, test=False, by=None):
     if not d.exists():
         raise No(f"{i} has no draft")
     data = load(d / "data.json")
-    gone = [r for r in KINDS[k] if r not in data["files"]]
+    small = k in ("character", "costume") and len(str(data.get("seen_only") or "").strip()) > 11
+    gone = [r for r in (["front"] if small else KINDS[k]) if r not in data["files"]]
     if gone:
-        raise No(f"{i} still needs: {', '.join(gone)}")
+        raise No(f"{i} still needs: {', '.join(gone)}" + ("" if small or k not in ("character", "costume") else f". A small part, never seen from there: lib.py set {i} seen_only=\"<the panels or shots, from which side>\""))
     import grade   # late: it needs this one
     if grade.on(home(i)) and (gone := bare_facts(k, data)):
         raise No(f"{i}: its sheet does not say {'; '.join(gone)}. lib.py set {i} <field>=\"...\"")
