@@ -11,14 +11,14 @@ Usage: python -X utf8 care.py disk            free space and what takes it
        python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when revy found this exact state clean, lint passes and so do the tests of the areas it touches (kitlib/tests/pick.py). Uploads nothing
 Files: reads the whole kit; writes .state/wip (snapshots), .state/reviews.jsonl, .runtime/work (desks, INDEX.md, kit/kit-change.diff), the kit's git.
 Exit codes: 0 ok, 1 problems, 2 usage.
-Sections: L31-68 disk · L69-103 snapshots · L104-229 lint · L230-256 spoil · L257-320 save · L321-363 desks · L364-408 command line"""
+Sections: L31-68 disk · L69-99 snapshots · L100-225 lint · L226-252 spoil · L253-315 save · L316-361 desks · L362-406 command line"""
 import ast, builtins, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf   # noqa: E402
 import craft   # noqa: E402
-from lib import No, PROJECTS, ROOT, WORK, lines, load, locked, who as called, crew_args   # noqa: E402
+from lib import No, PROJECTS, ROOMS, ROOT, WORK, code, lines, owned, load, locked, who as called, crew_args   # noqa: E402
 
 KIT = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude"))
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
@@ -79,12 +79,12 @@ def snapshot(every=600, keep=30):
         n = 0
         for p in [d for d in PROJECTS.glob("*") if d.is_dir()]:
             fs = [f for g in ("*", "shots/*", "pages/*", "sound/*") for f in p.glob(g) if f.suffix in (".json", ".jsonl", ".md", ".txt", ".abc", ".srt") and f.stat().st_mtime >= last - 5 and f.stat().st_size < 2e6]
-            to = WIP / p.name / time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
+            to = WIP / code(p) / time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
             for f in fs:
                 (to / f.relative_to(p)).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, to / f.relative_to(p))
                 n += 1
-            for d in sorted((WIP / p.name).glob("*-*"))[:-keep]:
+            for d in sorted((WIP / code(p)).glob("*-*"))[:-keep]:
                 if now - d.stat().st_mtime > 30 * DAY:
                     shutil.rmtree(d, ignore_errors=True)
         return n
@@ -93,12 +93,8 @@ def snapshot(every=600, keep=30):
 
 
 def old(f):
-    f = Path(f).resolve()
-    try:
-        r = f.relative_to(PROJECTS.resolve())
-    except ValueError:
-        return []
-    return [x for d in sorted((WIP / r.parts[0]).glob("*-*"), reverse=True) if (x := d.joinpath(*r.parts[1:])).is_file()]
+    x = owned(f)
+    return [y for d in sorted((WIP / code(x[0])).glob("*-*"), reverse=True) if (y := d / x[1]).is_file()] if x and x[1] else []
 
 
 # ---- lint: the kit's own files
@@ -313,8 +309,7 @@ def keep(*text):
     return "\n".join(["saved " + git("log", "-1", "--format=%h %s"), *told])
 
 
-TOP = {".claude": "the kit; .state = its records, .runtime = everything temporary", ".comfyui": "engine, plugins, models", "library": "characters, places, props, voices for all productions", "projects": "one folder for each production"}
-ROOMS = {"design", "refs", "characters", "places", "props", "shots", "pages", "panels", "stills", "takes", "lines", "sound", "fonts", "faults", "measure", "out", "release", "work", "tools"}   # a production's folders
+TOP = {".claude": "the kit; .state = its records, .runtime = everything temporary", ".comfyui": "engine, plugins, models", "library": "characters, places, props, voices for all productions", "projects": "one folder for each production", "reference": "real works to hold ours against: for study only"}
 SHELF = {".md", ".json", ".jsonl", ".txt", ".srt", ".abc"}   # loose files of a production: words and plans, never pictures or programs
 
 
@@ -326,7 +321,7 @@ def desk(whose, role, what):
         raise No(f"desk <production or kit>: no production {whose}")
     if not re.fullmatch(r"[a-z][a-z0-9-]*", role) or not slug:
         raise No("desk <production|kit> <role> \"<what for, in English>\"")
-    d = WORK / whose / f"{role}-{slug}"
+    d = (WORK / "kit" if whose == "kit" else PROJECTS / whose / "work") / f"{role}-{slug}"
     d.mkdir(parents=True, exist_ok=True)
     if not (d / "ABOUT.json").exists():
         (d / "ABOUT.json").write_text(json.dumps({"for": what, "role": role, "of": whose, "on": time.strftime("%Y-%m-%d %H:%M")}, ensure_ascii=False) + "\n", "utf-8")
@@ -336,7 +331,7 @@ def desk(whose, role, what):
 def desks():
     """[(folder, purpose, GB, days since its last change)]"""
     out = []
-    for d in sorted(x for g in (WORK.iterdir() if WORK.is_dir() else []) if g.is_dir() for x in g.iterdir() if x.is_dir()):
+    for d in sorted(x for g in [*(WORK.iterdir() if WORK.is_dir() else []), *PROJECTS.glob("*/work")] if g.is_dir() for x in g.iterdir() if x.is_dir()):
         fs = [f.stat() for f in d.rglob("*") if f.is_file()]
         a = d / "ABOUT.json"
         out.append((d, load(a).get("for", "") if a.is_file() else "NOBODY SAID WHAT FOR", sum(s.st_size for s in fs) / 1e9, (time.time() - max([s.st_mtime for s in fs] or [d.stat().st_mtime])) / DAY))
@@ -344,8 +339,9 @@ def desks():
 
 
 def index():
-    t = "# Desks: temporary work, newest first\n\n| Folder | For | GB | Days old |\n|---|---|---|---|\n" + "".join(f"| {d.relative_to(WORK).as_posix()} | {w} | {g:.2f} | {n:.0f} |\n" for d, w, g, n in sorted(desks(), key=lambda x: x[3]))
-    if WORK.is_dir():
+    t = "# Desks: temporary work, newest first\n\n| Folder | For | GB | Days old |\n|---|---|---|---|\n" + "".join(f"| {d.relative_to(ROOT).as_posix()} | {w} | {g:.2f} | {n:.0f} |\n" for d, w, g, n in sorted(desks(), key=lambda x: x[3]))
+    if t.count("\n") > 4 or WORK.is_dir():
+        WORK.mkdir(parents=True, exist_ok=True)
         (WORK / "INDEX.md").write_text(t, "utf-8")
     return t
 
@@ -353,11 +349,13 @@ def index():
 def tree():
     """What lies where it does not belong."""
     out = [f"{x.name}: not one of the folders of {ROOT.as_posix()} ({', '.join(TOP)})" for x in sorted(ROOT.iterdir()) if x.name not in TOP]
-    for p in sorted(d for d in PROJECTS.glob("*") if d.is_dir()):
-        out += [f"projects/{p.name}/{x.name}: " + ("no folder of a production: " + ", ".join(sorted(ROOMS)) if x.is_dir() else "loose file: pictures, sounds and scripts go into their folder") for x in sorted(p.iterdir()) if (x.name not in ROOMS if x.is_dir() else x.suffix not in SHELF)]
+    ps = sorted(d for d in PROJECTS.glob("*") if d.is_dir())
+    for p in ps:
+        out += [f"{x.relative_to(ROOT).as_posix()}: " + ("no folder of a production: " + ", ".join(sorted(ROOMS)) if x.is_dir() else "loose file: pictures, sounds and scripts go into their folder") for x in sorted(p.iterdir()) if x.name != ".name" and (x.name not in ROOMS and not any(x == q or x in q.parents for q in ps) if x.is_dir() else x.suffix not in SHELF)]
+    out += [f"{d.relative_to(ROOT).as_posix()}: a second production with the short name {n}, no command finds it: give its project.json another \"name\"" for n, d in getattr(PROJECTS, "twins", [])]
     if WORK.is_dir():
         out += [f".runtime/work/{x.name}: loose, care.py desk gives it a place" for x in sorted(WORK.iterdir()) if x.is_file() and x.name != "INDEX.md"]
-        out += [f"{d.relative_to(ROOT).as_posix()}: nobody said what for (ABOUT.json)" for d, w, _, _ in desks() if w.startswith("NOBODY") and d.parent.name != "study"]
+        out += [f"{d.relative_to(ROOT).as_posix()}: nobody said what for (ABOUT.json)" for d, w, _, _ in desks() if w.startswith("NOBODY") and d.parent.name != "study" and d.name not in ("boards", "image", "video", "audio", "voice", "sfx", "song")]
     return out
 
 

@@ -7,7 +7,7 @@ Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after 
 States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
 Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L26-100 queue · L101-179 add · L180-285 recover · L286-322 power · L323-448 work · L449-556 command line"""
+Sections: L26-100 queue · L101-187 add · L188-293 recover · L294-330 power · L331-456 work · L457-564 command line"""
 import json, os, re, subprocess, sys, time
 from pathlib import Path
 
@@ -111,6 +111,14 @@ def add(argv, project="", shot="", first=False, extra=False, why="", step="", af
     if project and not extra and (most := conf.get("limits.hours")) and (h := sum(j.get("seconds", 0) for j in jobs() if j["project"] == project) / 3600) >= most:
         raise No(f"{project} has used {h:.1f} GPU hours, the owner's limit is {most:g}: ask them (studio.py ask) whether it goes on, or what may be left out")
     care.snapshot()
+    if s.name == "media.py":
+        import place   # late
+        if "--goes" in argv:
+            argv = place.goes(argv)
+            try:
+                return add(argv, project, shot, first, extra, why, step, after)
+            finally:
+                place.hold(argv[argv.index("--out") + 1], False)   # the job itself holds it now
     kind = argv[1] if s.name == "media.py" and len(argv) > 2 and argv[2] in MAKES else ""
     if kind:
         import media   # late: heavy

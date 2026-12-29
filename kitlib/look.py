@@ -14,7 +14,7 @@ Usage: python -X utf8 look.py check F [--script "words that must be said"] [--si
 Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
 Files: writes beside the file it looks at: <file>.look.json, sheets and marked pictures.
 Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage.
-Sections: L28-91 basics · L92-256 checks · L257-378 sheets · L379-572 compare · L573-719 answers · L720-779 command line"""
+Sections: L28-91 basics · L92-256 checks · L257-379 sheets · L380-573 compare · L574-720 answers · L721-780 command line"""
 import argparse, difflib, itertools, json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -338,8 +338,9 @@ def board(files, out=None):
         print("NO: no file", ", ".join(gone))
         return 1
     if not out:   # never into the library or a draft
-        (media.WORK / "boards").mkdir(parents=True, exist_ok=True)
-        out = media.WORK / "boards" / f"{fs[0].parent.name}-{fs[0].stem}-{len(fs)}.png"
+        d = media.bench("boards", *fs)
+        d.mkdir(parents=True, exist_ok=True)
+        out = d / f"{fs[0].parent.name}-{fs[0].stem}-{len(fs)}.png"
     out = Path(out)
     if out.resolve() in [f.resolve() for f in fs]:
         print("NO: the board would overwrite a picture")
@@ -469,7 +470,7 @@ def zoom(a):
     if not f.is_file() or not (0 <= x < 1 and 0 <= y < 1 and 0 < w <= 1 - x + 1e-6 and 0 < h <= 1 - y + 1e-6 and at >= 0):
         print("NO: zoom <picture or clip> --part x,y,w,h in shares from 0 to 1, x+w and y+h at most 1")
         return 1
-    d = media.WORK / "boards"
+    d = media.bench("boards", f)
     d.mkdir(parents=True, exist_ok=True)
     out = d / f"{f.parent.name}-{f.stem}-zoom-{'-'.join(f'{round(v * 100)}' for v in (x, y, w, h))}{f'-{at:g}s' if at else ''}.png"
     out.unlink(missing_ok=True)
@@ -555,7 +556,7 @@ def face(a):
         return 0
     cols = min(5, len(tiles))
     tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % cols)
-    d = media.WORK / "boards"
+    d = media.bench("boards", f)
     d.mkdir(parents=True, exist_ok=True)
     out = d / f"{f.parent.name}-{f.stem}-face-{t0:g}-{t1:g}s{'-near-' + '-'.join(f'{v:g}' for v in near) if near else ''}{'-voice' if voice else ''}.png"
     cv2.imencode(".png", np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)]))[1].tofile(out)   # imwrite cannot write a Hindi file name
@@ -583,7 +584,7 @@ def mark(f, boxes, at=0.0, out=None):
     f = Path(f)
     if not f.is_file() or not boxes or not all(0 <= x < 1 and 0 <= y < 1 and 0 < w <= 1 - x + 1e-6 and 0 < h <= 1 - y + 1e-6 for (x, y, w, h), _ in boxes):
         raise engine.EngineError("mark <picture or clip> --box x,y,w,h \"what is wrong\", in shares from 0 to 1, x+w and y+h at most 1")
-    out = Path(out) if out else media.WORK / "boards" / f"{f.parent.name}-{f.stem}-marked{f'-{at:g}s' if at else ''}.png"
+    out = Path(out) if out else media.bench("boards", f) / f"{f.parent.name}-{f.stem}-marked{f'-{at:g}s' if at else ''}.png"
     if out.resolve() == f.resolve():
         raise engine.EngineError("the marked picture would overwrite the original")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -705,7 +706,7 @@ def motion(a):
             cv2.putText(t, f"{at(k):.2f}", (3, 13), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (255, 255, 255), 1, cv2.LINE_AA)
             row.append(t)
         rows.append(np.hstack(row))
-    d = media.WORK / "boards"
+    d = media.bench("boards", f)
     d.mkdir(parents=True, exist_ok=True)
     out = d / f"{f.parent.name}-{f.stem}-motion-{t0:g}-{t1:g}s.png"
     cv2.imencode(".png", np.vstack(rows))[1].tofile(out)

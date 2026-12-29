@@ -3,7 +3,7 @@ Usage: python -X utf8 guard.py "<command>" [folder it runs in]     says BLOCKED 
 It helps against slips; it is no wall against someone who wants around it.
 Files: reads .state/*.pid and worker.json, writes nothing. In code: why(hook call).
 Exit codes: 0 fine, 1 blocked, 2 usage.
-Sections: L35-131 reading · L132-179 places · L180-273 python · L274-446 shell · L447-489 answer · L490-501 command line"""
+Sections: L37-143 reading · L144-191 places · L192-285 python · L286-458 shell · L459-501 answer · L502-513 command line"""
 import ast, fnmatch, os, re, sys
 from pathlib import Path
 
@@ -16,6 +16,8 @@ OPENS = {"cat", "head", "tail", "less", "more", "type", "gc", "get-content", "gr
 RECORDS = ("owner.jsonl", "reviews.jsonl", "settings.jsonl", "photos.json", "steps.json", "sets.json", "verdicts.jsonl", "made.jsonl", "plugins.json")   # the owner's words and yes, the judges' answers, what passed a test: only the kit writes them
 LOGIN = re.compile(r"(^|[\\/\s\"'=])((client_secrets?|token(?!iz)|credentials)[\w.-]*\.json|\.env|id_(rsa|ed25519|ecdsa))(?![\w.-])", re.I)
 KEPT = r"takes|lines|stills|panels|shots|pages|sound|refs|out|release"
+ROOM = KEPT + r"|design|characters|places|props|scores|parts|footage|notes|fonts|faults|measure|work|tools|tmp|cast|songs"   # lib.INSIDE: a production's own folders. All others inside projects/ are productions, seasons, volumes
+NEST = rf"/+(?!(?:{ROOM})(?:/|$))[^/]+"
 TAKE = re.compile(r"(^|/)(takes|stills|panels|lines)/[^/]+(/.*)?\.(mp4|mkv|mov|webm|png|jpe?g|webp|wav|flac|mp3)$", re.I)
 SAY = {"record": "a record of what the owner or revy said: nobody writes it by hand.",
        "library": "approved assets are never deleted or moved.",
@@ -82,6 +84,10 @@ def statements(c):
             word += "{}"
             k += 2
             continue
+        elif x == "{" and (m := re.compile(r"\{[^\s'\"()$;|&]*,[^\s'\"()$;|&]*\}").match(c, k)):   # {a,b}: one word, braces() reads it
+            word += m[0]
+            k = m.end()
+            continue
         elif x in "<>" and (m := TWIN.match(c, k)):   # 2>&1: no file
             if re.fullmatch(r"\d", word):
                 word = ""
@@ -112,7 +118,13 @@ def statements(c):
             word += x
         k += 1
     end()
-    return [(w, p) for w, p in (*out, (now, pipe)) if w]
+    return [([y for x in w for y in braces(x)], p) for w, p in (*out, (now, pipe)) if w]
+
+
+def braces(w, deep=0):
+    """work/{a,../takes} as the shell reads it: work/a and work/../takes."""
+    m = re.fullmatch(r"([^\s'\"()$]*)\{([^\s'\"(){}$]*,[^\s'\"(){}$]*)\}([^\s'\"()$]*)", w) if deep < 6 and len(w) < 500 else None
+    return [z for y in m[2].split(",") for z in braces(m[1] + y + m[3], deep + 1)] if m else [w]
 
 
 def place(w, cwd=""):
@@ -131,8 +143,8 @@ def place(w, cwd=""):
 
 # ---- places: what is protected, what is free
 def free(p):
-    """Throwaway places: work/ and the temp folders. Copies of the kit there may be cleared."""
-    return bool(re.search(r"^[A-Za-z]:/Media/(work|\.claude/\.runtime)/.|^/tmp/|/Temp/|/tmp/", p, re.I))
+    """Throwaway places: the work/ folder inside a production, the kit's .runtime and the temp folders. Copies of the kit there may be cleared."""
+    return bool(re.search(r"^[A-Za-z]:/Media/((work|\.claude/\.runtime)/.|projects/+[^/*]+(NEST){0,7}/+work(/|$))|^/tmp/|/Temp/|/tmp/".replace("NEST", NEST), p, re.I)) and ".." not in p
 
 
 def stray(p):
@@ -141,7 +153,7 @@ def stray(p):
     if not m or m[1].lower() in ("nul", "null") or Path(p).exists():
         return False
     first, _, rest = m[1].partition("/")
-    return first.lower() not in (".claude", ".comfyui", "library", "projects", "work") or first.lower() == "work" and "/" not in rest or bool(re.fullmatch(r"\.claude/\.runtime/work/[^/]+\.\w+", m[1], re.I)) and not m[1].endswith("INDEX.md")
+    return first.lower() not in (".claude", ".comfyui", "library", "projects", "reference") or bool(re.fullmatch(r"\.claude/\.runtime/work/[^/]+\.\w+", m[1], re.I)) and not m[1].endswith("INDEX.md")
 
 
 def harm(kind, p):
@@ -168,7 +180,7 @@ def harm(kind, p):
             return "engine"
         if re.search(r"library/+[a-z]+s/+[a-z0-9-]+/+(v\d{3}|asset\.json)|library(/+[a-z]+s(/+[\w*-]+)?)?/*$", p, re.I):
             return "library"
-        if re.search(rf"projects(/+[\w*-]+(/+\*+)?)?/*$|projects/+[^/]+/+(project|edit|book|script)\.(json|md)$|projects/.*\b({KEPT})\b|(^|/)(takes|stills|panels|shots|pages)(/|$)", p, re.I):
+        if re.search(rf"projects(/+[^/]+(/+\*+)?)?/*$|projects/+[^/]+({NEST}){{1,7}}/*$(?<!\.png)(?<!\.jpg)(?<!\.mp4)(?<!\.wav)(?<!\.flac)(?<!\.txt)(?<!\.tmp)(?<!\.log)(?<!\.srt)(?<!\.json)|projects/+[^/]+/+(.+/+)?(project|edit|book|script|series)\.(json|md)$|projects/.*\b({KEPT})\b|(^|/)(takes|stills|panels|shots|pages)(/|$)", p, re.I):
             return "production"
     elif re.search(r"library/+[a-z]+s/+[a-z0-9-]+/+(v\d{3}/|asset\.json)", p, re.I):
         return "library"

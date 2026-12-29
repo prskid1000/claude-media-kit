@@ -364,7 +364,7 @@ def answers():
                 g = next((g for g in gs if g["a"] == a and like(w, g["w"]) >= 0.5), None)
                 if not g:
                     gs.append(g := {"w": w, "a": a, "q": x["q"], "said": x["answer"], "options": x["options"], "in": set(), "days": set()})
-                g["in"].add(f.parent.name)
+                g["in"].add(lib.code(f.parent))
                 g["days"].add(x["at"][:10])
     return [("a-" + hashlib.sha256((g["q"] + g["a"]).encode()).hexdigest()[:6], len(g["in"]), len(g["days"]), f"{g['q']} [{g['options']}] -> {g['said']}") for g in gs if len(g["in"]) >= 3]
 
@@ -485,7 +485,7 @@ def prior(q, n=4):
     top("lesson", [(x["text"] + " " + x["about"], f"{x['id']} {'RULE' if proven(x) else 'seen'}: {x['text']}") for x in alive()], 0.25)
     top("asset", [(f"{d['text']} {d['id']}", f"{d['id']}@{v.name[1:].lstrip('0')}: {d['text'][:140]}") for v in lib.LIB.glob("*/*/v[0-9]*") if (v / "data.json").is_file() for d in [load(v / "data.json")]], 0.25)
     top("production", [(f"{d.get('name')} {d.get('idea')}", f"{d['name']} ({d.get('kind')}, {d.get('stage')}): {str(d.get('idea'))[:140]}") for f in lib.PROJECTS.glob("*/project.json") for d in [load(f)] if d.get("name")], 0.25)
-    top("the owner answered", [(x["q"], f"{f.parent.name}: {x['q']} [{x['options']}] -> {x['answer']}") for f in lib.PROJECTS.glob("*/project.json") for x in load(f).get("asks", []) if x.get("answer")], 0.4)
+    top("the owner answered", [(x["q"], f"{lib.code(f.parent)}: {x['q']} [{x['options']}] -> {x['answer']}") for f in lib.PROJECTS.glob("*/project.json") for x in load(f).get("asks", []) if x.get("answer")], 0.4)
     ok = {r["job"]: r["pass"] for r in rows(STATE / "verdicts.jsonl")}
     js = {r["prompt"]: r for r in rows(STATE / "jobs.jsonl") if r.get("prompt") and r.get("id") in ok}
     top("prompt", [(p, f"{'PASSED' if ok[r['id']] else 'FAILED'} {r['tag']} seed {r.get('seed')} {(r.get('made') or [''])[0]}: {' '.join(p.split())[:160]}") for p, r in js.items()], 0.4)

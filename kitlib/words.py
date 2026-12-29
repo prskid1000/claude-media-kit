@@ -424,7 +424,7 @@ def main(a):
         print(f"{f}: {sec:.0f} s", *([note] if note else []), f"film.py cut {a[1]} lyrics; then watch whether the colour runs with the voice", sep="\n")
     elif len(a) >= 4 and a[0] == "try" and re.fullmatch(r"\d+x\d+", a[1]):
         w, h = (int(x) for x in a[1].split("x"))
-        out = Path(val("--out") or media.WORK / "boards" / f"words-{a[2]}-{a[1]}.png")
+        out = Path(val("--out") or media.bench("boards") / f"words-{a[2]}-{a[1]}.png")
         out.parent.mkdir(parents=True, exist_ok=True)
         s = out.with_suffix(".ass")
         s.write_text(sheet(w, h, [(0, 2, a[3], None)], captions=a[2]) if a[2] in STYLES else sheet(w, h, [], [{"kind": a[2], "text": a[3], "at": 0, "to": 2, "how": "none"}]), "utf-8")
@@ -433,7 +433,7 @@ def main(a):
         s.unlink()
         print(out)
     elif len(a) >= 3 and a[0] == "cover" and Path(a[1]).is_file() and re.fullmatch(r"\d+x\d+", val("--size") or "1280x720") and (val("--place") or "low") in ("middle", "top", "low"):
-        out = val("--out") or str(media.WORK / "boards" / f"cover-{Path(a[1]).stem}")
+        out = val("--out") or str(media.bench("boards", a[1]) / f"cover-{Path(a[1]).stem}")
         out = out[:-4] if out.lower().endswith(".png") else out
         if Path(out + ".png").resolve() == Path(a[1]).resolve():
             raise No("--out would overwrite the picture")

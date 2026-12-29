@@ -10,15 +10,121 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage.
-Sections: L24-162 basics · L163-296 assets · L297-377 approval · L378-409 overview · L410-486 command line"""
+Sections: L26-129 productions · L130-276 basics · L277-410 assets · L411-491 approval · L492-523 overview · L524-600 command line"""
 import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("MEDIA_ROOT", Path(__file__).resolve().parents[2]))
-WORK = ROOT / ".claude" / ".runtime" / "work"   # everything temporary, one named folder for each piece of work: care.py desk
-LIB, PROJECTS = ROOT / "library", ROOT / "projects"
+WORK = ROOT / ".claude" / ".runtime" / "work"   # temporary and of no production: the kit's own. A production has projects/<name>/work: bench(), care.py desk
+LIB = ROOT / "library"
+ROOMS = {"design", "refs", "characters", "places", "props", "shots", "pages", "panels", "stills", "takes", "lines", "sound", "scores", "parts", "footage", "notes", "fonts", "faults", "measure", "out", "release", "work", "tools"}   # a production's own folders
+INSIDE = ROOMS | {"tmp", "cast", "songs"}   # no production lies in a folder of such a name
 KINDS = {"character": ["face", "front", "side", "back"], "costume": ["front", "back"], "place": ["wide"], "prop": ["main"],
          "voice": ["sample"], "music": ["song"], "sound": ["sound"], "style": ["plate"], "graphic": ["main"]}   # files an approval needs
+
+
+# ---- productions: a short name for commands, a folder people can read
+_codes = {}
+
+
+def code(d):
+    """The short name of the production in this folder: from its project.json, also a damaged one; without it the folder's own."""
+    try:
+        s = (f := Path(d) / "project.json").stat()
+        if _codes.get(f, ("",))[0] != (s.st_mtime_ns, s.st_size):
+            t = f.read_text("utf-8", "replace")
+            try:
+                n = json.loads(t).get("name")
+            except (ValueError, AttributeError):
+                n = m[1] if (m := re.search(r'"name":\s*"([^"]+)"', t)) else ""
+            _codes[f] = (s.st_mtime_ns, s.st_size), n if isinstance(n, str) else ""
+        n = _codes[f][1]
+    except OSError:
+        n = ""
+    if not n:   # damaged: studio.py new wrote the name a second time
+        try:
+            n = (Path(d) / ".name").read_text("utf-8", "replace").strip()
+            n = n if re.fullmatch(r"[a-z0-9][a-z0-9-]*", n) else ""
+        except OSError:
+            pass
+    return n or (x if re.fullmatch(r"[\w-]+", x := Path(d).name) and x == x.lower() else re.sub(r"[^a-z0-9]+", "-", x.lower()).strip("-"))
+
+
+holds = lambda names: "project.json" in names or "series.json" in names
+
+
+class Shelf(type(Path())):
+    """projects/. PROJECTS / "tide-s01-e03" is the folder that holds this production, for instance projects/Tide/Season 1/Episode 3 - Arrival: people read the folder, commands use the short name."""
+    strict = True   # the page only reads and shows the first of two; a command must never guess
+
+    def with_segments(self, *a):
+        return Path(*a)
+
+    def homes(self):
+        """{short name: folder} of every production, looked up anew; of two with one name the first is in it, the rest in twins."""
+        out, todo, self.twins = {}, [(str(self), 0)], []
+        while todo:
+            d, deep = todo.pop(0)
+            try:
+                with os.scandir(d) as it:
+                    xs = sorted(it, key=lambda x: x.name)
+            except OSError:
+                continue
+            if deep and holds([x.name for x in xs]):
+                if (n := code(d)) in out:
+                    self.twins.append((n, Path(d)))
+                else:
+                    out[n] = Path(d)
+            if deep < 5:
+                todo += [(x.path, deep + 1) for x in xs if x.is_dir(follow_symlinks=False) and not x.name.startswith(".") and (not deep or x.name.lower() not in INSIDE)]
+        self.seen = out
+        return out
+
+    def __truediv__(self, k):
+        n, _, rest = str(k).replace("\\", "/").partition("/")
+        f = getattr(self, "seen", {}).get(n)
+        if not f or not any((f / x).is_file() for x in ("project.json", "series.json")):   # new, or somebody gave the folder another name
+            f = self.homes().get(n) or Path(self, n)
+        if self.strict and (two := [d for x, d in getattr(self, "twins", ()) if x == n]):
+            raise No(f"two folders have the short name {n}: {f.name} and {two[0].name}. Nothing was done. The copy needs another \"name\" in its project.json, or it leaves projects/")
+        return f / rest if rest else f
+
+    def glob(self, pattern, **k):
+        head, _, rest = pattern.partition("/")
+        if head != "*":
+            return super().glob(pattern, **k)
+        hs = list(self.homes().values())
+        hs += [d for d in (self.iterdir() if self.is_dir() else ()) if d.is_dir() and not any(d == h or d in h.parents for h in [*hs, *(t for _, t in self.twins)])]   # a second folder of one name is no production: care.py tree tells
+        return iter(hs if not rest else [f for h in hs for f in (h.glob(rest) if "*" in rest else [h / rest]) if f.exists()])
+
+
+PROJECTS = Shelf(ROOT / "projects")
+
+
+def owned(f):
+    """(folder of the production this file belongs to, the path inside it), or None. The nearest one: an episode lies inside the folder of its series."""
+    top, r = PROJECTS.resolve(), Path(f).resolve()
+    if top not in r.parents:
+        return None
+    parts = r.relative_to(top).parts
+    k = next((k for k in range(len(parts), 0, -1) if any(Path(top, *parts[:k], x).is_file() for x in ("project.json", "series.json"))), 1)
+    return Path(PROJECTS, *parts[:k]), "/".join(parts[k:])
+
+
+def own(h):
+    """All files of a production, without those of the works that lie inside its folder."""
+    todo = [(str(h), 0)]
+    while todo:
+        d, deep = todo.pop()
+        try:
+            with os.scandir(d) as it:
+                xs = list(it)
+        except OSError:
+            continue
+        if deep and holds([x.name for x in xs]):
+            continue
+        todo += [(x.path, 1) for x in xs if x.is_dir(follow_symlinks=False)]
+        yield from (Path(x.path) for x in xs if x.is_file())
 
 
 # ---- basics: refusals, files, locks
@@ -56,6 +162,14 @@ def patient(fn):
             if time.time() > end:
                 raise
             time.sleep(random.uniform(0.005, 0.06))
+
+
+def bench(sub, *files):
+    """Where a result without a name of its own goes: into the work folder INSIDE the production its files come from; nobody's: the kit's own."""
+    for f in files:
+        if (x := owned(f)) and x[1]:
+            return x[0] / "work" / sub
+    return WORK / "kit" / sub
 
 
 def load(p):
@@ -225,8 +339,8 @@ def put(i, pairs):
         src = Path(f)
         if not f or not re.fullmatch(r"[a-z0-9_]+", role) or not src.is_file():
             raise No(f"wanted <role>=<file>, got {p}")
-        if (ROOT / "work" / "reference").resolve() in src.resolve().parents:
-            raise No(f"{src.name} comes from work/reference: other people's work is for study and tests only, never an asset")
+        if (ROOT / "reference").resolve() in src.resolve().parents:
+            raise No(f"{src.name} comes from reference/: other people's work is for study and tests only, never an asset")
         t = d / f"{role}{src.suffix.lower()}"
         if role in data["files"]:
             (d / data["files"][role]).unlink(missing_ok=True)
@@ -393,7 +507,7 @@ def check():
             try:
                 version(f"{i}@{n}")
             except No as e:
-                bad.append(f"{p.parent.name}: {e}")
+                bad.append(f"{code(p.parent)}: {e}")
     return bad
 
 
@@ -403,7 +517,7 @@ def where(i):
     for p in sorted(PROJECTS.glob("*/project.json")):
         v = load(p).get("assets", {}).get(a)
         if v and (not n or v == n):
-            out.append((p.parent.name, v, [s.stem for s in sorted((p.parent / "shots").glob("*.json")) if a in load(s).get("assets", [])]))
+            out.append((code(p.parent), v, [s.stem for s in sorted((p.parent / "shots").glob("*.json")) if a in load(s).get("assets", [])]))
     return out
 
 

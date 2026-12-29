@@ -10,14 +10,14 @@ Usage: python -X utf8 story.py next <project>                    each shot or pa
        python -X utf8 story.py mark <project> <name> | marks <project> | back <project> <name>     keeps all plans under a name; back puts the plans back (after marking the present ones). Takes, approvals, rules and questions stay
 Files: reads projects/<name>/ and .state/*.jsonl; writes "decisions" in project.json and .state/wip/<name>/mark-*.
 Exit codes: 0 ok, 1 refused or something uncovered, 2 usage.
-Sections: L32-112 history · L113-162 next · L163-192 touches · L193-227 decisions · L228-266 versions · L267-334 marks · L335-378 command line"""
+Sections: L32-112 history · L113-164 next · L165-194 touches · L195-229 decisions · L230-268 versions · L269-336 marks · L337-380 command line"""
 import datetime, json, re, shutil, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, PROJECTS, lines, load, save, who as called, crew_args   # noqa: E402
+from lib import No, PROJECTS, code, lines, load, save, who as called, crew_args   # noqa: E402
 from engine import STATE   # noqa: E402
-import care, gate, render, tune   # noqa: E402
+import care, gate, place, render, tune   # noqa: E402
 
 PLANS = (".json", ".jsonl", ".md", ".txt", ".abc", ".srt")
 STAYS = ("approved", "crew_passed", "rules", "asks", "splits", "faults", "decisions", "gates_off", "working", "did")   # going back never takes back a word
@@ -157,6 +157,8 @@ def next_(p):
         last = max(fs, key=lambda f: f.stat().st_mtime, default=None)
         v = load(x) if last and (x := last.with_name(last.name + ".verdict.json")).is_file() else {}
         out.append("all parts are passed: " + ("cut or bind it" if not last else f"{last.name} waits for a picky who sees all of it" if not v else f"{last.name} was refused: {'; '.join(v.get('why', []))}" if not v.get("pass") else "deliver or release it"))
+    if (h / "project.json").is_file() and (x := place.left(p)):
+        out.append(f"the whole way (place.py flow {p}), next: " + x[0])
     return total, out
 
 
@@ -185,8 +187,8 @@ def touches(p, what):
             out.append(f.relative_to(h).as_posix())
     if m := re.fullmatch(r"(character|costume|place|prop|voice|music|sound|style|graphic)/[\w-]+", bare):
         for q in sorted(PROJECTS.glob("*/project.json")):
-            if q.parent.name != p and bare in (load(q).get("assets") or {}):
-                out.append(f"other production {q.parent.name} (its pinned version stays)")
+            if (n := code(q.parent)) != p and bare in (load(q).get("assets") or {}):
+                out.append(f"other production {n} (its pinned version stays)")
     return out
 
 
@@ -247,7 +249,7 @@ def table(p):
     for x in sorted((h / "out").glob("*.pdf")):
         v = load(c) if (c := x.with_name(x.name + ".verdict.json")).is_file() else {}
         old = any(q.stat().st_mtime > x.stat().st_mtime for q in [*(h / "pages").glob("*.json"), *h.glob("book.json")])
-        out.append(f"{x.name:27} " + ("OUT OF DATE, " if old else "") + ("passed" if v.get("pass") else "refused" if v else "not judged") + (", released" if (h / "release" / x.name).is_file() else ""))
+        out.append(f"{x.name:27} " + ("OUT OF DATE, " if old else "") + ("passed" if v.get("pass") else "refused" if v else "not judged") + (", released" if x.name in (load(h / "project.json").get("given") or {}).values() or (h / "release" / x.name).is_file() else ""))
     return out
 
 

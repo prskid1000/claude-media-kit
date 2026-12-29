@@ -1,5 +1,7 @@
 """studio: the state of every production on disk, so work goes on after a restart or a compaction. Also lessons, time estimates and the hooks.
-Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>"      kinds: film series episode short anime manga song other
+Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>"      kinds: place.py kinds. Makes its folders and its name, and prints it
+                 [--title T] [--series S | --album A | --campaign C | --collection C | --cut-from <project>] [--season N] [--volume N] [--week N] [--issue N] [--episode N] [--chapter N] [--track N] [--part N] [--edition N]     where it belongs: tide-s01-e03, crow-v02-c011
+       studio.py title <name> "<title>"      the folder keeps its name
        studio.py status [name]        stage, approvals, open faults, next step
        studio.py stage <name> <stage> ["<next step>"]
        studio.py approve <name> <gate> --owner-said "<their words>"      gates: script design storyboard rough final
@@ -29,26 +31,25 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py hook start|before|after|guard|owner|tool|failed|stop|agent-end     (settings.json)
 Files: projects/<name>/project.json; .state/: owner.jsonl, stops.json, context/. Reads Claude Code's own logs of this folder.
 Exit codes: 0 ok, 1 refused, 2 usage (guard: 2 = blocked).
-Sections: L47-80 production · L81-149 agents · L150-233 state · L234-259 words · L260-429 overview · L430-600 after a step · L601-765 command line · L766-892
+Sections: L48-81 production · L82-150 agents · L151-294 state · L295-320 words · L321-490 overview · L491-662 after a step · L663-834 command line · L835-961
 discussions"""
 import collections, hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, PROJECTS, ROOT, heard, lines, load, locked, mask, save, version, yes, who as called, crew_args   # noqa: E402
+from lib import No, PROJECTS, ROOT, code, owned, heard, lines, load, locked, mask, save, version, yes, who as called, crew_args   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 OFF = {"full": [], "main": ["rough"], "final": ["script", "design", "storyboard", "rough"], "crew": ["script", "design", "storyboard", "rough", "final"]}   # gates each mode skips
 GATES = ("script", "design", "storyboard", "rough", "final")
 BROKEN = (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError)   # what a damaged project.json can cause
-KINDS = ("film", "series", "episode", "short", "anime", "manga", "song", "other")
 
 
 # ---- production: its file and shape
 def file(n):
     p = PROJECTS / n / "project.json"
     if not p.exists():
-        raise No(f"no project {n}: {', '.join(x.parent.name for x in PROJECTS.glob('*/project.json')) or 'none yet'}")
+        raise No(f"no project {n}: {', '.join(code(x.parent) for x in PROJECTS.glob('*/project.json')) or 'none yet'}")
     return p
 
 
@@ -148,13 +149,70 @@ def claim(n, item, who, note="", resume=False):
 
 
 # ---- state: status, repair, estimates
-def new(kind, n, idea):
-    if kind not in KINDS or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", n):
-        raise No(f"new <{'|'.join(KINDS)}> <name-in-lower-case> \"<idea>\"")
-    if (PROJECTS / n).exists():
+TEXT = ("title", "series", "album", "campaign", "collection", "cut_from")   # the rest of where a work belongs are numbers: place.UNITS
+
+
+def where(a):
+    """(the words left, where a work belongs) from its options."""
+    a, w = list(a), {}
+    for k in (*TEXT, *place.UNITS):
+        o = "--" + k.replace("_", "-")
+        if o in a[:-1]:
+            i = a.index(o)
+            if k not in TEXT and not re.fullmatch(r"[1-9]\d{0,3}", a[i + 1]) or not a[i + 1].strip():
+                raise No(f"{o}: " + ("a word" if k in TEXT else "a number from 1"))
+            w[k] = a[i + 1] if k in TEXT else int(a[i + 1])
+            del a[i:i + 2]
+    for k in TEXT[1:]:
+        if k in w and not (PROJECTS / w[k] / "project.json").is_file():
+            raise No(f"no production {w[k]}: studio.py new {'film' if k == 'cut_from' else k} {w[k]} \"<idea>\" first")
+    return a, w
+
+
+def put_in(n, w):
+    """Writes where it belongs, also into the series' own list."""
+    edit(n, lambda d: d.update(w))
+    d = load(file(n))
+    if d.get("series") and d.get("episode") and (PROJECTS / d["series"] / "series.json").is_file():
+        import series   # late: it needs a production
+        series.add(d["series"], n, d.get("season", 1), None)
+
+
+def new(kind, word, idea, w=None):
+    """Makes the work: its name from what it belongs to, its folders, its steps. Gives the name back."""
+    if kind not in place.KINDS or word != "-" and not re.fullmatch(r"[a-z0-9][a-z0-9-]*", word):
+        raise No("new <kind> <name-in-lower-case> \"<idea>\"; kinds: " + " ".join(place.KINDS))
+    k, w = place.KINDS[kind], dict(w or {})
+    if lost := [x for x in k.get("needs", ()) if not w.get(x)]:
+        raise No(f"{kind} needs --{' --'.join(lost)}: ".replace("_", "-") + f"studio.py new {kind} {word} \"<idea>\" " + " ".join(f"--{x} {'<name>' if x in TEXT else 1}" for x in k["needs"]).replace("_", "-"))
+    if odd := [x for x in w if x != "title" and x not in (*k.get("needs", ()), *k.get("may", ()))]:
+        raise No(f"{kind} has no --{odd[0]}: only --{' --'.join(('title', *k.get('needs', ()), *k.get('may', ())))}".replace("_", "-"))
+    top = load(file(w["series"])).get("form") if w.get("series") else ""
+    eps, up = place.KINDS.get(top, {}).get("eps", ""), kind in place.UPRIGHT or kind == "episode" and top in place.UPRIGHT
+    if kind == "episode" and not eps:   # a serial that counts straight through has no seasons
+        w.setdefault("season", 1)
+    n = place.name(kind, word, w, eps)
+    if n in PROJECTS.homes() or (PROJECTS / n).exists():
         raise No(f"{n} exists")
-    save(PROJECTS / n / "project.json", {"name": n, "kind": kind, "idea": idea, "stage": "brief", "next": "write the brief", "gates_off": OFF[conf.get("approval.mode")], "approved": {},
-                                         "assets": {}, "faults": [], "touched": time.strftime("%Y-%m-%dT%H:%M:%S")})
+    if k.get("number") and w.get("series"):   # the same episode in another week is the same episode
+        us = [u for u in place.UNITS if u != "week"]
+        for f in PROJECTS.glob("*/project.json"):
+            try:
+                x = load(f)
+            except BROKEN:
+                continue
+            if x.get("series") == w["series"] and any(w.get(u) for u in us) and all(x.get(u) == w.get(u) for u in us) and place.form(x).get("number"):
+                raise No(f"{x['name']} is this one already")
+    if word not in ("-", n) and not w.get("title") and w.get("series"):
+        w["title"] = word.replace("-", " ").capitalize()
+    h = place.home(n, word, w)
+    for x in place.folders(kind):
+        (h / x).mkdir(parents=True, exist_ok=True)
+    (h / ".name").write_text(n, "utf-8")
+    save(h / "project.json", {"name": n, "word": word, "kind": k["base"], "form": kind, "idea": idea, "stage": "brief", "next": "write the brief", "gates_off": OFF[conf.get("approval.mode")], "approved": {},
+                                         "assets": {}, "faults": [], "touched": time.strftime("%Y-%m-%dT%H:%M:%S"), **({"vertical": True} if up else {})})
+    put_in(n, w)
+    return n
 
 
 def line(d):
@@ -163,7 +221,8 @@ def line(d):
     f = [x for x in d["faults"] if not x["fixed"]]
     was = lambda g: d["approved"][g].get("of")
     ok = [g + (" (CHANGED since the owner's yes: show it again)" if was(g) and was(g) != content(d["name"], g) else "") + (" (words not found in the owner's messages)" if d["approved"][g].get("unconfirmed") else "") for g in ok]
-    return (f"{d['name']} ({d['kind']}) {'stage ' + d['stage'] if d['stage'] != 'brief' or not (PROJECTS / d['name'] / 'script.md').is_file() else 'at work, nobody keeps its stage: story.py next ' + d['name']} | approved: {', '.join(ok) or 'nothing'} | waits for the owner's yes: {', '.join(wait) or 'nothing'}"
+    s = place.says(d)
+    return (f"{d['name']} ({d['kind']})" + (f" \"{s}\"" if s.lower() != d["name"] else "") + f" {'stage ' + d['stage'] if d['stage'] != 'brief' or not (PROJECTS / d['name'] / 'script.md').is_file() else 'at work, nobody keeps its stage: story.py next ' + d['name']} | approved: {', '.join(ok) or 'nothing'} | waits for the owner's yes: {', '.join(wait) or 'nothing'}"
             + (f" | left to the crew: " + ", ".join(g + (" passed by the crew" + (" (CHANGED since)" if c["of"] != content(d["name"], g) else "") if (c := d.get("crew_passed", {}).get(g)) else "") for g in d["gates_off"]) if d["gates_off"] else "") + "\n"
             f"  next: {d['next']}" + "".join(f"\n  OWNER'S RULE: {x}" for x in gate.rules(d)) + "".join(f"\n  ANSWERED {x['n']}: {x['q']} [{x['options']}] -> {x['answer']}" for x in [x for x in d.get("asks", []) if x.get("answer")][-6:]) + "".join(f"\n  ASK {x['n']}: {x['q']} [{x['options']}] recommended: {x['recommend']}" + (f", waits: {', '.join(x['blocks'])}" if x["blocks"] else "") for x in d.get("asks", []) if not x.get("answer")) + "".join(f"\n  {i}: {called(w['by'])} works on it" + (f" ({w['note']})" if w.get('note') else '') for i, w in d.get("working", {}).items() if time.time() - w["at"] < 6 * 3600) + "".join(f"\n  LEFT OFF {i}: {called(w['by'])}, {(time.time() - w['at']) / 3600:.0f} h ago" + (f" ({w['note']})" if w.get("note") else "") for i, w in d.get("working", {}).items() if 6 * 3600 <= time.time() - w["at"] < 7 * 86400) + "".join(f"\n  fault {x['n']}: {x['text']}" for x in f[:6]))
 
@@ -183,9 +242,11 @@ def told(p):
     """One damaged file must not hide the other productions."""
     try:
         return line(load(p))
+    except No as x:   # two folders of one name
+        return f"{code(p.parent)}: STOPPED. {x}"
     except BROKEN:
-        g = good(p.parent.name)
-        return f"{p.parent.name}: its project.json is DAMAGED" + (f". A good copy from {g.parent.name}: studio.py mend {p.parent.name}" if g else ", and there is no good copy: tell the owner")
+        g = good(n := code(p.parent))
+        return f"{n}: its project.json is DAMAGED" + (f". A good copy from {g.parent.name}: studio.py mend {n}" if g else ", and there is no good copy: tell the owner")
 
 
 def mend(n):
@@ -479,18 +540,19 @@ def again(j, why):
 def edited(j):
     """A shot or page was just written: what lint says about it, at once and not before the next job."""
     i = j.get("tool_input") if isinstance(j.get("tool_input"), dict) else {}
-    m = re.fullmatch(r".*/projects/([^/]+)/(shots|pages)/([^/]+)\.json", str(i.get("file_path") or "").replace("\\", "/")) if j.get("tool_name") in ("Write", "Edit") else None
+    x = owned(i["file_path"]) if i.get("file_path") and j.get("tool_name") in ("Write", "Edit") else None
+    m = x and re.fullmatch(r"()(shots|pages)/([^/]+)\.json", x[1])
     if not m:
         return ""
     try:
-        load(PROJECTS / m[1] / m[2] / f"{m[3]}.json")
+        load(x[0] / m[2] / f"{m[3]}.json")
     except ValueError as e:
         return f"{m[3]}.json cannot be read now: {e}"
     except OSError:
         return ""
     try:
         import film, manga
-        bad = [b for b in (film if m[2] == "shots" else manga).lint(m[1]) if re.match(rf"(page )?{re.escape(m[3])}\b", b)]
+        bad = [b for b in (film if m[2] == "shots" else manga).lint(code(x[0])) if re.match(rf"(page )?{re.escape(m[3])}\b", b)]
     except Exception:   # noqa: BLE001  a half planned production: lint itself says it later
         return ""
     return ("lint of what you just wrote: " + "; ".join(bad[:5])) if bad else ""
@@ -503,7 +565,7 @@ def left(j):
     mine = []
     for p in PROJECTS.glob("*/project.json"):
         try:
-            mine += [f"{p.parent.name} {i}" for i, w in (load(p).get("working") or {}).items() if w.get("agent") and w["agent"] == j.get("agent_id")]
+            mine += [f"{code(p.parent)} {i}" for i, w in (load(p).get("working") or {}).items() if w.get("agent") and w["agent"] == j.get("agent_id")]
         except BROKEN:
             pass
     return f"You still hold {', '.join(mine)}. Finished: studio.py release <production> <shot>. Not finished: studio.py claim again with the last step, the file and the next step, so the next agent can go on. Then end." if mine else ""
@@ -595,7 +657,7 @@ def hook(kind):
     return 0
 
 
-import care, conf, gate, guard, keep, learn, mail, render   # noqa: E402  (they need lib, not studio)
+import care, conf, gate, grade, guard, keep, learn, mail, place, render   # noqa: E402  (they need lib, not studio)
 
 
 # ---- command line: verbs
@@ -603,12 +665,19 @@ def main(a):
     said = a[a.index("--owner-said") + 1] if "--owner-said" in a[:-1] else None
     about = a[a.index("--about") + 1] if "--about" in a[:-1] else "general"
     v, r = (a[0] if a else ""), a[1:]
+    if v == "new":
+        r, w = where(r)
     if v == "new" and len(r) == 3:
-        new(*r)
-        print(status(r[1]))
+        n = new(*r, w)
+        print(f"{(PROJECTS / n).relative_to(ROOT).as_posix()}/", f"in commands: {n}", status(n), sep="\n")
+    elif v == "title" and len(r) == 2 and r[1].strip():
+        edit(r[0], lambda d: d.update(title=r[1].strip()))
+        print(place.says(r[0]) + ("" if place.rename(r[0]) else f"; its folder stays {(PROJECTS / r[0]).name}: work lies in it already or is on its way"))
     elif v == "status":
-        print(status(r[0] if r else None) or "no project yet")
+        print(*([f"folder: {file(r[0]).parent.as_posix()}"] if r else []), status(r[0] if r else None) or "no project yet", sep="\n")
     elif v == "stage" and len(r) in (2, 3):
+        if r[1] in place.ENDS and grade.on(PROJECTS / r[0]) and (x := [y for y in place.left(r[0]) if not y.startswith("step learn ")]):
+            raise No(f"{r[0]} is not finished:\n" + "\n".join(x) + f"\nDo it, or place.py skip {r[0]} <step> \"<why>\" --by <role>")
         edit(r[0], lambda d: d.update(stage=r[1], next=r[2] if len(r) == 3 else f"do {r[1]}"))
     elif v == "approve" and "--by" in r[:-1] and not said:
         by, xs = r[r.index("--by") + 1], [x for i, x in enumerate(r) if x != "--by" and (not i or r[i - 1] != "--by")]
@@ -866,7 +935,7 @@ def concede(n, i, why):
 def splits(n=None):
     r = []
     for f in [file(n)] if n else sorted(PROJECTS.glob("*/project.json")):
-        r += [f"{f.parent.name} {x['n']} {x['item']}: {x['q']} -> next: {turn(x)[1]}" for x in load(f).get("splits", []) if not x.get("end")]
+        r += [f"{code(f.parent)} {x['n']} {x['item']}: {x['q']} -> next: {turn(x)[1]}" for x in load(f).get("splits", []) if not x.get("end")]
     return "\n".join(r)
 
 

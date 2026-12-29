@@ -10,7 +10,7 @@ Usage: python -X utf8 gate.py open <project> [<name>]       every open point bef
        python -X utf8 gate.py phone <file>          puts a finished file on the owner's phone (adb, already paired) and opens it: small screen, real speaker
 Files: reads projects/<name>/; writes <file>.verdict.json beside the judged file, release/ and release/list.json; .state/steps.json.
 Exit codes: 0 nothing open, 1 something is, 2 usage.
-Sections: L171-251 verdict · L252-342 release · L343-478 compare"""
+Sections: L171-251 verdict · L252-350 release · L351-486 compare"""
 import hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 
@@ -146,8 +146,8 @@ def points(p, name="edit"):
     import story
     ps, by = story.promises(p)
     out += [f"the script promises {k}, no shot shows it: {t[:120]}" for k, t in ps.items() if not by[k]]
-    import grade
-    out += grade.open_(p) if grade.on(h) else []
+    import grade, place
+    out += [*grade.open_(p), *place.left(p, late=False)] if grade.on(h) else []
     return out + (loose(p, name) if (h / f"{name}.json").is_file() else []) + stale(p)
 
 
@@ -261,6 +261,12 @@ def listed(p, fs):
         studio.edit(p, lambda d: d.pop("did", None))
 
 
+def note(p, names):
+    """Which file of out/ each name in release/ stands for."""
+    import studio   # late
+    studio.edit(p, lambda d: d.setdefault("given", {}).update(names))
+
+
 def pdf_note(f):
     """Our words as a last addition to the file, as the PDF format provides for: nothing before it changes."""
     x = f.read_bytes()
@@ -278,8 +284,8 @@ def pdf_note(f):
 
 
 def release(p, names):
-    import media
-    h, fs = PROJECTS / p, [inside(p, n) for n in names]
+    import media, place
+    h, fs, to = PROJECTS / p, [inside(p, n) for n in names], {}
     if out := points(p):
         raise No(f"{len(out)} points are open:\n" + "\n".join(out))
     for f in fs:
@@ -294,16 +300,17 @@ def release(p, names):
             raise No(f"{f.name} was refused by {called(v.get('by'))}: " + "; ".join(v.get("why", [])))
         if bad := unasked(p, v):
             raise No(f"{f.name}: {bad[0]}")
-        if (h / "release" / f.name).exists():
-            raise No(f"release/{f.name} is there already: give the new one its own name")
-    if len({f.name for f in fs}) < len(fs):
+        to[f] = place.given(p, f.name, [x.name for x in (h / "release").glob("*")])
+        if (h / "release" / to[f]).exists():
+            raise No(f"release/{to[f]} is there already: give the new one its own name")
+    if len({t.lower() for t in to.values()}) < len(fs):
         raise No("two of the files have the same name")
     (h / "release").mkdir(exist_ok=True)
     done = []
     for x in (h / "release").glob("part-*"):   # what a refused run left
         x.unlink()
     for f in fs:
-        o, tmp = h / "release" / f.name, h / "release" / ("part-" + f.name)
+        o, tmp = h / "release" / to[f], h / "release" / ("part-" + f.name)
         if f.suffix.lower() == ".png":
             from PIL import Image, PngImagePlugin
             im, tag = Image.open(f), PngImagePlugin.PngInfo()
@@ -337,6 +344,7 @@ def release(p, names):
         patient(lambda: tmp.rename(o))   # a player or the page may hold it for a moment
         done.append(o)
     listed(p, done)
+    note(p, {to[f]: f.name for f in fs})
     return done
 
 

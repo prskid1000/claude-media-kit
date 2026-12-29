@@ -5,7 +5,7 @@ from unittest import mock
 K = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(K))
 from PIL import Image, PngImagePlugin  # noqa: E402
-import gate, studio, film, story, tune, conf, render  # noqa: E402
+import gate, place, studio, film, story, tune, conf, render  # noqa: E402
 
 
 class T(unittest.TestCase):
@@ -13,7 +13,7 @@ class T(unittest.TestCase):
         self.t = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); r = Path(self.t.name); self.h, self.s = r / "sea", r / "state"
         for d in (self.h / "out", self.h / "pages", self.s / "queue"): d.mkdir(parents=True)
         self.js("project.json", {"name": "sea", "kind": "manga", "assets": {}, "approved": {}, "faults": [], "gates_off": list(studio.GATES)})
-        ps = [mock.patch.object(m, "PROJECTS", r) for m in (gate, studio, story)] + [mock.patch("engine.STATE", self.s), mock.patch.object(tune, "STATE", self.s), mock.patch.object(render, "Q", self.s / "queue"), mock.patch.object(film, "heard", lambda t: True)]
+        ps = [mock.patch.object(m, "PROJECTS", r) for m in (gate, studio, story, place)] + [mock.patch("engine.STATE", self.s), mock.patch.object(tune, "STATE", self.s), mock.patch.object(render, "Q", self.s / "queue"), mock.patch.object(film, "heard", lambda t: True)]
         for p in ps: p.start(); self.addCleanup(p.stop)
         for n in ("001", "002", "003"): self.js(f"pages/{n}.json", {"rows": [{"panels": [{"id": "p1", "picture": "a door"}]}]})
 
@@ -35,7 +35,7 @@ class T(unittest.TestCase):
         for f in fs: self.assertIn(b"Made with AI", f.read_bytes(), f.name); self.assertNotIn(b"class_type", f.read_bytes())
         
         with Image.open(fs[3]) as a, Image.open(fs[2]) as b: a.load(); self.assertEqual(b.info, {"Comment": gate.NOTE})
-        self.assertIn("release/sea.pdf", json.loads((self.h / "release" / "list.json").read_text()))
+        self.assertEqual([f.name for f in fs], ["Sea.pdf", "Sea.cbz", "Sea - Poster.png", "Sea - Ad.jpg"]); self.assertIn("release/Sea.pdf", json.loads((self.h / "release" / "list.json").read_text()))
         import subprocess   # another program must still read the book after our addition
         self.assertEqual(fs[0].read_bytes()[:(self.h / "out" / "sea.pdf").stat().st_size], (self.h / "out" / "sea.pdf").read_bytes()); from PIL import PdfParser; p = PdfParser.PdfParser(str(fs[0])); self.assertEqual((len(p.pages), p.info.Title), (3, "Sea (1)")); p.close()
 
@@ -52,7 +52,7 @@ class T(unittest.TestCase):
         leak = b'{"class_type": 1}'; (self.h / "out" / "a.txt").write_bytes(leak); (self.h / "out" / "b.pdf").write_bytes(b"%PDF no index")
         with zipfile.ZipFile(self.h / "out" / "c.cbz", "w", zipfile.ZIP_DEFLATED) as z: z.writestr("001.png", leak * 99)
         for n in ("a.txt", "b.pdf", "c.cbz"): self.assertTrue(gate.verdict("sea", n, "concept +1 @p1 a; emotion +1 @p2 b; craft 0 c; new 0 d; stays 0 e", *self.GOOD[1:])[0])
-        no("still holds our prompt", gate.release, "sea", ["a.txt"]); no("another build", gate.release, "sea", ["b.pdf"]); no("001.png in it still", gate.release, "sea", ["c.cbz"]); self.assertEqual(sorted(x.name for x in (self.h / "release").iterdir()), ["list.json", "sea.pdf"])
+        no("still holds our prompt", gate.release, "sea", ["a.txt"]); no("another build", gate.release, "sea", ["b.pdf"]); no("001.png in it still", gate.release, "sea", ["c.cbz"]); self.assertEqual(sorted(x.name for x in (self.h / "release").iterdir()), ["Sea.pdf", "list.json"])
         no("no step 9", gate.step, "unstep", "9", "yes take it away"); no("did <project>", gate.did, "sea", "9", "done and seen by me", "soundy"); no("no file", gate.phone, "x.mp4")
         with mock.patch("subprocess.run", side_effect=OSError): no("adb does not", gate.phone, f)
         out = lambda t, c=0: mock.Mock(stdout=t, returncode=c, stderr="full")

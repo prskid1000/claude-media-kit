@@ -12,13 +12,13 @@ What stays shut: approving an asset by the crew until it is graded; every pictur
    the next scene or page until the one before passed. A grade is for exactly this content: a change makes it void. Single stills, takes and panels are judged by film.py pick and manga.py pick.
 Files: writes projects/<name>/grades.jsonl, library/grades.jsonl. The board for it: real.py.
 Exit codes: 0 ok, 1 refused or something open, 2 usage.
-Sections: L57-104 content · L105-173 gates · L174-290 grades"""
+Sections: L57-104 content · L105-174 gates · L175-291 grades"""
 import hashlib, json, os, re, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gate, lib   # noqa: E402
-from lib import No, LIB, PROJECTS, lines, load, who as called, crew_args   # noqa: E402
+from lib import No, LIB, PROJECTS, code, lines, load, who as called, crew_args   # noqa: E402
 
 BLIND = "blind beside a real one of the same kind: which would you go on with, which is the made one, by what?"
 ASK = {
@@ -144,7 +144,8 @@ def before_shot(h, x):
     """Before anything is drawn or filmed for a shot. h: the folder of the work."""
     if not on(h):
         return
-    p, ss = h.name, shots(h.name)
+    p = code(h)
+    ss = shots(p)
     for i in ("script", *(x.get("assets") or []), *([f"radio:{scene(x)}"] if lib.talk(x) else [])):
         shut(p, lacks(p, i, used=True))
     if (w := lacks(p, "pilot")) and x["id"].lower() != first_shot(p):   # the refused first shot itself is the one to mend
@@ -160,7 +161,7 @@ def before_shot(h, x):
 def before_panel(h, n, assets=()):
     if not on(h):
         return
-    p = h.name
+    p = code(h)
     import manga   # late: it needs this one
     for i in ("script", *assets, f"name:{n}"):
         shut(p, lacks(p, i, used=True))

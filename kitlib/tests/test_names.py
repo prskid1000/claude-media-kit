@@ -51,7 +51,7 @@ class T(unittest.TestCase):
         self.assertEqual(self.data()["working"]["s01"]["by"], "camy-1")
         self.go("story.py", "decide", "sea", "the jump cut stays", "--why", "it shows her panic", "--by", "editor")
         self.assertIn("cutty: decided", self.go("story.py", "line", "sea"))
-        self.assertIn("/sea/arty-masks", self.go("care.py", "desk", "sea", "artist", "masks"))
+        self.assertIn("/Sea/work/arty-masks", self.go("care.py", "desk", "sea", "artist", "masks"))
         self.assertIn("picky/bar", self.go("craft.py", "show", "critic/bar"))
         self.assertEqual(self.go("craft.py", "list", "critic"), self.go("craft.py", "list", "picky"))
 

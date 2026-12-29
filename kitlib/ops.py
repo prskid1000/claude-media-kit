@@ -4,12 +4,13 @@ Usage: python -X utf8 ops.py find "<words>" [--kind image|video|av|audio|music] 
        python -X utf8 ops.py try <id ...> | --kind K [--with none|comfy|gpu]     runs them on made samples and measures the result; none: no ComfyUI, comfy: ComfyUI but no big model, gpu: the models. Slow ones into the queue: render.py add -- ops.py try ...
        python -X utf8 ops.py table            counts, what was never tried, what failed last time
 A row (operations/<kind>.json): id, group, name, status have|part|missing|no, needs none|comfy|gpu, command, measure, check, value, build or why_no.
+goes: the things of place.py its result can be, the usual one first.
 command: {picture} {picture2} {face} {face_open} {face_shut} {cutout} {mask} {clip} {clip2} {speech_clip} {mask_clip} {sound} {sound2} {speech} {speech2} {song} {song2} {srt} {abc} are samples; {out} the result without suffix; " ; " parts two commands.
 {project}: a production of its own for this row; files: what lies in it before, {"edit.json": {...}, "takes/s01-v1.mp4": "{clip}"}, samples by name also inside.
 measure: a line of Python over measure.py; out = the first file that came out, outs = all, made("*.pdf") = the first with such a name, text = what was printed, s = the samples by name.
 Files: reads operations/*.json; writes .state/ops.json (when each was tried, with what result); samples and results into a temporary folder.
 Exit codes: 0 ok, 1 something failed, 2 usage, 3 GPU busy.
-Sections: L62-160 samples · L161-349 try"""
+Sections: L65-163 samples · L164-357 try"""
 import concurrent.futures, contextlib, fnmatch, hashlib, importlib, io, json, os, re, shlex, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
@@ -19,13 +20,13 @@ if "try" in sys.argv[1:2] and "MEDIA_ROOT" not in os.environ:   # productions of
     import atexit
     os.environ["MEDIA_ROOT"] = tempfile.mkdtemp(prefix="ops-root-")
     atexit.register(shutil.rmtree, os.environ["MEDIA_ROOT"], True)
-import engine, measure   # noqa: E402
+import engine, measure, place   # noqa: E402
 from lib import No, PROJECTS, locked, save   # noqa: E402
 
 BOOK = HERE.parent / "operations"
 KINDS = ("image", "video", "av", "audio", "music")
 NEEDS = ("none", "comfy", "gpu")
-FIELDS = {"id", "group", "name", "who", "status", "needs", "command", "files", "measure", "check", "value", "build", "why_no", "exit", "sources"}
+FIELDS = {"id", "group", "name", "who", "status", "needs", "command", "files", "measure", "check", "value", "build", "why_no", "exit", "sources", "goes"}
 
 
 def rows(kind=None):
@@ -44,6 +45,8 @@ def lint():
         bad += [f"{i}: twice"] if i in seen else []
         seen.add(i)
         bad += [f"{i}: field {k} is not known" for k in r if k not in FIELDS | {"kind"}]
+        if not (g := r.get("goes") or []) or [x for x in g if x not in place.THINGS and x not in place.WAYS]:
+            bad.append(f"{i}: goes {g}: where does its result belong? place.py things")
         if r.get("status") not in ("have", "part", "missing", "no"):
             bad.append(f"{i}: status {r.get('status')}")
         elif r["status"] == "have":
@@ -273,6 +276,11 @@ def mark(done):
 
 
 # ---- look up
+def goes(r):
+    """Where the result of a row belongs, in words."""
+    return " | ".join(f"--goes <project>/{x}/<item> -> {place.THINGS[x][0]}" if x in place.THINGS else place.WAYS[x] for x in r.get("goes", []))
+
+
 def find(q, kind=None, n=8):
     want = [w for w in re.findall(r"\w+", q.lower()) if len(w) > 2]
     def score(r):
@@ -281,7 +289,7 @@ def find(q, kind=None, n=8):
     rs = [(score(r), r) for r in rows(kind)]
     best = max((x for x, _ in rs), default=0)
     hits = [r for x, r in sorted((y for y in rs if y[0] and y[0] * 2 >= best), key=lambda y: (y[1]["status"] != "have", -y[0]))][:n]   # what we can do first
-    return [f"{r['id']}: {r['name']}\n   " + (r["command"] if r["status"] in ("have", "part") else f"NOT POSSIBLE YET{': ' + r['why_no'] if r.get('why_no') else ''}") + (" (only in part)" if r["status"] == "part" else "") for r in hits]
+    return [f"{r['id']}: {r['name']}\n   " + (r["command"] if r["status"] in ("have", "part") else f"NOT POSSIBLE YET{': ' + r['why_no'] if r.get('why_no') else ''}") + (" (only in part)" if r["status"] == "part" else "") + ("" if r["status"] == "no" else f"\n   goes to: {goes(r)}") for r in hits]
 
 
 def table():

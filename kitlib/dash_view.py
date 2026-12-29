@@ -140,7 +140,7 @@ def flags(q):
     kinds = {"ACT": ("needs you", "need you", "bad"), "CREW": ("for the crew", "for the crew", "warn"), "WATCH": ("to know", "to know", "")}
     n = {k: sum(f["level"] == k for f in fs) for k in kinds}
     def one(f):
-        row = (f"{chip(kinds[f['level']][0], kinds[f['level']][2])}{f'<b>{e(f_p)}</b>' if (f_p := f['project']) else ''}<span class=w>{e(f['what'])}</span><span class=hp>{e(f['help'])}</span>{ago(f['since']) if f['since'] else ''}")
+        row = (f"{chip(kinds[f['level']][0], kinds[f['level']][2])}{f'<b>{e(D.say(f_p))}</b>' if (f_p := f['project']) else ''}<span class=w>{e(f['what'])}</span><span class=hp>{e(f['help'])}</span>{ago(f['since']) if f['since'] else ''}")
         t = tip(f["what"] + chr(10) + f["help"])
         if f["list"]:
             return f"<li class='flag {f['level']}' data-fk data-k='{e(f['id'])}'><details data-k='{e(f['id'])}'><summary{t}>{row}</summary><ol>{''.join(f'<li>{e(x)}</li>' for x in f['list'])}</ol></details></li>"
@@ -180,13 +180,13 @@ def timeline(n):
         l, w = max(0, pos(max(a, x["start"]))), pos(x["end"]) - max(0, pos(max(a, x["start"])))
         words = {"ok": "done", "bad": "FAILED", "run": "runs now"}.get(x["how"], "waits")
         more = f"{clock(x['start'])} to {clock(x['end'])}, " + (f"about {dur(x['usual'])}: the middle of {x['n']} jobs ({x['like']})" if x.get("usual") else dur(x["end"] - x["start"]) if x["how"] in ("ok", "bad") else "no like job yet, the length is a guess")
-        return f"<i class='jb j-{x['how']} k-{e(x['kind'])}' data-fk='{e(x['shot'] + ' ' + x['words'])}' style='left:{l:.2f}%;width:{max(w, .3):.2f}%'{tip(f'{x['project'] or 'no production'} {x['shot']}: {x['words']}, {words}{chr(10)}job {x['id']}, {more}' + (chr(10) + 'Why again: ' + x['cause'] if x.get('cause') else ''))}{pop('job', i=x['id'])}>{'✕' if x['how'] == 'bad' else ''}{e(x['shot']) if w > 2.2 else ''}</i>"
+        return f"<i class='jb j-{x['how']} k-{e(x['kind'])}' data-fk='{e(x['shot'] + ' ' + x['words'])}' style='left:{l:.2f}%;width:{max(w, .3):.2f}%'{tip(f'{D.say(x['project']) or 'no production'} {x['shot']}: {x['words']}, {words}{chr(10)}job {x['id']}, {more}' + (chr(10) + 'Why again: ' + x['cause'] if x.get('cause') else ''))}{pop('job', i=x['id'])}>{'✕' if x['how'] == 'bad' else ''}{e(x['shot']) if w > 2.2 else ''}</i>"
     body = "".join(f"<div class=lane data-k='l-{e(p)}'><span class=gn>{e(p or 'no production')}</span><div class=lt>{''.join(map(bar, v))}</div></div>" for p, v in lanes.items())
     kinds = [k for k in D.KINDS if any(x["kind"] == k for x in js)]
     why = "stopped by you" if n["stop"] == "owner" else "paused by the kit" if n["stop"] else "waits for the battery" if n["charge"] else "" if n["on"] else "at rest" if not n["next"] else "stands still"
     say = f"{many(len(n['next']), 'job')} waiting"
     end = f", all done {'about' if not n['unknown'] else 'not before'} {clock(n['end'])}" if n["on"] and n["end"] else ""
-    tab = table("queue", [("Start", ""), ("Production", ""), ("Shot", ""), ("Work", ""), ("#Time", ""), ("State", "")], [((clock(x["start"]), x["start"]), e(x["project"]), e(x["shot"]), e(x["words"]), (dur(x["end"] - x["start"]), x["end"] - x["start"]), {"ok": "done", "bad": "failed", "run": "runs now"}.get(x["how"], "waits")) for x in js])
+    tab = table("queue", [("Start", ""), ("Production", ""), ("Shot", ""), ("Work", ""), ("#Time", ""), ("State", "")], [((clock(x["start"]), x["start"]), e(D.say(x["project"])), e(x["shot"]), e(x["words"]), (dur(x["end"] - x["start"]), x["end"] - x["start"]), {"ok": "done", "bad": "failed", "run": "runs now"}.get(x["how"], "waits")) for x in js])
     tools = f"<button type=button class=sb data-do=start{'' if not n['on'] and n['next'] or n['stop'] else ' disabled'} data-tip='Works through all waiting jobs, one after the other'>Start queue</button><button type=button class=sb data-do=stop{'' if n['on'] and not n['stop'] else ' disabled'} data-tip='The running job is finished, then the queue rests until you start it again'>Stop after this job</button>"
     return fig("queue", "Queue", f"<div class=tl><div class=lane><span class=gn></span><div class=lt><div class=tks>{ticks}</div></div></div>{body}<div class=nl><span></span><div><i style='left:{pos(t):.2f}%'></i></div></div></div>", "Each bar is one job, as long as such a job usually takes. The upright line is now. One job runs at a time",
                f"{say}{end}{f' · <b class=off>{why}</b>' if why else ''}{f' · held by your word: {e(', '.join(n['held']))}' if n['held'] else ''}", "<span class=lg>" + "".join(f"<span>{dot(k)}<small>{D.KINDS[k]}</small></span>" for k in kinds) + "</span>", f"{say}{end}", tab, tools=tools)
@@ -251,7 +251,7 @@ def prod_row(r, es, top):
     f, op = r["poster"], r["open"]
     c = lambda name, v, t, cls="": f"<span class='pc {cls}' data-h='{name}'{tip(t)}>{v}</span>"
     return (f"<details class=pr data-k='{e(r['name'])}' data-fk='{e(' '.join((r['name'], r['kind'], r['title'])))}'><summary><span class=pst>{f'<img loading=lazy src={chr(39)}/thumb/{quote(f)}{chr(39)} alt={chr(39)}{chr(39)}>' if f else ''}</span>"
-            f"<span class=pn><b>{e(r['name'])}</b> {chip(r['kind'], 'flat')}{chip(r['rest'], 'flat', 'Nobody works on it: ' + r['rest']) if r['rest'] else ''}<small{tip(r['idea'] + chr(10) + 'Next, as recorded: ' + (r['next'] or 'nothing'))}>{e(r['title'] or r['idea'])}</small></span><span class=pw>{way(r)}</span>"
+            f"<span class=pn><b>{e(r['title'])}</b> {chip(r['kind'], 'flat')}{chip(r['rest'], 'flat', 'Nobody works on it: ' + r['rest']) if r['rest'] else ''}<small{tip(r['idea'] + chr(10) + 'Next, as recorded: ' + (r['next'] or 'nothing'))}>{e(r['idea'])}</small></span><span class=pw>{way(r)}</span>"
             + c("Done", f"<b>{done if done is not None else '–'}<i>/{all_ if all_ is not None else '–'}</i></b><span class=meter><i style='width:{100 * (done or 0) / (all_ or 1):.0f}%'></i></span>", f"{what} with a chosen take, of all")
             + f"<span class=ps>{strip(r, es, top)}</span>{ends(r)}"
             + c("Open", f"<b>{len(op) if op else '?' if op is None else '✓' if done and done == all_ else '–'}</b>", "Before the release:" + chr(10) + chr(10).join("• " + x for x in op[:9]) + (f"{chr(10)}and {len(op) - 9} more" if len(op) > 9 else "") if op else ("Nothing is open before the release" if done and done == all_ else "Not finished yet, and nobody wrote down a fault or a question") if op is not None else "A damaged file: it cannot be read", "warn" if op else "z")
@@ -388,7 +388,7 @@ def tree(on, all_):
         stage = str(d["stage"])
         if x["kids"]:
             done, total, what = sum(D.progress(ps[k])[0] or 0 for k, _ in D.under(x)), sum(D.progress(ps[k])[1] or 0 for k, _ in D.under(x)), "shots of all episodes"
-        me = (f"<a class=tr1 href='{e(addr(n))}'{' aria-current=page' if n == on else ''}{tip((str(d.get('title') or '') or n) + chr(10) + n + ', ' + d['kind'] + chr(10) + 'Stage: ' + stage + chr(10) + f'{done or 0} of {total or 0} {what} good' + chr(10) + str(d['idea'])[:300])}><span class=pst>{f'<img loading=lazy src={chr(39)}/thumb/{quote(f)}{chr(39)} alt={chr(39)}{chr(39)}>' if f else e(x['label'].split(' ')[-1][:3])}</span>"
+        me = (f"<a class=tr1 href='{e(addr(n))}'{' aria-current=page' if n == on else ''}{tip(d['say'] + chr(10) + n + ', ' + d['kind'] + chr(10) + 'Stage: ' + stage + chr(10) + f'{done or 0} of {total or 0} {what} good' + chr(10) + str(d['idea'])[:300])}><span class=pst>{f'<img loading=lazy src={chr(39)}/thumb/{quote(f)}{chr(39)} alt={chr(39)}{chr(39)}>' if f else e(x['label'].split(' ')[-1][:3])}</span>"
               f"<span class=tx><b>{e(x['label'])}</b><small>{e(d['kind'])} · {e(stage)}</small><span class=meter><i style='width:{100 * (done or 0) / (total or 1):.0f}%'></i></span></span><small class=tn>{f'{done or 0}/{total}' if total else ''}</small></a>")
         return f"<details class='tp{' in1' if inner else ''}' data-k='{e(n)}'><summary>{me}</summary><div class=tb1>{kids}{branches(n, all_.get(n, []), on)}</div></details>"
     names = lambda x: [n for n in [x["name"], *(k for k, _ in D.under(x))] if n]
@@ -443,7 +443,7 @@ def thing(t, where="", play=False):
     f, node = t["main"], "/".join([t["project"] or "library", *D.key_of(t)])
     group = where or (t["way"][-1][1] if t["way"] and t["what"] not in ("page", "panel") else t.get("kind") or {"cut": "book" if t["main"].lower().endswith(D.BOOKS) else "film", "sound": "sound"}.get(t["what"], ""))
     if t["what"] == "production":
-        group, node = D.projects()[t["go"]]["kind"], t["go"]
+        group, node = D.projects()[t["go"]].get("form") or D.projects()[t["go"]]["kind"], t["go"]
     many_ = [x for x in t.get("shown", t["files"]) if x != f and not x.lower().endswith(D.BOOKS)]
     hover = pop("shot", p=t["project"], i=t["id"]) if t["what"] in ("shot", "panel") else pop("thing", t=node)
     ext = f.rsplit(".", 1)[-1].lower() if f else ""
@@ -527,7 +527,7 @@ def work(q):
     head = "<div class=crumb>" + " <i>›</i> ".join(f"<a href='{e(addr(a))}'{' aria-current=page' if a == p else ''}>{e(l)}</a>" for a, l in crumbs) + (f"<span class='m clip1'{tip(say)}>{e(say)}</span>" if say else "") + "</div>"
     body, more = "", ""
     if p == "newest":
-        body = "<div class=wall data-list>" + "".join(tile(i, "", f" · {ago(i['at'])}", f"<small>{dot(i['kind'])}{e(i['project'])}</small>") for i in x["items"]) + "</div>" if x["items"] else empty("Nothing fits this choice")
+        body = "<div class=wall data-list>" + "".join(tile(i, "", f" · {ago(i['at'])}", f"<small>{dot(i['kind'])}{e(D.say(i['project']))}</small>") for i in x["items"]) + "</div>" if x["items"] else empty("Nothing fits this choice")
     else:
         one, ts = x["one"], x["things"]
         body += heat(p, all_) if not one else ""
@@ -571,7 +571,7 @@ def item(q):
         return None
     j, f = x["job"], x["file"]
     s = x["settings"] if isinstance(x["settings"], dict) else {}
-    facts = [("Answer", state(x["state"], "")), ("Why", e(x["why"]) or "no reason recorded"), ("Production", e(x["project"] or "library")), ("Made", ago(j["t"] if j else x["at"])), ("File size", size(x["bytes"]))]
+    facts = [("Answer", state(x["state"], "")), ("Why", e(x["why"]) or "no reason recorded"), ("Production", e(D.say(x["project"]) or "library")), ("Made", ago(j["t"] if j else x["at"])), ("File size", size(x["bytes"]))]
     facts += [("Work", e(j["tag"])), ("Picture size", e(j["size"]) or "not recorded"), ("Time needed", dur(j["s"])), ("Graphics memory", f"{j['mb'] / 1024:.1f} GB at most"), ("Seed", e(x["seed"]) if x["seed"] is not None else "not recorded")] if j else [("Record", "This file has no entry in the job record: it was cut or copied, not drawn")]
     facts += [(e(a), e(b)) for a, b in s.items()]
     h = f"<div class=vm>{media(f)}</div><div class=vf><h3>{e(f.rsplit('/', 1)[1])}</h3><p class='sm path'>{e(f)} <a href='{url(f)}' target=_blank rel=noopener>open the file</a></p><dl>{''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a, b in facts)}</dl>"
@@ -732,8 +732,8 @@ def quality(q):
         dt, to = "<u class=md></u>" if op else "", pop("first", p=p, k=k)
         return f"<i class='hi0' {tip(t)}{to}>{dt}</i>" if not seen else cell(max(.001, (ok - op) / seen), 1, f"{ok - op}/{seen}{dt}", t, to=to)
     order = sorted(g, key=lambda p: -sum(r["jobs"] for r in g[p].values()))
-    tab = table("first", [("Production", ""), ("Work", ""), ("#Right", ""), ("#Judged", ""), ("#Not judged", ""), ("#Jobs", "")], [(e(p), kinds.get(k, e(k)), (r["share"][0] - r["share"][2],) * 2, (r["share"][1] - r["share"][2],) * 2, (r["share"][2],) * 2, (r["jobs"],) * 2) for p in order for k, r in g[p].items()])
-    b = fig("first", "Right at the first try", grid_of([(kinds[k], "") for k in cols], [(p, e(p), [one(p, k) for k in cols], "") for p in order], wide="130px") if order else empty("No job of the queue yet"), "Shots, lines and panels that needed only one try, of all that picky judged. A dot: some are not judged yet and are left out", "", ramp("none", "all") + "<span class=lg><span><i class=dt1></i><small>not judged</small></span></span>", rows=tab)
+    tab = table("first", [("Production", ""), ("Work", ""), ("#Right", ""), ("#Judged", ""), ("#Not judged", ""), ("#Jobs", "")], [(e(D.say(p)), kinds.get(k, e(k)), (r["share"][0] - r["share"][2],) * 2, (r["share"][1] - r["share"][2],) * 2, (r["share"][2],) * 2, (r["jobs"],) * 2) for p in order for k, r in g[p].items()])
+    b = fig("first", "Right at the first try", grid_of([(kinds[k], "") for k in cols], [(p, e(D.say(p)), [one(p, k) for k in cols], "") for p in order], wide="130px") if order else empty("No job of the queue yet"), "Shots, lines and panels that needed only one try, of all that picky judged. A dot: some are not judged yet and are left out", "", ramp("none", "all") + "<span class=lg><span><i class=dt1></i><small>not judged</small></span></span>", rows=tab)
     ws = [w for w in WHYS if any(w in v for v in x["where"].values())]
     top = max((len(z) for v in x["where"].values() for z in v.values()), default=1)
     def no(p, w):
@@ -743,7 +743,7 @@ def quality(q):
     tab = table("whys", [("Production", ""), ("Why", ""), ("File", ""), ("Question", ""), ("Answer", "")], [(e(p or "not sure"), e(w), e(nm), e(qu), e(an)) for p in ps for w, z in x["where"][p].items() for _, nm, qu, an in z])
     sum_ = [("sum", "All", [cell(k := sum(len(x["where"][p].get(w, [])) for p in ps), max(sum(len(x["where"][p].get(w_, [])) for p in ps) for w_ in ws), str(k), w, to=pop("why", r=w)) for w in ws], "")] if len(ps) > 1 else []
     lost = sum(x["lost"].values())
-    c = fig("whys", "Why takes were refused", grid_of([(WHYS[w], w) for w in ws], sum_ + [(p or "?", e(p) if p else "<span data-tip='The same file name lies in several productions'>not sure</span>", [no(p, w) for w in ws], "") for p in ps], wide="130px") if ps else empty("No refusal with a reason recorded"),
+    c = fig("whys", "Why takes were refused", grid_of([(WHYS[w], w) for w in ws], sum_ + [(p or "?", e(D.say(p)) if p else "<span data-tip='The same file name lies in several productions'>not sure</span>", [no(p, w) for w in ws], "") for p in ps], wide="130px") if ps else empty("No refusal with a reason recorded"),
             "Sorted by the words of picky's answer. Point at a cell for the newest answers; all of them stand in the table", f"{dur(lost)} of work refused, {percent(int(lost), int(x['all']))}" if lost else "", ramp("1", str(top)), rows=tab)
     def set_(tag, r, i):
         return (f"<li class='op{' xr' if i else ''}'{' hidden' if i else ''} data-fk data-k='{e(tag)}{i}'><b>{e(OPS.get(tag, tag))}</b>{f'<small class=m>{i + 1}.</small>' if i else ''}<span class=bar{tip(f'{r[1]} of {r[2]} good with this setting')}><i style='width:{100 * r[1] // max(1, r[2])}%'></i></span><span class=m>{r[1]}/{r[2]}</span>"
@@ -766,7 +766,7 @@ def kit(q):
         """One agent: what it makes, its last step, its last thought."""
         saw, t = x["minds"].get((r[0], r[1]), ((), None))
         node = "/".join([t["project"] or "library", *D.key_of(t)]) if t else ""
-        pic = f"<a class=agt href='{e(addr(node))}'{tip(f'It works on {t["name"]} of {t["project"]}')}>{f'<img loading=lazy src={chr(39)}/thumb/{quote(t["main"])}{chr(39)} alt={chr(39)}{chr(39)}>' if t['main'] else ''}<small>{e(t['name'])}</small></a>" if t else ""
+        pic = f"<a class=agt href='{e(addr(node))}'{tip(f'It works on {t["name"]} of {D.say(t["project"])}')}>{f'<img loading=lazy src={chr(39)}/thumb/{quote(t["main"])}{chr(39)} alt={chr(39)}{chr(39)}>' if t['main'] else ''}<small>{e(t['name'])}</small></a>" if t else ""
         says = f"<p class='mind clip2'>thinks, <small>{ago(saw[-1][0])}</small>: {e(saw[-1][1])}</p>" if saw else ""
         return f"<li class='ag1' data-k='{e(r[0])} {e(r[1])}' data-fk{pop('agent', r=r[0], t=r[1])}>{pic}<div class=agx>{step(r)}{says}</div></li>"
     step = lambda r: f"<div class=op><i class='sg s-{'run' if r[2] == 'working' else 'old'}'{tip('at work' if r[2] == 'working' else 'silent: it stopped without a report')}>{SIGN['run' if r[2] == 'working' else 'old']}</i><b class=clip1>{e(r[1] or r[0])}</b><span class='m clip1'{tip(r[4])}>{e(r[4])}</span><span class=m>{dur(r[3] * 60)}</span></div>"
@@ -813,7 +813,7 @@ def log(q):
         return table("repos", [("Program", ""), ("Wanted version", "The one the kit was tested with"), ("State", ""), ("Our patches", "Small changes of ours on top of it")], [(e(r["name"]), f"<code>{e(r['pinned'][:10])}</code>", chip("as wanted", "ok") if r["here"] == r["pinned"] else chip(f"stands at {r['here'][:10]}", "warn") if r["here"] else chip("not found", "warn"), e(", ".join(r["patches"])) or "–") for r in D.engine()["repos"]])
     x = D.crew()
     if w == "mail":
-        return "<ul class=pl>" + "".join(f"<li data-fk>{chip(r.get('kind', ''), 'warn' if r.get('kind') in ('question', 'blocked') else 'flat')} <b>{e(r.get('from', ''))} → {e(r.get('to', ''))}</b> {ago(D.num(r.get('at')))} {f'<span class=m>{e(p)}</span>' if (p := r.get('project')) else ''}<br>{e(r['text'][:600])}</li>" for r in x["mail"]) + "</ul>"
+        return "<ul class=pl>" + "".join(f"<li data-fk>{chip(r.get('kind', ''), 'warn' if r.get('kind') in ('question', 'blocked') else 'flat')} <b>{e(r.get('from', ''))} → {e(r.get('to', ''))}</b> {ago(D.num(r.get('at')))} {f'<span class=m>{e(D.say(p))}</span>' if (p := r.get('project')) else ''}<br>{e(r['text'][:600])}</li>" for r in x["mail"]) + "</ul>"
     if w == "issues":
         return "<ul class=pl>" + "".join(f"<li data-fk>{chip('came back', 'bad') if s == 'again' else chip(f'weight {k}', 'flat', f'{c} times. Weight counts how often, in how many sessions and productions')} <b>{e(ab)}</b> {e(t[:240])}{f'<br><span class=m>Decided: {e(d[:200])}</span>' if d else ''}</li>" for s, k, c, ab, _, t, d in x["issues"]) + "</ul>"
     if w == "lessons":

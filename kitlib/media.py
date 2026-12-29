@@ -1,5 +1,5 @@
 """media: one command for every single operation. Prints the result file, time and memory; look.py checks the result.
-Usage: python -X utf8 media.py <kind> <verb> <file...> [--out <path without suffix>] [options]
+Usage: python -X utf8 media.py <kind> <verb> <file...> [--goes <project>/<thing>/<item> | --goes again | --out <path without suffix>] [options]     --goes: the right folder and the next number (place.py things); neither: a trial in the production's work/
 image  crop F --aspect 9:16 | --size WxH [--at x,y]   resize F --width N | --height N   rotate F --by 90|180|270   flip F --way h|v
        pad F --left N --right N --top N --bottom N [--color #000000]   stitch A B [--way right|down]   blend A B [--mix 0.5] [--mode normal]
        adjust F [--brightness 1.0] [--contrast 1.0]   sharpen F   blur F [--radius 8]   cutout F [--color #ffffff]
@@ -35,16 +35,16 @@ More verbs, and all of one kind: media.py image | audio | voice | sfx | song | v
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
 Sections: L134-151 graph · L152-523 pictures · L524-585 image verbs · L586-699 voice · L700-902 audio · L903-941 video · L942-1188 clips · L1189-1271 video
-verbs · L1272-1305 more verbs · L1306-1634 command line"""
+verbs · L1272-1305 more verbs · L1306-1663 command line"""
 import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import engine   # noqa: E402
 from engine import EngineError   # noqa: E402
-from lib import patient   # noqa: E402
+import place as places   # noqa: E402  (place is a verb here)
+from lib import No, bench, patient   # noqa: E402
 
-WORK = engine.KIT.parent / "work"
 X264 = ["-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k"]
 
 
@@ -1336,6 +1336,14 @@ def parser():
     return p
 
 
+def placed(a):
+    """--goes <project>/<thing>/<item> or --goes again, as the --out it means."""
+    try:
+        return places.goes(a)
+    except No as e:
+        raise EngineError(str(e)) from None
+
+
 def loose(a):
     """A first or last picture that is not also a reference: the clip then starts without some of its things. Asked when a job is queued."""
     if a[:2] != ["video", "make"]:
@@ -1538,7 +1546,7 @@ def other(do, o):
             if not Path(v[1:]).is_file():
                 raise EngineError(f"no text file: {v[1:]}")
             setattr(o, k, Path(v[1:]).read_text("utf-8"))
-    o.out = o.out or str(WORK / o.kind / f"{Path((o.files or [o.verb])[0]).stem}-{o.verb}-{time.strftime('%H%M%S')}")
+    o.out = o.out or mine(places.trial(o.kind, o.verb, o.files))
     to = Path(o.out).resolve()
     to.parent.mkdir(parents=True, exist_ok=True)
     src = [Path(f).resolve() for f in [*o.files, *named(o), *(g for g in given if len(g) < 260 and Path(g).is_file())]]
@@ -1579,6 +1587,24 @@ def upright(o, d):
 
 
 def main(a):
+    """Its result gets a name of its own (place.hold), given back at the end."""
+    HELD.clear()
+    try:
+        return work(a)
+    finally:
+        for f in HELD:
+            places.hold(f, False)
+
+
+HELD = []
+
+
+def mine(f):
+    HELD.append(str(f))
+    return str(f)
+
+
+def work(a):
     if any(x in ("--help", "-h") and not a[max(0, i - 1)].startswith("--") or x == "--help" == a[0] for i, x in enumerate(a)):   # not the words of --text
         x = elsewhere(a)
         print(f"media.py {a[0]} {a[1]} {x[1]}     {x[2]}" if x else __doc__)
@@ -1586,6 +1612,9 @@ def main(a):
     if len(a) < 2:
         print(verbs(a[0]) if a and a[0] in MORE else __doc__)
         return 2
+    if "--goes" in a:
+        a = placed(a)
+        mine(a[a.index("--out") + 1])
     x = elsewhere(a)
     o = own(x, a) if x else parser().parse_intermixed_args(a)
     engine.WAIT = o.wait
@@ -1605,7 +1634,7 @@ def main(a):
         o.text = Path(o.text[1:]).read_text("utf-8")
     if o.kind in ("image", "audio", "video") and o.verb != "make" and not o.files:
         raise SystemExit("which file?")
-    o.out = o.out or str(WORK / o.kind / f"{Path((o.files or [o.verb])[0]).stem}-{o.verb}-{time.strftime('%H%M%S')}")
+    o.out = o.out or mine(places.trial(o.kind, o.verb, o.files))
     Path(o.out).parent.mkdir(parents=True, exist_ok=True)
     src = [Path(f).resolve() for f in [*o.files, *named(o), *(f for _, f in says(o))]]
     more = [".mix.wav", *(f"-{n}.flac" for n in ("karaoke", *STEMS))] if (o.kind, o.verb) == ("audio", "stems") else ["-guide.mp4", ".guide.mp4"] if o.guide else []

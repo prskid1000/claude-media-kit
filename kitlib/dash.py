@@ -351,7 +351,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 if sec and not re.fullmatch(r"\d{1,5}(\.\d{1,3})?", sec):
                     raise No("the second is a number")
                 r = p.relative_to(ROOT.resolve()).as_posix()
-                mail.send("bossy", f"Note on {r}{f' at {sec} s' if sec else ''}: {text[:1200]} (a note from the dashboard, never an approval)", "owner on the dashboard", r.split("/")[1] if r.startswith("projects/") else "")
+                mail.send("bossy", f"Note on {r}{f' at {sec} s' if sec else ''}: {text[:1200]} (a note from the dashboard, never an approval)", "owner on the dashboard", D.owner(r)[0])
                 note = "Sent to bossy"
             else:
                 return self.send(404, b"no")

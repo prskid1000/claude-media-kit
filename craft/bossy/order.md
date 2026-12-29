@@ -6,7 +6,7 @@ steps: all
 when: You start a production or lost the thread of where it stands
 gist: Spend the time where change is cheap: idea, script and moving storyboard; every later step only carries out what these already prove.
 words: order, steps, workflow, start, pipeline, plan, gates, what next, process, production, begin, checklist, stage
-see: bossy/idea, bossy/script-gate, bossy/breakdown, bossy/schedule, bossy/animatic-gate, bossy/peak-first, bossy/green-light, bossy/dailies, bossy/retakes, bossy/test-screening, bossy/lock, bossy/release-pack
+see: bossy/flows, bossy/idea, bossy/script-gate, bossy/breakdown, bossy/schedule, bossy/animatic-gate, bossy/peak-first, bossy/green-light, bossy/dailies, bossy/retakes, bossy/test-screening, bossy/lock, bossy/release-pack
 ---
 ## Why
 Money is given in stages, and after each stage a project may be dropped without shame. Finishing a weak idea is the dearest mistake.

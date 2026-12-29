@@ -154,7 +154,7 @@ def main(a):
         raise No("--seconds, --at and --hold are numbers")
     if not 0 <= sec <= 120 or not 0 <= at <= 120 or not 1 <= hold <= 48:
         raise No("--seconds up to 120, --at from 0, --hold 1 to 48 frames")
-    out = val("--out") or str(media.WORK / "video" / f"{Path(fs[0]).stem if fs else 'x'}-{r[0] if r else ''}-{time.strftime('%H%M%S')}")
+    out = val("--out") or str(media.bench("video", *fs) / f"{Path(fs[0]).stem if fs else 'x'}-{r[0] if r else ''}-{time.strftime('%H%M%S')}")
     out = out[:-4] if out.lower().endswith(".mp4") else out
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     if r[:1] == ["talk"] and len(fs) == 1 and val("--open") and val("--say"):

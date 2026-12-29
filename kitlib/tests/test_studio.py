@@ -2,7 +2,8 @@
 import hashlib, json, os, re, shutil, stat, subprocess, sys, tempfile, time, unittest
 os.environ["MEDIA_PORT"] = "1"   # never the real ComfyUI
 from pathlib import Path
-K = Path(__file__).resolve().parents[1]
+K = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(K))
+import lib   # noqa: E402
 
 
 class T(unittest.TestCase):
@@ -124,7 +125,7 @@ class T(unittest.TestCase):
     def test_new_version_keeps_the_old_and_lists_impact(self):
         self.mira(); self.ok()
         self.go("studio.py", "new", "film", "sea", "a film"); self.go("studio.py", "pin", "sea", "character/mira@1")
-        s = self.r / "projects/sea/shots"; s.mkdir()
+        s = self.r / "projects/sea/shots"; s.mkdir(exist_ok=True)
         (s / "s01.json").write_text('{"assets":["character/mira"]}'); (s / "s02.json").write_text('{"assets":[]}')
         self.assertEqual(self.go("lib.py", "impact", "character/mira"), "")
         self.go("lib.py", "put", "character/mira", f"front={self.r / 'q.png'}")
@@ -139,6 +140,11 @@ class T(unittest.TestCase):
 
     def test_production_and_hooks(self):
         self.go("studio.py", "new", "film", "sea", "a film")
+        g = lambda *a, **k: self.go("studio.py", *a, **k); S = lib.Shelf(self.r / "projects"); at = lambda n: json.loads((S / n / "project.json").read_text("utf-8"))   # each work has its place and its folders
+        g("new", "episode", "arrival", "x", code=1); g("new", "episode", "arrival", "x", "--series", "tide", "--episode", "1", code=1); g("new", "web-series", "tide", "x"); self.assertIn("projects/Tide/Season 1/Episode 1 - Arrival/", g("new", "episode", "arrival", "x", "--series", "tide", "--episode", "1"))
+        self.assertEqual([at("tide-s01-e01")[k] for k in ("series", "season", "title", "kind")], ["tide", 1, "Arrival", "episode"]); g("title", "tide-s01-e01", "The boat"); self.assertEqual(at("tide-s01-e01")["title"], "The boat"); g("new", "episode", "x", "x", "--series", "tide", "--episode", "two", code=1); g("new", "film", "y", "x", "--track", "2", code=1)
+        g("new", "daily-serial", "ghar", "x"); g("new", "episode", "-", "x", "--series", "ghar", "--episode", "142"); self.assertNotIn("season", at("ghar-e0142")); g("new", "micro-drama", "ring", "x"); g("new", "episode", "-", "x", "--series", "ring", "--episode", "7"); self.assertTrue(at("ring-e007")["vertical"])
+        g("new", "yonkoma", "ink", "x", "--volume", "1", "--issue", "4"); self.assertEqual(at("ink-v01-i004")["kind"], "manga"); self.assertTrue((S / "ink-v01-i004/panels").is_dir() and (self.r / "projects/sea/takes").is_dir())
         self.go("studio.py", "approve", "sea", "script", code=1)
         self.go("studio.py", "approve", "sea", "script", "--owner-said", "yes go")
         self.go("studio.py", "stage", "sea", "design", "draw Mira"); self.go("studio.py", "fault", "sea", "s03: cup jumps")
@@ -204,7 +210,7 @@ class T(unittest.TestCase):
         s("split", "sea", "s05", "Long enough?"); s("say", "sea", "4", "picky", "yes", E); W = "too short, a longer take comes"; s("concede", "sea", "4", "short", code=1); s("concede", "sea", "9", W, code=1); self.assertIn("nothing is refused", s("concede", "sea", "4", W)); s("concede", "sea", "4", W, code=1); s("say", "sea", "4", "picky-2", "yes", E, code=1); self.assertNotIn("s05", s("splits", "sea"))
         s("split", "sea", "s05", "Nice?", "--owner"); s("concede", "sea", "5", W, code=1); s("split", "sea", "s05", "Too like it?"); s("say", "sea", "6", "righty", "no", E); s("concede", "sea", "6", W, code=1)
         s("split", "sea", "s04", "One cup?"); s("claim", "sea", "s04", "matchy-2"); s("say", "sea", "7", "matchy", "yes", E, code=1); s("say", "sea", "7", "toony", "yes", E, code=1)
-        (self.r / "projects/sea/shots").mkdir(); (self.r / "projects/sea/shots/s01.json").write_text("{}"); self.assertIn("no shot, page or panel s1", s("split", "sea", "s1", "One cup?", code=1))
+        (self.r / "projects/sea/shots").mkdir(parents=True, exist_ok=True); (self.r / "projects/sea/shots/s01.json").write_text("{}"); self.assertIn("no shot, page or panel s1", s("split", "sea", "s1", "One cup?", code=1))
 
     def test_the_save_refuses_what_is_broken(self):
         """A change read clean is still refused: a fault in the files, a red test, an edit while the tests run."""

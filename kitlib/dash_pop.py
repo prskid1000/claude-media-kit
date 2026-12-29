@@ -36,7 +36,7 @@ def panel(title, sub="", figs=(), parts=(), head=("", ""), look=(), pics=(), end
 
 when = lambda x, d: float(x) if re.fullmatch(r"\d{1,12}", x or "") else d   # what comes in an address is checked
 kinds = lambda js, sec: [(D.KINDS[k], s, dur(s), f"k-{k}", many(sum(j["kind"] == k for j in js), "job")) for k in D.KINDS if (s := sum(sec(j) for j in js if j["kind"] == k))]
-state = lambda f: D.judged(f, D.chosen(f.split("/")[1]) if f.startswith("projects/") else ())
+state = lambda f: D.judged(f, D.chosen(D.owner(f)[0]) if f.startswith("projects/") else ())
 shown = lambda fs: [(f, *state(f)) for f in fs if (D.ROOT / f).is_file()]
 name = lambda j: short(j["files"][0]) if j["files"] else one(j["tag"])
 model = lambda j: str((j["raw"].get("settings") or {}).get("model") or "") if isinstance(j["raw"].get("settings"), dict) else ""
@@ -115,11 +115,11 @@ def pace(q):
 def why(q):
     """The pictures and picky's words behind a reason; p "?" = the place is not sure, p "" = all."""
     w, p, mk = q.get("r", ""), q.get("p", ""), D.makers()
-    xs = [(t, n, a or b, f) for t, n, qa, f in D.refused() for b, a in qa if D.why_of(b, a) == w and (not p or (f.split("/")[1] if f else "?") == p)][::-1]
+    xs = [(t, n, a or b, f) for t, n, qa, f in D.refused() for b, a in qa if D.why_of(b, a) == w and (not p or (D.owner(f)[0] or "?") == p)][::-1]
     if not xs:
         return None
     fs = dict.fromkeys(f for *_, f in xs if f)
-    where = Counter(f.split("/")[1] if f else "place not sure" for *_, f in xs)
+    where = Counter(D.owner(f)[0] or "place not sure" for *_, f in xs)
     seen = [x for x in {f: (f, "refused", a) for _, _, a, f in reversed(xs) if f}.values() if (D.ROOT / x[0]).is_file()][::-1]
     return panel(w, {"": "all productions", "?": "place not sure"}.get(p, p), [(len(xs), "refusals"), (dur(sum(mk[f]["s"] for f in fs if f in mk)), "work lost"), (V.ago(xs[0][0]) and V.clock(xs[0][0]), "the newest")], [(k, n, str(n), "") for k, n in where.most_common(7)] if not p else (), ("Production", "Refusals"), (),
                  seen[:6], ("", ()) if seen else ("Answers", [(f"{n}: {a}"[:160], "") for _, n, a, _ in xs[:6]]))
@@ -208,7 +208,7 @@ def use(q):
     if not u:
         return None
     ss = {s["id"]: s for s in D.shots(p)}
-    fs = [(f"projects/{p}/{f}", *state(f"projects/{p}/{f}")) for s in u[1] if (f := ss.get(s, {}).get("take") or ss.get(s, {}).get("still"))]
+    fs = [(D.base_of(p) + f, *state(D.base_of(p) + f)) for s in u[1] if (f := ss.get(s, {}).get("take") or ss.get(s, {}).get("still"))]
     look = [("old", f"{p} uses version {u[0]}, the locked one is version {x['current']}")] if x["current"] and u[0] != x["current"] else []
     return panel(f"{x['name']} in {p}", x["kind"], [(len(u[1]), "shots"), (f"v{u[0]}", "version used")], look=look, pics=[(f, s, "") for f, s, _ in fs[:8] if (D.ROOT / f).is_file()], text="Shots: " + ", ".join(u[1]) if u[1] else "Taken into the production, no shot names it")
 

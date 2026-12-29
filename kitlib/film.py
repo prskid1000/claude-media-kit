@@ -37,12 +37,12 @@ edit.json: clips, pictures with a slow move, cards, changes between clips, title
 Files: projects/<name>/: reads script.md, shots/*.json, edit.json; writes shots, stills, takes, out/<cut>.mp4 with .cut.json and .verdict.json, release/.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
 Sections: L55-94 shots · L95-170 prompt · L171-462 first pictures · L463-572 lint · L573-763 takes · L764-804 shoot · L805-914 cut · L915-984 subtitles ·
-L985-1140 verdict · L1141-1331 cards · L1332-1415 command line"""
+L985-1162 verdict · L1163-1353 cards · L1354-1437 command line"""
 import difflib, hashlib, json, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gate, grade, conf, cutting, media, render, story, tune, words   # noqa: E402
+import gate, grade, conf, cutting, media, place, render, story, tune, words   # noqa: E402
 from engine import EngineError   # noqa: E402
 from lib import No, PROJECTS, heard, load, patient, save, talk, trial, version, views, yes, who as called, crew_args   # noqa: E402
 
@@ -1014,6 +1014,27 @@ def verdict(p, name, marks, strong, unseen, by, owner=None, rules=""):
     return v["pass"], ("; ".join(v["why"]) or f"passed by {by}, {total:+d}. Not judged: {unseen}") + (again and "." + again)
 
 
+def handed(p, film, d):
+    """The delivered files once more in release/, under names for people."""
+    r = home(p) / "release"
+    r.mkdir(exist_ok=True)
+    base = place.given(p, film.name, [x.name for x in r.glob("*")])[:-len(film.suffix)]
+    out = {}
+    for f in sorted(d.iterdir()):
+        if f.stem in ("web", "phone", "master"):
+            n = base + {"web": "", "phone": " (phone)", "master": " (master)"}[f.stem] + f.suffix
+        elif f.name.startswith("captions"):   # a player finds them by the film's own name
+            n = base + f.name[len("captions"):]
+        else:
+            continue
+        if (r / n).exists():
+            continue
+        shutil.copy2(f, r / n)   # no link: a command that writes over out/ would change what was given out
+        out[n] = film.name
+    gate.note(p, out)
+    return [f"release/{n}" for n in out]
+
+
 def deliver(p, name="edit"):
     """The newest checked cut as the files other people need."""
     h, tag, film, known = newest(p, name)
@@ -1092,6 +1113,7 @@ def deliver(p, name="edit"):
         patient(lambda: f.unlink(missing_ok=True))
     patient(lambda: tmp.rename(d))
     gate.listed(p, sorted(d.iterdir()))
+    notes += handed(p, film, d)
     return d, [f"{f.name}  {f.stat().st_size / 1e6:.1f} MB" for f in sorted(d.iterdir())] + notes
 
 

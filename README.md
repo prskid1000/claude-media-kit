@@ -34,7 +34,7 @@ Every script prints its usage with no arguments.
 | `.claude/` | this kit | no |
 | `.comfyui/` | ComfyUI, plugins, models | no; `setup.py` can build it again |
 | `library/` | characters, places, props, voices used across productions | never |
-| `projects/<name>/` | one production: `script.md`, `project.json`, then `design` `refs` `shots` `pages` `panels` `stills` `takes` `sound` `out` `release` | only on your word |
+| `projects/Tide/Season 1/Episode 3 - Arrival/` | one production, named as people say it; in commands `tide-s01-e03`; an episode lies in its series, a chapter in its volume. Inside: `script.md`, `project.json`, then `design` `refs` `shots` `pages` `panels` `stills` `takes` `sound` `out` `release` | only on your word |
 
 ## Folder structure of the kit
 | Path | Holds |
@@ -51,7 +51,7 @@ Every script prints its usage with no arguments.
 | `setup/` | install, update, fixed versions, our patches to ComfyUI, licences of the models |
 | `research/` | longer notes with sources, one file for each kind of work |
 | `.state/`, `kit.json` | records that last: jobs, messages, lessons, settings of this PC (not in this repository) |
-| `.runtime/work/` | everything temporary: `<production or kit>/<role>-<what for>/`, listed in its `INDEX.md`; may go when nothing runs (not in this repository) |
+| `.runtime/work/` | temporary work on the kit itself: `kit/`, `study/`; may go when nothing runs (not in this repository). Each production has its own `work/<role>-<what for>/`. All desks: `INDEX.md` |
 
 ## Crew and skills
 | Name | Job |

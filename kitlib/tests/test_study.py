@@ -50,8 +50,8 @@ class T(unittest.TestCase):
     def test_every_file_has_a_place(self):
         (self.r / "projects/sea").mkdir(parents=True); (self.r / "library").mkdir(); shutil.move(self.c, self.r / ".claude"); shutil.move(self.s, self.r / ".claude/.state"); self.env.update(MEDIA_STATE=str(self.r / ".claude/.state"), MEDIA_CRAFT=str(self.r / ".claude"))
         self.assertIn("in its place", self.go("care.py", "tree"))
-        d = Path(self.go("care.py", "desk", "sea", "arty", "Masks for the hand, s06").strip()); self.assertEqual(d.relative_to(self.r).as_posix(), ".claude/.runtime/work/sea/arty-masks-for-the-hand-s06"); self.go("care.py", "desk", "nope", "arty", "x", code=1); self.go("care.py", "desk", "kit", "kitty", "!!", code=1)
-        self.assertIn("Masks for the hand", self.go("care.py", "tree", "--index")); self.assertTrue((d.parents[1] / "INDEX.md").is_file()); self.assertIn("in its place", self.go("care.py", "tree"))
+        d = Path(self.go("care.py", "desk", "sea", "arty", "Masks for the hand, s06").strip()); self.assertEqual(d.relative_to(self.r).as_posix(), "projects/sea/work/arty-masks-for-the-hand-s06"); self.go("care.py", "desk", "nope", "arty", "x", code=1); self.go("care.py", "desk", "kit", "kitty", "!!", code=1)
+        self.assertIn("Masks for the hand", self.go("care.py", "tree", "--index")); self.assertTrue((self.r / ".claude/.runtime/work/INDEX.md").is_file()); self.assertIn("in its place", self.go("care.py", "tree"))
         for f in ("a.png", "scratch/x.txt", "projects/sea/loose.png", "projects/sea/stuff/x.txt", ".claude/.runtime/work/a.py", ".claude/.runtime/work/kit/old/x.txt"): (self.r / f).parent.mkdir(parents=True, exist_ok=True); (self.r / f).write_text("x")
         t = self.go("care.py", "tree", code=1); self.assertEqual(len(t.splitlines()), 6, t)
 

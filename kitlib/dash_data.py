@@ -3,17 +3,17 @@ Usage: python -X utf8 dash_data.py <part>     its figures as JSON; parts: flags 
 In code: the same names as functions. What the machine says this moment (graphics card, memory, ComfyUI) lies in LIVE; dash.py fills it.
 A record that is damaged is left out, a figure that nobody recorded is None and the page says so. Exit codes: 0 ok, 2 usage.
 Files: reads .state, projects, library; writes only .state/flags-told.json (flags bossy was told).
-Sections: L26-136 reading · L137-217 records · L218-306 answers · L307-371 time · L372-517 now · L518-768 productions · L769-1202 shelf · L1203-1262 grades ·
-L1263-1315 work · L1316-1449 machine · L1450-1537 speed · L1538-1559 library · L1560-1691 crew · L1692-1723 engine · L1724-1731 settings · L1732-1833 flags ·
-L1834-1877 live"""
+Sections: L26-139 reading · L140-254 records · L255-344 answers · L345-409 time · L410-555 now · L556-806 productions · L807-1242 shelf · L1243-1302 grades ·
+L1303-1355 work · L1356-1489 machine · L1490-1577 speed · L1578-1599 library · L1600-1731 crew · L1732-1763 engine · L1764-1771 settings · L1772-1873 flags ·
+L1874-1917 live"""
 import ctypes, json, os, re, shutil, statistics, subprocess, sys, threading, time
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import care, conf, gate, grade, learn, mail, render, story, studio   # noqa: E402
-from lib import LIB, No, PROJECTS, ROOT, who as called   # noqa: E402
+import care, conf, gate, grade, learn, mail, place, render, story, studio   # noqa: E402
+from lib import INSIDE, LIB, No, PROJECTS, ROOT, code, who as called   # noqa: E402
 
 HERE, STATE, HOUR, DAY = Path(__file__).resolve().parent, render.STATE, 3600, 86400
 KINDS = {"picture": "Pictures", "clip": "Clips", "voice": "Voices", "sound": "Sounds", "song": "Songs", "finish": "Finishing"}
@@ -120,6 +120,9 @@ def tree(d, every=4):
         x, pre = todo.pop()
         try:
             with os.scandir(x) as it:
+                it = list(it)
+                if pre and pre.split("/")[0].lower() not in INSIDE and any(f.name in ("project.json", "series.json") for f in it):   # an episode in the folder of its series
+                    continue
                 for f in it:
                     if f.name.startswith((".", "__")):
                         continue
@@ -150,7 +153,7 @@ def log():
             return None
         fs = list(dict.fromkeys(x for m in r.get("made") or [] if isinstance(m, str) and (x := rel(m))))
         return {"id": str(r.get("id") or ""), "t": t, "s": max(0.0, num(r.get("seconds"))), "tag": r["tag"], "size": str(r.get("size") or ""), "mb": num(r.get("peak_mb")), "ok": bool(r.get("ok")),
-                "error": str(r.get("error") or ""), "kind": kind(r["tag"]), "files": fs, "project": next((f.split("/")[1] for f in fs if f.startswith("projects/") and f.count("/") > 1), ""), "raw": r}
+                "error": str(r.get("error") or ""), "kind": kind(r["tag"]), "files": fs, "project": next((x for f in fs if (x := owner(f)[0])), ""), "raw": r}
     rs = rows("jobs.jsonl")
     return once("log", (id(rs), len(rs)), lambda: [j for r in rs if (j := job(r))])
 
@@ -188,13 +191,47 @@ def makers():
     return once("makers", (id(js), len(js)), lambda: {f: j for j in js if j["ok"] for f in j["files"]})
 
 
+PROJECTS.strict = False   # the page reads only
+base_of = lambda p: rel(PROJECTS / p) + "/"
+_homes, _owners, _looked = {}, {}, [0.0]
+
+
+def owner(f):
+    """(production, path inside it) of a path like projects/Tide/Season 1/Episode 3/out/a.mp4; ("", "") for every other. One that is gone: its first folder."""
+    if not f.startswith("projects/"):
+        return "", ""
+    if f in _owners:
+        return _owners[f]
+    xs = f.split("/")
+    def look():
+        return next(((p, "/".join(xs[k:])) for k in range(len(xs) - 1, 1, -1) if (p := _homes.get("/".join(xs[:k]).lower()))), None)
+    x = look()
+    if (not x or x[1].split("/")[0].lower() not in INSIDE) and time.monotonic() - _looked[0] > 2:   # perhaps a new production
+        _looked[0] = time.monotonic()
+        projects()
+        x = look()
+    if x:
+        _owners[f] = x
+    return x or ((xs[1], "/".join(xs[2:])) if len(xs) > 2 else ("", ""))
+
+
 def projects():
-    out = {}
+    out, hs = {}, []
     for d in sorted(PROJECTS.glob("*/")):
-        x = kept(str(d / "project.json"))
-        if isinstance(x, dict):
-            out[d.name] = {"kind": "other", "idea": "", "stage": "", "next": "", "assets": {}, **x, "name": d.name, **{k: [y for y in x.get(k) or [] if isinstance(y, dict)] for k in ("faults", "asks", "splits")}, "approved": x.get("approved") or {}, "gates_off": x.get("gates_off") or []}
+        x, n = kept(str(d / "project.json")), code(d)
+        if isinstance(x, dict) and n not in out:
+            hs.append((rel(d).lower(), n))
+            out[n] = {"kind": "other", "idea": "", "stage": "", "next": "", "assets": {}, **x, "name": n, "say": sure(place.says, {**x, "name": n}) or n, **{k: [y for y in x.get(k) or [] if isinstance(y, dict)] for k in ("faults", "asks", "splits")}, "approved": x.get("approved") or {}, "gates_off": x.get("gates_off") or []}
+    if _homes != dict(hs):
+        _homes.clear()
+        _homes.update(hs)
+        _owners.clear()
     return out
+
+
+def say(p):
+    """How people call a production: its title, never its short name."""
+    return projects().get(p, {}).get("say") or p
 
 
 def shots(p):
@@ -237,7 +274,7 @@ def refused():
         for t, name, qa in refusals():
             fs = [(f, j) for f, j in by.get(name, []) if j["t"] <= t + 1]
             if len(fs) > 1:   # the same name in several productions: the question must stand in the shot
-                own = lambda f: json.dumps([s.get("questions") for s in shots(f.split("/")[1])], ensure_ascii=False)
+                own = lambda f: json.dumps([s.get("questions") for s in shots(owner(f)[0])], ensure_ascii=False)
                 fs = [(f, j) for f, j in fs if qa and json.dumps(qa[0][0], ensure_ascii=False)[1:-1] in own(f)]
             out.append((t, name, qa, fs[0][0] if len(fs) == 1 else ""))
         return out
@@ -292,9 +329,10 @@ def judged(f, picked=()):
 
 def chosen(p):
     """Files of a production that somebody chose for a shot or a page. Lying in a cut is no answer."""
-    out = {f"projects/{p}/{s[k]}" for s in shots(p) for k in ("take",) if isinstance(s.get(k), str)}
-    out |= {f"projects/{p}/{f}" for s in shots(p) for f in s.get("passed") or {}}
-    out |= {f"projects/{p}/{q['art']}" for _, ps in pages(p) for q in ps if isinstance(q.get("art"), str)}
+    b = base_of(p)
+    out = {f"{b}{s[k]}" for s in shots(p) for k in ("take",) if isinstance(s.get(k), str)}
+    out |= {f"{b}{f}" for s in shots(p) for f in s.get("passed") or {}}
+    out |= {f"{b}{q['art']}" for _, ps in pages(p) for q in ps if isinstance(q.get("art"), str)}
     return out
 
 
@@ -579,7 +617,7 @@ def poster(p):
     new = lambda pat: max((f for f in fs if re.fullmatch(pat, f)), key=lambda f: fs[f][1], default="")
     pick = [s["take"] for s in shots(p) if isinstance(s.get("take"), str) and s["take"] in fs]
     f = new(r"release/[^/]*\.(png|jpg)") or new(r"panels/(?!.*mask)[^/]*\.png") or new(r"out/0*1\.png") or (pick[0] if pick else "") or new(r"out/(?!.*animatic)[^/]*\.mp4") or new(r"stills/[^/]*(?<!mask)(?<!sheet)\.png") or new(r"panels/[^/]*\.png") or new(r"(design|refs)/[^/_]*\.png")
-    return f"projects/{p}/{f}" if f else ""
+    return f"{base_of(p)}{f}" if f else ""
 
 
 def tried():
@@ -619,7 +657,7 @@ def productions():
         way = path(d)
         seen = max((i for i, x in enumerate(way) if x[1]), default=0)
         last = max([t for _, t in tree(PROJECTS / n).values()] + [j["t"] for j in mine] + [0])
-        out.append({"name": n, "title": str(d.get("title") or ""), "kind": d["kind"], "idea": str(d["idea"]), "stage": str(d["stage"]), "next": str(d["next"]), "path": way, "seen": seen, "rest": rested(d, busy),
+        out.append({"name": n, "title": d["say"], "kind": d["kind"], "form": d.get("form") or d["kind"], "idea": str(d["idea"]), "stage": str(d["stage"]), "next": str(d["next"]), "path": way, "seen": seen, "rest": rested(d, busy),
                     "progress": progress(d), "strip": spread(spans(mine), es), "made": [sum(j["ok"] and j["kind"] != "finish" and es[i] <= j["t"] < es[i + 1] for j in mine) for i in range(24)], "kinds": {k: s for k in KINDS if (s := sum(j["s"] for j in mine if j["kind"] == k))}, "first": share(first.get(n, [])), "hours": sum(j["s"] for j in mine) / HOUR, "jobs": len(mine), "open": points(n), "last": last, "poster": poster(n), "queued": busy[n],
                     "asks": [a for a in d["asks"] if not a.get("answer")]})
     return {"rows": sorted(out, key=lambda x: (bool(x["rest"]), not x["queued"], -x["last"])), "edges": es, "lost": sum(j["s"] for j in js if not j["project"]) / HOUR}
@@ -678,7 +716,7 @@ COLS = {"film": (("still", "Picture", "The first picture of the shot; the number
 def board(d):
     """[(scene or page, [{id, file, cells {column: (state, number, why)}, jobs, seconds, next}])]. States: made, good, refused, open, old, run, wait, none, na."""
     n, fs = d["name"], tree(PROJECTS / d["name"])
-    base, eff, (nexts, whole) = f"projects/{n}/", effort(n), waits(n)
+    base, eff, (nexts, whole) = base_of(n), effort(n), waits(n)
     old = " ".join(sure(gate.stale, n) or [])
     run = {}
     for j in queue():
@@ -757,7 +795,7 @@ def production(n):
     d = projects().get(n)
     if not d:
         return None
-    fs, base = tree(PROJECTS / n), f"projects/{n}/"
+    fs, base = tree(PROJECTS / n), base_of(n)
     groups, whole = board(d) if d["kind"] != "song" else ([], [])
     songs = [base + f for f in sorted(fs, key=lambda f: -fs[f][1]) if re.fullmatch(r"(takes|out|songs|sound)/[^/]*\.(flac|wav|mp3)", f)] if d["kind"] == "song" else []
     pack = [{"file": base + f, "size": s, "at": t} for f, (s, t) in sorted(fs.items()) if f.startswith("release/") and f.count("/") == 1 or re.fullmatch(r"out/[^/]*\.(pdf|cbz|epub)", f)]
@@ -767,7 +805,7 @@ def production(n):
 
 
 # ---- shelf: what belongs to which shot, page or asset of a production
-PARTS = {"cuts": "Finished and cuts", "versions": "Versions", "stems": "Stems", "video": "Lyric video", "characters": "Characters", "places": "Places", "props": "Props", "voices": "Voices", "scenes": "Scenes", "pages": "Pages", "sounds": "Sounds and music", "release": "Release pack", "other": "Other files"}
+PARTS = {"cuts": "Finished and cuts", "versions": "Versions", "stems": "Stems", "video": "Lyric video", "characters": "Characters", "places": "Places", "props": "Props", "voices": "Voices", "scenes": "Scenes", "pages": "Pages", "sounds": "Sounds and music", "parts": "Masks, titles, plates, notes", "release": "Release pack", "other": "Other files"}
 PLURAL = {"character": "characters", "place": "places", "prop": "props", "voice": "voices"}
 BOOKS = (".pdf", ".cbz", ".epub")
 HELP = re.compile(r"(^|[._/-])(mask|sheet|sheets|review|raw|seams|match|close|crop|contact_sheet|tmp|refs?)([._-]|$)|(mask|sheet)\.png$", re.I)   # made on the way to something, never the thing itself
@@ -783,9 +821,9 @@ def file_kind(f, taken=()):
     j, x = makers().get(f), f.lower()
     if f in taken:
         return "picture" if x.endswith(PICS) else "clip" if x.endswith(CLIPS) else "voice"
-    if re.fullmatch(r"projects/[^/]+/out/.*\.mp4", f):
+    if re.fullmatch(r"out/.*\.mp4", owner(f)[1]):
         return "cut"
-    if HELP.search(f.split("/", 2)[-1]):
+    if HELP.search(owner(f)[1] or f.split("/", 2)[-1]):
         return "finish"
     if j and j["kind"] != "finish":
         return j["kind"]
@@ -820,7 +858,7 @@ def shot_finder(n, ss, js, fs):
             if isinstance(f, str) and f:
                 tell(f, s["id"])
     lines = {re.sub(r"-(loud|mix|dry)$", "", story.item_of(s["line"]["file"])): s["id"] for s in ss if isinstance(s.get("line"), dict) and isinstance(s["line"].get("file"), str)}
-    base = len(f"projects/{n}/")
+    base = len(base_of(n))
     for j in js:
         if not (i := label(str(j["shot"]))):
             continue
@@ -919,7 +957,7 @@ def shelves(p=""):
 
 
 def _shelf(n, js):
-    d, base, all_ = projects()[n], f"projects/{n}/", _trees[PROJECTS / n][1]
+    d, base, all_ = projects()[n], base_of(n), _trees[PROJECTS / n][1]
     fs = {f: t for f, (_, t) in all_.items() if f.lower().endswith(PICS + CLIPS + AUDIO + BOOKS) or f.startswith("release/") and f != "release/list.json"}
     ss, pg, out, left = shots(n), pages(n), [], set(fs)
     picked, busy = {f[len(base):] for f in chosen(n)}, {}
@@ -971,7 +1009,7 @@ def _shelf(n, js):
             xs.sort(key=lambda f: f.count("/"))
             help_ = [f for f in fs if f.startswith("out/") and f not in xs and not shot_of.get(f) and f.lower().endswith(PICS + AUDIO) and any(f.rsplit("/", 1)[-1].startswith(x.rsplit("/", 1)[-1].rsplit(".", 1)[0] + ".") or f.startswith(x.rsplit(".", 1)[0] + "/") for x in xs)]
             passed = next((f for f in xs if cut_state(base + f)[0] == "good"), "")
-            put("cuts", [], "cut", g, g, xs + new(help_), passed or xs[0], info=(m[0] if (m := re.search(r"v\d+$", (passed or xs[0]).rsplit(".", 1)[0])) else ""), book=g.endswith("(book)"), old=bool(passed and passed != xs[0]))
+            put("cuts", [], "cut", g, d["say"] if g == n else g, xs + new(help_), passed or xs[0], info=(m[0] if (m := re.search(r"v\d+$", (passed or xs[0]).rsplit(".", 1)[0])) else ""), book=g.endswith("(book)"), old=bool(passed and passed != xs[0]))
         out.sort(key=lambda x: (bool(x["book"]) != (d["kind"] == "manga"), x["state"] != "good", re.search("animatic|test|trailer|reel|blind", x["name"]) is not None, -x["at"]))
     else:
         for part, pat in (("stems", r"(.*/)?stems?/.*|.*[-_.]stem[-_.].*"), ("video", r".*\.(mp4|webm)"), ("versions", r"(takes|out|songs|sound)/.*\.(flac|wav|mp3|ogg)")):
@@ -1076,10 +1114,10 @@ def _shelf(n, js):
         put("release", way(pack_part(f)), "file", slug(f), f.rsplit("/", 1)[-1], [f], f, size=all_[f][0])
     for x in projects().values():   # a reel cut from this film
         if x.get("cut_from") == n:
-            put("release", way("Reels"), "production", x["name"], str(x.get("title") or x["name"]), [], text=str(x["idea"]), go=x["name"])
+            put("release", way("Reels"), "production", x["name"], x["say"], [], text=str(x["idea"]), go=x["name"])
     for f in new(left):
         folder = f.rsplit("/", 1)[0] if "/" in f else "top folder"
-        put("other", way(folder.replace("/", " / ")), "file", slug(f), f.rsplit("/", 1)[-1], [f], f, size=all_[f][0])
+        put("parts" if folder.split("/")[0] in ("parts", "scores", "footage", "notes") else "other", way(folder.replace("/", " / ")), "file", slug(f), f.rsplit("/", 1)[-1], [f], f, size=all_[f][0])
     for part in PARTS:
         xs = [x for x in out if x["part"] == part]
         for x, w in zip(xs, levels([x["way"] for x in xs])):
@@ -1096,10 +1134,10 @@ def stacks():
             if y["project"] in ps:
                 inside[y["project"]] = n, [("season", y.get("season"))], i, "Episode"
     for n, d in ps.items():
-        top = next((str(d[k]) for k in ("series", "album", "collection", "campaign") if d.get(k)), "")
+        top = next((str(d[k]) for k in place.TOPS if d.get(k)), "")
         if n not in inside and top and top != n:
-            w = next((w for w in ("episode", "chapter") if d.get(w)), "")
-            inside[n] = top if top in ps else "@" + slug(top), [(k, d.get(k)) for k in ("season", "volume")], d.get(w) or 0, w.capitalize()
+            w = next((w for w in ("episode", "chapter", "issue", "track", "part") if d.get(w)), "")
+            inside[n] = top if top in ps else "@" + slug(top), [(k, d.get(k)) for k in ("season", "volume", "week")], d.get(w) or 0, w.capitalize()
             if top not in ps:
                 tops.setdefault("@" + slug(top), top)
     def node(k, label, name, level=0):
@@ -1114,9 +1152,11 @@ def stacks():
                     by[key] = {"key": key, "label": l[:1].upper() + l[1:], "name": "", "kids": []}
                     at.append(by[key])
                 at = by[key]["kids"]
-            at.append(node(c, f"{w} {i}" if w and i else str(ps[c].get("title") or c), c, level + 1) if level < 3 else {"key": c, "label": c, "name": c, "kids": []})
+            t = sure(place.title, ps[c].get("word") or c, ps[c], c) or ""
+            l = " - ".join(x for x in (f"{w} {i}" if w and i else "", str(t)) if x) or c
+            at.append(node(c, l, c, level + 1) if level < 3 else {"key": c, "label": l, "name": c, "kids": []})
         return {"key": k, "label": label, "name": name, "kids": kids}
-    return [node(n, n, n) for n in ps if n not in inside or inside[n][0] == n] + [node(k, l, "") for k, l in tops.items()]
+    return [node(n, ps[n]["say"], n) for n in ps if n not in inside or inside[n][0] == n] + [node(k, l, "") for k, l in tops.items()]
 
 
 def library_things():
@@ -1150,7 +1190,7 @@ def as_thing(n, label=""):
     done, all_, what, _, _ = progress(d)
     f = poster(n)
     point = next((str(y.get("point") or "") for x in projects() for y in episodes(x) if y["project"] == n), "")
-    return {"id": n, "part": "episodes", "way": [], "what": "production", "name": label or str(d.get("title") or n), "files": [f] if f else [], "kinds": {f: "cut"} if f else {}, "marks": {}, "main": f, "state": "good" if all_ and done == all_ else "open", "say": f"{done or 0} of {all_ or 0} {what}", "why": "", "at": 0, "project": n, "busy": None, "text": point or str(d["idea"]), "info": str(d["stage"]), "use": [], "go": n}
+    return {"id": n, "part": "episodes", "way": [], "what": "production", "name": label or d["say"], "files": [f] if f else [], "kinds": {f: "cut"} if f else {}, "marks": {}, "main": f, "state": "good" if all_ and done == all_ else "open", "say": f"{done or 0} of {all_ or 0} {what}", "why": "", "at": 0, "project": n, "busy": None, "text": point or str(d["idea"]), "info": str(d["stage"]), "use": [], "go": n}
 
 
 def stack(k, xs=None):
@@ -1233,7 +1273,7 @@ def grades_of(t):
 
 def pilot(n):
     r = next((r for r in reversed(rows(str(PROJECTS / n / "grades.jsonl"))) if r.get("item") == "pilot"), {})
-    return f"projects/{n}/{r['file']}" if isinstance(r.get("file"), str) else None
+    return f"{base_of(n)}{r['file']}" if isinstance(r.get("file"), str) else None
 
 
 def grade_map(node, all_):
@@ -1296,17 +1336,17 @@ def cut_state(f):
 
 def item(f):
     """All that is known about one file, and its earlier takes."""
-    p = f.split("/")[1]
+    p = owner(f)[0]
     j, name, suf = makers().get(f), f.rsplit("/", 1)[1].rsplit(".", 1)[0], os.path.splitext(f)[1].lower()
     s = stamp(ROOT / f)
     if not s:
         return None
-    is_cut = bool(re.fullmatch(r"projects/[^/]+/out/[^/]*\.mp4", f))
+    is_cut = bool(re.fullmatch(r"out/[^/]*\.mp4", owner(f)[1]))
     state, why = cut_state(f) if is_cut and not j else judged(f, chosen(p) if f.startswith("projects/") else ())
     m, folder, old = VERSION.fullmatch(name), f.rsplit("/", 1)[0], []
     if m and f.startswith("projects/"):
         for g in tree(PROJECTS / p):
-            g = f"projects/{p}/{g}"
+            g = f"{base_of(p)}{g}"
             if g.rsplit("/", 1)[0] == folder and g.lower().endswith(suf) and (k := VERSION.fullmatch(g.rsplit("/", 1)[1].rsplit(".", 1)[0])) and k[1] == m[1]:
                 old.append((int(k[2]), g, *(cut_state(g) if is_cut else judged(g, chosen(p)))))
     r = j["raw"] if j else {}
@@ -1396,7 +1436,7 @@ def folders():
         return n
     c = ROOT / ".comfyui"
     return [("Models", deep(c / "models"), "The weights of all models"), ("Productions", deep(PROJECTS), "projects/ with every take"), ("Library", deep(LIB), "Characters, places, voices"),
-            ("Trials, leftovers", sum(deep(d) for d in (c / "output", c / "temp", c / "input", ROOT / "work", ROOT / "scratch")), "work/, scratch/ and the working folders of ComfyUI")]
+            ("Trials, leftovers", sum(deep(d) for d in (c / "output", c / "temp", c / "input", ROOT / ".claude" / ".runtime")), "The kit's temporary folder and those of ComfyUI")]
 
 
 def processes():
@@ -1505,7 +1545,7 @@ def quality():
         for q, a in qa:
             s = why_of(q, a)
             why.setdefault(s, []).append((t, name, q, a))
-            where.setdefault(f.split("/")[1] if f else "", {}).setdefault(s, []).append((t, name, q, a))
+            where.setdefault(owner(f)[0], {}).setdefault(s, []).append((t, name, q, a))
     first = [{"project": p, "kind": k, "share": share(list(q.values())), "jobs": sum(x[2] for x in q.values())} for (p, k), q in tried().items()]
     import tune   # late: only here
     best = [(tag, t) for tag in sorted({j["tag"] for j in js if j["id"] in v}) if (t := tune.table(tag))] if js else []
