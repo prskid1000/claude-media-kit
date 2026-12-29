@@ -7,11 +7,12 @@ Usage: python -X utf8 look.py check F [--script "words that must be said"] [--si
        python -X utf8 look.py same CLIP|PICTURE --to FACE.png [--to OTHER.png ...] [--every 0.5]    is it the same person? the likeness of every face found to each given person, 0 to 1. No GPU needed
        python -X utf8 look.py seams F [--cuts 2.5,4.0]                   every cut as a row: half a second before, last picture, first picture, half a second after, with the loudness on both sides. The cuts of a finished film are known. No GPU needed
        python -X utf8 look.py zoom PICTURE|CLIP --part x,y,w,h [--at s]  one part enlarged, in shares of the picture: 0.4,0.1,0.3,0.3. No GPU needed
+       python -X utf8 look.py face CLIP [--from s --to s] [--near x,y]    eyes and mouth of the largest face, or of the one nearest to that place (shares of the picture), enlarged, up to 40 moments with times: before any close shot of a speaking person passes. No GPU needed
        python -X utf8 look.py mark PICTURE|CLIP --box x,y,w,h "what is wrong" [--box ...] [--at s] [--out F.png]    red numbered boxes on the faults
 Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
 Files: writes beside the file it looks at: <file>.look.json, sheets and marked pictures.
 Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage.
-Sections: L25-88 basics · L89-253 checks · L254-375 sheets · L376-477 compare · L478-507 answers · L508-561 command line"""
+Sections: L26-89 basics · L90-254 checks · L255-376 sheets · L377-553 compare · L554-583 answers · L584-639 command line"""
 import argparse, difflib, itertools, json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -373,7 +374,7 @@ def faces(im):
     return sorted(((float(f[3]) / h, [round(float(v), 3) for v in (f[0] / w, f[1] / h, f[2] / w, f[3] / h)], rec.feature(rec.alignCrop(im, f)).copy()) for f in (got if got is not None else [])), key=lambda x: -x[0])
 
 
-# ---- compare: same, zoom
+# ---- compare: same, zoom, face
 def cut_short(f, p):
     """How far the data of a clip really goes, when that is clearly less than the file says, else None. Read, not decoded: quick."""
     d = media.ask(f, "-show_entries", "packet=stream_index,pts_time,duration_time") or {}
@@ -475,6 +476,81 @@ def zoom(a):
     return 0
 
 
+def face(a):
+    """Eyes and mouth of the largest face, enlarged and level, over the whole part: iris colour, pupils, lids, teeth. A contact sheet is too small for them: on 29 Dec 2026 a judge passed grey-green eyes that way."""
+    os.environ.setdefault("OPENCV_LOG_LEVEL", "ERROR")
+    import cv2
+    import numpy as np
+    val = lambda k: float(a[a.index(k) + 1]) if k in a[:-1] else None
+    f = Path(a[1])
+    try:
+        t0, t1 = val("--from") or 0.0, val("--to")
+        near = [float(v) for v in a[a.index("--near") + 1].split(",")] if "--near" in a[:-1] else None
+        if near and not (len(near) == 2 and all(0 <= v <= 1 for v in near)):
+            raise ValueError
+    except ValueError:
+        raise engine.EngineError("--from and --to take seconds, --near x,y two shares of the picture: 0.7,0.4") from None
+    if not f.is_file():
+        raise engine.EngineError(f"no such file: {f}")
+    p = media.probe(f)
+    if not p["video"]:
+        raise engine.EngineError(f"{f.name} has no picture")
+    t1 = min(p["seconds"], p["seconds"] if t1 is None else t1)
+    if not 0 <= t0 < t1:
+        raise engine.EngineError(f"--from must lie before --to, inside {p['seconds']:.2f} s")
+    net = engine.BASE / "models" / "faces" / "face_detection_yunet_2023mar.onnx"
+    if not net.is_file():
+        raise engine.EngineError("the face models are missing: fetch.py")
+    (w, h), rate = media.square(p["video"]), eval_rate(p["video"]["r_frame_rate"]) or 24
+    step = max(1, round((t1 - t0) * rate / 40 + 0.49))   # whole frames, so each time is true
+    def pics():   # one at a time: 40 pictures of 4K are 1 GB
+        run = subprocess.Popen([str(x) for x in ("ffmpeg", "-v", "error", "-nostdin", "-ss", t0, "-t", t1 - t0, "-i", f, "-vf", f"fps={rate:.6f}:start_time=0,scale={w}:{h},select=not(mod(n\\,{step}))", "-fps_mode", "passthrough", "-frames:v", 40, "-f", "rawvideo", "-pix_fmt", "bgr24", "-")], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        with run:
+            while len(b := run.stdout.read(w * h * 3)) == w * h * 3:
+                yield np.frombuffer(b, np.uint8).reshape(h, w, 3)
+    k = min(1.0, 1280 / max(w, h))
+    find, tiles, lost, wide = cv2.FaceDetectorYN.create(str(net), "", (round(w * k), round(h * k)), 0.7), [], [], []
+    many = n = 0
+    for n, im in enumerate(pics()):
+        t = t0 + n * step / rate
+        _, got = find.detect(cv2.resize(im, (round(w * k), round(h * k)), interpolation=cv2.INTER_AREA))
+        if got is None:
+            lost.append(t)
+            continue
+        many = max(many, len(got))
+        q = (min(got, key=lambda v: np.hypot(v[0] + v[2] / 2 - near[0] * w * k, v[1] + v[3] / 2 - near[1] * h * k)) if near else max(got, key=lambda v: v[3]))[4:14].reshape(5, 2) / k   # eye, eye, nose, corner, corner of the mouth
+        e = float(np.linalg.norm(q[0] - q[1]))
+        wide.append(e)
+        turn = float(np.degrees(np.arctan2(q[1][1] - q[0][1], q[1][0] - q[0][0])))
+        size_ = max(e, float(np.linalg.norm((q[0] + q[1] - q[3] - q[4]) / 2)) * 0.8)   # from the side the eyes lie close together
+        def cut(c, share, tall):
+            m = cv2.getRotationMatrix2D((float(c[0]), float(c[1])), turn, 380 / (size_ * share))
+            m[:, 2] += (190 - c[0], tall / 2 - c[1])
+            return cv2.warpAffine(im, m, (380, tall), flags=cv2.INTER_CUBIC)
+        x = np.vstack([cut((q[0] + q[1]) / 2, 1.9, 120), cut((q[3] + q[4]) / 2, 1.3, 190), np.full((6, 380, 3), 255, np.uint8)])
+        cv2.rectangle(x, (0, 0), (74, 22), (0, 0, 0), -1)
+        cv2.putText(x, f"{t:.2f}", (5, 17), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+        tiles.append(x)
+    if not tiles:
+        print(f"no face found in {n + 1} pictures from {t0:g} to {t1:g} s: nothing is checked")
+        return 0
+    cols = min(5, len(tiles))
+    tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % cols)
+    d = media.WORK / "boards"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / f"{f.parent.name}-{f.stem}-face-{t0:g}-{t1:g}s{'-near-' + '-'.join(f'{v:g}' for v in near) if near else ''}.png"
+    cv2.imencode(".png", np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)]))[1].tofile(out)   # imwrite cannot write a Hindi file name
+    print(out)
+    print("look: iris the same colour all the time, pupil round, both eyes to one point; teeth one light shape, the same teeth each time")
+    if sorted(wide)[len(wide) // 2] < 40:
+        print(f"FLAG the eyes are only {sorted(wide)[len(wide) // 2]:.0f} pixels apart: too small to judge here, look again at final size")
+    if many > 1 and not near:
+        print(f"up to {many} faces in the picture, only the largest is on the board: the others with --near x,y")
+    if lost:
+        print(f"not seen: no face at {', '.join(f'{t:.2f}' for t in lost[:8])} s" + (f" and {len(lost) - 8} more" if len(lost) > 8 else ""))
+    return 0
+
+
 # ---- answers: what was made, marks
 def made(out, f, at):
     """ffmpeg says nothing when the second lies after the end: no picture is a refusal, never a path to nothing."""
@@ -524,6 +600,8 @@ def main(a):
             raise engine.EngineError("--cuts takes seconds: 2.5,4.0") from None
     if a[:1] == ["zoom"] and len(a) > 1:
         return zoom(a)
+    if a[:1] == ["face"] and len(a) > 1:
+        return face(a)
     if a[:1] == ["board"] and len(a) > 1:
         out = a[a.index("--out") + 1] if "--out" in a[:-1] else None
         return board([x for i, x in enumerate(a) if i and x != "--out" and a[i - 1] != "--out"][:16], out)

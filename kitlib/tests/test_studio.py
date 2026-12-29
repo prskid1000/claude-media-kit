@@ -192,7 +192,7 @@ class T(unittest.TestCase):
 
     def test_discussion(self):
         s = lambda *a, **k: self.go("studio.py", *a, **k); s("new", "film", "sea", "x"); E = "one cup at 2.1 s left"
-        s("split", "sea", "s01", "Is there one cup?"); self.assertIn("does not know the first", s("say", "sea", "1", "picky", "no", "two cups at 2.1 s left"))
+        self.assertIn("say sea 1 picky-2", s("split", "sea", "s01", "Is there one cup?")); self.assertIn("does not know the first", s("say", "sea", "1", "picky", "no", "two cups at 2.1 s left"))
         self.assertIn("does not know the first", s("splits")); self.assertNotIn("two cups", s("splits"))
         s("say", "sea", "1", "picky", "no", E, code=1); s("say", "sea", "1", "bossy", "yes", E, code=1); s("say", "sea", "1", "matchy", "yes", "looks fine", code=1)
         self.assertIn("picky once more", s("say", "sea", "1", "matchy", "yes", E)); s("say", "sea", "1", "picky-2", "yes", E, code=1)
@@ -201,7 +201,9 @@ class T(unittest.TestCase):
         s("split", "sea", "s02", "Is it too like a known film?")
         s("say", "sea", "2", "righty", "no", E); self.assertIn("the owner decides", s("say", "sea", "2", "picky", "no", E)); d = json.loads((self.r / "projects/sea/project.json").read_text("utf-8")); self.assertEqual(d["asks"][0]["blocks"], ["s02"])
         s("split", "sea", "s03", "Is the hat nice?", "--owner"); s("say", "sea", "3", "picky", "yes", E); self.assertIn("the owner decides", s("say", "sea", "3", "picky-2", "yes", E))
-        s("split", "sea", "s04", "One cup?"); s("claim", "sea", "s04", "matchy-2"); s("say", "sea", "4", "matchy", "yes", E, code=1); s("say", "sea", "4", "toony", "yes", E, code=1)
+        s("split", "sea", "s05", "Long enough?"); s("say", "sea", "4", "picky", "yes", E); W = "too short, a longer take comes"; s("concede", "sea", "4", "short", code=1); s("concede", "sea", "9", W, code=1); self.assertIn("nothing is refused", s("concede", "sea", "4", W)); s("concede", "sea", "4", W, code=1); s("say", "sea", "4", "picky-2", "yes", E, code=1); self.assertNotIn("s05", s("splits", "sea"))
+        s("split", "sea", "s05", "Nice?", "--owner"); s("concede", "sea", "5", W, code=1); s("split", "sea", "s05", "Too like it?"); s("say", "sea", "6", "righty", "no", E); s("concede", "sea", "6", W, code=1)
+        s("split", "sea", "s04", "One cup?"); s("claim", "sea", "s04", "matchy-2"); s("say", "sea", "7", "matchy", "yes", E, code=1); s("say", "sea", "7", "toony", "yes", E, code=1)
         (self.r / "projects/sea/shots").mkdir(); (self.r / "projects/sea/shots/s01.json").write_text("{}"); self.assertIn("no shot, page or panel s1", s("split", "sea", "s1", "One cup?", code=1))
 
     def test_the_save_refuses_what_is_broken(self):

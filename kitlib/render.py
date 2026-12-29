@@ -7,13 +7,13 @@ Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after 
 States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
 Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L26-96 queue · L97-174 add · L175-280 recover · L281-317 power · L318-441 work · L442-542 command line"""
+Sections: L26-96 queue · L97-174 add · L175-280 recover · L281-317 power · L318-441 work · L442-543 command line"""
 import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import care, conf, learn, mail   # noqa: E402
-from lib import No, PROJECTS, ROOT, load, locked, save   # noqa: E402
+from lib import No, PROJECTS, ROOT, load, locked, patient, save   # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
@@ -129,7 +129,7 @@ def add(argv, project="", shot="", first=False, extra=False, why="", step="", af
                 raise No(f"{project} {shot}: {n} {kind} tries already. {LADDER} (more tries: --extra, only on the owner's word)")
         if again and len(why.split()) < 4:
             raise No(f"{project} {shot}: try {len(again) + 1}. The same again gives the same: --why \"<what was wrong -> what is different now>\"")
-        n = max([0, *(j["id"] for j in jobs())]) + 1
+        n = max([0, *(int(i) for p in Q.glob("[0-9]*") if (i := p.name.split(".")[0]).isdigit())]) + 1   # every file counts, also of dropped and damaged jobs: no number is given twice
         put({"id": n, "state": "waiting", "first": first, "project": project, "shot": shot, "cmd": cmd, "cwd": os.getcwd(), "tries": 0, "step": step, **({"after": after} if after else {}), "session": os.environ.get("CLAUDE_CODE_SESSION_ID", ""), "cause": why, "added": time.strftime("%Y-%m-%dT%H:%M:%S")})
     if again:
         learn.signal("retry", why, f"{s.name} {kind} {argv[2]}", run=project)
@@ -503,7 +503,8 @@ def main(a):
                 raise No("it is running: stop --now first")
             if (get(r[0])["state"] != "done") and (w := [j["id"] for j in jobs() if j.get("after") == int(r[0]) and j["state"] == "waiting"]):
                 raise No(f"jobs {w} wait for what it makes: drop them first")
-            (Q / f"{int(r[0]):05d}.json").unlink()
+            p = Q / f"{int(r[0]):05d}.json"
+            patient(lambda: p.replace(p.with_suffix(".dropped")))   # keeps the number taken
     elif v == "log" and r:
         get(r[0])
         p = Q / f"{int(r[0]):05d}.log"

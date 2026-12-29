@@ -34,8 +34,8 @@ edit.json: clips, pictures with a slow move, cards, changes between clips, title
    caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
 Files: projects/<name>/: reads script.md, shots/*.json, edit.json; writes shots, stills, takes, out/<cut>.mp4 with .cut.json and .verdict.json, release/.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L53-92 shots · L93-137 prompt · L138-421 first pictures · L422-522 lint · L523-707 takes · L708-744 shoot · L745-852 cut · L853-922 subtitles ·
-L923-1078 verdict · L1079-1252 cards · L1253-1332 command line"""
+Sections: L53-92 shots · L93-137 prompt · L138-421 first pictures · L422-522 lint · L523-710 takes · L711-747 shoot · L748-855 cut · L856-925 subtitles ·
+L926-1081 verdict · L1082-1255 cards · L1256-1335 command line"""
 import difflib, hashlib, json, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -558,9 +558,12 @@ def judge(p, item, f, q, seen, by, when=True, drop=None):
         raise No(f"{item}: nothing recorded. A yes with a doubt in it is a no or an unsure: {'; '.join(odd)}")
     old = tune.refusal(f)   # a discussion counts for the take that was refused before it, not for the next one
     pj = load(home(p) / "project.json")
-    settled = old and any(x["item"] == item and x.get("at", "") >= old.get("at", "") and (str(x.get("end", "")).startswith("yes") or x.get("end") == "owner" and any(a.get("split") == x["n"] and str(a.get("answer") or "").strip() and agreed(a["answer"]) for a in pj.get("asks", []))) for x in pj.get("splits", []))
+    v, again = gate.word(pj, item, f), f"studio.py split {p} {item} \"<the question>\" --file {f.parent.name}/{f.name}"
+    if not by.startswith("owner") and v and v[0] == "no":
+        raise No(f"{f.name}: the discussion about it ended with no: a new take, or {again} with something the judges did not know")
+    settled = old and v and v[0] == "yes" and v[1] >= old.get("at", "")
     if not by.startswith("owner") and not settled and not any(t.lower().startswith("no") for _, t in must) and old:   # one clean look never clears a failure
-        raise No(f"{f.name} was refused by {called(old.get('by')) or 'a judge'}: {old['why']}. A second look does not undo that: a new take, or studio.py split {p} {item} \"<the question>\"")
+        raise No(f"{f.name} was refused by {called(old.get('by')) or 'a judge'}: {old['why']}. A second look does not undo that: a new take, or {again}")
     if bad := [f"{a} -> {t}" for a, t in must if t.lower().startswith("no")]:
         tune.judged(f, False, by, "; ".join(bad))
         if drop:

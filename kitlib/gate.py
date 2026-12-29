@@ -10,7 +10,7 @@ Usage: python -X utf8 gate.py open <project> [<name>]       every open point bef
        python -X utf8 gate.py phone <file>          puts a finished file on the owner's phone (adb, already paired) and opens it: small screen, real speaker
 Files: reads projects/<name>/; writes <file>.verdict.json beside the judged file, release/ and release/list.json; .state/steps.json.
 Exit codes: 0 nothing open, 1 something is, 2 usage.
-Sections: L139-219 verdict · L220-310 release · L311-446 compare"""
+Sections: L169-249 verdict · L250-340 release · L341-476 compare"""
 import hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 
@@ -96,6 +96,31 @@ def loose(p, name="edit"):
     return out
 
 
+def print_(f):
+    with Path(f).open("rb") as h:
+        return hashlib.file_digest(h, "sha256").hexdigest()[:16]
+
+
+def word(d, item, f):
+    """The last word of the judges or the owner about exactly this file, by its content: (yes, no or unclear, when it was asked), None without one. An old discussion names no file: its yes counts for the shot, its no for nothing."""
+    import film   # late: it brings this one in
+    out, mine = [], ""
+    for x in d.get("splits", []):
+        end, t = str(x.get("end") or ""), x.get("ended") or x.get("at", "")
+        if end == "owner":
+            a = next((a for a in d.get("asks", []) if a.get("split") == x["n"] and str(a.get("answer") or "").strip()), None)
+            end, t = ("yes" if film.agreed(a["answer"]) else "unclear", a.get("answered") or t) if a else ("", t)   # "no problem, keep it" is no plain no
+        if not end or not x.get("of") and (item != x["item"] or not end.startswith("yes")):
+            continue
+        mine = mine or print_(f)
+        if x.get("of", mine) == mine:
+            out.append((t, x["n"], "yes" if end.startswith("yes") else end, x.get("at", "")))
+    clear = [v for v in out if v[2] != "unclear"]
+    if clear and max(clear)[2] == "no":   # an unclear answer lifts no refusal
+        return max(clear)[2:]
+    return max(out)[2:] if out else None
+
+
 def points(p, name="edit"):
     """Every open point, the ones that stop the delivery."""
     h = PROJECTS / p
@@ -103,6 +128,11 @@ def points(p, name="edit"):
     out = [f"fault {x['n']} is open: {x['text'][:140]}" for x in d.get("faults", []) if not x.get("fixed")]
     out += [f"question {x['n']} waits for the owner: {x['q'][:140]}" for x in d.get("asks", []) if not x.get("answer")]
     out += [f"two judges disagree about {x['item']}: {x['q'][:120]}" for x in d.get("splits", []) if not x.get("end")]
+    import manga   # late too
+    used = [(f.stem, x.get(k), x.get("seen_by") if k == "take" else x.get("passed", {}).get(x.get(k))) for f in sorted((h / "shots").glob("*.json")) for x in [load(f)] for k in ("still", "end", "take") if isinstance(x.get(k), str)]
+    used += [(f"{f.stem}-{q['id']}", q.get("art"), q.get("seen_by")) for f in sorted((h / "pages").glob("*.json")) for q in manga.panels({"rows": [], **load(f)})]
+    said = {"no": "ended with no", "unclear": "went to the owner, whose answer is no plain yes"}
+    out += [f"{i}: the discussion about {t} {said[v[0]]}, and it is still in use" for i, t, by in used if t and not str(by).startswith("owner") and (h / t).is_file() and (v := word(d, i, h / t)) and v[0] in said]
     import studio   # late: it is the heavier one
     for g in studio.GATES:
         if g in ("storyboard", "rough") and d.get("kind") in ("song", "other") or g == "rough" and d.get("kind") == "manga":   # they have none

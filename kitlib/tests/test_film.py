@@ -206,6 +206,21 @@ class T(unittest.TestCase):
             take(0.5); self.assertIn("0.50 to 0.80 s", told()); self.assertEqual(told(**{"from": 0.9}), ""); self.assertIn("no line to compare", told(line=None)); self.assertIn("no recording", told(line={**x["line"], "file": "sound/none.flac"})); take(5); self.assertEqual(told(), "")
             (self.p / "takes" / "s01-v7.mp4").write_bytes(b"x"); self.assertIn("not checked", told())
 
+    def test_a_discussion_that_ended_with_no_refuses_its_file(self):
+        """The reviewer passed a disputed take three ways after `concede`, and one way after two judges agreed on no. A rule by shot name then refused a good still and let the take back in."""
+        sys.path.insert(0, str(KIT)); import gate, story, studio; from unittest import mock; h = self.p; f, f2 = (h / "takes" / f"s01-v{i}.mp4" for i in (1, 2)); ff("-f", "lavfi", "-i", "color=blue:s=864x480:d=3", f); ff("-f", "lavfi", "-i", "color=red:s=864x480:d=3", f2)
+        ok = lambda n="1": ("pick", "f", "s01", n, "yes @1; yes @1; yes @2", "--by", "picky"); self.go(*ok()); A, B, T = gate.print_(f), gate.print_(f2), lambda y: f"20{y}-01-01T10:00:00"
+        put = lambda *s, asks=(): (h / "project.json").write_text(json.dumps({**json.loads((h / "project.json").read_text()), "splits": [{"n": i, "q": "one cup?", "owner": False, "said": [], "item": "s01", "at": T(20 + i), "of": A, **x} for i, x in enumerate(s, 1)], "asks": list(asks)}))
+        def open_():
+            with mock.patch.object(gate, "PROJECTS", h.parent), mock.patch.object(story, "PROJECTS", h.parent), mock.patch.object(studio, "PROJECTS", h.parent): return [x for x in gate.points(h.name) if "the discussion about" in x]
+        put({"end": "no", "ended": T(30)}); self.assertIn("ended with no", self.go(*ok(), code=1)); self.assertIn("takes/s01-v1.mp4 ended with no", open_()[0]); os.utime(f, (4e9, 4e9)); self.go(*ok(), code=1)   # copied back with a new time
+        put({"end": "yes", "ended": T(30)}, {"end": "no", "ended": T(31)}); self.go(*ok(), code=1); put({"end": "no", "ended": T(31)}, {"end": "yes", "ended": T(32), "of": B}); self.go(*ok(), code=1)   # a yes about another file
+        put({"end": "no", "ended": T(30)}, {"end": "yes", "ended": T(31)}); self.go(*ok()); self.assertEqual(open_(), []); put({"end": "no", "ended": T(30)}); self.go(*ok("2")); self.assertEqual(open_(), [])
+        ask = lambda w: [{"n": 1, "split": 1, "q": "x", "blocks": ["s01"], "answer": w, "answered": T(30)}]; put({"end": "owner", "of": B}, asks=ask("no problem, keep it")); self.assertIn("no plain yes", open_()[0]); put({"end": "owner", "of": B}, asks=ask("yes")); self.assertEqual(open_(), []); put({"end": "owner"}, {"end": "no", "ended": T(29)}, asks=ask("ok but a little shorter")); self.go(*ok(), code=1)
+        x = {"splits": [{"n": 1, "item": "s01", "end": "no", "at": T(20)}]}; self.assertIsNone(gate.word(x, "s01", f)); x["splits"][0]["end"] = "yes"; self.assertEqual(gate.word(x, "s01", f), ("yes", T(20))); self.assertIsNone(gate.word(x, "s02", f))   # older than the file note
+        self.assertEqual(studio.disputed(h, "s01"), f2); (h / "stills").mkdir(exist_ok=True); (h / "stills" / "a.png").write_bytes(b"x"); self.assertEqual(studio.disputed(h, "s01", "stills/a.png").name, "a.png"); self.assertRaises(studio.No, studio.disputed, h, "s01", "../f/none.png"); self.assertIsNone(studio.disputed(h, "s09"))
+        q = h / "shots" / "s01.json"; q.write_text(json.dumps({**json.loads(q.read_text("utf-8")), "still": "stills/a.png"}), "utf-8"); put({"end": "no", "ended": T(30), "of": gate.print_(h / "stills" / "a.png")}); self.assertIn("stills/a.png ended with no", open_()[0]); f.unlink(); f2.unlink(); (h / "shots" / "s01.json").write_text(json.dumps({"id": "s01", "still": "stills/a.png"})); self.assertEqual(studio.disputed(h, "s01").name, "a.png")
+
     def test_the_owners_word_settles_a_discussion(self):
         ff("-f", "lavfi", "-i", "color=blue:s=864x480:d=3", self.p / "takes" / "s01-v1.mp4"); st = Path(self.env["MEDIA_STATE"]); st.mkdir(exist_ok=True); ok = ("pick", "f", "s01", "1", "yes @1; yes @1; yes @2", "--by", "picky")
         with (st / "jobs.jsonl").open("a") as h: h.write(json.dumps({"id": "zz", "at": "2026-12-28T10:00:00", "tag": "video.make", "size": "1", "seconds": 1, "ok": True, "made": [str((self.p / "takes" / "s01-v1.mp4").resolve())]}) + "\n")

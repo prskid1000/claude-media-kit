@@ -103,6 +103,11 @@ class T(unittest.TestCase):
         put(1, "waiting"); put(2, "waiting", after=1); put(3, "waiting", after=2); self.assertRaisesRegex(render.No, "wait for what it makes", render.main, ["drop", "1"])
         put(1, "failed", why="broke"); render.orphans(); render.orphans(); self.assertEqual(state(), ["failed"] * 3); render.main(["retry", "1"]); self.assertEqual(state(), ["waiting"] * 3)
 
+    def test_a_job_number_is_never_used_twice(self):
+        add = lambda n: render.add(["film.py", "cut", n]); a, b = add("sea"), add("sky"); self.assertEqual(b, a + 1); render.main(["drop", str(b)]); self.assertRaises(render.No, render.get, b)
+        self.assertEqual(add("sun"), b + 1); (render.Q / f"{b + 1:05d}.json").write_text("{"); self.assertEqual(render.jobs()[-1]["id"], a); self.assertEqual(add("moon"), b + 2)   # dropped, then damaged
+        render.put(render.get(a) | {"id": 100000}); self.assertEqual(add("star"), 100001)
+
     def test_the_newest_good_copy(self):
         for i, n in enumerate(("mark-old", "20261228-1000", "mark-new", "20261228-0900")): d = self.s / "wip" / "sea" / n; d.mkdir(parents=True); (d / "project.json").write_text((self.h / "project.json").read_text()); os.utime(d, (1e9 + [1, 2, 4, 3][i],) * 2)
         for f in (self.s / "wip" / "sea").iterdir(): self.js("project.json", {**json.loads((self.h / "project.json").read_text()), "stage": "x", "next": "y"}); (f / "project.json").write_text((self.h / "project.json").read_text())

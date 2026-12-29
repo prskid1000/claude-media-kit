@@ -2,7 +2,7 @@
 import contextlib, io, subprocess, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import look, media
+import engine, look, media
 
 TONE = "aevalsrc='0.2*sin(2*PI*300*t)*(0.6+0.4*sin(2*PI*2*t))':s=48000:d=4"
 MOVE = "testsrc2=s=640x360:r=24:d=4"
@@ -118,6 +118,25 @@ class T(unittest.TestCase):
     def test_zoom(self):
         f = self.make(); r = look.zoom(["zoom", str(f), "--part", "0.5,0,0.5,0.5", "--at", "1"]); self.assertEqual(r, 0)
         self.assertEqual(look.zoom(["zoom", str(f), "--part", "0.8,0,0.5,0.5"]), 1); self.assertEqual(look.zoom(["zoom", str(f)]), 1)
+
+    def test_eyes_and_mouth_of_a_speaking_face(self):
+        import cv2, numpy as np; from unittest import mock; f = self.make(); w = media.probe(f)["video"]["width"]
+        class Net:
+            n = 0
+            def detect(self, im):
+                Net.n += 1; far = 60 if Net.k > 1 else 8; x = im.shape[1] / 2; y = im.shape[0] / 2
+                one = lambda x, far, tall: [x - 5, y - 5, 10, tall, x - far / 2, y, x + far / 2, y, x, y + 5, x - 5, y + 20, x + 5, y + 20, 1]
+                return 1, None if Net.n == 2 else np.array([one(x, far, 9), *([one(9, 8, 5)] if Net.k > 2 else [])], np.float32)
+        def go(*a, code=0):
+            Net.n = 0
+            with mock.patch.object(cv2.FaceDetectorYN, "create", lambda *a: Net()), contextlib.redirect_stdout(io.StringIO()) as t: self.assertEqual(look.main(["face", str(f), *a]), code)
+            return t.getvalue()
+        (Path(media.engine.BASE) / "models" / "faces").mkdir(parents=True, exist_ok=True); net = Path(media.engine.BASE) / "models" / "faces" / "face_detection_yunet_2023mar.onnx"; net.is_file() or net.write_bytes(b"x")
+        Net.k = 2; t = go("--from", "0.5", "--to", "1"); p = Path(t.splitlines()[0]); im = cv2.imdecode(np.fromfile(p, np.uint8), 1); self.assertEqual(im.shape[1], 1900); self.assertIn("not seen: no face at 0.5", t); self.assertNotIn("too small", t); p.unlink()
+        Net.k = 1; self.assertIn("too small to judge here", go())
+        Net.k = 3; t = go(); self.assertIn("up to 2 faces", t); self.assertNotIn("too small", t); t = go("--near", "0,0.5"); self.assertIn("too small", t); self.assertNotIn("up to", t); self.assertIn("near-0-0.5", t)
+        for bad in (["--from", "1", "--to", "0.5"], ["--from", "x"], ["--near", "0.5"], ["--near", "2,0"]): self.assertRaises(engine.EngineError, go, *bad)
+        self.assertRaises(engine.EngineError, look.main, ["face", "gone.mp4"])
 
     def test_an_edit_keeps_the_rest(self):
         from PIL import Image, ImageDraw

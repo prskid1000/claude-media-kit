@@ -10,8 +10,9 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py fixed <name> <number> "<what is seen now, where, in which file>" --by picky      closed only by somebody who did not repair it; or --owner-said "<their words>"
        studio.py ask <name> "<question>" --options "A ...; B ..." --recommend A [--blocks s03,s04] [--from <your role>] [--again]     a question for the owner; only these shots wait. The same question is asked once
        studio.py answer <name> <number> --owner-said "<their words>"
-       studio.py split <name> <shot or page> "<question: yes = it is good>" [--owner]      two judges disagree: opens a discussion. --owner: taste, rights or money, no vote decides it
+       studio.py split <name> <shot or page> "<question: yes = it is good>" [--file takes/<f>] [--owner]      two judges disagree: opens a discussion about that file, else the take or drawing in use or the newest one. --owner: taste, rights or money, no vote decides it
        studio.py say <name> <number> <role> yes|no|unsure "<evidence with second or place>"     prints whose turn it is. A second or third picky is picky-2, picky-3
+       studio.py concede <name> <number> "<why, and what comes instead>"     the maker or bossy gives the disputed thing up: the discussion ends with no, never with yes. Not for taste, rights or money
        studio.py splits [name]      open discussions and what is missing
        studio.py rule <name> "<the owner's words>"     counts for this whole production, every agent sees it at the start; fix every shot it touches
        studio.py claim <name> <shot or page> <agent> ["<last step, file, next step>"] [--resume] | release <name> <shot or page>     so two agents never do the same thing
@@ -28,7 +29,7 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py hook start|before|after|guard|owner|tool|failed|stop|agent-end     (settings.json)
 Files: projects/<name>/project.json; .state/: owner.jsonl, stops.json, context/. Reads Claude Code's own logs of this folder.
 Exit codes: 0 ok, 1 refused, 2 usage (guard: 2 = blocked).
-Sections: L46-79 production · L80-148 agents · L149-232 state · L233-258 words · L259-428 overview · L429-594 after a step · L595-753 command line · L754-839
+Sections: L47-80 production · L81-149 agents · L150-233 state · L234-259 words · L260-429 overview · L430-595 after a step · L596-760 command line · L761-887
 discussions"""
 import collections, hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
@@ -713,17 +714,23 @@ def main(a):
         edit(r[0], answer)
         for w in {"bossy", called(to[0].get("from")) or "bossy"} & set(mail.ROLES):
             mail.event(f"the owner answered '{to[0]['q']}': {said}" + (f". Goes on: {', '.join(to[0]['blocks'])}" if to[0]["blocks"] else ""), r[0], w)
-    elif v == "split" and len([x for x in r if x != "--owner"]) == 3:
+    elif v == "split" and len([x for x in cut_out(r, "--file")[0] if x != "--owner"]) == 3:
+        r, about = cut_out(r, "--file")
         n, item, q = [x for x in r if x != "--owner"]
+        import manga   # late
         h = file(n).parent
-        have = {f.stem for f in (h / "shots").glob("*.json")} | {f.stem for f in (h / "pages").glob("*.json")} | {f"{f.stem}-{q['id']}" for f in (h / "pages").glob("*.json") for w in load(f).get("rows", []) for q in w["panels"]}
+        have = {f.stem for f in (h / "shots").glob("*.json")} | {f.stem for f in (h / "pages").glob("*.json")} | {f"{f.stem}-{q['id']}" for f in (h / "pages").glob("*.json") for q in manga.panels({"rows": [], **load(f)})}
         if have and item not in have:
             raise No(f"no shot, page or panel {item}: {', '.join(sorted(have)[:12])}")
-        edit(n, lambda d: d.setdefault("splits", []).append({"n": len(d.get("splits", [])) + 1, "item": item, "q": q, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "owner": "--owner" in r, "said": []}))
+        about = disputed(h, item, about)
+        edit(n, lambda d: d.setdefault("splits", []).append({"n": len(d.get("splits", [])) + 1, "item": item, "q": q, **({"file": about.relative_to(h).as_posix(), "of": gate.print_(about)} if about else {}), "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "owner": "--owner" in r, "said": []}))
         i = len(load(file(n))["splits"])
-        print(f"discussion {i} saved. Nothing is recorded in it yet: whoever judged first says it too: studio.py say {n} {i} picky yes|no|unsure \"<what is seen, where, second>\"; then one who does not know that answer: studio.py say {n} {i} picky-2 ...")
+        print(f"discussion {i} saved, about " + (about.relative_to(h).as_posix() if about else f"{item} as a whole, no single file") + f". Nothing is recorded in it yet: whoever judged first says it too: studio.py say {n} {i} picky yes|no|unsure \"<what is seen, where, second>\"; then one who does not know that answer: studio.py say {n} {i} picky-2 ...")
     elif v == "say" and len(r) == 5:
         print(say(r[0], r[1], called(r[2]), *r[3:]))
+    elif v == "concede" and len(r) == 3:
+        f = concede(*r)
+        print(f"discussion {r[1]} ended: no. " + (f"{f} is refused, and stops a release while it is in use; the next one gets its own verdict" if f else "It names no file: nothing is refused by it"))
     elif v == "splits" and len(r) < 2:
         print(splits(*r) or "nobody disagrees")
     elif v == "rule" and len(r) == 2:
@@ -795,7 +802,7 @@ def say(n, i, by, v, why):
         x["said"].append({"by": by, "v": v, "why": why})
         k, t = turn(x)
         if k == "end":
-            x["end"] = t
+            x.update(end=t, ended=time.strftime("%Y-%m-%dT%H:%M:%S"))
             out.append(f"settled: {t}. Picky records it with film.py or manga.py pick, and the maker gets the evidence")
         elif k == "owner":
             best = lambda w: next((s["why"] for s in reversed(x["said"]) if s["v"] == w), "nobody")
@@ -808,6 +815,47 @@ def say(n, i, by, v, why):
     if "owner decides" in out[0]:
         mail.event(f"question for the owner in {n}: discussion {i} needs their word", n)
     return f"saved: {by} says {v}. {out[0]}"
+
+
+def cut_out(r, k):
+    """The words without `k <value>`, and the value."""
+    return ([x for j, x in enumerate(r) if x != k and (not j or r[j - 1] != k)], r[r.index(k) + 1]) if k in r[:-1] else (r, "")
+
+
+def disputed(h, item, named=""):
+    """The file two judges disagree about: the named one, else the one in use, else the newest. A page or a text has none."""
+    if named:
+        f = (h / named).resolve()
+        if not f.is_file() or not f.is_relative_to(h.resolve()):
+            raise No(f"no file {named} in {h.name}")
+        return h / f.relative_to(h.resolve())
+    x, t = load(h / "shots" / f"{item}.json") if (h / "shots" / f"{item}.json").is_file() else {}, ""
+    if not x and "-" in item and (g := h / "pages" / f"{item.rsplit('-', 1)[0]}.json").is_file():
+        import manga
+        x = next((q for q in manga.panels({"rows": [], **load(g)}) if str(q["id"]) == item.rsplit("-", 1)[1]), {})
+    if (t := x.get("take") or x.get("art") or "") and (h / t).is_file():
+        return h / t
+    fs = [f for d, e in (("takes", "mp4"), ("panels", "png")) for f in (h / d).glob(f"{item}-v*.{e}") if re.fullmatch(re.escape(item) + r"-v\d+", f.stem)]
+    if fs:
+        return max(fs, key=lambda f: int(f.stem.rsplit("-v", 1)[1]))
+    return h / x["still"] if x.get("still") and (h / x["still"]).is_file() else None
+
+
+def concede(n, i, why):
+    """On 29 Dec 2026 two judges had to go on about a take nobody wanted any more, and it blocked the new one."""
+    if len(why.split()) < 4:
+        raise No("say why it is given up and what comes instead")
+    def fn(d):
+        x = next((x for x in d.get("splits", []) if str(x["n"]) == str(i)), None)
+        if not x or x.get("end"):
+            raise No(f"no open discussion {i} in {n}")
+        if x["owner"] or any(called(s["by"]).split("-")[0] == "righty" for s in x["said"]):
+            raise No(f"discussion {i} is about taste, rights or money: the owner ends it")
+        x.update(end="no", conceded=why, ended=time.strftime("%Y-%m-%dT%H:%M:%S"))
+        about.append(x.get("file", ""))
+    about = []
+    edit(n, fn)
+    return about[0]
 
 
 def splits(n=None):

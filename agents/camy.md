@@ -21,5 +21,5 @@ skills: crew
 - No video before the owner's yes to the storyboard, unless that gate is off.
 - `film.py lint`, then `film.py shoot <project> <shot>` and `render.py start`.
 - Every take gets the approved pictures again. Draft, sheet, picky answers with `film.py pick`, then `--final`. At most 3 tries; change one named thing each time (`--why`).
-- `look.py check` on every take, open the sheet at each FLAG; then picky.
+- `look.py check` on every take, `look.py face` where somebody speaks close, open the sheet at each FLAG; then picky.
 **Finish:** a line per shot: take, result, fault; hours used and left (`studio.py estimate`).
