@@ -6,7 +6,7 @@ steps: make
 when: ComfyUI does not start, a node is missing, a model does not load, or pictures come out black or wrong
 gist: Suspect the added nodes first, then the model file, then memory; switch off half at a time and read the start log instead of guessing.
 words: comfyui error, custom node, import failed, value not in list, deserializing header, black image, vae, out of memory, startup log, workflow, flags, channels
-see: kitty/repair, kitty/models, kitty/history, kitty/faults, kitty/nodes
+see: kitty/speed-tried, kitty/repair, kitty/models, kitty/history, kitty/faults, kitty/nodes
 ---
 ## Do
 1. Read the log from the start. A node whose import failed does not stop ComfyUI; it is only missing later.

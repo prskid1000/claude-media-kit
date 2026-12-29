@@ -171,8 +171,8 @@ class T(unittest.TestCase):
 
     def test_hair_is_ordered_only_where_a_head_is_seen(self):
         sys.path.insert(0, str(KIT)); import manga
-        for t in ("only his hand with a syringe", "just the feet on the stairs", "a coat on a hook, no person"): self.assertTrue(manga.NO_HEAD.search(t), t)
-        for t in ("he holds only one hand up and laughs", "her face, only the eyes in the light"): self.assertFalse(manga.NO_HEAD.search(t), t)
+        for t in ("only his hand with a syringe", "just the feet on the stairs", "a coat on a hook, no person"): self.assertFalse(manga.headed({"picture": t}), t)
+        for t in ("he holds only one hand up and laughs", "her face, only the eyes in the light", "he sits, just one hand raised, his face in the light", "she looks up, only her hands move"): self.assertTrue(manga.headed({"picture": t}), t)
         self.assertNotIn("hair", manga.PEN.replace("hair-thin", ""))
 
     def test_a_turned_head_says_what_is_seen(self):
@@ -196,6 +196,18 @@ class T(unittest.TestCase):
         g = np.full((200, 600), 255, "uint8"); g[100:102, 300:] = 0; g[100:102, 200:300] = 175
         for x in range(170, 200, 5): g[100:102, x:x + 2] = 190
         a = go(g, 1); self.assertGreater(a[95:107, 165:192].mean(), 250); self.assertLess(a[100:102, 205:].mean(), 60)
+
+    def test_a_glow_runs_on_without_steps(self):
+        import numpy as np
+        sys.path.insert(0, str(KIT)); import manga
+        g = np.full((300, 900), 150, "uint8"); g[:, 300:900] = np.linspace(150, 230, 600).astype("uint8"); Image.fromarray(g).save(self.p / "g.png")
+        a = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "t.png", 900, 300, [.5, .5], {"dot": 4, "steps": 5}, 2)), float)
+        m = [a[60:540, x:x + 40].mean() for x in range(560, 1640, 40)]; d = [w - v for v, w in zip(m, m[1:])]; self.assertGreater(min(d), -6, m); self.assertLess(max(d), 16, m)   # with five steps: 0, 0, 0, 51
+
+    def test_narration_without_a_box(self):
+        self.page([{"who": "", "text": "THREE YEARS LATER", "kind": "narration", "at": [.5, .3]}]); self.run_("page", "m", "001", code=1); box = Image.open(self.p / "out/001.png").convert("L").copy()
+        self.page([{"who": "", "text": "THREE YEARS LATER", "kind": "narration", "at": [.5, .3], "open": True}]); self.run_("page", "m", "001", code=1); free = Image.open(self.p / "out/001.png").convert("L")
+        self.assertNotEqual(box.tobytes(), free.tobytes()); self.page([{"who": "character/x", "text": "HELLO", "open": True}]); self.assertIn("open is true, for narration", self.run_("lint", "m", code=1))
 
     def test_the_look_of_a_hand_and_own_fonts(self):
         src = Path("C:/Windows/Fonts/comic.ttf"); (self.p / "fonts").mkdir(exist_ok=True); shutil.copy(src, self.p / "fonts" / "own.ttf")

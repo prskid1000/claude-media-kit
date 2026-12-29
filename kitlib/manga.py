@@ -33,7 +33,7 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Files: projects/<name>/: reads book.json, pages/*.json; writes panels, out/ (png, html, pdf, cbz, faults.json).
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L75-216 pages · L217-272 heads · L273-298 panels · L299-410 lint · L411-578 draw · L579-672 words · L673-865 page · L866-987 out · L988-1054 command
+Sections: L76-217 pages · L218-273 heads · L274-299 panels · L300-411 lint · L412-585 draw · L586-679 words · L680-870 page · L871-992 out · L993-1059 command
 line"""
 import base64, json, math, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
@@ -64,6 +64,7 @@ SHAPES = ("ellipse", "cloud")
 FOLD = 40   # pixels beside the middle of a spread that the binding eats
 EFFECTS = ("focus", "speed", "dark", "light", "sweat", "anger", "spark", "heart", "shock", "gloom", "sigh")
 NO_HEAD = re.compile(r"(?:^|[,.:;]|\bof|\bpanel|\bshot) *(?:only|just|nothing but) (?:one |his |her |their |the |a |two |both )*(?:\w+ )?(?:hands?|feet|foot|arms?|legs?|fingers?|shoes?)\b|\bno (?:head|face|hair|person)\b", re.I)
+A_HEAD = re.compile(r"\b(?<!no )(?:face|head|eyes?|hair|smiles?|looks? up)\b", re.I)
 _SIDE = r"(?:(?:slightly|half|a little|three[ -]quarters?|far) )*(?:to (?:the|his|her|their) )?(?:left|right)(?= *(?:[,.;:]|$|and\b))"
 TURNED = re.compile(rf"\b(?:head|face)(?: is)? turned {_SIDE}|\bturns? (?:his|her|their|the) (?:head|face) {_SIDE}|\bthree[ -]quarter view,? (?:facing|turned) {_SIDE}", re.I)
 SEEN_SIDE = re.compile(r"\bnose (?:points|to)\b|\b(?:his|her|their|one|near|far|visible|left|right) (?:visible )?(?:ear|cheek)\b|\bprofile\b|\bfrom behind\b|\bback of (?:his|her|their|the) head\b", re.I)
@@ -442,13 +443,19 @@ def prompt(p, n, q):
         if not files[-1].is_file():
             raise No(f"book.json: no picture {m} for the manner")
         defs.append(f"<Picture {k}>: only the manner of drawing, its pen and its strokes; the drawing is done exactly in this manner.")
-    look = style or ("Full-colour comic drawing, clean ink outlines, flat cel colours with one shadow tone." if b["colour"] else PEN + (HAIR if any(a.startswith("character/") for a in q.get("assets") or []) and not NO_HEAD.search(f"{q.get('shot') or ''} {q['picture']}") else ""))
+    look = style or ("Full-colour comic drawing, clean ink outlines, flat cel colours with one shadow tone." if b["colour"] else PEN + (HAIR if any(a.startswith("character/") for a in q.get("assets") or []) and headed(q) else ""))
     seen = re.sub(r"\{([^}]+)\}", lambda m: names.get(m[1], m[1]), q["picture"]).rstrip(".")
     return f"{look.rstrip('. ')}. One single full-frame drawing, {q.get('shot') or 'medium shot'}. {seen}. {f'The light comes {light}; every shadow falls to the other side. ' if light else ''}{'Redraw the people, things and place of the reference pictures in this drawn style, with the same faces, hair and clothes. ' if names else ''}The upper part of the background is calm and simple. All surfaces are plain and unmarked.\n" + "\n".join(defs), files
 
 
 PAINT = ("<Picture 1> is a finished ink drawing. Colour it as a page of a printed colour manga: keep every line, every hatching stroke, every shape and every position of <Picture 1> exactly, the same people and things and nobody else, add only colour under the lines. "
          "Clean flat colours with one crisp shadow tone each and a few soft highlights, natural skin with a little pink on cheeks, ears and finger tips, muted harmonious colours.")
+
+
+def headed(q):
+    """Is a head seen in this panel?"""
+    t = f"{q.get('shot') or ''} {q['picture']}"
+    return not NO_HEAD.search(t) or bool(A_HEAD.search(t))
 
 
 def manner(b):
@@ -773,15 +780,13 @@ def screened(src, out, w, h, focus, t, scale):
         near = np.array(peaks, np.float32)[np.abs(np.arange(256)[:, None] - np.array(peaks)[None]).argmin(1)][(base * 255).astype(np.uint8)] / 255
         off = (base - near) * 255
         base = np.where(np.abs(off) < 14, near, np.where(np.abs(off) < 28, near + (off - 14 * np.sign(off)) * 2 / 255, base)).astype(np.float32)   # without a jump at its rim
-    dark = np.round((1 - base) * steps) / steps
-    calm = cv2.blur(base, (int(12 * scale) | 1,) * 2)   # a glow or a rounded form: its grey runs on without steps, or rings appear
-    reach = box(int(24 * scale) | 1)
-    span = cv2.dilate(calm, reach) - cv2.erode(calm, reach)
-    dark = np.where((span > 0.03) & (clean > 0) & (np.abs(base - calm) < 0.05), 1 - calm, dark)
+    calm = cv2.blur(base, (int(12 * scale) | 1,) * 2)
+    even = (np.abs(base - calm) < 0.05) & (clean > 0)
+    dark = 1 - np.where(even, calm, base) if peaks else np.round((1 - base) * steps) / steps   # flat greys were made one above; a glow or a rounded form runs on without steps, or rings appear
     cut = np.interp(1 - dark, np.linspace(0, 1, len(level)), level)   # so many dots that the area is as dark as the grey was
     dots = s > cv2.resize(cut.astype(np.float32), (g.shape[1] * 2, g.shape[0] * 2), interpolation=cv2.INTER_NEAREST)
     white = 1 - cv2.resize(dots.astype(np.float32), (g.shape[1], g.shape[0]), interpolation=cv2.INTER_AREA)
-    white[base > 0.93] = 1
+    white[base > 0.96] = 1
     over = cv2.subtract(g, cv2.morphologyEx(g, cv2.MORPH_OPEN, box(2 * scale + 3))) > 30   # rain, shine and speed lines on grey
     white = np.maximum(white, np.where(over, np.clip((fine - base - 0.12) / 0.18, 0, 1), 0))
     done = Image.fromarray((np.minimum(white, 1 - ink) * 255).astype(np.uint8))

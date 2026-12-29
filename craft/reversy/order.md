@@ -6,7 +6,7 @@ steps: all
 when: Something foreign must be understood: a plugin, a node, a model file, a workflow, a picture that somebody else's tool made
 gist: Ask one question, look for the answer from outside to inside, prove it on a small case, write a plan that somebody else can build from.
 words: order, steps, reverse engineer, how does it work, foreign plugin, node, model file, safetensors, gguf, workflow, start
-see: reversy/flow, reversy/faults, kitty/plugins, kitty/nodes, kitty/models
+see: kitty/speed-tried, reversy/flow, reversy/faults, kitty/plugins, kitty/nodes, kitty/models
 ---
 ## Do
 1. Write the question in one sentence: "How does it hold the face while the light changes?" Not "understand the plugin".

@@ -10,7 +10,7 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage.
-Sections: L26-131 productions · L132-278 basics · L279-412 assets · L413-493 approval · L494-525 overview · L526-602 command line"""
+Sections: L26-131 productions · L132-300 basics · L301-434 assets · L435-515 approval · L516-547 overview · L548-624 command line"""
 import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
@@ -210,33 +210,55 @@ def lines(p):
 
 
 class Watch:
-    """Wakes when a file in a folder is written, made, renamed or deleted: Windows tells, nobody asks again and again. Make it BEFORE the first look, then nothing is missed between look and wait."""
+    """Wakes when a file in a folder is written, made, renamed or deleted, or when the followed process ends: Windows tells, nobody asks again and again. Make it (and follow) BEFORE the first look, then nothing is missed between look and wait."""
+    p = pid = None
+
     def __init__(self, folder):
         import ctypes
         folder.mkdir(parents=True, exist_ok=True)
         self.k = ctypes.WinDLL("kernel32", use_last_error=True)
         self.k.FindFirstChangeNotificationW.restype = ctypes.c_void_p
         self.k.FindFirstChangeNotificationW.argtypes = [ctypes.c_wchar_p, ctypes.c_int, ctypes.c_uint32]
-        self.k.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        self.k.OpenProcess.restype = ctypes.c_void_p
+        self.k.CloseHandle.argtypes = [ctypes.c_void_p]
+        self.k.WaitForMultipleObjects.argtypes = [ctypes.c_uint32, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint32]
         self.k.FindNextChangeNotification.argtypes = self.k.FindCloseChangeNotification.argtypes = [ctypes.c_void_p]
         self.h = self.k.FindFirstChangeNotificationW(str(folder), 0, 0x19)   # names, sizes, times of writing
         if self.h in (None, ctypes.c_void_p(-1).value):
             self.h = None
 
+    def follow(self, pid):
+        """Its end wakes too. One process at a time; one that is gone already is seen by the caller's own look."""
+        if pid and pid != self.pid:
+            self.leave()
+            self.pid, self.p = pid, self.k.OpenProcess(0x100000, 0, int(pid))   # may wait for it, nothing else
+
+    def leave(self):
+        if self.p:
+            self.k.CloseHandle(self.p)
+            self.p = None
+
     def wait(self, most):
-        """True when something changed, False after so many seconds: what tells nobody (a battery, a process that died) is looked at then."""
+        """True when something changed or the process ended, False after so many seconds: what tells nobody (a battery) is looked at then."""
+        import ctypes
         if not self.h:
             time.sleep(min(most, 1))
             return False
-        if self.k.WaitForSingleObject(self.h, int(most * 1000)) != 0:
+        hs = [h for h in (self.h, self.p) if h]
+        n = self.k.WaitForMultipleObjects(len(hs), (ctypes.c_void_p * len(hs))(*hs), 0, int(most * 1000))
+        if n == 0:
+            self.k.FindNextChangeNotification(self.h)
+        elif n == 1 and self.p:
+            self.leave()   # an ended process would wake for ever
+        else:
             return False
-        self.k.FindNextChangeNotification(self.h)
         return True
 
     def __enter__(self):
         return self
 
     def __exit__(self, *_):
+        self.leave()
         if self.h:
             self.k.FindCloseChangeNotification(self.h)
             self.h = None

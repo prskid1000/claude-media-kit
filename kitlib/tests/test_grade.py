@@ -104,6 +104,12 @@ class T(unittest.TestCase):
             while w.wait(0.3): pass
             self.assertFalse(w.wait(0.2))
 
+    def test_a_wait_ends_when_the_followed_process_ends(self):
+        with lib.Watch(self.h) as w:
+            p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1)"]); w.follow(p.pid); t = time.time()
+            while p.poll() is None and time.time() - t < 20: w.wait(20)
+            self.assertLess(time.time() - t, 10); w.follow(p.pid); self.assertFalse(w.wait(0.2)); p.wait()
+
 
 if __name__ == "__main__":
     unittest.main()

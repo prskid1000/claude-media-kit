@@ -7,7 +7,7 @@ Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after 
 States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
 Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L26-100 queue · L101-207 add · L208-313 recover · L314-350 power · L351-476 work · L477-584 command line"""
+Sections: L26-100 queue · L101-207 add · L208-315 recover · L316-352 power · L353-478 work · L479-589 command line"""
 import contextlib, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 
@@ -245,8 +245,10 @@ def adopt():
     """Only the worker died and its job went on: wait for it and take its result, never draw the same thing twice."""
     for j in jobs():
         if j["state"] == "running" and alive(j.get("child")):
-            while alive(j["child"]):
-                time.sleep(1)
+            with Watch(Q) as w:
+                w.follow(j["child"]["pid"])
+                while alive(j["child"]):
+                    w.wait(60)
             if finished(j):
                 with locked("queue"):
                     j = get(j["id"])
@@ -553,12 +555,15 @@ def main(a):
             print(f"gone (dropped or never there), do not ask again: {', '.join(gone)}")
             ids = [i for i in ids if i not in gone]
         w = Watch(Q)
-        while any(get(i)["state"] in ("waiting", "running") for i in ids) and time.time() < end:
+        while time.time() < end:
+            w.follow((worker() or {}).get("pid"))
+            if not any(get(i)["state"] in ("waiting", "running") for i in ids):
+                break
             if STOP.exists() or stopped() or not alive(worker()):
                 time.sleep(2)   # a worker may just be starting
                 if not alive(worker()):
                     raise No("the queue is not running: render.py start, or bossy")
-            w.wait(max(0.1, min(end - time.time(), 20)))   # 20: a worker that died tells nobody
+            w.wait(max(0.1, min(end - time.time(), 60)))   # a file or the worker's end wakes it at once
         js = [get(i) for i in ids]
         print("\n".join(f"{j['id']} {j['state']} {j['project']} {j['shot']}" + (f": {j['cmd'][j['cmd'].index('--out') + 1]}" if j["state"] == "done" and "--out" in j["cmd"][:-1] else f": render.py log {j['id']}" if j["state"] == "failed" else "") for j in js))
         for j in js:   # a warning in a log nobody opens helps nobody
@@ -566,7 +571,7 @@ def main(a):
             for x in (f.read_text("utf-8", "replace").splitlines() if j["state"] == "done" and f.exists() else []):
                 if x.startswith("LOOK: "):
                     print(f"{j['id']} {x}")
-        return 0 if all(j["state"] == "done" for j in js) else 1
+        return 0 if not gone and all(j["state"] == "done" for j in js) else 1   # a job that is not there was never finished
     elif v == "work":
         work()
     else:
