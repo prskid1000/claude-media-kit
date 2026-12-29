@@ -182,6 +182,9 @@ class T(unittest.TestCase):
         self.assertIn("s01 take 2", self.go("shoot", "f", "s01", "--final"))
         c = [json.loads(f.read_text("utf-8")) for f in sorted((Path(self.env["MEDIA_STATE"]) / "queue").glob("*.json"))]
         self.assertIn("864x480", c[0]["cmd"]); self.assertIn("1344x768", c[1]["cmd"]); self.assertEqual(c[1]["cmd"][c[1]["cmd"].index("--seed") + 1], "1"); self.assertIn("--say", c[0]["cmd"]); self.assertEqual(c[0]["shot"], "s01")
+        q = self.p / "shots" / "s01.json"; x = json.loads(q.read_text("utf-8")); self.assertIn("take", x); q.write_text(json.dumps({**x, "action": "She waits, lips closed, then speaks."}), "utf-8")   # the shot asks for something new: a draft may be made, a final not
+        self.assertIn("as it was before", self.go("shoot", "f", "s01", "--final", "--why", "mouth open too early -> lips closed first", code=1)); self.assertIn("s01 take 3", self.go("shoot", "f", "s01", "--why", "mouth open too early -> lips closed first"))
+        (self.p / "stills").mkdir(exist_ok=True); ff("-f", "lavfi", "-i", "color=red:s=864x480", "-frames:v", "1", self.p / "stills" / "n.png"); q.write_text(json.dumps({**x, "action": "She waits, then speaks.", "first": "She sits.", "still": "stills/n.png"}), "utf-8"); self.assertIn("must pass the picture first", self.go("shoot", "f", "s01", "--why", "a new still -> softer light on her", code=1))   # beside the old take too
 
     def test_fault_gets_red_boxes(self):
         ff("-f", "lavfi", "-i", "color=blue:s=864x480:d=3", self.p / "takes" / "s01-v1.mp4")

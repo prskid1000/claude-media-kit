@@ -7,12 +7,12 @@ Usage: python -X utf8 look.py check F [--script "words that must be said"] [--si
        python -X utf8 look.py same CLIP|PICTURE --to FACE.png [--to OTHER.png ...] [--every 0.5]    is it the same person? the likeness of every face found to each given person, 0 to 1. No GPU needed
        python -X utf8 look.py seams F [--cuts 2.5,4.0]                   every cut as a row: half a second before, last picture, first picture, half a second after, with the loudness on both sides. The cuts of a finished film are known. No GPU needed
        python -X utf8 look.py zoom PICTURE|CLIP --part x,y,w,h [--at s]  one part enlarged, in shares of the picture: 0.4,0.1,0.3,0.3. No GPU needed
-       python -X utf8 look.py face CLIP [--from s --to s] [--near x,y]    eyes and mouth of the largest face, or of the one nearest to that place (shares of the picture), enlarged, up to 40 moments with times: before any close shot of a speaking person passes. No GPU needed
+       python -X utf8 look.py face CLIP [--from s --to s] [--near x,y] [--voice]    eyes and mouth of the largest face, or of the one nearest to that place (shares of the picture), enlarged, up to 40 moments with times: before any close shot of a speaking person passes. --voice: every frame, up to 1.6 s, the mouth over a bar with the loudness of that frame: do lips and voice fit? No GPU needed
        python -X utf8 look.py mark PICTURE|CLIP --box x,y,w,h "what is wrong" [--box ...] [--at s] [--out F.png]    red numbered boxes on the faults
 Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
 Files: writes beside the file it looks at: <file>.look.json, sheets and marked pictures.
 Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage.
-Sections: L26-89 basics · L90-254 checks · L255-376 sheets · L377-553 compare · L554-583 answers · L584-639 command line"""
+Sections: L26-89 basics · L90-254 checks · L255-376 sheets · L377-570 compare · L571-600 answers · L601-656 command line"""
 import argparse, difflib, itertools, json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -502,7 +502,19 @@ def face(a):
     if not net.is_file():
         raise engine.EngineError("the face models are missing: fetch.py")
     (w, h), rate = media.square(p["video"]), eval_rate(p["video"]["r_frame_rate"]) or 24
-    step = max(1, round((t1 - t0) * rate / 40 + 0.49))   # whole frames, so each time is true
+    voice = "--voice" in a
+    if voice:
+        t0 = round(t0 * rate) / rate   # between two frames the bar would be half a frame off
+    if voice and not p["audio"]:
+        raise engine.EngineError(f"{f.name} has no sound")
+    if voice and (t1 - t0) * rate > 40.5:
+        raise engine.EngineError(f"--voice shows every frame: at most {40 / rate:.1f} s at once, best around a word that begins with a vowel, or an m, b or p")
+    step = 1 if voice else max(1, round((t1 - t0) * rate / 40 + 0.49))   # whole frames, so each time is true
+    if voice:
+        s = np.frombuffer(ff("-v", "error", "-ss", t0, "-t", t1 - t0 + 1, "-i", f, "-vn", "-af", "aresample=async=1:first_pts=0,highpass=f=100,lowpass=f=5000", "-ac", 1, "-ar", 24000, "-f", "f32le", "-", binary=True), np.float32)
+        lot = [s[round(n / rate * 24000):round((n + 1) / rate * 24000)] for n in range(41)]
+        level = [20 * float(np.log10(np.sqrt((x ** 2).mean()) + 1e-6)) if len(x) else -120.0 for x in lot]
+        top = max(max(level[:max(1, round((t1 - t0) * rate))]), -60.0)   # only what is shown
     def pics():   # one at a time: 40 pictures of 4K are 1 GB
         run = subprocess.Popen([str(x) for x in ("ffmpeg", "-v", "error", "-nostdin", "-ss", t0, "-t", t1 - t0, "-i", f, "-vf", f"fps={rate:.6f}:start_time=0,scale={w}:{h},select=not(mod(n\\,{step}))", "-fps_mode", "passthrough", "-frames:v", 40, "-f", "rawvideo", "-pix_fmt", "bgr24", "-")], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         with run:
@@ -527,7 +539,12 @@ def face(a):
             m = cv2.getRotationMatrix2D((float(c[0]), float(c[1])), turn, 380 / (size_ * share))
             m[:, 2] += (190 - c[0], tall / 2 - c[1])
             return cv2.warpAffine(im, m, (380, tall), flags=cv2.INTER_CUBIC)
-        x = np.vstack([cut((q[0] + q[1]) / 2, 1.9, 120), cut((q[3] + q[4]) / 2, 1.3, 190), np.full((6, 380, 3), 255, np.uint8)])
+        if voice:
+            x = np.vstack([cut((q[3] + q[4]) / 2, 1.3, 190), np.full((40, 380, 3), 40, np.uint8)])
+            cv2.rectangle(x, (0, 194), (int(380 * min(1, max(0, (level[n] - top + 40) / 40))), 226), (90, 200, 90), -1)
+            cv2.putText(x, f"{level[n]:.0f} dB", (290, 217), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1, cv2.LINE_AA)
+        else:
+            x = np.vstack([cut((q[0] + q[1]) / 2, 1.9, 120), cut((q[3] + q[4]) / 2, 1.3, 190), np.full((6, 380, 3), 255, np.uint8)])
         cv2.rectangle(x, (0, 0), (74, 22), (0, 0, 0), -1)
         cv2.putText(x, f"{t:.2f}", (5, 17), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
         tiles.append(x)
@@ -538,10 +555,10 @@ def face(a):
     tiles += [np.zeros_like(tiles[0])] * (-len(tiles) % cols)
     d = media.WORK / "boards"
     d.mkdir(parents=True, exist_ok=True)
-    out = d / f"{f.parent.name}-{f.stem}-face-{t0:g}-{t1:g}s{'-near-' + '-'.join(f'{v:g}' for v in near) if near else ''}.png"
+    out = d / f"{f.parent.name}-{f.stem}-face-{t0:g}-{t1:g}s{'-near-' + '-'.join(f'{v:g}' for v in near) if near else ''}{'-voice' if voice else ''}.png"
     cv2.imencode(".png", np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)]))[1].tofile(out)   # imwrite cannot write a Hindi file name
     print(out)
-    print("look: iris the same colour all the time, pupil round, both eyes to one point; teeth one light shape, the same teeth each time")
+    print("look: mouth open where the bar is long, shut on m, b, p (a dip); up to 1 frame early or 2 late is fine, more: move the picture against the voice in the cut" if voice else "look: iris the same colour all the time, pupil round, both eyes to one point; teeth one light shape, the same teeth each time")
     if sorted(wide)[len(wide) // 2] < 40:
         print(f"FLAG the eyes are only {sorted(wide)[len(wide) // 2]:.0f} pixels apart: too small to judge here, look again at final size")
     if many > 1 and not near:

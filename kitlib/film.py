@@ -34,8 +34,8 @@ edit.json: clips, pictures with a slow move, cards, changes between clips, title
    caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
 Files: projects/<name>/: reads script.md, shots/*.json, edit.json; writes shots, stills, takes, out/<cut>.mp4 with .cut.json and .verdict.json, release/.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L53-92 shots · L93-137 prompt · L138-421 first pictures · L422-522 lint · L523-710 takes · L711-747 shoot · L748-855 cut · L856-925 subtitles ·
-L926-1081 verdict · L1082-1255 cards · L1256-1335 command line"""
+Sections: L53-92 shots · L93-137 prompt · L138-421 first pictures · L422-522 lint · L523-710 takes · L711-748 shoot · L749-856 cut · L857-926 subtitles ·
+L927-1082 verdict · L1083-1256 cards · L1257-1336 command line"""
 import difflib, hashlib, json, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -716,7 +716,8 @@ def is_final(p, s):
 
 def shoot(p, s, final=False, seed=None, extra=False, why=""):
     x = shot(p, s)
-    if bad := [b for b in lint(p) if b.startswith((s + ":", s + " "))]:
+    old = [] if final else [o for o in gate.stale(p) if x.get("take") and o.startswith(f"{s}: {x['take']} was passed")]   # the shot asks for something new: that is what a new draft is for
+    if bad := [b for b in lint(p) if b.startswith((s + ":", s + " ")) and b not in old]:
         raise No("; ".join(bad))
     if final:
         if not x.get("take"):
@@ -724,7 +725,7 @@ def shoot(p, s, final=False, seed=None, extra=False, why=""):
         if seed is None:
             seed = x.get("seed") or seed_of(p, home(p) / x["take"])
     asked(p, s)
-    if not x.get("take") and (w := [owed(p)[x[k]] for k in ("still", "end") if x.get(k) in owed(p)]):
+    if w := [owed(p)[x[k]] for k in ("still", "end") if x.get(k) in owed(p)]:   # also beside an older take: a new first picture is judged first
         raise No(f"{s}: picky must pass the picture first: {', '.join(w)}. film.py pick {p} {w[0]} \"yes; no <what>; ...\" --by picky: " + " | ".join(asks(shot(p, w[0].split()[0]), w[0].split()[1])))
     text, files = prompt(p, x)
     d = home(p) / "takes"

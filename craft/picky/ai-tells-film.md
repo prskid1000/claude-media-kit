@@ -24,7 +24,8 @@ Look in this order; the order is [ours]:
 | People behind | freeze, loop, melt, vanish and come back | errands of their own | none, or few with a task, out of focus |
 | Hands | count, merging, grip without weight | pressure, fumbling | object already held; cut on the grip |
 | Eyes | aimed past the partner, wander during talk, long close-up without a blink | hold the partner, blink on a thought | give a point to look at |
-| Iris, teeth | iris turns grey or green for some frames, pupil a streak; teeth a grid or one white bar, other teeth at each word | same eyes and teeth all through | `look.py face` on every close shot that speaks; cut away before the bad frames |
+| Iris, teeth | iris grey or green for some frames; teeth a grid or one white bar | the same all through | `look.py face` on every close shot that speaks; cut before it |
+| Lips and voice | mouth open too soon, shut while it is loud; worst at an open "aa" | open with the sound | `look.py face --voice` at the first word and one m, b or p; over 1 frame early or 2 late: move the picture in the cut |
 | Skin, hair | wax, even light; hair blows in still air | pores, flaws, stray hair | texture and flaw in the asset |
 | Physics | a thing changes colour or number while the eye is on the main event; liquid and cloth without weight | cause, delay | keep short, few things |
 | Detail | signs, buttons, tools that mean nothing | made for use | plain surfaces, real object as reference |
@@ -45,7 +46,7 @@ Look in this order; the order is [ours]:
 - Tell in the turn of the scene: remake.
 - Same tell twice: write around it.
 - Only seen when frames are stepped: note it, go on.
-- Iris and teeth in a draft: a few pixels wide there. Cut around a clear change of eye colour, spend no new take on teeth; the final, made anew at full size, gets `look.py face` again and is refused for them.
+- Iris and teeth in a draft are a few pixels: cut around them, no new take. The final gets `look.py face` again and is refused for them.
 
 ## With our tools
 Probably not yet avoidable, say it openly: long unbroken acting between two people; crowds; contact (embrace, fight, passing things); fine liquid; dialect and breath in Hindi and Bengali voices; the same face through extreme angles.

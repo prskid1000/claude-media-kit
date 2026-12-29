@@ -135,6 +135,12 @@ class T(unittest.TestCase):
         Net.k = 2; t = go("--from", "0.5", "--to", "1"); p = Path(t.splitlines()[0]); im = cv2.imdecode(np.fromfile(p, np.uint8), 1); self.assertEqual(im.shape[1], 1900); self.assertIn("not seen: no face at 0.5", t); self.assertNotIn("too small", t); p.unlink()
         Net.k = 1; self.assertIn("too small to judge here", go())
         Net.k = 3; t = go(); self.assertIn("up to 2 faces", t); self.assertNotIn("too small", t); t = go("--near", "0,0.5"); self.assertIn("too small", t); self.assertNotIn("up to", t); self.assertIn("near-0-0.5", t)
+        Net.k = 2; ff = media.ff; g = f.with_name("say.mp4"); ff("-f", "lavfi", "-i", "color=red:s=320x180:r=24:d=2", "-f", "lavfi", "-i", "aevalsrc='sin(3000*t)*(0.02+0.48*gte(t,1))':d=2", g); full = f; f = g
+        t = go("--from", "0.8", "--to", "1.3", "--voice"); self.assertIn("move the picture against the voice", t); p = Path(t.splitlines()[0]); im = cv2.imdecode(np.fromfile(p, np.uint8), 1); self.assertEqual(im.shape[:2], (230 * 3, 1900)); p.unlink()
+        self.assertLess(im[210, 200, 1], 60); self.assertGreater(im[230 * 2 + 210, 200, 1], 150)   # quiet at 0.8 s, loud at 1.2 s
+        Net.n = 0; b = [go("--from", s, "--to", "1.3", "--voice").splitlines()[0] for s in ("0.8", "0.79", "0.81")]; b = [cv2.imdecode(np.fromfile(q, np.uint8), 1) for q in b]; self.assertTrue(all((b[0][230 * 2 + 200:230 * 2 + 220] == y[230 * 2 + 200:230 * 2 + 220]).all() for y in b))   # 0.79 and 0.81 begin on the same frame
+        q = go("--from", "0.5", "--to", "0.9", "--voice").splitlines()[0]; self.assertGreater(cv2.imdecode(np.fromfile(q, np.uint8), 1)[210, 100, 1], 150)   # louder sound after the part does not shorten the bars
+        self.assertRaises(engine.EngineError, go, "--voice"); f = full
         for bad in (["--from", "1", "--to", "0.5"], ["--from", "x"], ["--near", "0.5"], ["--near", "2,0"]): self.assertRaises(engine.EngineError, go, *bad)
         self.assertRaises(engine.EngineError, look.main, ["face", "gone.mp4"])
 
