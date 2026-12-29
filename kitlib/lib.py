@@ -10,7 +10,7 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage.
-Sections: L26-131 productions · L132-300 basics · L301-434 assets · L435-515 approval · L516-547 overview · L548-624 command line"""
+Sections: L26-131 productions · L132-302 basics · L303-436 assets · L437-517 approval · L518-549 overview · L550-629 command line"""
 import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
@@ -251,6 +251,8 @@ class Watch:
         elif n == 1 and self.p:
             self.leave()   # an ended process would wake for ever
         else:
+            if n != 0x102:   # the waiting itself failed: never spin
+                time.sleep(min(most, 1))
             return False
         return True
 
@@ -617,8 +619,11 @@ def do(v, r, opt):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(crew_args(sys.argv[1:])))
-    except No as e:
+        import owner
+        sys.exit(main(crew_args(owner.enter("lib.py", sys.argv[1:]))))
+    except Exception as e:
+        if type(e).__name__ != "No":   # owner.py has read this file a second time: its No is another one
+            raise
         import learn
         learn.refused(e)
         sys.exit(1)

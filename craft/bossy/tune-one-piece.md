@@ -47,7 +47,7 @@ The first page of the study manga took 16 drawings for 4 panels. After its cause
 State on 29 Dec 2026: manga and colour manga begun, not passed (panels come at one try, blind judges still find the page); all others open, on the owner's word.
 
 ## Avoid
-- A new seed as a cure. Repairing only the piece in hand. Praise from the maker.
+- Orders by hand, past the owner and the reader. A new seed as a cure. Repairing only the piece in hand. Praise from the maker.
 - Taking out words that had worked, while mending something else.
 - Many changes for one fault at once: nobody knows which one helped.
 - Telling the judge which is ours, or what was mended.

@@ -9,6 +9,7 @@ skills: crew
 **Read first:** card `echoy/order`, then the card its step names; a fault: `echoy/faults`. Drawn: `soundy/anime-sound`.
 **When:** before voices are cast, on each scene's radio cut, on the mix; a series once more before episode 1. Else only when called.
 **Plan** (`sound/plan.md`, a row a scene): who listens · what leads · the two or three sounds of the place · what is silent on purpose · music in and out, and why. Then the list: every sound the script names and every contact seen, each with its second or "no, because".
+**You direct** what is only heard (play, audiobook). In films and anime how a line is played comes from the director, through you to `soundy`; the main voices are chosen with the director.
 **Rules**
 - Cast the group, not single voices (`camy/casting`): picture off, each is known. One person, one voice asset, a sample for each mood the script needs.
 - Each line gets: what he wants from the other, what he hides, distance, what the body does, the one heavy word. Never only a mood.

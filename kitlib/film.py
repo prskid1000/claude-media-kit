@@ -29,6 +29,7 @@ shots/s01.json: {"id","seconds","assets":["character/x","place/y"],"clothes":{},
    move_why: a camera that moves while somebody speaks needs a reason a viewer feels; the rule is a camera that stands
    thread, spoiler: for a series (series.py)
    words: other text for an asset in this shot; pictures: which of its files the model gets; faces false: a close-up of a hand or thing
+   guessed: ["the old porter"], who and what is seen and has no sheet; [] when all have one. The same one in two shots: no order passes until arty has drawn its sheet
    assets: pinned in the project; "still" is the first frame; "end": a picture of the last frame, for a shot whose point is how it ends (a hand that closes, a door that shuts), or false when the end does not matter; "at" and "from" are seconds in the take.
 For go: "first": what the first frame shows, in full; with "first_from": a finished picture, only what changes in it (steadier). "then": what is different in the last frame. "line": {..., "voice": "sound/x-sample.flac", "voice_text": "its words", "say": "[sigh] the same words"}: "say" adds a sigh or a laugh where the voice makes it (media.py voice), captions keep "text".
 A project of kind short is made vertical.
@@ -36,8 +37,8 @@ edit.json: clips, pictures with a slow move, cards, changes between clips, title
    caption_up: how high burned words stand, share of the height (vertical 0.35, wide 0.1); they must not cover a face or the thing the shot is about
 Files: projects/<name>/: reads script.md, shots/*.json, edit.json; writes shots, stills, takes, out/<cut>.mp4 with .cut.json and .verdict.json, release/.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L55-94 shots · L95-170 prompt · L171-462 first pictures · L463-572 lint · L573-763 takes · L764-804 shoot · L805-914 cut · L915-984 subtitles ·
-L985-1162 verdict · L1163-1353 cards · L1354-1437 command line"""
+Sections: L56-95 shots · L96-171 prompt · L172-463 first pictures · L464-573 lint · L574-764 takes · L765-805 shoot · L806-915 cut · L916-985 subtitles ·
+L986-1163 verdict · L1164-1354 cards · L1355-1439 command line"""
 import difflib, hashlib, json, re, shutil, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -461,7 +462,7 @@ MOVES = re.compile(r"\b(push(?:es|ing)?[ -]?in|pull(?:s|ing)?[ -]?(?:out|back)|d
 
 
 # ---- lint: faults before GPU time
-SHOT = {"id", "alive", "scene", "seconds", "from", "assets", "clothes", "action", "camera", "sound", "look", "line", "cuts", "questions", "before", "after", "sides", "cross", "move_why", "words", "pictures", "faces", "first", "first_from", "still", "then", "end",
+SHOT = {"id", "guessed", "alive", "scene", "seconds", "from", "assets", "clothes", "action", "camera", "sound", "look", "line", "cuts", "questions", "before", "after", "sides", "cross", "move_why", "words", "pictures", "faces", "first", "first_from", "still", "then", "end",
         "take", "seen", "seen_by", "seed", "of", "of_pictures", "passed", "proves", "thread", "spoiler", "layer", "size"}
 CUT = {"at", "camera", "action", "line", "sides", "over", "cross", "look", "sound", "move_why", "still"}
 LINE = {"id", "who", "text", "say", "language", "how", "file", "at", "voice", "voice_text", "feel", "speed", "heard"}
@@ -1430,7 +1431,8 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(crew_args(sys.argv[1:])))
+        import owner
+        sys.exit(main(crew_args(owner.enter("film.py", sys.argv[1:]))))
     except (No, EngineError) as e:
         import learn
         learn.refused(e)

@@ -7,6 +7,7 @@ skills: crew
 ---
 **Input:** the project, its chosen takes and sound files, the target (film, 9:16 short, trailer).
 **Order** (`craft.py show cutty/order`): whole film rough, voices before pictures, a stranger's view before fine cuts, lock, then colour and mix, `look.py seams`, verdict. A fault: `cutty/faults`.
+**A shot, line or repair that is missing:** ask the director (`camy`, `toony`), who orders it. After a lock only bossy opens the cut; then send old and new seconds to `soundy`, `tuney`, `echoy`, `fxy`, `inky`, `posty`.
 **Rules**
 - Trim the rest at both ends of a clip; one room sound under the whole scene; in talk hold the sound still, move only the picture cut, show the listener. Judge the joined scene at full speed, never a clip.
 - `film.py animatic <project>` before clips; `film.py start` writes `edit.json`; `cutting.py check` before each `film.py cut`.

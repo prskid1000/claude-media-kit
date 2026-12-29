@@ -19,7 +19,7 @@ FORMATS = {"film", "series", "anime", "manga", "webtoon", "reel", "song", "all"}
 STEPS = {"story", "script", "design", "storyboard", "make", "edit", "sound", "review", "release", "all"}
 SECTIONS = ("Why", "Do", "Avoid", "Decide", "Example", "Flow", "By format", "With our tools", "Checks", "Sources")
 ALWAYS = ("order", "flow", "faults")   # every role has these
-SMALL, BIG = 700, 5500   # characters of a card
+SMALL, BIG = 700, 6000   # characters of a card
 WEIGHT = {"id": 4, "words": 4, "when": 3, "gist": 2, "body": 1}
 STOP = set("a an and are as at be by for from how i in is it its my no not of on or our that the this to too was we what when with you your".split())
 

@@ -148,6 +148,9 @@ class T(unittest.TestCase):
         n = np.clip(np.asarray(im, int) + np.random.default_rng(1).integers(-12, 12, (480, 640, 3)), 0, 255).astype("uint8")
         im = Image.fromarray(n); g = ImageDraw.Draw(im); g.ellipse((100, 100, 200, 200), fill=(250, 120, 180)); g.line((400, 300, 460, 300), fill=(0, 255, 0), width=5); im.save(b)
         s = media.keep(a, b); r = np.asarray(Image.open(b)); self.assertTrue(0.02 < s < 0.2, s); self.assertTrue((r[400:, :300] == (90, 30, 80)).all()); self.assertGreater(r[150, 150, 0], 230); self.assertGreater(r[300, 430, 1], 200); self.assertTrue((d / "kb.raw.png").exists())
+        big = Image.fromarray(np.random.default_rng(2).integers(0, 255, (60, 80, 3)).astype("uint8")).resize((1280, 960), Image.BICUBIC); big.save(a)   # a larger source keeps its size and place, though the edit is small and moved
+        im = big.resize((640, 480), Image.LANCZOS).transform((640, 480), Image.AFFINE, (1, 0, -4, 0, 1, 3), Image.BICUBIC, fillcolor=None); ImageDraw.Draw(im).ellipse((300, 200, 360, 260), fill=(255, 255, 255)); im.save(b); self.assertTrue(0 < media.keep(a, b) < 0.2)
+        r = Image.open(b); self.assertEqual(r.size, (1280, 960)); self.assertTrue((np.asarray(r)[100:300, 100:400] == np.asarray(big)[100:300, 100:400]).all()); self.assertGreater(np.asarray(r)[460, 660].min(), 240)
         Image.new("RGB", (640, 480), (200, 200, 90)).save(b); self.assertIsNone(media.keep(a, b))
         import threading   # somebody reads the fresh picture: the edit waits and is not lost
         a, b = d / "la.png", d / "lb.png"; im = Image.new("RGB", (400, 300), "grey"); im.save(a); im.paste("red", (100, 100, 180, 180)); im.save(b); h = b.open("rb"); threading.Timer(0.5, h.close).start(); self.assertGreater(media.keep(a, b), 0); self.assertTrue((d / "lb.raw.png").exists() and b.exists())

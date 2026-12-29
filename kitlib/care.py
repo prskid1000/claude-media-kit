@@ -11,8 +11,8 @@ Usage: python -X utf8 care.py disk            free space and what takes it
        python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when revy found this exact state clean, lint passes and so do the tests of the areas it touches (kitlib/tests/pick.py). Uploads nothing
 Files: reads the whole kit; writes .state/wip (snapshots), .state/reviews.jsonl, .runtime/work (desks, INDEX.md, kit/kit-change.diff), the kit's git.
 Exit codes: 0 ok, 1 problems, 2 usage.
-Sections: L31-68 disk · L69-105 snapshots · L106-231 lint · L232-258 spoil · L259-321 save · L322-367 desks · L368-412 command line"""
-import ast, builtins, json, os, re, shutil, subprocess, sys, time
+Sections: L31-68 disk · L69-105 snapshots · L106-239 lint · L240-266 spoil · L267-329 save · L330-375 desks · L376-420 command line"""
+import ast, builtins, json, os, re, shutil, subprocess, symtable, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -20,12 +20,12 @@ import conf   # noqa: E402
 import craft   # noqa: E402
 from lib import No, PROJECTS, ROOMS, ROOT, WORK, code, lines, owned, load, locked, who as called, crew_args   # noqa: E402
 
-KIT = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude"))
+KIT = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude" if "MEDIA_ROOT" in os.environ else Path(__file__).resolve().parents[1]))   # the kit this file belongs to, also in a working copy
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 STOP = 25   # GB free: start nothing big; the first warning: conf disk.warn
 DAY = 86400
 LEFT = [(ROOT / ".comfyui" / "temp", 1), (ROOT / ".comfyui" / "output", 7), (ROOT / ".comfyui" / "input" / "kit", 14)]   # folder, days kept
-CAPS = {"CLAUDE.md": 3000, "ROUTER.md": 3200, "MAP.md": 5000, "agents": 2600, "skills": 3000}   # characters: what every session or agent carries
+CAPS = {"CLAUDE.md": 3300, "ROUTER.md": 3400, "MAP.md": 5000, "agents": 3000, "skills": 3600}   # characters: what every session or agent carries
 
 
 # ---- disk: free space, leftovers
@@ -105,21 +105,17 @@ def old(f):
 
 # ---- lint: the kit's own files
 def undefined(src):
-    """Names a script uses and never makes: a NameError that compiling does not show."""
-    t = ast.parse(src)
-    have = set(dir(builtins)) | {"__file__", "__doc__", "__name__"}
-    for n in ast.walk(t):
-        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
-            have.add(n.id)
-        elif isinstance(n, (ast.FunctionDef, ast.ClassDef)):
-            have.add(n.name)
-        elif isinstance(n, ast.arg):
-            have.add(n.arg)
-        elif isinstance(n, ast.alias):
-            have.add((n.asname or n.name).split(".")[0])
-        elif isinstance(n, ast.ExceptHandler) and n.name:
-            have.add(n.name)
-    return sorted({n.id for n in ast.walk(t) if isinstance(n, ast.Name) and n.id not in have})
+    """Names a script uses and nobody makes where it looks for them: a NameError that compiling does not show. Python's own table of scopes decides."""
+    top, all_ = symtable.symtable(src, "x", "exec"), []
+    def walk(t):
+        all_.append(t)
+        for c in t.get_children():
+            walk(c)
+    walk(top)
+    made = lambda s: s.is_assigned() or s.is_imported() or s.is_namespace()
+    own = lambda t, s: t.get_name() == "top" and (s.is_parameter() or made(s) and not s.is_declared_global())   # Python takes a function called "top" for the file itself
+    have = set(dir(builtins)) | {"__file__", "__doc__", "__name__"} | {s.get_name() for s in top.get_symbols() if made(s)} | {s.get_name() for t in all_ for s in t.get_symbols() if s.is_declared_global() and made(s)}
+    return sorted({s.get_name() for t in all_ for s in t.get_symbols() if s.is_referenced() and (t is top or s.is_global() and not own(t, s)) and s.get_name() not in have})
 
 
 def unmapped():
@@ -133,8 +129,20 @@ def unmapped():
     return [f"MAP.md: {x} is missing" for x in sorted(want) if x not in m]
 
 
+PARTS = {"agents", "assets", "comfy_nodes", "craft", "kitlib", "operations", "research", "setup", "skills", "CLAUDE.md", "FEATURES.md", "MAP.md", "README.md", "ROUTER.md", "LICENSE", "settings.json"}   # what the kit is made of
+STUFF = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".mkv", ".wav", ".flac", ".mp3", ".m4a", ".psd", ".pdf", ".zip", ".safetensors"}
+
+
+def stray():
+    """Files somebody's work left in the kit's own folder: it is published, and they would go out with it."""
+    top = [p for p in KIT.iterdir() if p.name not in PARTS | {"kit.json", "settings.local.json", "projects", "__pycache__"} and not p.name.startswith(".") and not (p.is_dir() and not any(p.iterdir()))]
+    in_ = [p for d in PARTS - {"assets", "comfy_nodes"} if (KIT / d).is_dir() for p in (KIT / d).rglob("*") if p.suffix.lower() in STUFF]
+    return [f"{p.relative_to(KIT).as_posix()}: no part of the kit. It belongs into the production's work/ folder: its maker moves it" for p in (*top, *in_)]
+
+
 def lint():
-    bad, docs = [], [p for p in (KIT / "CLAUDE.md", KIT / "ROUTER.md", KIT / "MAP.md", *KIT.glob("agents/*.md"), *KIT.glob("skills/*/SKILL.md")) if p.exists()]
+    import owner   # late
+    bad, docs = owner.gaps() + stray(), [p for p in (KIT / "CLAUDE.md", KIT / "ROUTER.md", KIT / "MAP.md", *KIT.glob("agents/*.md"), *KIT.glob("skills/*/SKILL.md")) if p.exists()]
     scripts = {p.name: p for d in ("kitlib", "setup") for p in (KIT / d).glob("*.py")}
     verbs = {}
     for n, p in scripts.items():

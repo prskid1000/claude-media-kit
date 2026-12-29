@@ -103,6 +103,7 @@ class T(unittest.TestCase):
         go = lambda who=None, name="a.png", **i: self.hook("guard", tool_name="Read", tool_input={"file_path": str(f.with_name(name)), **i}, **({"agent_id": "a1", "agent_type": who} if who else {}))
         o = json.loads(go("camy"))["hookSpecificOutput"]; self.assertEqual(Image.open(o["updatedInput"]["file_path"]).size, (1280, 716)); self.assertIn("1888x1056", o["additionalContext"])
         self.log(user("Read D:/Media/.claude/agents/picky.md and judge"), name="agent-a9")
+        for a, r in (("a1", "camy"), ("a9", "general-purpose")): self.assertIn(f"You are {'camy' if a == 'a1' else 'picky'}", self.hook("guard", tool_name="Bash", tool_input={"command": "ls"}, agent_id=a, agent_type=r))   # told once, at the first call
         for t in (go("picky"), go("camy", limit=1), go("camy", "b.png"), go("camy", "strip.png"), go("camy", "bad.png"), self.hook("guard", tool_name="Read", tool_input={"file_path": str(f)}, agent_id="a9", agent_type="general-purpose")):
             self.assertEqual(t, "")
 

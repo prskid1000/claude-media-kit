@@ -1,5 +1,5 @@
 """render: the queue for slow jobs. Survives a restart, a crash or a closed session: a cut job simply runs again.
-Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after <job>] [--extra] [--why "<cause -> change>"] -- <script.py> <arguments>     script: media.py or another kit script
+Usage: python -X utf8 render.py add [--as <role>] [--project P] [--shot S] [--first] [--after <job>] [--extra] [--why "<cause -> change>"] -- <script.py> <arguments>     script: media.py or another kit script
        render.py start [--owner-said "<words>"]     work through the queue in the background; after the owner's stop or a crash only with their word · stop [--now]   after this job, or at once · stop <id>   only this running job, the others go on
        render.py tries [project]     how many shots were right at the first try, and why the others were not
        render.py wait <id> [<id> ...] [--minutes 9]     ends when none of them waits or runs any more: for an agent, instead of sleep and looking again
@@ -7,7 +7,7 @@ Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after 
 States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
 Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L26-100 queue · L101-207 add · L208-315 recover · L316-352 power · L353-478 work · L479-589 command line"""
+Sections: L26-100 queue · L101-207 add · L208-315 recover · L316-352 power · L353-478 work · L479-591 command line"""
 import contextlib, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 
@@ -504,6 +504,8 @@ def main(a):
         val = lambda k: o[o.index(k) + 1] if k in o[:-1] else ""
         if "--extra" in o and not val("--owner-said"):
             raise No("--extra needs --owner-said \"<their words>\"")
+        import owner   # late
+        argv = [argv[0], *owner.enter(Path(argv[0]).name, [*(["--as", val("--as")] if val("--as") else []), *argv[1:]])]
         print("job", add(argv, val("--project"), val("--shot"), "--first" in o, "--extra" in o, val("--why"), after=int(val("--after") or 0)))
         if conf.get("queue.autostart") and not STOP.exists() and not cut():
             print(start())

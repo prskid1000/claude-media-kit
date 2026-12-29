@@ -34,8 +34,8 @@ More verbs, and all of one kind: media.py image | audio | voice | sfx | song | v
 --text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100).
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
-Sections: L134-151 graph · L152-523 pictures · L524-585 image verbs · L586-699 voice · L700-902 audio · L903-941 video · L942-1188 clips · L1189-1271 video
-verbs · L1272-1305 more verbs · L1306-1663 command line"""
+Sections: L134-151 graph · L152-528 pictures · L529-590 image verbs · L591-704 voice · L705-907 audio · L908-946 video · L947-1193 clips · L1194-1276 video
+verbs · L1277-1310 more verbs · L1311-1673 command line"""
 import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -203,8 +203,12 @@ def keep(src, new):
     import numpy as np
     from PIL import Image, ImageFilter
     a, b = Image.open(src).convert("RGB"), Image.open(new).convert("RGB")
-    if a.size != b.size:
-        a = a.resize(b.size, Image.LANCZOS)
+    whole = a if a.width >= b.width else a.resize(b.size, Image.LANCZOS)   # an edit comes back at 2 MP: the larger source keeps its size, the changed spot is laid in
+    a = a.resize(b.size, Image.LANCZOS)
+    fine = [(g := np.asarray(x.convert("L"), np.float32)) - cv2.GaussianBlur(g, (0, 0), 20) for x in (a, b)]
+    (dx, dy), sure = cv2.phaseCorrelate(*fine, cv2.createHanningWindow(b.size, cv2.CV_32F))
+    if sure > 0.2 and 0.3 < max(abs(dx), abs(dy)) < 0.02 * max(b.size):   # the model moves the whole picture by a few pixels: back to its place
+        b = Image.fromarray(cv2.warpAffine(np.asarray(b), np.float32([[1, 0, -dx], [0, 1, -dy]]), b.size, flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE))
     A, B = (np.asarray(x, np.float32) for x in (a, b))
     k = max(b.size) / 1888
     soft_ = lambda x, r: cv2.GaussianBlur(x, (0, 0), max(r * k, 0.5))
@@ -231,7 +235,8 @@ def keep(src, new):
     if m.mean() > 0.35:
         return None
     patient(lambda: Path(new).replace(Path(new).with_suffix(".raw.png")))   # the page may just be reading it for its small picture
-    Image.composite(b, a, Image.fromarray(m * 255).filter(ImageFilter.GaussianBlur(5 * k))).save(new)
+    m_ = Image.fromarray(m * 255).filter(ImageFilter.GaussianBlur(5 * k))
+    Image.composite(b.resize(whole.size, Image.LANCZOS), whole, m_.resize(whole.size, Image.BILINEAR)).save(new)
     return float(m.mean())
 
 
@@ -1653,10 +1658,15 @@ def work(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        import owner
+        sys.exit(main(owner.enter("media.py", sys.argv[1:])))
     except engine.Busy as e:
         print("BUSY:", e)
         sys.exit(3)
+    except No as e:
+        import learn
+        learn.refused(e)
+        sys.exit(1)
     except EngineError as e:
         import learn
         learn.refused(e, "FAILED")

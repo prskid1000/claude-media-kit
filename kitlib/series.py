@@ -14,7 +14,7 @@ Usage: python -X utf8 series.py new <series> "<title>" [--again "Previously"]   
 In shots/*.json: "thread": [1] the threads a shot serves, "spoiler": true.
 Files: projects/<series>/: series.json; writes its episodes' project.json and cuts, out/.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L26-82 series · L83-146 facts · L147-223 arc · L224-297 parts · L298-342 join · L343-398 command line"""
+Sections: L26-82 series · L83-146 facts · L147-223 arc · L224-297 parts · L298-342 join · L343-399 command line"""
 import json, re, sys
 from pathlib import Path
 
@@ -391,7 +391,8 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        import owner
+        sys.exit(main(owner.enter("series.py", sys.argv[1:])))
     except (No, media.EngineError) as e:
         import learn
         learn.refused(e)

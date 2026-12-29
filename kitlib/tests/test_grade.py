@@ -28,7 +28,7 @@ class T(unittest.TestCase):
         f.write_text(d if isinstance(d, str) else json.dumps(d), "utf-8")
 
     def shot(self, i, n=1, **k):
-        self.put(f"shots/{i}.json", {"id": i, "scene": n, "assets": ["character/mira"], **k})
+        self.put(f"shots/{i}.json", {"id": i, "scene": n, "guessed": [], "assets": ["character/mira"], **k})
 
     def give(self, item, g="B", by="picky", beside=None, two=True, **k):
         q = grade.ASK.get(grade.kind(item), grade.OTHER)
@@ -52,9 +52,9 @@ class T(unittest.TestCase):
         self.assertEqual(self.give("script", "C"), "C"); self.shuts("grade C: no @p1 seen it -> mend it")
         self.give("script", "B"); self.shuts("character/mira has no grade")
         self.give("character/mira"); self.shuts("radio:1 has no grade")
-        self.put("sound/r1.flac", "voices"); self.give("radio:1", file="sound/r1.flac"); self.shuts("s02 is the first shot")
+        self.put("sound/r1.flac", "voices"); self.give("radio:1", file="sound/r1.flac"); self.shuts("order of s01"); self.give("order:1"); self.give("order:2"); self.shuts("s02 is the first shot")
         self.put("takes/s02-v1.mp4", "x"); self.give("pilot", file="takes/s02-v1.mp4"); grade.before_shot(self.h, film.shot("sea", "s01"))
-        self.shot("s01", take="takes/s01-v1.mp4"); self.shuts("scene:1 has no grade", lambda: grade.before_shot(self.h, film.shot("sea", "s03")))
+        self.shot("s01", line={"id": "L1"}, take="takes/s01-v1.mp4"); self.shuts("scene:1 has no grade", lambda: grade.before_shot(self.h, film.shot("sea", "s03")))
         self.give("scene:1"); grade.before_shot(self.h, film.shot("sea", "s03")); self.assertEqual(grade.open_("sea"), [])
         self.shot("s03", 2, take="takes/s03-v1.mp4"); self.give("scene:2", "C"); self.give("scene:1", "C", by="matchy")
         for i in ("s01", "s02"): grade.before_shot(self.h, film.shot("sea", i))   # both scenes refused: the first one can be mended
@@ -64,13 +64,25 @@ class T(unittest.TestCase):
 
     def test_a_manga_opens_page_by_page(self):
         self.put("script.md", "she waits")
-        for n in ("001", "002"): self.put(f"pages/{n}.json", {"rows": [{"panels": [{"id": "p1", "picture": n}]}]})
+        for n in ("001", "002"): self.put(f"pages/{n}.json", {"rows": [{"panels": [{"id": "p1", "picture": n, "guessed": []}]}]})
         go = lambda n: grade.before_panel(self.h, n)
         self.give("script"); self.shuts("name:001 has no grade", lambda: go("001"))
-        self.give("name:001", beside="Black Jack volume 1, page 7"); self.give("name:002"); go("001")
+        self.give("name:001", beside="Black Jack volume 1, page 7"); self.give("name:002"); self.give("order:002"); self.shuts("order of p1", lambda: grade.before_panel(self.h, "001", (), ["p1"])); self.give("order:001"); grade.before_panel(self.h, "001", (), ["p1"])
         self.put("pages/001.json", {"rows": [{"panels": [{"id": "p1", "picture": "001", "art": "panels/001-p1-v1.png", "seen_by": "picky"}]}]})
         go("001"); self.shuts("page:001 has no grade", lambda: go("002"))   # its sketch still counts, the page is a new step
         self.give("page:001"); go("002")
+
+    def test_an_order_is_read_before_it_is_drawn(self):
+        two = lambda a, b, g=(), **k: self.put("pages/001.json", {"rows": [{"panels": [{"id": "p1", "picture": a, "guessed": [], **k}, {"id": "p2", "picture": b, "guessed": list(g)}]}]})
+        two("she waits", "a door"); self.give("order:001", beside="Black Jack volume 1, page 7", two=False); go = lambda *i: grade.ordered("sea", "001", i); go("p1", "p2")
+        two("she waits", "a red door"); go("p1"); self.shuts("order of p2", lambda: go("p2"))   # a mended panel alone is read again
+        self.give("order:001", "C", by="matchy"); self.shuts("grade C", lambda: go("p2")); two("she waits", "a red door", art="panels/x.png", words=[{"text": "Hm.", "at": [0.2, 0.1]}]); self.shuts("p1", lambda: go("p1"))   # other words need other room
+        self.give("order:001"); two("she waits", "a red door", art="panels/y.png", words=[{"text": "Hm.", "at": [0.3, 0.1]}]); go("p1", "p2")   # where a bubble lies is no order
+        two("she waits", "a red door", art="panels/y.png", seen="yes", seen_by="picky", words=[{"text": "Hm.", "at": [0.3, 0.1]}]); go("p1")   # the judge's answer is none either
+        was = lambda: grade.pieces("sea", "1")["s01"]; self.shot("s01", first="a door", still="stills/s01.png"); a = was(); self.shot("s01", first="a door", still="stills/other.png", take="t.mp4", note="x"); self.assertEqual(was(), a)
+        self.shot("s01", first="", still="stills/s01.png"); a = was(); self.shot("s01", first="", still="stills/other.png"); self.assertNotEqual(was(), a)   # a picture given by hand is part of the order
+        two("the tie", "the tie", ["Striped tie"], guessed=["striped tie"]); self.shuts("striped tie is in 001 p1 and 001 p2 without a sheet", lambda: self.give("order:001")); two("the tie", "a door", None or []); self.give("order:001")
+        self.put("pages/002.json", {"rows": [{"panels": [{"id": "p1", "picture": "x"}]}]}); self.shuts('"guessed" lists who', lambda: self.give("order:002"))
 
     def test_who_may_grade_and_beside_what(self):
         self.put("script.md", "she waits"); no = lambda why, *a, **k: self.assertRaisesRegex(lib.No, why, self.give, "script", *a, **k)

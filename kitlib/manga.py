@@ -2,6 +2,7 @@
 Usage: python -X utf8 manga.py lint <project>                    faults in the page files before any GPU time
        python -X utf8 manga.py plan [<project> <page> <layout>]    a new page file from a ready layout, panels to be filled in; without a project: all layouts with their use
        python -X utf8 manga.py draw <project> <page> [<panel>] [--rest] [--seed N] [--extra] [--why "<wrong -> different now>"]    puts panels into the queue: panels/<page>-<panel>-vN.png
+       python -X utf8 manga.py order <project> <page> [<panel>]    what will be sent for each panel, words and pictures: read by a fresh matchy (grade.py give <project> order:<page>) before anything is drawn
        python -X utf8 manga.py pick <project> <page> <panel> <n> "<yes; no what; ...>" --by <who looked>    (<panel>-colour for a colour drawing) one answer per question (panel "questions", else the four usual ones); all yes = this drawing goes into the page
        python -X utf8 manga.py heads <project> <page> [<panel>] [--order bhairav,nalini] [--again]    finds the heads in the drawings and writes them into the page file; with several people say who stands where, left to right. Seconds of GPU a panel; look at the page after it
        python -X utf8 manga.py page <project> [<page>]           pages/<page>.json -> out/<page>.png and .html, with the lettering faults. Panels without art are drawn as boxes: that is the name (storyboard)
@@ -12,7 +13,7 @@ Usage: python -X utf8 manga.py lint <project>                    faults in the p
        python -X utf8 manga.py reel <project>                    every panel with its words as a moving vertical reel: writes reel.json, then film.py cut <project> reel
 book.json: {"title","direction":"ltr"|"rtl","format":"page"|"scroll","language":"hi","width":1600,"height":2263,"colour":false,"style":"...","font":"Nirmala UI","fonts":{"shout":"Impact"},
    "look": {"hand": true, "border": 2.5, "bubble": 2.5, "weight": 400, "lead": 1.0, "slant": false}: hand = bubbles close to the words, uneven as from a pen, cut off by the frame they touch ("over": true in the words: this one lies over it); widths of the lines in pixels of the page; weight of the letters, lead = height of a line, slant = leaning letters. Fonts lying in the project's fonts/ are known by their name,
-   "scale": 2 for print (twice the pixels, same page), "inches": 7.17 (page width in the pdf), "paper":"#ffffff", "numbers": true for page numbers (or the first number), "tone": {"dot":7,"angle":45,"steps":5} greys become printed dots,"drawn":{"character/x":["refs/x.png"]},"describe":{"character/x":"the look without colour words"}}
+   "scale": 2 for print (twice the pixels, same page), "inches": 7.17 (page width in the pdf), "paper":"#ffffff", "numbers": true for page numbers (or the first number), "tone": {"dot":7,"angle":45,"steps":5} greys become printed dots (steps: only for art without flat greys),"drawn":{"character/x":["refs/x.png"]},"describe":{"character/x":"the look without colour words"}}
    drawn: ink versions of the assets, made once with image edit. Without them photo references leave photo backgrounds in the panels. describe: colour words in an asset's text make a black and white panel coloured.
    "manner": "refs/pen.png" = a drawing whose pen the book follows, goes with every panel. "style" empty = the kit's fine pen, the best found.
    "colours": {"all": "...", "character/x": "hair ..., eyes ..., shirt ..."} for manga.py colour; "colours" of a page = its place, of a panel = its background. A person not drawn in a panel is never named in its order.
@@ -21,6 +22,8 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    "heads":{"character/x":[0.4,0.1,0.6,0.35]},
    "words":[{"who":"character/x","text":"...","kind":"speech"|"shout"|"whisper"|"thought"|"narration"|"sfx","at":[0.3,0.2],"size":34,"turn":0}]}]}]}
    assets are pinned in the project; clothes: {"x": "..."} by short name; describe: {"character/x": "other text"}, pictures: {"character/x": ["face"]} as in film.py. Say what is there: lint refuses no, not, without.
+   panel "guessed": ["the old porter"] = who and what is seen here and has no sheet; [] when all have one. The same one in two panels: no order passes until arty has drawn its sheet.
+   panel "with": {"refs/telephone.png": "the telephone on the desk"} = more pictures for this panel, each with what it is there for. "mend": {"of": "panels/001-p1-v2.png", "text": "Change only the necktie: ..."} = the next version is that drawing with one thing changed, the rest stays.
    row: "slant": 0.2 the walls between its panels lean; "tilt": 0.05 its lower edge leans; "bleed": true to the edge of the paper. scroll: "tall": 1.2 height as a share of the width, "gap": 0.25 white after it (long = time passes); no "h".
    panel: "under": true = stands below the panel before it in the same column, "h" its share of the height there: one tall panel beside two or three. Read down the column, then the next.
    page: "insets":[{panel, "box":[x,y,w,h] in shares of the page}] lies on top. panel: "border": false; "front": the art's cut-out (media.py image cutout), its figure stands out over the frame.
@@ -33,7 +36,7 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Files: projects/<name>/: reads book.json, pages/*.json; writes panels, out/ (png, html, pdf, cbz, faults.json).
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L76-217 pages · L218-273 heads · L274-299 panels · L300-411 lint · L412-585 draw · L586-679 words · L680-870 page · L871-992 out · L993-1059 command
+Sections: L80-221 pages · L222-277 heads · L278-303 panels · L304-422 lint · L423-600 draw · L601-694 words · L695-887 page · L888-1009 out · L1010-1086 command
 line"""
 import base64, json, math, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
@@ -68,8 +71,9 @@ A_HEAD = re.compile(r"\b(?<!no )(?:face|head|eyes?|hair|smiles?|looks? up)\b", r
 _SIDE = r"(?:(?:slightly|half|a little|three[ -]quarters?|far) )*(?:to (?:the|his|her|their) )?(?:left|right)(?= *(?:[,.;:]|$|and\b))"
 TURNED = re.compile(rf"\b(?:head|face)(?: is)? turned {_SIDE}|\bturns? (?:his|her|their|the) (?:head|face) {_SIDE}|\bthree[ -]quarter view,? (?:facing|turned) {_SIDE}", re.I)
 SEEN_SIDE = re.compile(r"\bnose (?:points|to)\b|\b(?:his|her|their|one|near|far|visible|left|right) (?:visible )?(?:ear|cheek)\b|\bprofile\b|\bfrom behind\b|\bback of (?:his|her|their|the) head\b", re.I)
-PANEL = {"id", "w", "h", "under", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "heads_art", "words", "questions", "seen", "seen_by", "effects", "border", "front", "box", "faces", "note", "shape", "colours", "coloured", "coloured_by", "coloured_seen"}
+PANEL = {"id", "w", "h", "under", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "heads_art", "words", "questions", "seen", "seen_by", "of", "effects", "border", "front", "box", "faces", "note", "shape", "colours", "guessed", "with", "mend", "coloured", "coloured_by", "coloured_seen"}
 WORDS = {"who", "text", "kind", "at", "size", "turn", "join", "off", "behind", "white", "dark", "shape", "tail", "open", "over"}
+QUOTED = r"[\"\u201c\u300c].+?[\"\u201d\u300d]"   # letters that are to be drawn: a sign, a book
 TALLEST = 16000   # pixels: more the browser cannot draw in one picture
 MARGIN, ROW_GAP, GAP, SMALLEST = 60, 34, 18, 26   # at 1600 wide; below 26 it is unreadable on a phone
 BROWSERS = ("C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
@@ -362,6 +366,13 @@ def lint(p):
                     out.append(f"{i}: 'join' needs a bubble of the same speaker before it")
                 if t.get("behind") and not q.get("front"):
                     out.append(f"{i}: 'behind' needs \"front\", the cut-out figure")
+            if gone := [f for f in [*(q.get("with") or {}), *([(q.get("mend") or {}).get("of", "?")] if q.get("mend") else [])] if not (film.home(p) / f).is_file() and not film.soon(film.home(p) / f)]:
+                out.append(f"{i}: no picture {', '.join(gone)}")
+            out += [f"{i}: what is {f} there for? \"with\" says it in three words or more" for f, w in (q.get("with") or {}).items() if len(str(w).split()) < 3]
+            if not isinstance(q.get("guessed", []), list):
+                out.append(f'{i}: guessed is a list: ["the old porter"], or []')
+            if q.get("mend") and not q.get("art") and not str(q["mend"].get("text", "")).startswith("Change only"):
+                out.append(f"{i}: mend is {{\"of\": a drawing, \"text\": \"Change only ...\"}}")
             if q.get("under", True) is not True:
                 out.append(f"{i}: under is true, or not there")
             if not q.get("picture"):
@@ -370,7 +381,7 @@ def lint(p):
                 out.append(f"{i}: '{m[0]}' in picture: the model draws what it reads, say what is there")
             if not q.get("art") and TURNED.search(q.get("picture") or "") and not SEEN_SIDE.search(q["picture"]):
                 out.append(f"{i}: 'turned to the left' can come out mirrored: say what is seen (his nose points to the left edge, his one ear is at the right)")
-            if not 1 / 3 <= w / h <= 3:
+            if not 1 / 5 <= w / h <= 5:   # 1414 x 304 was drawn and passed
                 out.append(f"{i}: shape {w}x{h} is too long for one drawing")
             if sum(a.startswith("character/") for a in q.get("assets", [])) > 3:
                 out.append(f"{i}: more than 3 people, the model mixes them up")
@@ -435,6 +446,10 @@ def prompt(p, n, q):
         names[nick] = names[a] = f"the {a.split('/')[0]} from {' and '.join(tags)}"
         wear = (q.get("clothes") or {}).get(nick)
         defs.append(f"{' and '.join(tags)}: {text.rstrip('.')}." + (f" Wears {wear}." if wear else ""))
+    for f, what in (q.get("with") or {}).items():
+        k += 1
+        files.append(film.home(p) / f)
+        defs.append(f"<Picture {k}>: only {what.rstrip('.')}.")
     style = film.style_for(q, b["style"], q["picture"])
     light = page(p, n).get("light") or ("" if re.search(r"\b(light|lit|lamp|sun|moon|window|candle|fire|shadow|dark|night)", q["picture"], re.I) else "from the upper left")   # one side for a whole page
     if m := manner(b):   # a picture for the hand, not for what is seen: last, so that the sheets keep their numbers
@@ -445,7 +460,7 @@ def prompt(p, n, q):
         defs.append(f"<Picture {k}>: only the manner of drawing, its pen and its strokes; the drawing is done exactly in this manner.")
     look = style or ("Full-colour comic drawing, clean ink outlines, flat cel colours with one shadow tone." if b["colour"] else PEN + (HAIR if any(a.startswith("character/") for a in q.get("assets") or []) and headed(q) else ""))
     seen = re.sub(r"\{([^}]+)\}", lambda m: names.get(m[1], m[1]), q["picture"]).rstrip(".")
-    return f"{look.rstrip('. ')}. One single full-frame drawing, {q.get('shot') or 'medium shot'}. {seen}. {f'The light comes {light}; every shadow falls to the other side. ' if light else ''}{'Redraw the people, things and place of the reference pictures in this drawn style, with the same faces, hair and clothes. ' if names else ''}The upper part of the background is calm and simple. All surfaces are plain and unmarked.\n" + "\n".join(defs), files
+    return f"{look.rstrip('. ')}. One single full-frame drawing, {q.get('shot') or 'medium shot'}. {seen}. {f'The light comes {light}; every shadow falls to the other side. ' if light else ''}{'Redraw the people, things and place of the reference pictures in this drawn style, with the same faces, hair and clothes. ' if names else ''}The upper part of the background is calm and simple.{'' if re.search(QUOTED, q["picture"]) else ' All surfaces are plain and unmarked.'}\n" + "\n".join(defs), files
 
 
 PAINT = ("<Picture 1> is a finished ink drawing. Colour it as a page of a printed colour manga: keep every line, every hatching stroke, every shape and every position of <Picture 1> exactly, the same people and things and nobody else, add only colour under the lines. "
@@ -683,7 +698,6 @@ def draw(p, n, only=None, seed=None, extra=False, rest=False, why=""):
         raise No("; ".join(bad))
     grade.before_panel(film.home(p), n, sorted({a for q in panels(page(p, n)) for a in q.get("assets") or []}))
     d, out = film.home(p) / "panels", []
-    d.mkdir(exist_ok=True)
     todo = [(q, bx) for q, bx in boxes(book(p), page(p, n)) if only in (None, q["id"])]
     if not todo:
         raise No(f"page {n} has no panel {only}")
@@ -692,15 +706,18 @@ def draw(p, n, only=None, seed=None, extra=False, rest=False, why=""):
     elif not only and len(todo) > 1:   # one wrong reference once spoiled eight panels
         todo = todo[:1]
         print(f"only {todo[0][0]['id']} first: look at it, then manga.py draw {p} {n} --rest")
+    if grade.on(film.home(p)):
+        grade.ordered(p, n, [q["id"] for q, _ in todo])
+    d.mkdir(exist_ok=True)
     for q, (_, _, w, h) in todo:
         name = f"{n}-{q['id']}"
         film.asked(p, name)
-        text, files = prompt(p, n, q)
+        text, files = (q["mend"]["text"], [film.home(p) / q["mend"]["of"]]) if q.get("mend") else prompt(p, n, q)
         used = [int(m[1]) for j in render.jobs() if j["project"] == p for c in j["cmd"] if (m := re.search(rf"[\\/]{re.escape(name)}-v(\d+)$", str(c)))]
         v = max([0, *used, *(int(re.search(r"-v(\d+)", f.name)[1]) for f in arts(p, n, q["id"]))]) + 1
         t = d / f"{name}-v{v}.txt"
         t.write_text(text, "utf-8")
-        out.append((name, v, render.add(["media.py", "image", "make", *map(str, files), "--text", f"@{t}", "--aspect", f"{w}:{h}", "--mp", "4", "--seed", str(v if seed is None else seed), "--out", str(d / f"{name}-v{v}"), "--wait", "1800"], p, name, extra=extra, why=why)))
+        out.append((name, v, render.add(["media.py", "image", *(["edit", *map(str, files), "--text", f"@{t}", "--hold"] if q.get("mend") else ["make", *map(str, files), "--text", f"@{t}", "--aspect", f"{w}:{h}", "--mp", "4"]), "--seed", str(v if seed is None else seed), "--out", str(d / f"{name}-v{v}"), "--wait", "1800"], p, name, extra=extra, why=why)))
     return out
 
 
@@ -1011,6 +1028,15 @@ def main(a):
         for name, v, j in draw(r[1], r[2], r[3] if len(r) == 4 else None, seed, "--extra" in a, "--rest" in a, why):
             print(f"job {j}: {name} version {v}")
         print("render.py start")
+    elif len(r) in (3, 4) and r[0] == "order":
+        for q, (_, _, w, h) in boxes(book(r[1]), page(r[1], r[2])):
+            if len(r) == 3 or q["id"] == r[3]:
+                try:
+                    t, fs = (q["mend"]["text"], [film.home(r[1]) / q["mend"]["of"]]) if q.get("mend") else prompt(r[1], r[2], q)
+                except No as e:   # the others can be read all the same
+                    print(f"== {q['id']}: NOT COMPLETE: {e}")
+                    continue
+                print(f"== {q['id']}, {w} x {h}, " + (grade.unread(r[1], r[2], q["id"]) or "passed"), t, *(f"<Picture {k}> {f}" for k, f in enumerate(fs, 1)), "words on it: " + (" | ".join(x["text"] for x in q.get("words", [])) or "none"), sep="\n")
     elif len(r) in (3, 4) and r[0] == "colour":
         for name, v, j in paint(r[1], r[2], r[3] if len(r) == 4 else None, "--rest" in a, "--extra" in a, why):
             print(f"job {j}: {name} version {v}")
@@ -1052,7 +1078,8 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(crew_args(sys.argv[1:])))
+        import owner
+        sys.exit(main(crew_args(owner.enter("manga.py", sys.argv[1:]))))
     except (No, EngineError) as e:
         import learn
         learn.refused(e)

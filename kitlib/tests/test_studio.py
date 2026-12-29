@@ -243,9 +243,9 @@ class T(unittest.TestCase):
         k = self.r / "kit"; (k / "kitlib").mkdir(parents=True); g = lambda *a: subprocess.run(["git", "-C", str(k), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, text=True).stdout
         for n in K.glob("*.py"): (k / "kitlib" / n.name).write_bytes(n.read_bytes())
         g("init", "-q"); g("config", "user.name", "t"); g("config", "user.email", "t@t"); g("add", "-A"); g("commit", "-qm", "one"); self.env["MEDIA_KIT"] = str(k)
-        c = lambda *a, **x: self.go("care.py", *a, *(["--state", re.search(r"state (\w+)", self.go("care.py", "change"))[1]] if a[0] == "reviewed" else []), **x); self.assertIn("nothing changed", c("change")); f = k / "note.txt"; f.write_text("a")
+        c = lambda *a, **x: self.go("care.py", *a, *(["--state", re.search(r"state (\w+)", self.go("care.py", "change"))[1]] if a[0] == "reviewed" else []), **x); self.assertIn("nothing changed", c("change")); f = k / "README.md"; f.write_text("a")
         self.assertIn("not read", c("change")); self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "kitty", code=1)
-        c("reviewed", "note.txt:1 wrong word", "--by", "revy"); self.assertIn("faults", c("save", "two", code=1)); f.write_text("b"); c("reviewed", "clean", "--by", "revy"); f.write_text("c")
+        c("reviewed", "README.md:1 wrong word", "--by", "revy"); self.assertIn("faults", c("save", "two", code=1)); f.write_text("b"); c("reviewed", "clean", "--by", "revy"); f.write_text("c")
         self.assertIn("not read", c("save", "two", code=1)); c("reviewed", "clean", "--by", "revy"); self.assertIn("saved", c("save", "two")); f.write_text("d"); old = re.search(r"state (\w+)", c("change"))[1]; f.write_text("e"); self.assertIn("no longer", self.go("care.py", "reviewed", "clean", "--by", "revy", "--state", old, code=1)); self.assertEqual(g("log", "-1", "--format=%s").strip(), "two")
 
 

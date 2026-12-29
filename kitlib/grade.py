@@ -3,7 +3,7 @@ Usage: python -X utf8 grade.py ask <item>                what is asked about it
        python -X utf8 grade.py give <project> <item> "<yes @place what; no @place fault -> cure; bad @place .. -> ..>" --beside <real work> --by picky-2|matchy [--blind "won,tie"] | --by owner --owner-said "<words>" [--file <ours>]
        python -X utf8 grade.py open <project>            what waits for a grade, in the order of the work; exit 1 while something does
        python -X utf8 grade.py table <project>           all grades, with those that no longer count
-Items: script · an asset (character/ira, voice/ira, place/lab ..) · radio:<scene> the finished voices of a scene (--file) · name:<page> a manga page as sketch · page:<page> · pilot the first finished shot (--file) · scene:<scene>
+Items: script · an asset (character/ira, voice/ira, place/lab ..) · radio:<scene> the finished voices of a scene (--file) · name:<page> a manga page as sketch · order:<page or scene> what will be asked of the model, read by another one before anything is drawn · page:<page> · pilot the first finished shot (--file) · scene:<scene>
 Answers: one for each question, in its order, each with its @place (@0:04, @p3, @scene2, @left eye). Between yes and no is no. "unsure" records nothing: make the test that settles it. The first question is answered blind (real.py --blind) before the others are read.
 Letters are made here: A all yes, and neither blind round lost (--blind, once in each order: won|tie|lost) · B all yes · C a no: mend it · D a "bad": the idea or base is wrong, make it anew. A and B open the next step.
 Voices, music and radio scenes: no A without the owner's ear, a B says NOT HEARD; ask them one thing at a time (card soundy/measure-or-ear).
@@ -12,7 +12,7 @@ What stays shut: approving an asset by the crew until it is graded; every pictur
    the next scene or page until the one before passed. A grade is for exactly this content: a change makes it void. Single stills, takes and panels are judged by film.py pick and manga.py pick.
 Files: writes projects/<name>/grades.jsonl, library/grades.jsonl. The board for it: real.py.
 Exit codes: 0 ok, 1 refused or something open, 2 usage.
-Sections: L58-109 content · L110-179 gates · L180-296 grades"""
+Sections: L61-189 content · L190-261 gates · L262-382 grades"""
 import hashlib, json, os, re, sys, tempfile, time
 from pathlib import Path
 
@@ -33,6 +33,9 @@ ASK = {
               "the room runs under all lines without a hole, whoever moves makes a sound?", "voices equally far away in one echo, unless somebody walks?"],
     "name": ["a cold reader, reading speed: retells it and never goes back?", "he numbers panels and bubbles: the order as meant?", "one panel clearly the largest, a third of the page, and it is the moment that matters?", "each panel differs from the last by act, person or place, the last one leaves something open?",
              "words fit the bubbles, eight texts at most; faces, looks, working hands stay free?"],
+    "order": ["beside the script, sketch or source: the same act, mood, side, number of people and things; nothing added, nothing left out?", "each person: a sheet in exactly these clothes goes with the order, tie, hair, jaw told; every picture that goes with it shows only what it is there for, no second face?",
+              "a stranger could draw each extra (age, hair, build), thing (its parts from end to end, or a real reference) and place (country, years, roofs, furniture)?", "each hand: what it holds, how, where the other end is; each look by where irises and lids stand; no word that can be drawn as something else?",
+              "light told for every surface, what stays white or brightest is counted; room for the words in shares, in the shape of this panel or picture?"],
     "page": [BLIND, "thinnest and thickest line, greys, share of black inside the span of real pages; no broken or doubled line in faces and hands?", "strip of all heads and hands with the page before: hair, skin, clothes, wounds, things, count the same?", "read in the order of the sketch, and one can say where each person stands?",
              "the strongest place, found within 3 seconds, is the planned one?"],
     "pilot": [BLIND, "a task begun before the first frame, one change in the listener after the word, breath, weight in each stop: all four?", "real.py without a FLAG nobody can explain; the camera stands while they talk?", "face, clothes, things, side of the light as in the approved pictures?",
@@ -44,7 +47,7 @@ EAR = ("voice", "music", "sound", "radio")   # figures carry words, waits, level
 TWO = ("script", "character", "pilot")   # what everything after it stands on
 PASS = "AB"
 PAINTED = {"colours", "coloured", "coloured_by", "coloured_seen"}   # the colour version comes after the page
-LOOSE = PAINTED | {"art", "seen_by", "heads", "focus", "passed", "front", "effects"}   # of a page: what comes after its sketch
+LOOSE = PAINTED | {"art", "guessed", "with", "mend", "seen", "of", "heads_art", "seen_by", "heads", "focus", "passed", "front", "effects"}   # of a page: what comes after its sketch
 book = lambda p, i: (LIB if "/" in i else PROJECTS / p) / "grades.jsonl"
 sha = lambda b: hashlib.sha256(b).hexdigest()[:16]
 kind = lambda i: i.split("/")[0] if "/" in i else i.split(":")[0]
@@ -57,7 +60,7 @@ def on(where):
 
 # ---- content: what exactly was graded, by its fingerprint
 def inked(d):
-    return {k: inked(v) for k, v in d.items() if k not in PAINTED} if isinstance(d, dict) else [inked(x) for x in d] if isinstance(d, list) else d
+    return {k: inked(v) for k, v in d.items() if k not in PAINTED | {"guessed"}} if isinstance(d, dict) else [inked(x) for x in d] if isinstance(d, list) else d
 
 
 def bare(x):
@@ -69,6 +72,80 @@ def shots(p):
 
 
 scene = lambda s: str(s.get("scene") or 1)
+MADE = {"take", "seen", "seen_by", "seed", "of", "of_pictures", "passed", "proves", "questions", "note", "db"}   # of a shot: what comes after its order, or is never sent
+
+
+def asked(s):
+    """The shot as it is ordered: a first or last picture that its own words "first" and "then" ask for is made later and judged by itself; one given by hand is part of the order."""
+    return {k: v for k, v in s.items() if k not in MADE and not (k == "still" and s.get("first") or k == "end" and s.get("then"))}
+
+
+def pieces(p, n):
+    """{panel or shot: the fingerprint of exactly what the model will get for it}: text, pictures, shape, made by the code that sends them."""
+    h, out = PROJECTS / p, {}
+    f = h / "pages" / f"{n}.json"
+    pin = load(h / "project.json").get("assets") or {}
+    seen = lambda fs: [sha(Path(x).read_bytes()) if Path(x).is_file() else Path(x).name for x in fs]
+    def one(i, sent, plain):
+        try:
+            x = sent()
+        except (No, KeyError, TypeError, ValueError, OSError):   # not yet complete: its own words then
+            x = plain
+        out[i] = sha(json.dumps([x, {a: pin.get(a) for a in plain.get("assets") or []}], sort_keys=True).encode())
+    if f.is_file():
+        import manga   # late
+        d = {"rows": [], **load(f)}
+        try:
+            shape = {q["id"]: round(w / x, 2) for q, (_, _, w, x) in manga.boxes(manga.book(p), d)}
+        except (No, KeyError, TypeError, ValueError, ZeroDivisionError):
+            shape = {}
+        for q in manga.panels(d):
+            def sent(q=q):
+                text, fs = (q["mend"]["text"], [h / q["mend"]["of"]]) if q.get("mend") else manga.prompt(p, n, q)
+                return [text, seen(fs), shape.get(q["id"]), [w.get("text") for w in q.get("words") or []]]
+            one(q["id"], sent, {**{k: v for k, v in bare(q).items() if k not in ("words", "note", "questions")}, "said": [w.get("text") for w in q.get("words") or []]})
+        return out
+    import film   # late
+    for s in shots(p):
+        if scene(s) == str(n):
+            def sent(x=asked(s)):
+                text, fs = film.prompt(p, x)
+                ways = film.first(p, x) if x.get("first") else ("", "", [])
+                return [text, seen(fs), ways[1], seen(ways[2]), seen(h / l["file"] for l in film.talk(x) if l.get("file")), x.get("then"), x.get("seconds"), x.get("from")]
+            one(s["id"], sent, asked(s))
+    return out
+
+
+def sheetless(p, n):
+    """What stops an order from passing: a panel or shot that does not say what has no sheet, and a person or thing without one that is seen twice: it comes out different each time."""
+    h, seen, out = PROJECTS / p, {}, []
+    if (h / "pages" / f"{n}.json").is_file():
+        import manga   # late
+        all_ = [(f.stem, q, not q.get("art")) for f in manga.pages(p) for q in manga.panels({"rows": [], **load(f)})]
+    else:
+        all_ = [(scene(s), s, not s.get("take")) for s in shots(p)]
+    for at, q, todo in all_:
+        i = f"{at} {q.get('id')}"
+        if at == str(n) and todo and not isinstance(q.get("guessed"), list):
+            out.append(f'{i}: "guessed" lists who and what is seen and has no sheet, drawing or photo with it; [] when all have')
+        for x in {str(x).strip().lower() for x in (q.get("guessed") if isinstance(q.get("guessed"), list) else [])}:
+            seen.setdefault(x, []).append((i, at == str(n) and todo))
+    return out + [f"{x} is in {' and '.join(i for i, _ in w[:4])} without a sheet: arty draws it first, then every panel still to be drawn names it" for x, w in seen.items() if len(w) > 1 and any(t for _, t in w)]
+
+
+def unread(p, n, i):
+    """Why this panel or shot may not be drawn yet: its order was not read by somebody else, or was refused. "" when it may."""
+    was = pieces(p, n).get(i)
+    r = next((r for r in reversed(lines(book(p, "order:"))) if r["item"] == f"order:{n}" and (r.get("pieces") or {}).get(i) == was), None)
+    if not r:
+        return f"nobody has read the order of {i} as it is now (order:{n})"
+    return "" if r["grade"] in PASS else f"order:{n} has grade {r['grade']}: {r['why'][:300]}"
+
+
+def ordered(p, n, only):
+    for i in only:
+        if w := unread(p, n, i):
+            raise No(f"shut: {w}. A fresh matchy or picky who did not write it reads it beside the script, sketch or source: manga.py order or film.py prompt shows what is sent; grade.py ask order:{n}; grade.py give {p} order:{n} .. --by matchy")
 
 
 def joined(h, takes):
@@ -97,6 +174,9 @@ def now(p, i, f=None, used=False):
         return lib.fingerprint(d)[:16] if (d / "data.json").is_file() else ""
     if k == "script":
         return sha(" ".join((h / "script.md").read_text("utf-8").split()).encode()) if (h / "script.md").is_file() else ""
+    if k == "order":
+        x = pieces(p, n)
+        return sha(json.dumps(x, sort_keys=True).encode()) if x else ""
     if k in ("name", "page"):
         g = h / "pages" / f"{n}.json"
         return sha(json.dumps(inked(load(g)) if k == "page" else bare(load(g)), sort_keys=True).encode()) if g.is_file() else ""
@@ -153,6 +233,7 @@ def before_shot(h, x):
     ss = shots(p)
     for i in ("script", *(x.get("assets") or []), *([f"radio:{scene(x)}"] if lib.talk(x) else [])):
         shut(p, lacks(p, i, used=True))
+    ordered(p, scene(x), [x["id"]])
     if (w := lacks(p, "pilot")) and x["id"].lower() != first_shot(p):   # the refused first shot itself is the one to mend
         if other := [s["id"] for s in ss if s["id"] != x["id"] and (s.get("still") or s.get("take") or any((h / "stills").glob(f"{s['id']}-*.png")) or any((h / "takes").glob(f"{s['id']}-v*.mp4")))]:
             raise No(f"shut: {w}. {other[0]} is the first shot: finish it, final and sound too, and have it graded beside a real scene before a second one is begun")
@@ -163,13 +244,14 @@ def before_shot(h, x):
             shut(p, lacks(p, f"scene:{n}"))
 
 
-def before_panel(h, n, assets=()):
+def before_panel(h, n, assets=(), only=()):
     if not on(h):
         return
     p = code(h)
     import manga   # late: it needs this one
     for i in ("script", *assets, f"name:{n}"):
         shut(p, lacks(p, i, used=True))
+    ordered(p, n, only)
     for q in manga.pages(p):
         if q.stem == str(n):
             break
@@ -183,7 +265,7 @@ def give(p, i, text, beside, by, file=None, said=None, blind=""):
         raise No(f"no project {p}")
     k = kind(i)
     q = ASK.get(k) or (OTHER if "/" in i else None)
-    if not q or (k in ("radio", "name", "page", "scene")) != (":" in i):
+    if not q or (k in ("radio", "name", "page", "scene", "order")) != (":" in i):
         raise No(f"no item '{i}': see grade.py")
     if by == "owner":
         import film   # late: the owner's words are checked in one place
@@ -196,8 +278,8 @@ def give(p, i, text, beside, by, file=None, said=None, blind=""):
         raise No(f"{by} made this: another one grades it")
     b = Path(beside)
     ours = b.exists() and any(r.resolve() in b.resolve().parents for r in (PROJECTS, LIB))
-    if ours or not b.is_file() and not (k in ("script", "name") and len(beside.split()) >= 3):
-        raise No("--beside: the file of a real work, not one of ours" + (", or its title and place in words" if k in ("script", "name") else ""))
+    if ours or not b.is_file() and not (k in ("script", "name", "order") and len(beside.split()) >= 3):
+        raise No("--beside: the file of a real work, not one of ours" + (", or its title and place in words" if k in ("script", "name", "order") else ""))
     if k in ("radio", "pilot") and not file:
         raise No(f"{k}: --file <ours, path in the project>")
     if k == "radio" and Path(file).suffix.lower() not in (".wav", ".flac", ".mp3", ".m4a", ".ogg") or k == "pilot" and not re.fullmatch(r".+-v\d+.*\.(mp4|mov|mkv)", Path(file).name, re.I):
@@ -208,6 +290,8 @@ def give(p, i, text, beside, by, file=None, said=None, blind=""):
     r = [x.strip() for x in text.split(";") if x.strip()]
     if len(r) != len(q) or not all(re.match(r"(yes|no|bad|unsure)\b.*@ ?\w.*\w \S", x, re.S) for x in r):
         raise No(f"{len(q)} answers wanted, split by ';', each yes, no, bad or unsure with its @place and what is there: " + " | ".join(q))
+    if k == "order" and all(x.startswith("yes") for x in r) and (w := sheetless(p, i.partition(":")[2])):
+        raise No("this order cannot pass: " + "; ".join(w))
     if odd := [x for x in r if x.startswith("unsure") or x.startswith("yes") and gate.doubt(x)]:
         raise No(f"nothing recorded. Unsure, or a yes with a doubt in it: make the test that settles it, else it is a no: {odd[0]}")
     if odd := [x for x in r if not x.startswith("yes") and "->" not in x]:
@@ -216,10 +300,10 @@ def give(p, i, text, beside, by, file=None, said=None, blind=""):
     if b2 and (len(b2) != 2 or not set(b2) <= {"won", "tie", "lost"}):
         raise No("--blind \"won|tie|lost, won|tie|lost\": once in each order")
     g = "D" if any(x.startswith("bad") for x in r) else "C" if any(x.startswith("no") for x in r) else "A" if b2 and "lost" not in b2 and (k not in EAR or by.startswith("owner")) else "B"
-    if g in PASS and not by.startswith("owner") and any(x["by"] == by and x["grade"] not in PASS for x in lines(book(p, i)) if x["item"] == i):
+    if g in PASS and k != "order" and not by.startswith("owner") and any(x["by"] == by and x["grade"] not in PASS for x in lines(book(p, i)) if x["item"] == i):
         raise No(f"{by} named the faults of {i} before: a fresh judge passes it (picky-2, picky-3)")
     why = ("" if k not in EAR or by.startswith("owner") else "measured, NOT HEARD: ") + "; ".join(x for x in r if g in PASS or not x.startswith("yes"))
-    row = {"t": round(time.time()), "kind": k, "item": i, "grade": g, "by": by, "beside": beside, "blind": b2, "why": why, "answers": r, "of": of, "project": p, **({"file": file} if file else {})}
+    row = {"t": round(time.time()), "kind": k, "item": i, "grade": g, "by": by, "beside": beside, "blind": b2, "why": why, "answers": r, "of": of, "project": p, **({"pieces": pieces(p, i.partition(":")[2])} if k == "order" else {}), **({"file": file} if file else {})}
     with lib.locked("grades"):
         f = book(p, i)
         f.parent.mkdir(parents=True, exist_ok=True)
@@ -237,13 +321,14 @@ def items(p):
     ss = shots(p)
     out = [*(["script"] if (h / "script.md").is_file() else []), *sorted(d.get("assets") or {})]
     out += [f"radio:{n}" for n in dict.fromkeys(scene(s) for s in ss if lib.talk(s))]
+    out += [f"order:{n}" for n in dict.fromkeys(scene(s) for s in ss if not s.get("take"))]
     if ss:
         out.append("pilot")
     out += [f"scene:{n}" for n in dict.fromkeys(map(scene, ss)) if now(p, f"scene:{n}")]
     for f in sorted((h / "pages").glob("*.json")):
         import manga
         ps = manga.panels({"rows": [], **load(f)})
-        out += [f"name:{f.stem}", *([f"page:{f.stem}"] if ps and all(x.get("seen_by") for x in ps) else [])]
+        out += [f"name:{f.stem}", *([f"order:{f.stem}"] if any(not x.get("art") for x in ps) else []), *([f"page:{f.stem}"] if ps and all(x.get("seen_by") for x in ps) else [])]
     return out
 
 
@@ -289,7 +374,8 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(crew_args(sys.argv[1:])))
+        import owner
+        sys.exit(main(crew_args(owner.enter("grade.py", sys.argv[1:]))))
     except No as e:
         import learn
         learn.refused(e)

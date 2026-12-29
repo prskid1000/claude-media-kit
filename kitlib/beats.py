@@ -4,7 +4,7 @@ Usage: python -X utf8 beats.py find <music> [--bpm 92]                 tempo, be
        python -X utf8 beats.py fit <music> --seconds N [--out F.flac]  that length exactly: whole bars are taken out or repeated where the music sounds alike, start and end stay
 Files: reads music, <name>.json of a cut; writes <music>.beats.json, the changed cut (the old one stays as <name>.before-beat.json), music of a new length.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L18-91 listen · L92-247 use · L248-278 command line"""
+Sections: L18-91 listen · L92-247 use · L248-279 command line"""
 import json, re, sys
 from pathlib import Path
 
@@ -271,7 +271,8 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        import owner
+        sys.exit(main(owner.enter("beats.py", sys.argv[1:])))
     except (No, media.EngineError) as e:
         import learn
         learn.refused(e)

@@ -18,7 +18,7 @@ captions: file (beside the film), burn or plain (whole sentences), pop, one, sin
 silent: true: this film is meant to have no sound.   open, close: seconds of fade from and to black.   match_to: "s01": every clip gets the colours of this one
 look: a name (film, warm, cool, night, faded, soft, noir) or {"light","contrast","color","warmth","black","grain","vignette","glow"}  film: colour, black and grain between our raw takes and real films; black: how far the deepest black is lifted, 0 to 0.1; light, warmth -1 to 1; contrast, color around 1; grain, vignette, glow 0 to 1
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L45-98 basics · L99-243 faults · L244-297 picture · L298-337 shape · L338-543 build · L544-620 joins · L621-649 command line"""
+Sections: L45-98 basics · L99-243 faults · L244-297 picture · L298-337 shape · L338-543 build · L544-620 joins · L621-650 command line"""
 import re, subprocess, sys
 from pathlib import Path
 
@@ -642,7 +642,8 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        import owner
+        sys.exit(main(owner.enter("cutting.py", sys.argv[1:])))
     except (No, media.EngineError) as e:
         import learn
         learn.refused(e)

@@ -1,6 +1,9 @@
 """mail: messages between agents and events for bossy. They reach an agent by themselves, after its next tool call.
-Usage: python -X utf8 mail.py send <to> "<text>" --from <who> [--project P] [--kind note|question|blocked|handoff|done]
+Usage: python -X utf8 mail.py send <to> "<text>" --from <who> [--project P] [--kind note|order|question|blocked|handoff|done]
            to: bossy, crew (everyone at work on that project), or a role (scripty arty inky posty panely camy toony echoy soundy tuney fxy cutty picky matchy righty kitty rechy)
+           who may write to whom: owner.py talk [<role>]. A question waits for its answer:
+       python -X utf8 mail.py answer <number> "<text>" --from <who>      goes back to the one who asked
+       python -X utf8 mail.py open                     questions nobody has answered yet
        python -X utf8 mail.py inbox <reader>           unread ones, then they count as read
        python -X utf8 mail.py wait [--minutes 55]      bossy, in the background: ends when something arrives, which wakes the session
        python -X utf8 mail.py log [n]                  the last ones, read or not
@@ -11,14 +14,14 @@ import json, os, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, ROOT, Watch, lines, load, locked, save, who as called, crew_args   # noqa: E402
+from lib import No, PROJECTS, ROOT, Watch, lines, load, locked, save, who as called, crew_args   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 WAIT = STATE / "wait.json"
 ON = STATE / "context"   # <agent id>.on: the productions an agent works for
 BOX, SEEN = STATE / "mail.jsonl", STATE / "mail-seen.json"
 ROLES = ("bossy", "scripty", "arty", "inky", "posty", "panely", "camy", "toony", "echoy", "soundy", "tuney", "fxy", "cutty", "picky", "matchy", "righty", "kitty", "rechy", "revy", "reversy")
-KINDS = ("note", "question", "blocked", "handoff", "done", "event")
+KINDS = ("note", "order", "question", "blocked", "handoff", "done", "answer", "event")
 KEEP = 12 * 3600   # an older message to a role is history: a new agent does not get it
 
 
@@ -32,12 +35,37 @@ def works(agent):
     return f.read_text("utf-8").split() if f.is_file() else []
 
 
-def send(to, text, who, project="", kind="note"):
+def waiting():
+    """Questions without an answer, not older than KEEP."""
+    rs = rows()
+    said = {r.get("re") for r in rs}
+    return [r for r in rs if r["kind"] == "question" and r["n"] not in said and time.time() - r["at"] < KEEP]
+
+
+def answer(n, text, me):
+    """To the one who asked; from the one who was asked, or bossy for them."""
+    q = next((r for r in rows() if r["n"] == n and r["kind"] in ("question", "blocked")), None)
+    if not q:
+        raise No(f"message {n} is no question: mail.py open")
+    if role_of(me) not in (q["to"], "bossy"):
+        raise No(f"question {n} went to {q['to']}: only {q['to']} or bossy answers it")
+    if role_of(q["from"]) not in ROLES:
+        raise No(f"{q['from']} has no inbox")
+    return send(role_of(q["from"]), text, me, q["project"], "answer", n), role_of(q["from"])
+
+
+role_of = lambda t: called(re.sub(r"-\d+$", "", str(t or "")))
+
+
+def send(to, text, who, project="", kind="note", re_=0):
     if to not in (*ROLES, "crew") or kind not in KINDS or not text.strip() or not who:
         raise No(f"send <{'|'.join(ROLES)}> \"<text>\" --from <who> [--kind {'|'.join(KINDS[:-1])}]")
+    import owner   # late: it needs the operations' scripts
+    if w := owner.letter(role_of(who), to, kind, bool(re_), owner.PROJECTS / project if project else None):
+        raise No(w)
     with locked("mail"):
         all_ = lines(BOX)   # as they were written
-        r = {"n": all_[-1]["n"] + 1 if all_ else 1, "at": time.time(), "to": to, "from": who, "project": project, "kind": kind, "text": text.strip()[:1500]}
+        r = {"n": all_[-1]["n"] + 1 if all_ else 1, "at": time.time(), "to": to, "from": who, "project": project, "kind": kind, "text": text.strip()[:1500], **({"re": re_} if re_ else {})}
         BOX.parent.mkdir(parents=True, exist_ok=True)
         if BOX.exists() and BOX.stat().st_size > 1e6:   # every tool call reads this file
             BOX.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in all_[-300:]), "utf-8")
@@ -80,6 +108,9 @@ def quiet():
     elif not w.exists():
         w.write_text(g)
         event(g + ": ask the owner once, then render.py start --owner-said")
+    for q in waiting():   # asked, and no word for 20 minutes
+        if q["to"] not in ("bossy", "crew") and time.time() - q["at"] > 1200 and not any(r["kind"] == "event" and r["text"].startswith(f"question {q['n']} ") for r in rows()):
+            event(f"question {q['n']} of {q['from']} to {q['to']} has no answer for 20 min: start a {q['to']} or answer it (mail.py answer {q['n']}): {q['text'][:200]}", q["project"])
     f = STATE / "quiet.json"
     told = [[called(r), t] for r, t in load(f)] if f.exists() else []
     for role, task, state, minutes, last in studio.crew():
@@ -90,7 +121,7 @@ def quiet():
 
 
 def text(rs):
-    out = [f"[{r['kind']} from {r['from']}{' about ' + r['project'] if r['project'] else ''}, {max(0, time.time() - r['at']) / 60:.0f} min ago] {r['text']}" for r in rs[-12:]]
+    out = [f"[{r['kind']}{' ' + str(r['n']) if r['kind'] in ('question', 'blocked') else ' to your ' + str(r['re']) if r.get('re') else ''} from {r['from']}{' about ' + r['project'] if r['project'] else ''}, {max(0, time.time() - r['at']) / 60:.0f} min ago] {r['text']}" for r in rs[-12:]]
     return (f"({len(rs) - 12} older ones: mail.py log)\n" if len(rs) > 12 else "") + "\n".join(out)
 
 
@@ -103,7 +134,17 @@ def main(a):
             del a[i:i + 2]
     if len(a) > 1 and a[0] in ("send", "inbox"):
         a[1] = called(a[1])
-    if len(a) == 3 and a[0] == "send":
+    if len(a) == 3 and a[0] in ("send", "answer") and role_of(o.get("--from")) not in ROLES:
+        raise No(f"--from <{'|'.join(ROLES)}>")
+    if len(a) == 3 and a[0] == "answer" and a[1].isdigit():
+        print("sent %d to %s" % answer(int(a[1]), a[2], o["--from"]))
+    elif a == ["open"]:
+        print("\n".join(f"{r['n']} {r['from']} -> {r['to']}, {(time.time() - r['at']) / 60:.0f} min: {r['text'][:200]}" for r in waiting()) or "every question has its answer")
+    elif len(a) == 3 and a[0] == "send":
+        if o.get("--project") and not (PROJECTS / o["--project"]).is_dir():
+            raise No(f"no production {o['--project']}")
+        if o.get("--kind") == "order" and not o.get("--project") and role_of(o["--from"]) != "bossy":
+            raise No("an order needs --project: each work has one who directs it")
         n = send(a[1], a[2], o.get("--from"), o.get("--project", ""), o.get("--kind", "note"))
         import studio   # late: it needs mail
         if a[1] not in ("bossy", "crew") and not any(r == a[1] and s == "working" for r, _, s, _, _ in studio.crew(1)):

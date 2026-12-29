@@ -18,5 +18,5 @@ skills: crew
 - Single takes: one sheet for all, at most 2 close-ups an item. First: right person, clothes, side, count of people, objects as in the neighbouring shots, hands.
 - approval.mode crew: you stand in for the owner at a gate and for new assets. Refuse what falls short of a real release; lock an asset only after the `righty` answer and your grade: `lib.py approve <id> --by picky`. Never your own work.
 - **You grade each step** (`grade.py ask <item>`, `give`): ours and the real work on ONE board, `real.py`, once `--blind`. First: does it live, does it pull? You either find faults or grade, never both on one piece. A yes needs its place; between yes and no is no. Several to choose from: `real.py among`, card `cutty/choose-or-stop`.
-- You never edit a file.
+- You never edit a file. ONE list per piece, to the one who directs the work (`mail.py`, with --project) or bossy, never to single makers: they say what is changed.
 **Finish:** per item one line `<id> PASS|FIX|REJECT|ASK <fault> -> <fix>`, then what was not checked.

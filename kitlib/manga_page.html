@@ -90,7 +90,11 @@ for (const [n, p] of D.panels.entries()) {
     let tw = 0, th = 0, best = null;
     if (!fx) for (let m = q.size * 3; m <= w * .8; m += q.size / 2) { t.style.width = 'max-content'; t.style.maxWidth = m + 'px'; const r = t.getBoundingClientRect(), want = box ? (q.open ? 1.1 : HAND ? .9 : 3) : HAND ? .95 : 1.7, c = Math.abs(Math.log(r.width / r.height / want)) + (t.scrollWidth > r.width + 1 ? 9 : 0); if (!best || c < best[0]) best = [c, m] }
     if (best) t.style.maxWidth = best[1] + 'px'; ({ width: tw, height: th } = t.getBoundingClientRect());
-    const big = q.kind == 'shout' ? 1.2 : { jagged: 1.22, wavy: 1.12, double: 1.2 }[q.shape] || 1, flat = q.shape == 'square', a = fx ? tw / 2 : box ? tw / 2 + (HAND ? .6 * q.size : 16) : flat ? tw / 2 + 22 : HAND ? (tw / 2 + q.size * .75) * big : (tw * .66 + 8) * big, b = fx ? th / 2 : box ? th / 2 + (HAND ? .8 * q.size : 10) : flat ? th / 2 + 18 : HAND ? (th / 2 + q.size * .8) * big : (th * .72 + 8) * big, at = (cx, cy) => [cx - a, cy - b, cx + a, cy + b], c = q.at && [x + q.at[0] * w, y + q.at[1] * h];
+    const big = q.kind == 'shout' ? 1.2 : { jagged: 1.22, wavy: 1.12, double: 1.2 }[q.shape] || 1, flat = q.shape == 'square'; let a = fx ? tw / 2 : box ? tw / 2 + (HAND ? .6 * q.size : 16) : flat ? tw / 2 + 22 : HAND ? (tw / 2 + q.size * .75) * big : (tw * .66 + 8) * big, b = fx ? th / 2 : box ? th / 2 + (HAND ? .8 * q.size : 10) : flat ? th / 2 + 18 : HAND ? (th / 2 + q.size * .8) * big : (th * .72 + 8) * big; const at = (cx, cy) => [cx - a, cy - b, cx + a, cy + b], c = q.at && [x + q.at[0] * w, y + q.at[1] * h];
+    if (HAND && !fx && !box && !flat) {   // the bubble grows until each line of words stands clear of its edge, also a long first or last one
+      const R = document.createRange(), o = t.getBoundingClientRect(), mx = (o.left + o.right) / 2, my = (o.top + o.bottom) / 2; R.selectNodeContents(t);
+      const need = Math.max(0, ...[...R.getClientRects()].map(z => ((Math.max(mx - z.left, z.right - mx) + .3 * q.size) / a) ** 2.35 + ((Math.max(my - z.top, z.bottom - my)) / b) ** 2.35)) ** (1 / 2.35) * 1.06 * (big > 1 ? big : 1);
+      if (need > 1) { a *= need; b *= need } }
     if (c) fixed.push(at(...c)); return { t, box, fx, name, tw, th, a, b, at, c } });
   p.words.forEach((q, j) => {
     let { t, box, fx, name, tw, th, a, b, at, c } = made[j]; const joined = q.join && prev;

@@ -10,7 +10,7 @@ command: {picture} {picture2} {face} {face_open} {face_shut} {cutout} {mask} {cl
 measure: a line of Python over measure.py; out = the first file that came out, outs = all, made("*.pdf") = the first with such a name, text = what was printed, s = the samples by name.
 Files: reads operations/*.json; writes .state/ops.json (when each was tried, with what result); samples and results into a temporary folder.
 Exit codes: 0 ok, 1 something failed, 2 usage, 3 GPU busy.
-Sections: L65-163 samples · L164-357 try"""
+Sections: L65-163 samples · L164-364 try"""
 import concurrent.futures, contextlib, fnmatch, hashlib, importlib, io, json, os, re, shlex, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
@@ -289,7 +289,7 @@ def find(q, kind=None, n=8):
     rs = [(score(r), r) for r in rows(kind)]
     best = max((x for x, _ in rs), default=0)
     hits = [r for x, r in sorted((y for y in rs if y[0] and y[0] * 2 >= best), key=lambda y: (y[1]["status"] != "have", -y[0]))][:n]   # what we can do first
-    return [f"{r['id']}: {r['name']}\n   " + (r["command"] if r["status"] in ("have", "part") else f"NOT POSSIBLE YET{': ' + r['why_no'] if r.get('why_no') else ''}") + (" (only in part)" if r["status"] == "part" else "") + ("" if r["status"] == "no" else f"\n   goes to: {goes(r)}") for r in hits]
+    return [f"{r['id']}: {r['name']}\n   " + (r["command"] if r["status"] in ("have", "part") else f"NOT POSSIBLE YET{': ' + r['why_no'] if r.get('why_no') else ''}") + (" (only in part)" if r["status"] == "part" else "") + ("" if r["status"] == "no" else f"\n   goes to: {goes(r)} · done by: {by(r)}") for r in hits]
 
 
 def table():
@@ -310,6 +310,13 @@ def table():
 
 
 # ---- command line
+def by(r):
+    """Whose work a row is: its last command decides."""
+    import owner   # late
+    c = (r.get("command") or "").split(" ; ")[-1].split()
+    return "" if not c else "nobody" if (o := owner.owners(c)) is None else " or ".join(o) or "free for all"
+
+
 def main(a):
     val = lambda k, d=None: a[a.index(k) + 1] if k in a[:-1] else d
     r = [x for i, x in enumerate(a) if not x.startswith("--") and (not i or a[i - 1] not in ("--kind", "--with"))]

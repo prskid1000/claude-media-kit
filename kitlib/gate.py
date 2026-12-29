@@ -10,7 +10,7 @@ Usage: python -X utf8 gate.py open <project> [<name>]       every open point bef
        python -X utf8 gate.py phone <file>          puts a finished file on the owner's phone (adb, already paired) and opens it: small screen, real speaker
 Files: reads projects/<name>/; writes <file>.verdict.json beside the judged file, release/ and release/list.json; .state/steps.json.
 Exit codes: 0 nothing open, 1 something is, 2 usage.
-Sections: L171-251 verdict · L252-350 release · L351-486 compare"""
+Sections: L171-251 verdict · L252-350 release · L351-487 compare"""
 import hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 
@@ -479,7 +479,8 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(crew_args(sys.argv[1:])))
+        import owner
+        sys.exit(main(crew_args(owner.enter("gate.py", sys.argv[1:]))))
     except No as e:
         import learn
         learn.refused(e)

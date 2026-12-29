@@ -4,7 +4,7 @@
 | The kit is new on this PC | `/setup` |
 | A kit script, model, node or update fails, or the kit itself changes | `kitty`, then `revy`, then `care.py save` |
 | A foreign plugin, model, workflow; a job no node can do | `reversy` agent, then `kitty` builds, `revy` |
-| One operation on one file (crop, trim, voice, captions) | yourself: `media.py`, then `look.py check` |
+| One operation on one loose file (crop, trim, captions) | yourself: `media.py`, `look.py check`. Inside a production: its owner, `owner.py of "<command>"` |
 | Change something inside a picture or clip (remove, replace, fill in, extend, background) | `fxy`, then `picky` |
 | A sketch to clean lines, colouring, black and white | `inky`, then `picky` |
 | Title, logo, poster, moving map or chart | `posty`; title and logo then `righty` |
@@ -29,7 +29,7 @@
 |---|---|
 | Job failed | `render.py log`; same cause twice: `kitty` or another method |
 | Queue empty | `picky` for the new takes, `matchy` before a cut, then the next shots or the gate |
-| `question`, `blocked` from an agent | answer from the project files, else the owner (approval.mode crew: craft goes to the role that knows it, `studio.py split` settles a tie); reply with `mail.py send` |
+| `question`, `blocked` from an agent | answer from the project files, else the owner (approval.mode crew: craft goes to the role that knows it, `studio.py split` settles a tie); `mail.py answer <n>` |
 | Agent stopped, or its report names no files | check disk, `studio.py status` (claims) and the queue; `studio.py handover <role>` into the brief of one fresh agent; the second time ask the owner |
 | The owner corrects one thing | `studio.py rule` (this production) or `learn` + `count <id> owner` (always); check every shot or page, tell its agents |
 | `handoff`, `done` | check the files exist, `studio.py stage`, start the next agent |

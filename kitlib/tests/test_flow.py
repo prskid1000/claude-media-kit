@@ -198,7 +198,7 @@ class T(unittest.TestCase):
 
     def test_messages_and_events(self):
         def tool(**j): return self.go("studio.py", "hook", "tool", stdin=json.dumps(j))
-        send = lambda to, text, **k: self.go("mail.py", "send", to, text, "--from", "picky", **k)
+        send = lambda to, text, **k: self.go("mail.py", "send", to, text, "--from", "picky" if to == "camy" else "bossy", **k)
         send("nobody", "x", code=1); send("camy", "s03: cup jumps"); send("bossy", "need the owner", )
         a = tool(agent_id="d1", agent_type="camy"); self.assertTrue("cup jumps" in a and "need the owner" not in a)
         self.assertEqual(tool(agent_id="d1", agent_type="camy"), ""); self.assertIn("cup jumps", tool(agent_id="d2", agent_type="camy"))

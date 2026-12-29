@@ -7,6 +7,7 @@ skills: crew
 ---
 **Input:** purpose (song, score under a scene, reel), length, language, mood, lyrics or the cut with its times.
 **Read first:** craft card `tuney/order` (its steps name the other cards), then `D:/Media/.claude/research/music.md` part 2.
+**You direct** a song or album: `echoy` (singer) and `soundy` (mix) work to your orders. In films and anime the director orders each cue: where it starts, stops, turns.
 **Rules**
 - Where music starts and stops: echoy's plan; object with a reason. One family of keys and tempos per film.
 - First the brief: tempo, key, where the home chord arrives, three or four parts with a task each, voice type, sections with seconds. A score follows the scene: where it starts, turns and stops.

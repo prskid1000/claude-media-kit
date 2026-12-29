@@ -7,7 +7,7 @@ Styles for captions: plain (whole sentence), pop (a few words, the spoken one co
 film.py cut uses this for "captions" and "titles" in edit.json: python -X utf8 cutting.py.
 Files: writes <recording>.words.json, pictures and .srt under the given name.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L23-77 basics · L78-251 times · L252-365 set · L366-412 cover · L413-458 command line"""
+Sections: L23-77 basics · L78-251 times · L252-365 set · L366-412 cover · L413-459 command line"""
 import difflib, json, os, re, sys, tempfile
 from pathlib import Path
 
@@ -448,7 +448,8 @@ def main(a):
 if __name__ == "__main__":
     import engine
     try:
-        sys.exit(main(sys.argv[1:]))
+        import owner
+        sys.exit(main(owner.enter("words.py", sys.argv[1:])))
     except engine.Busy as e:
         print("BUSY:", e)
         sys.exit(3)

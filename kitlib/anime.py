@@ -178,7 +178,8 @@ def main(a):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(sys.argv[1:]))
+        import owner
+        sys.exit(main(owner.enter("anime.py", sys.argv[1:])))
     except (No, media.EngineError) as e:
         import learn
         learn.refused(e)

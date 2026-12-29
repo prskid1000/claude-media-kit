@@ -1241,7 +1241,7 @@ def find(node):
 
 
 # ---- grades: how good each piece is beside a real work, by grade.py
-STEPS = {"script": "Script", "character": "Characters", "voice": "Voices", "place": "Places", "prop": "Props", "music": "Music", "name": "Page sketches", "radio": "Voices of a scene", "pilot": "First shot", "still": "Stills", "take": "Takes", "panel": "Panels", "page": "Pages", "scene": "Scenes", "work": "Whole work"}
+STEPS = {"script": "Script", "character": "Characters", "voice": "Voices", "place": "Places", "prop": "Props", "music": "Music", "name": "Page sketches", "order": "Orders", "radio": "Voices of a scene", "pilot": "First shot", "still": "Stills", "take": "Takes", "panel": "Panels", "page": "Pages", "scene": "Scenes", "work": "Whole work"}
 stem = lambda f: re.sub(r"\.[a-z0-9]{2,4}$", "", re.split(r"[/:\\]", str(f))[-1].lower())
 
 

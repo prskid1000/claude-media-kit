@@ -625,7 +625,7 @@ def hook(kind):
               + ("\n" + q if (q := render.brief()) else "") + ("\n" + w if (w := care.warning()) else "") + ("\n" + w if (w := learn.due()) else "") + ("\nNew messages:\n" + mail.text(m) if (m := mail.unread("bossy", side(j))) else "") + (f"\nThe owner's last messages, word for word:\n{m}" if kind == "after" and (m := owner_last(j.get("session_id", ""))) else ""))
     elif kind == "guard":
         try:
-            why = (guard.why(j) or held(j)) if j else "the call could not be read as JSON."
+            why = (guard.why(j) or held(j) or j.get("tool_name") in ("Bash", "PowerShell") and owner.held(str((j.get("tool_input") or {}).get("command", "")), role(j)) or None) if j else "the call could not be read as JSON."
         except Exception as x:   # a guard that fails must not open the door. Read, Write and Edit stay free, to repair it
             why = f"the guard could not judge this call ({type(x).__name__}: {x}). Tell bossy: kitlib/guard.py." if j.get("tool_name") in ("Bash", "PowerShell") else None
         if why:
@@ -648,7 +648,7 @@ def hook(kind):
         if j.get("agent_id") and not (first := mail.ON / f"{re.sub(r'[^A-Za-z0-9-]', '', str(me))}.told").exists():   # its first call: the lessons that fit its order
             first.parent.mkdir(parents=True, exist_ok=True)
             first.touch()
-            t = "\n".join(x for x in (t, learn.before(next((x for _, x in keep.told(keep.tail(keep.log_of(j)))), ""), me, "task:")[1]) if x)
+            t = "\n".join(x for x in (owner.talks(role(j), next((owner.PROJECTS / n for n in mail.works(j["agent_id"])), None)), t, learn.before(next((x for _, x in keep.told(keep.tail(keep.log_of(j)))), ""), me, "task:")[1]) if x)
         if stop:
             print("STOPPED once, so that this is read first; then run it again if it still fits.\n" + t, file=sys.stderr)
             return 2
@@ -657,7 +657,7 @@ def hook(kind):
     return 0
 
 
-import care, conf, gate, grade, guard, keep, learn, mail, place, render   # noqa: E402  (they need lib, not studio)
+import care, conf, gate, grade, guard, keep, learn, mail, owner, place, render   # noqa: E402  (they need lib, not studio)
 
 
 # ---- command line: verbs

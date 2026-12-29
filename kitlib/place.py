@@ -10,7 +10,7 @@ Names: studio.py new builds both. The folder is for people: projects/Tide/Season
 media.py --goes again: the next version of the file it changes.
 Files: reads projects/<name>/; writes "skipped" in project.json.
 Exit codes: 0 ok, 1 refused or something in a wrong place, 2 usage.
-Sections: L20-133 names · L134-266 files · L267-287 flows · L288-320 kinds · L321-416 types · L417-776 steps"""
+Sections: L20-133 names · L134-266 files · L267-287 flows · L288-320 kinds · L321-416 types · L417-777 steps"""
 import json, re, sys, time
 from pathlib import Path
 
@@ -273,16 +273,16 @@ def but(steps, **k):
 
 
 FINISH = ("lock", "dialogue", "rooms", "effects", "music", "grade", "mix", "captions", "whole", "deliver", "pack", "learn")   # nothing of this before the picture is locked
-FILM = ("works", "outline", "script", "read", "trials", "breakdown", "cast", "shots", "board", "soundplan", "themes", "radio", "animatic", "pilot", "stills", "takes", "continuity", "assembly", "test", "pickups", *FINISH)
-DRAWN = ("works", "outline", "script", "read", "breakdown", "cast", "colours", "shots", "board", "soundplan", "themes", "radio", "animatic", "pilot", "lines", "layouts", "stills", "takes", "continuity", "assembly", "retakes", "lips", *FINISH)
+FILM = ("works", "outline", "script", "read", "trials", "breakdown", "cast", "shots", "board", "soundplan", "themes", "radio", "animatic", "orders", "pilot", "stills", "takes", "continuity", "assembly", "test", "pickups", *FINISH)
+DRAWN = ("works", "outline", "script", "read", "breakdown", "cast", "colours", "shots", "board", "soundplan", "themes", "radio", "animatic", "orders", "pilot", "lines", "layouts", "stills", "takes", "continuity", "assembly", "retakes", "lips", *FINISH)
 WORDLESS = but(DRAWN, script=(), outline=("outline", "script"), read=(), radio=(), lines=(), lips=(), dialogue=(), captions=())
-SHORT = ("ideas", "script", "cast", "shots", "animatic", "stills", "takes", "continuity", "assembly", "lock", "effects", "music", "mix", "captions", "whole", "deliver", "pack", "learn")
-MANGA = ("works", "outline", "script", "breakdown", "cast", "names", "names_pass", "colours", "sample", "cover", "panels", "pages", "proof", "book", "whole", "pack", "learn")
+SHORT = ("ideas", "script", "cast", "shots", "animatic", "orders", "stills", "takes", "continuity", "assembly", "lock", "effects", "music", "mix", "captions", "whole", "deliver", "pack", "learn")
+MANGA = ("works", "outline", "script", "breakdown", "cast", "names", "names_pass", "colours", "orders", "sample", "cover", "panels", "pages", "proof", "book", "whole", "pack", "learn")
 SERIES = ("works", "season", "beats", "bible", "format", "canon", "cast", "standing", "theme", "scripts_all", "first_part", "parts_done", "whole_season", "pack", "learn")
 SERIAL = but(SERIES, scripts_all=("blocks", "stock"))
 SONG = ("works", "brief", "words", "sketches", "songs", "voice", "mix", "master", "versions", "whole", "pack", "learn")
 PLAY = ("works", "outline", "script", "voices", "read", "record", "assembled", "rooms", "effects", "music", "mix", "master", "chapters", "whole", "pack", "learn")
-CLIP = ("song_in", "songmap", "script", "cast", "shots", "pilot", "stills", "animatic", "takes", "continuity", "assembly", "lock", "grade", "captions", "whole", "deliver", "pack", "learn")
+CLIP = ("song_in", "songmap", "script", "cast", "shots", "orders", "pilot", "stills", "animatic", "takes", "continuity", "assembly", "lock", "grade", "captions", "whole", "deliver", "pack", "learn")
 FACE = ("poster-2x3", "cover-16x9")
 
 # ---- kinds: every kind of work we make
@@ -302,7 +302,7 @@ KINDS = {
     "edit": {"say": "cut from the owner's own footage: event, travel, talk", "base": "film", "may": ("series", "season", "episode", "week", "part", "edition"), "steps": ("brief", "footage", "log", "story", "music", "assembly", "lock", "dialogue", "grade", "mix", "captions", "whole", "deliver", "pack", "learn"), "pack": ("cover-16x9",)},
     "manga": {"say": "a chapter of a manga, or one that stands alone", "base": "manga", "may": ("series", "volume", "chapter", "edition"), "number": True, "steps": but(MANGA, colours=()), "pack": ("cover-front", "poster-2x3", "text-description")},
     "webtoon": {"say": "an episode read by scrolling, in colour", "base": "manga", "may": ("series", "season", "week", "episode"), "number": True, "steps": but(MANGA, book="scroll"), "pack": ("cover-1x1", "text-description")},
-    "strip": {"say": "a short comic of a few panels, daily or weekly", "base": "manga", "may": ("series", "volume", "week", "issue"), "number": True, "steps": ("ideas", "script", "cast", "names", "panels", "pages", "proof", "whole", "learn"), "pack": ()},
+    "strip": {"say": "a short comic of a few panels, daily or weekly", "base": "manga", "may": ("series", "volume", "week", "issue"), "number": True, "steps": ("ideas", "script", "cast", "names", "orders", "panels", "pages", "proof", "whole", "learn"), "pack": ()},
     "comic": {"say": "a comic issue, read left to right", "base": "manga", "may": ("series", "volume", "issue", "edition"), "number": True, "steps": MANGA, "pack": ("cover-front", "text-description")},
     "picture-book": {"say": "an illustrated book for children or adults", "base": "manga", "may": ("series", "volume", "edition"), "steps": but(MANGA, outline=(), breakdown=()), "pack": ("cover-front", "cover-back", "text-description")},
     "album": {"say": "holds songs in an order", "base": "series", "may": ("volume", "edition"), "steps": ("works", "order", "parts_done", "joins", "whole", "pack", "learn"), "pack": ("cover-1x1", "text-notes")},
@@ -504,6 +504,7 @@ STEPS = {
     # books
     "names": ("every page or spread sketched with its real words", "panely", r"pages/[^/]+\.json"),
     "names_pass": ("all sketches read in one go by somebody who did not draw them, mended, passed", "picky, panely", "every name:"),
+    "orders": ("what the model will be asked, page by page or scene by scene, read by somebody who did not write it, before anything is drawn", "panely, camy, toony, matchy", "every order:"),
     "sample": ("one page finished in every respect", "panely, inky, picky", "one page:"),
     "cover": ("several tries, one chosen, with the title", "posty, arty", r"out/.*cover.*"),
     "panels": ("every panel has its chosen drawing: first the form, then the finish", "panely, inky", "panel"),
@@ -627,7 +628,7 @@ def done(p, s, d, fs):
         import grade   # late
         way, head = t.split()
         gs = {r[1]: r[2] in "AB" and not r[7] for r in grade.table(p) if r[1].startswith(head)}
-        ps = [f.stem for f in sorted((h / "pages").glob("*.json"))]
+        ps = [f.stem for f in sorted((h / "pages").glob("*.json"))] or ([*dict.fromkeys(str(load(f).get("scene") or 1) for f in sorted((h / "shots").glob("*.json")))] if head == "order:" else [])
         bad = [x for x in ps if not gs.get(head + x)]
         return (bool(ps) and not bad, f"{len(bad)} of {len(ps)} pages without A or B: grade.py ask {p} {head}<page>") if way == "every" else (any(gs.values()), f"no page with A or B: grade.py ask {p} {head}<page>")
     if t.startswith("edit "):
