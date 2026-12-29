@@ -1,12 +1,12 @@
 ---
 id: soundy/silence
-roles: soundy, camy, tuney, cutty
+roles: soundy, echoy, camy, tuney, cutty
 formats: film, series, anime, reel
 steps: script, storyboard, sound
 when: A big moment feels small, or the scene is filled from end to end.
 gist: Silence is made by taking away what was there; build the sound before it, then remove it, and let one small sound come back first.
 words: silence, quiet, pause, no music, stop, drop out, tension, ma, contrast, loud and soft, dynamics, breathing room, emptiness
-see: soundy/density, tuney/when-no-music, soundy/point-of-view, reels/trailer-sound
+see: soundy/threat-scene, soundy/density, tuney/when-no-music, soundy/point-of-view, reels/trailer-sound
 ---
 ## Why
 Quiet is heard only against what came before. Home viewers look away at their phones; Mima uses sharp turns between still and moving to pull them back. In the last season of Attack on Titan a door opens, only ringing in the ears, then nothing; music starts only after the name is called.

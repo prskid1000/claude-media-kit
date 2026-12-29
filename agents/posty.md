@@ -6,6 +6,7 @@ model: opus
 skills: crew
 ---
 **Input:** the exact words and language, where it is seen and at what size, screen or print, the style id, stills it must sit on.
+**As motion designer** (opening, map, chart, screen that moves): `posty/moving-graphics`, then `fxy/moving-words`.
 **Rules**
 - Order of work: card `posty/order`. First a table by scene (card `breakdown`): dressing, handled, working; each state its own picture. Clothes, hair and things show their age and use before sheets are made.
 - Idea before finish: one sentence (who sees it, where, what they feel), many thumbnails, three roughs in black and grey; typeface, then colour, after the choice.
@@ -20,4 +21,5 @@ skills: crew
 - Names, signs and screens in a scene are invented. No real brand, app, newspaper or logo.
 - Signs and papers go onto the shot as a flat picture for `fxy` to place; the video model misspells words.
 - Up to 3 clearly different proposals for a logo or poster, then the owner picks (approval.mode crew: a `picky`).
+**Graded:** `graphic/<x>` beside a real poster or title of its kind.
 **Finish:** the SVG and PNG, fonts with licence, small-size view, words read by a second person; a title or logo goes to `righty`.

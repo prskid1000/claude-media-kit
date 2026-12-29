@@ -71,6 +71,8 @@ class T(unittest.TestCase):
         self.assertIn("1 ended", " ".join(learn.tidy())); self.assertEqual([x["id"] for x in learn.alive()], [3])
         with self.assertRaises(No):
             learn.retire(3, "x")
+        for mp in (1, 2): learn.teach(f"small faces need --mp {mp} at least", "clips")   # a new number replaces the old one
+        self.assertEqual([x["text"] for x in learn.alive() if "small faces" in x["text"]], ["small faces need --mp 2 at least"])
 
     def test_cue_once_per_agent_and_stop(self):
         learn.teach("mask small things with grow -3", "inpaint"); learn.cue(1, "image inpaint")
@@ -134,6 +136,8 @@ class T(unittest.TestCase):
                         ("never says what <Picture 2>", ["image", "make", q, q, "--text", "the girl from <Picture 1> runs"]), ("never defined", ["video", "make", "--text", "<Subject 1> walks over the bridge"]), ("is empty", ["image", "make", "--text", " "])):
             self.assertIn(want, "; ".join(media.ready(a)))
         self.assertEqual(media.ready(["image", "make", q, "--text", "the girl from <Picture 1> runs"]), []); self.assertEqual(media.ready(["image", "crop", q]), [])
+        a = ["video", "make", "a.png", "--text", "x", "--first"]
+        self.assertEqual(media.loose([*a, "a.png"]), []); self.assertIn("--first must also", media.loose([*a, "b.png"])[0]); self.assertEqual(media.loose(["image", "crop"]), [])
 
     def test_failed_commands_and_prior(self):
         h = lambda c, e: self.go("studio.py", "hook", "failed", stdin=json.dumps({"tool_name": "Bash", "tool_input": {"command": c}, "error": e, "session_id": "agent-01-x"}))
@@ -143,6 +147,9 @@ class T(unittest.TestCase):
         learn.teach("rain on cloth needs a dry close recording", "sfx")
         (S / "jobs.jsonl").write_text(json.dumps({"id": "a", "tag": "sfx.make", "prompt": "soft rain falling on cloth", "made": ["r.flac"]}) + "\n"); (S / "verdicts.jsonl").write_text('{"job": "a", "pass": false}\n')
         t = learn.prior("rain on cloth"); self.assertIn("lesson 1", t); self.assertIn("FAILED sfx.make", t); self.assertEqual(learn.prior("purple dragon"), "")
+        h("python D:/Media/.claude/kitlib/film.py cut x", "film.py: error: no such shot s99\nUsage: film.py ...\n  more\nExit codes: 2 usage"); n = learn.rows(learn.SIGNALS); self.assertIn("no such shot s99", n[-1]["text"])   # the first line, not the help below it
+        for c in ("look.py", "look.py --help 2>&1 | head -40", "film.py pick", "media.py audio -h"): h(f"python D:/Media/.claude/kitlib/{c}", "look: x\nUsage: look.py ...\nExit codes: 2 usage")   # reading the help is no fault
+        self.assertEqual(learn.rows(learn.SIGNALS), n)
 
     def test_stop_word(self):
         a = ["render.py", "add", "--project", "sea", "--shot", "s1", "--", "media.py", "image", "make", "--text", "a red kite"]
@@ -176,21 +183,19 @@ class T(unittest.TestCase):
         (d / "s.jsonl").write_text(json.dumps({"type": "user", "timestamp": "2026-12-27T10:00", "message": {"content": "make the roof blue, not red"}}) + "\n{bad")
         self.assertIn("roof blue", studio.find("roof blue", Path(TMP.name) / "home")); self.assertEqual(studio.find("green roof", Path(TMP.name) / "home"), "")
 
-    def test_refused_first_try_is_not_right(self):
-        self.go("render.py", "add", "--project", "q", "--shot", "s1", "--", "media.py", "image", "make", "--text", "a red kite over the sea", "--out", "o9")
-        self.assertIn("1 of 1 right at the first try (100%), 1 jobs, 1 of them not judged yet", self.go("render.py", "tries", "q"))
-        import render
-        o = Path(next(j for j in render.jobs() if j["project"] == "q")["cwd"], "o9.png").resolve()
-        with (S / "jobs.jsonl").open("a") as h: h.write("\n" + json.dumps({"id": "zz", "tag": "image.make", "ok": True, "seconds": 1, "made": [str(o)]}) + "\n")
-        with (S / "verdicts.jsonl").open("a") as h: h.write("\n" + json.dumps({"job": "zz", "pass": False}) + "\n")
-        self.assertIn("0 of 1 right", self.go("render.py", "tries", "q"))
-
     def test_second_try_needs_a_reason(self):
         a = ["render.py", "add", "--project", "p", "--shot", "s1"]; m = ["--", "media.py", "image", "make", "--text", "a red kite over the sea", "--out", "o1"]
         self.go(*a, *m); self.assertIn("makes this already", self.go(*a, *m, code=1)); m = [*m[:-1], "o2"]; self.assertIn("--why", self.go(*a, *m, code=1))
         self.go(*a, "--why", "the kite was cut off -> wider view asked for", *m)
         t = self.go("render.py", "tries"); self.assertIn("0 of 1 right at the first try", t); self.assertIn("kite was cut off", t)
         self.assertIn("retry", {r["kind"] for r in learn.rows(learn.SIGNALS)})
+        self.go("render.py", "add", "--project", "q", "--shot", "s1", "--", "media.py", "image", "make", "--text", "a red kite over the sea", "--out", "o9")
+        self.assertIn("nothing judged, 1 jobs; 1 not judged and not counted", self.go("render.py", "tries", "q"))
+        import render
+        o = Path(next(j for j in render.jobs() if j["project"] == "q")["cwd"], "o9.png").resolve()
+        with (S / "jobs.jsonl").open("a") as h: h.write("\n" + json.dumps({"id": "zz", "tag": "image.make", "ok": True, "seconds": 1, "made": [str(o)]}) + "\n")
+        with (S / "verdicts.jsonl").open("a") as h: h.write("\n" + json.dumps({"job": "zz", "pass": False}) + "\n")
+        self.assertIn("0 of 1 right", self.go("render.py", "tries", "q"))
 
 
 unittest.main()

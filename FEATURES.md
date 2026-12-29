@@ -5,7 +5,7 @@ Checked 2026-12-27, second pass: all agents, skills, workflows and script header
 |---|---|---|
 | **Coordination** | | |
 | Router, first row wins | `ROUTER.md` | have |
-| Coordinator and crew with contracts | producer and 18 agents | have |
+| Coordinator and crew with contracts | producer and 19 agents | have |
 | Research agent (`rechy`) | `rechy` | new |
 | Reverse engineer (`reversy`) | `reversy` agent and `xray.py`: plugins, model files, workflows, never run; its plan becomes our own plugin | new |
 | List of all operations with proof (`apis`, coverage) | `operations/`, `ops.py find`, `try`, `table` | new |

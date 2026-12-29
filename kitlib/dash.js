@@ -41,13 +41,15 @@ document.addEventListener('toggle', ev => {
 
 // ---- fetching
 const query = p => { const q = new URLSearchParams(Object.entries({ ...(p === 'work' && innerWidth < 700 && { n: 24 }), ...ask[p] }).filter(x => x[1])); return '/part/' + p + (q.size ? '?' + q : '') }
+const want = new WeakMap()
 async function get(url, into, after) {
-  if (busy[url]) return; busy[url] = 1
+  want.set(into, url); if (busy[url]) return; busy[url] = 1
   try {
     const fresh = into.dataset.from !== url, r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000), headers: tags[url] && !fresh ? { 'If-None-Match': tags[url] } : {} })
     if (r.status !== 200 && r.status !== 304) throw Error(r.status)
     seen = Date.now(); if (fail) { fail = 0; back() }
     if (r.headers.get('X-Version') !== document.body.dataset.version && !$('#view').open && Date.now() - typed > 20000) return location.reload()
+    if (want.get(into) !== url) return   // the owner went on to another place meanwhile
     if (r.status === 200) {
       const t = document.createElement('template'); t.innerHTML = await r.text(); tags[url] = r.headers.get('ETag'); into.dataset.from = url
       for (const w of $$('[data-sort]', t.content)) sort(w)
@@ -63,6 +65,7 @@ function load(p) {
     const f = $('[data-act]', b)
     if (f) { const w = +f.dataset.watch, on = (ask.flags || {}).history, x = $('#watch'); x.textContent = on ? 'less' : w + (w === 1 ? ' flag' : ' flags'); x.classList.toggle('zero', !w); x.setAttribute('aria-pressed', String(!!on)); document.title = (+f.dataset.act ? '(' + f.dataset.act + ') ' : '') + 'Claude Media Crew' }
     if (p === 'settings') setFilter()
+    if (p === 'work') placed(b)
     rove(b); motion(b)
   })
 }
@@ -73,9 +76,39 @@ function tab(t, keep) {
   if (!NAMES.includes(t)) t = 'now'
   if (t !== now_()) close_(); document.body.dataset.tab = t; store('tab', t)
   for (const a of $$('.jl a')) a.setAttribute('aria-current', a.dataset.tab === t ? 'page' : 'false')
-  if (!keep) history.replaceState(null, '', '#' + t)
+  if (!keep) history.replaceState(null, '', t === 'work' ? addr((ask.work || {}).p) : '#' + t)
   for (const s of parts()) if (Date.now() - (last[s] || 0) > 1000) load(s)
 }
+// ---- work: the chosen place of the tree is the address, so reload and "back" work
+const addr = n => '#work' + (n ? '/' + n.split('/').map(encodeURIComponent).join('/').replaceAll('%40', '@') : '')
+const where = () => { const [t, ...r] = location.hash.slice(1).split('/'); return [t, r.map(x => { try { return decodeURIComponent(x) } catch { return x } }).join('/')] }
+let shown_ = null
+function route() {   // from the address to the page
+  const [t, n] = where(); if (t !== 'work') return tab(t, true)
+  const w = ask.work ??= {}, other = (w.p || '') !== n; if (other) { w.p = n; delete w.n; store('ask', ask) }
+  const here = now_() === 'work'; if (!here) last.work = 0; tab('work', true); if (here && other) load('work'); drawer(false)
+}
+function node(n) { if (location.hash === addr(n)) { route(); load('work') } else location.hash = addr(n) }
+function placed(b) {   // the answer is there: the server says which place it is
+  const n = $('.wm', b)?.dataset.node, w = ask.work ??= {}, t = $('.tree', b); if (n === undefined || !t) return
+  if (now_() === 'work' && n !== w.p) { w.p = n; store('ask', ask); history.replaceState(null, '', addr(n)) }
+  const pick = $('[data-pick="work.p"]', b); if (pick) pick.value = n.split('/')[0]   // the rows change places with their counts
+  const me = $('[aria-current=page]', t), ls = $$('a', t); for (const a of ls) a.tabIndex = a === me || !me && a === ls[0] ? 0 : -1
+  if (shown_ === n) return
+  const s = $('.ts', t); if (me) { for (let d = me.closest('details'); d && t.contains(d); d = d.parentElement.closest('details')) d.open = true; const r = me.getBoundingClientRect(), q = s.getBoundingClientRect(); if (r.top < q.top || r.bottom > q.bottom) s.scrollTop += r.top - q.top - q.height / 3 }
+  if (shown_ !== null) { const y = b.getBoundingClientRect().top + scrollY - 60; if (scrollY > y) scrollTo(0, Math.max(0, y)) }
+  shown_ = n
+}
+function drawer(on) { const b = $('[data-tree]'); document.body.classList.toggle('dr', on); if (b) b.setAttribute('aria-expanded', String(on)); if (on) ($('.tree [aria-current=page]') || $('.tree a'))?.focus() }
+document.addEventListener('keydown', ev => {   // arrows walk through the tree: up and down, right opens, left closes
+  if (ev.key === 'Escape' && document.body.classList.contains('dr')) { drawer(false); $('[data-tree]').focus(); return }
+  const a = ev.target.closest?.('.tree a'); if (!a || !/^(Arrow(Up|Down|Left|Right)|Home|End)$/.test(ev.key)) return
+  ev.preventDefault(); const ls = $$('.tree a').filter(x => x.checkVisibility()), i = ls.indexOf(a), d = a.parentElement.nodeName === 'SUMMARY' ? a.closest('details') : null
+  if (ev.key === 'ArrowRight' && d && !d.open) { d.open = true; return } if (ev.key === 'ArrowLeft' && d?.open) { d.open = false; return }
+  const to = ev.key === 'Home' ? ls[0] : ev.key === 'End' ? ls.at(-1) : ev.key === 'ArrowLeft' ? $(':scope>summary a', (d ? d.parentElement : a).closest('details') || document.createElement('i')) : ls[i + (ev.key === 'ArrowUp' ? -1 : 1)]
+  if (to) { a.tabIndex = -1; to.tabIndex = 0; to.focus() }
+})
+
 const parts = () => $$('#sec-flags,#tab-' + now_() + ' .sec').filter(s => s.nodeName !== 'DETAILS' || s.open).map(s => s.dataset.part)
 function lazy(d) { const b = $(':scope > [data-lazy]', d); if (b && d.open) { b.dataset.t = Date.now(); get('/part/' + b.dataset.lazy, b) } }
 const calm = () => !document.hidden && !$('#view').open && !(Date.now() - typed < 20000 && /^(INPUT|TEXTAREA)$/.test(document.activeElement.nodeName)) && !$$('video:not(.auto),audio').some(v => !v.paused) && !(pan.dataset.pin && !pan.hidden)
@@ -158,20 +191,23 @@ $('#view').addEventListener('click', ev => { if (ev.target.id === 'view') $('#vi
 document.addEventListener('click', ev => {
   const x = ev.target.closest('button,th,a,summary') || ev.target
   if (x.dataset.set !== undefined) {
+    if (x.dataset.set.startsWith('work.p=')) { ev.preventDefault(); if ($('#view').open) $('#view').close(); node(x.dataset.set.slice(7)); scrollTo(0, 0); return }
     ev.preventDefault(); const i = x.dataset.set.indexOf('='), [p, k] = x.dataset.set.slice(0, i).split('.'), v = x.dataset.set.slice(i + 1), a = ask[p] ??= {}
     a[k] = k === 'history' && a[k] === v ? '' : v; if (p === 'work' && k !== 'n') delete a.n
     store('ask', ask); if (x.dataset.goto) { tab(x.dataset.goto); scrollTo(0, 0) } load(p)
   } else if (x.dataset.do) act(x.dataset.do).then(() => { load('now'); load('flags') })
-  else if (x.dataset.f !== undefined) { const l = x.closest('[data-list]'); if (x.closest('#view')) { at = list.indexOf(x.dataset.f); show(x.dataset.f) } else show(x.dataset.f, l ? $$('[data-f]:not(.fo)', l).map(t => t.dataset.f) : [x.dataset.f]) }
+  else if (x.dataset.tree !== undefined) drawer(!document.body.classList.contains('dr'))
+  else if (x.dataset.f !== undefined) { const c = x.closest('.tries') && x.closest('.th'), l = c || x.closest('[data-list]'); if (x.closest('#view')) { at = list.indexOf(x.dataset.f); show(x.dataset.f) } else show(x.dataset.f, l ? [...new Set($$(c ? '[data-f]' : '[data-f]:not(.fo,.tt)', l).filter(t => c || !t.closest('.fo')).map(t => t.dataset.f))] : [x.dataset.f]) }
   else if (x.classList.contains('copy')) copy(x)
   else if (x.nodeName === 'TH') { const w = x.closest('[data-sort]'), c = x.cellIndex, s = sorts[w.dataset.sort]; sorts[w.dataset.sort] = [c, s && s[0] === c ? !s[1] : x.classList.contains('n')]; store('sorts', sorts); sort(w) }
   else if (x.dataset.tab) { ev.preventDefault(); tab(x.dataset.tab); scrollTo(0, 0) }
   else if (x.id === 'again') { for (const p of parts()) load(p); for (const d of $$('details[open]')) lazy(d) }
   else if (x.id === 'theme') { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; document.cookie = 'theme=' + r.dataset.theme + ';path=/;max-age=31536000;samesite=strict' }
   else if (x.id === 'setch') { ask.changed = !ask.changed; store('ask', ask); setFilter() }
-  else if (x.id === 'prev') go(-1); else if (x.id === 'next') go(1); else if (x.id === 'vclose') $('#view').close()
+  else if (document.body.classList.contains('dr') && !x.closest('.tree')) drawer(false)
+  if (x.id === 'prev') go(-1); else if (x.id === 'next') go(1); else if (x.id === 'vclose') $('#view').close()
 })
-document.addEventListener('change', ev => { const p = ev.target.dataset.pick; if (p) { const [a, k] = p.split('.'); (ask[a] ??= {})[k] = ev.target.value; delete ask[a].n; store('ask', ask); ev.target.blur(); load(a) } })
+document.addEventListener('change', ev => { const p = ev.target.dataset.pick; if (p === 'work.p') { ev.target.blur(); node(ev.target.value) } else if (p) { const [a, k] = p.split('.'); (ask[a] ??= {})[k] = ev.target.value; delete ask[a].n; store('ask', ask); ev.target.blur(); load(a) } })
 document.addEventListener('input', ev => { typed = Date.now(); if (ev.target.id === 'q') filter(); if (ev.target.id === 'setq') { ask.find = ev.target.value; setFilter() } })
 document.addEventListener('submit', async ev => {
   const f = ev.target; ev.preventDefault(); const d = Object.fromEntries(new FormData(f))
@@ -252,7 +288,7 @@ document.addEventListener('pointerover', ev => {
   const p = ev.target.closest('[data-pop]'), t = ev.target.closest('[data-tip],[data-pop]')
   if (pan.dataset.pin) return hint(p ? null : t)
   if (p !== owner) { clearTimeout(soon); if (!pan.hidden || owner) { clearTimeout(later); later = setTimeout(close_, 260) } }
-  if (p) { if (p === owner) clearTimeout(later); else soon = setTimeout(() => panel(p), p.classList.contains('tile') ? 550 : pan.hidden ? 160 : 90); tip.hidden = true } else hint(t)
+  if (p) { if (p === owner) clearTimeout(later); else soon = setTimeout(() => panel(p), p.matches('.tile,.tm') ? 550 : p.matches('.tt') ? 300 : pan.hidden ? 160 : 90); tip.hidden = true } else hint(t)
 })
 document.documentElement.addEventListener('pointerleave', () => { if (!pan.dataset.pin) later = setTimeout(close_, 260); hint() })
 document.addEventListener('focusin', ev => { if (pan.contains(ev.target) || !ev.target.matches(':focus-visible')) return; const p = ev.target.closest('[data-pop]'); if (p && p === ev.target) panel(p); else { close_(); hint(ev.target.closest('[data-tip]')) } })
@@ -289,7 +325,7 @@ document.addEventListener('pointermove', ev => {
 document.addEventListener('pointerout', ev => { if (ev.target.closest && ev.target.closest('.lp2')) hint() })
 
 restore(document)
-addEventListener('hashchange', () => tab(location.hash.slice(1), true))
+addEventListener('hashchange', route)
 document.addEventListener('visibilitychange', tick)
 setInterval(tick, 1000)
-tab(NAMES.includes(location.hash.slice(1)) ? location.hash.slice(1) : store('tab') || 'now')
+if (where()[0] === 'work' && where()[1]) route(); else tab(NAMES.includes(where()[0]) ? where()[0] : store('tab') || 'now')

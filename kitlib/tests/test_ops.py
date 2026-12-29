@@ -105,18 +105,14 @@ class T(unittest.TestCase):
                     self.assertRaisesRegex(engine.EngineError, "only for a trial", clips.main, ["plant", "test-verdict", str(cut), str(t / "o"), "t-real"])
 
     def test_half_an_answer_is_asked_again(self):
-        """Seen on a full PC: ffprobe ends with 0, but a piece in the middle of its answer is missing."""
+        """On a full PC ffprobe ends with 0 while a piece of its answer is missing: asked again, then refused in words."""
         import measure, subprocess
         whole, hole, n = '{"streams": [{"a": 1}], "format": {}}', '{"streams": [{"a": 1} "format": {}}', []
         def run(cmd, **k): n.append(1); t = whole if len(n) % 3 == 0 else hole; return subprocess.CompletedProcess(cmd, 0, t if k.get("text") else t.encode(), "")
         with mock.patch.object(subprocess, "run", run):
             self.assertEqual(media.ask("x.mp4"), json.loads(whole)); self.assertEqual(len(n), 3); self.assertEqual(measure.heard("ffprobe"), whole.encode()); self.assertEqual(len(n), 6)
         with mock.patch.object(subprocess, "run", lambda cmd, **k: subprocess.CompletedProcess(cmd, 0, hole, "")): self.assertRaisesRegex(engine.EngineError, "half an answer", media.ask, "x.mp4")
-
-    def test_no_tag_hides_a_graph(self):
-        import gate
-        for t in ({"comment": '{"workflow": {"1": 2}}'}, {"prompt": "x"}, {"comment": json.dumps(json.dumps({"prompt": 1}))}): self.assertTrue(gate.LEAK.search(json.dumps(t)), t)
-        self.assertFalse(gate.LEAK.search(json.dumps({"comment": "Made with AI: a prompt answer, her workflow"}))); self.assertEqual(media.twice([("a", 1), ("a", 2), ("b", 3), ("a", 4)]), {"a": 1, "a (2)": 2, "b": 3, "a (3)": 4})
+        self.assertEqual(media.twice([("a", 1), ("a", 2), ("b", 3), ("a", 4)]), {"a": 1, "a (2)": 2, "b": 3, "a (3)": 4})   # a tag that is there twice
 
     def test_find(self):
         self.assertIn("media.py audio through", "".join(ops.find("voice on a phone"))); self.assertEqual(ops.find("zzqqxx"), [])

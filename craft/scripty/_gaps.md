@@ -9,7 +9,8 @@
 | Endings | endings | |
 | Comedy | comedy | sources of 1919, 1920 and one Hindi course; nothing yet tried on viewers |
 | Suspense, horror | suspense | no maker of horror films read |
-| From book to film | adaptation | play to screen only in part |
+| From book or play to film | adaptation | |
+| Returning motifs, parallels, follow-ups | echoes | numbers are ours |
 | Documentary voice, narration | narration | no working documentary writer read |
 | Feature, season | long-story | season grid is ours, untested |
 | Dubbing to length | dub-lines | method ours; no dubbing writer read |

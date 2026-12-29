@@ -18,7 +18,7 @@ Not legal advice. State: 28 December 2026.
 | Instagram | real-looking video and sound; since 2 Dec 2026 photo-like pictures too; without label no recommendation | drawn |
 | Facebook | video and sound that look real | |
 | TikTok | real-looking (rules of 24 Sept 2026) | anime and art styles |
-3. India (rule 3(3) and 4(1A), in force since 20 Feb 2026), for sound or picture that seems real and shows a person or event. The rules bind the services (sites, and tools offered to others), not the film maker directly; we meet them so that the upload stays up:
+3. India (rule 3(3) and 4(1A), in force since 20 Feb 2026), for sound or picture that seems real and shows a person or event. The rules bind the services (sites, and tools offered to others), not the film maker directly; we meet them so the upload stays up:
 | Kind | What the service must see to |
 |---|---|
 | picture, video | a label in the picture, easy to notice |
@@ -26,19 +26,19 @@ Not legal advice. State: 28 December 2026.
 | file | permanent data and a unique mark, as far as technically possible; nobody may remove label or data |
 | uploader | big platforms must ask you, check and label: answer truthfully |
    Not meant: normal editing, colour, noise removal, compression, as long as the meaning stays. Drawn work that nobody takes for real does not fit the wording (our reading).
-   A draft in the ministry's text of April 2026 wants the label visible during the whole length; it carries no number or date, comments closed on 7 May. No final order found on 28 December 2026: look again. A small line over the whole length meets both texts. A fixed size of 10 percent stood only in the draft of 2025.
+   A draft in the ministry's text of April 2026 wants the label visible during the whole length; it carries no number or date, comments closed on 7 May. No final order found by 28 December 2026: look again. A small line over the whole length meets both texts. The fixed size of 10 percent was only in the 2025 draft.
 4. EU (AI Act, art. 50, since 2 Aug 2026): whoever uses AI in his work and shows a deepfake says so, clearly, at the latest at the first showing. For plainly artistic or invented work it is enough to say that such material is in it, in a way that does not spoil the work. Purely private use is outside; a channel that earns regularly is not private.
    USA, Japan: no general duty found in our texts; platform and model licence count.
 5. Notice stays, recipe goes. The words "made with AI", the tool's name and the date stay in every public file, also after compressing or cutting reels. Prompts, seeds, workflow, paths come out: `kitty/masters`.
 6. Say it plainly: "Pictures and voices made with AI tools; story and direction by ...". Bengali: "ছবি ও কণ্ঠ এআই দিয়ে তৈরি". Hindi: "चित्र और आवाज़ें एआई से बनी हैं". A reader of the language checks it. Commercial product with H3: also "MiniMax H3".
 ## Avoid
-- Hiding the notice in the last line. Viewers often share before they doubt.
+- Hiding the notice in the last line.
 - Believing the label harms: YouTube says the label alone does not reduce reach or income. Mass-made template work does, and leaving out the label again and again can cost video or income.
 - A spoken notice only at the end of a song.
 ## Decide
 Drawn film on YouTube: field not required; our maker's licence still asks for a notice. Photo-like film: field, notice in the picture, data.
 ## With our tools
-Small line in the picture, in edit.json: `"titles":[{"kind":"top","scale":0.4,"text":"Made with AI","at":0,"to":<length of the film>}]`; end card: a `credits` title. Look with `look.py sheet` that it covers no face.
+Small line in the picture, in edit.json: `"titles":[{"kind":"top","scale":0.4,"text":"Made with AI","at":0,"to":<length of the film>}]`; end card: a `credits` title. `look.py sheet`: does it cover a face?
 `film.py deliver` refuses files that still hold a prompt; it writes no notice into the file data, and `master.mkv` has no letters, so no notice at all: say it to whoever gets the master.
 Stills, songs and reels that never went through deliver: search them for `class_type` before they leave.
 MISSING: a label step that writes the notice into the file data and a spoken notice in front of songs.

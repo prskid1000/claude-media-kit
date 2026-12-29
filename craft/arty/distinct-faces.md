@@ -6,7 +6,7 @@ steps: design, make, review
 when: You invent faces for a cast, all come out as the same handsome person, or a face must age, turn or feel and stay itself.
 gist: Change two or three big proportions for each person, keep the rest harmonious and healthy, and hold those proportions through every age, angle and feeling.
 words: face, attractive, handsome, pretty, same face, distinct, proportions, nose, jaw, cheekbones, eyes, brows, age, older, younger, likeness, cast
-see: arty/character-sheet, arty/face-hands, arty/body-form, arty/portrait-light, toony/face-feelings, inky/faces-and-hair
+see: arty/choose-among, arty/refuse-by, arty/character-sheet, arty/face-hands, arty/body-form, arty/portrait-light, toony/face-feelings, inky/faces-and-hair
 ---
 ## Why
 Likeness sits in the large planes and distances, not in the eyelashes: we know a friend from afar. "Beautiful" gives the model's average face; the average is pleasant and nobody remembers it.
@@ -21,6 +21,7 @@ Likeness sits in the large planes and distances, not in the eyelashes: we know a
    - Eyes: long, round, deep, heavy lid; slope of the corners; space between.
    - Brows: thick or thin, straight or bow, near or far from the eye.
 3. Leave the rest calm. Attraction: clear eyes, healthy skin, good hair, upright neck, a lively lasting look. One uneven thing, small.
+   Drawn faces: turn a slight difference into a sign, a long outer lash, a straight upper lid, one fringe shape. What only the maker sees does not reach the reader.
 4. Draw the cast in one row, same light, same size, grey. Cover hair and clothes: still different?
 5. Hold the numbers. A feeling moves brows, lids, mouth; the bones stay.
 
@@ -58,4 +59,5 @@ Prompt the shapes, with age and region, never a real person's name. `look.py boa
 - Vanderpoel, The Human Figure (1911), https://archive.org/details/the-human-figure-by-john-h.-vanderpoel-1911-edition : nose, mouth, planes and ages of the head (II, III, V) (read)
 - Speed, The Practice and Science of Drawing (1913), https://www.gutenberg.org/ebooks/14264 : likeness (XVII) (read)
 - Tagore, Some Notes on Indian Artistic Anatomy (1914), https://archive.org/details/cu31924020549725 (read)
+- Hashimoto Yu (Jump Rookie, Japanese, 2023), https://rookie.shonenjump.com/info/entry/202310_blog : difference as a sign (read)
 - [ours] five eye widths, two or three differences, the forties, shape words, example

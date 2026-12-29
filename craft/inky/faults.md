@@ -30,10 +30,12 @@ How it looks -> cause -> cure -> card. Go from the top; stop at the first that f
 - Things float -> no weight below, no ground shadow -> thick underside, shadow -> `inky/light`
 
 **Line and detail**
+- Hair like worms, double contours, blunt ends -> a script widened every thin line -> no least width; lay raw, finished and a real page on one board -> `inky/line-weight`
+- Contour of ear or jaw is a row of dots -> tone laid over the line -> line above the tone, whole -> `inky/tone`
+- Dots read as dirt on a face -> dots too coarse (286 across the page, a real one 577) -> `dot` 3.7 -> `inky/page-numbers`
 - Colouring-book look -> even contours, no black -> weights and one mass -> `inky/line-weight`
 - Speed without speed -> slow, even lines, stiff pose -> pose, uneven bundles -> `inky/effect-lines`
 - All stuff looks like the same stuff -> one hatching for all -> one mark each -> `inky/texture`
-- White thing turned grey -> detail all over it -> suggest at one corner -> `inky/texture`
 - Feathering looks like a row of stripes -> thick ends square on the edge -> let them melt into the black, bend them -> `inky/hatching`
 - Tree is a solid lump -> no holes near the rim -> open some -> `inky/hatching`
 - Shadow is a dead patch -> strokes too close -> half as many, or solid black -> `inky/texture`
@@ -46,7 +48,7 @@ How it looks -> cause -> cure -> card. Go from the top; stop at the first that f
 - Hatched area darker after `page` -> coarse dots over strokes -> finer `dot` or plain grey -> `inky/hatching`
 - Waves in the grey -> dots scaled, layered or over grey -> tone again from the grey master -> `inky/print-and-screen`
 - Lines break or clog -> too thin, too close for the size -> thicker, fewer -> `inky/print-and-screen`
-- Lines pale on the phone -> under 3 px on a 1600 page -> one class thicker -> `inky/print-and-screen`
+- Lines pale on the phone -> the contours are under 3 px on a 1600 page -> contours one class thicker, fine lines stay -> `inky/print-and-screen`
 
 ## Decide
 - See it small first. If it is wrong small, it is value; if wrong only large, it is line.

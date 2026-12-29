@@ -1,6 +1,6 @@
 ---
 id: soundy/sound-bridges
-roles: soundy, cutty, camy, scripty
+roles: soundy, echoy, cutty, camy, scripty
 formats: film, series, anime, reel
 steps: storyboard, edit, sound
 when: Two shots or scenes must be joined and the picture alone does not lead from one to the other.
@@ -31,7 +31,7 @@ A tailor cuts cloth. The snip of the scissors goes on, quicker, over her thought
 ## With our tools
 - Separate file: `"at"` earlier than the cut, `"in": 0.8`, `"out"`. From a take: `early`, `late` (seconds) in the clip.
 - `media.py audio through --what wall` on the first part gives "heard from the next room"; put the clean version at the cut.
-- MISSING: a volume line inside one sound. Work-round: lay the same file twice, with `from`, `seconds`, `in` and `out` so that the two parts cross.
+- Volume line inside one sound: `media.py audio curve F --points 0:-14,3:-14,4:0` (second:dB) before you lay it. It moves with the file: a changed cut needs a new one. MISSING: the same in edit.json.
 ## Checks
 - Does the bridge tell something beyond "next scene"?
 - Is the source seen or clear within a few seconds of the cut?

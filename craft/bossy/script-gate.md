@@ -11,6 +11,7 @@ see: picky/script-coverage, picky/dullness, bossy/idea, bossy/notes, bossy/anima
 ## Do
 1. Give the script to a reader who knows nothing: no idea sheet, no names of roles, no hint what is meant.
 2. The reader writes after each scene: what I want to know now, whom I am for, where my mind went away. Not marks.
+   At 25, 50 and 75 % of the length he stops and answers one thing: what do you want to know now? An empty answer refuses. Keep the sheet as `notes/cold-<n>.md`; a recheck of old notes is no cold reading.
 3. Then the reader closes the text and tells the story back in five sentences. Compare with ours. What is missing was not told.
 4. Mark each scene: what is different at its end? No difference = cut it or join it.
 5. Read only the dialogue aloud with timing. Lines that explain feelings are struck.

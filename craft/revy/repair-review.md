@@ -15,13 +15,13 @@ see: kitty/repair, revy/tests, revy/bad-inputs, revy/order
 4. Whose fault? The caller broke the condition (repair the caller) or the function broke its promise (repair the function).
 5. Bad data already on disk? The repaired script still reads yesterday's file. Who mends or refuses it?
 6. Search the same pattern in all scripts. Someone who erred once in one way did it twice.
-7. Is there a test that fails on the old state, and a check in the script that would now stop this early and loudly?
+7. Does the script now stop this early and loudly, or do it right by itself? A single bug gets no test of its own; the old tests stay green.
 8. It is slower or bigger than before: was it measured, before and after? No guess at the slow place.
-9. Anything else in the change? Out: a repair holds only the repair and its test.
+9. Anything else in the change? Out: a repair holds only the repair.
 ## Decide
 | You see | It means |
 |---|---|
-| `if name == "s07"`, one input treated apart | symptom hidden, cause alive |
+| `if name == "s07"`, one input treated apart, or the wanted answer written in | symptom hidden, cause alive |
 | a wider `except`, a longer wait, a second try | same |
 | a limit loosened, a test softened | a promise was given up: who agreed? |
 | several small changes "to be safe" | nobody knows which one helped; ask for one |
@@ -48,4 +48,4 @@ Fault: the film has no sound at the end. Repair: `cut` adds one second of silenc
 - [Zeller, Isolating Failure-Inducing Changes](https://www.debuggingbook.org/html/ChangeDebugger.html): bisect with exit codes 0, 1, 125 (read)
 - [Zeller, Reducing Failure-Inducing Inputs](https://www.debuggingbook.org/html/DeltaDebugger.html) and [Statistical Debugging](https://www.debuggingbook.org/html/StatisticalDebugger.html): smaller input, good run against bad run (read)
 - [ours] repeated repair, measuring
-- [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch09.html), ch. 9: a repair holds the repair and its test (read)
+- [Software Engineering at Google](https://abseil.io/resources/swe-book/html/ch09.html), ch. 9: a repair holds nothing else (read); that it brings a test of its own is their rule, not ours

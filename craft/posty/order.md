@@ -16,10 +16,10 @@ A. The world of the story, before any still
 4. What is read or handled close: props-and-papers, first of all things. Then wear: ageing. Then hold the whole against the scenes: flow.
 5. Give arty words, references, states and the plan. Compare the list again when the storyboard is final.
 B. Titles, logo, poster, cover
-6. One sentence: for whom, seen where, what shall they feel. Get languages, exact words, credits, sizes, print or screen.
+6. One sentence: for whom, seen where, what shall they feel, and by what we will judge it. Get languages, exact words, credits, sizes, print or screen.
 7. Take the finished story in once; write what remains the next day.
-8. Many thumbnails by hand, wide and deep: ideas. Then the card of the thing: film-titles, logo, poster, manga-cover.
-9. Three roughs in black, grey and white, each another idea. Eye path: layout. The owner or picky chooses here.
+8. Many thumbnails by hand, wide and deep: ideas. Then the card of the thing: film-titles, logo, poster, manga-cover; what moves: moving-graphics.
+9. Three roughs in black, grey and white, each another idea. Eye path: layout. The owner or picky chooses here, by the measure set in step 6.
 10. Typeface with the real words: type-choice; drawn letters: lettering; Hindi, Bengali: indian-scripts; Japanese: japanese-type.
 11. Colour: colour. If it will be printed, ask the printer now, not at the end: print; the file: print-file.
 12. Picture made for the chosen empty space, then finish.

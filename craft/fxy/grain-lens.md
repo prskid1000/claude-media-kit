@@ -14,7 +14,7 @@ see: fxy/recipes, fxy/sit-in, fxy/light-maths, fxy/flow, arty/lens-height, fxy/t
 - To match: take a flat even place, blur it, add grain until it looks like the unblurred one; channel by channel.
 - A repaired or still part without grain sits in the shot like a sticker. Give it grain that moves in each frame. Frozen grain is a dirty window.
 - Cleaning out noise helps to make a mask; the picture itself is taken from the uncleaned clip, so its grain stays true. Only where you painted or cleaned, lay grain on again.
-- Fit grain in display values, by dark, middle and bright area apart; pure white and pure black carry almost none ([ours]).
+- Fit grain in display values, by dark, middle and bright area apart. In the film model above black gets none and it grows with light, the numbers being those for white; on a finished picture the brightest end is flattened and shows little ([ours]).
 - Blur of motion last, a little under the calculated amount.
 - Match focus: which distance is sharp? Things behind it are soft, also those you put in.
 - Small lens faults hold elements together: slight fall of light to the corners, softness at the edge, a little spill of bright lamps. Over all, hardly to be seen.
@@ -22,7 +22,7 @@ see: fxy/recipes, fxy/sit-in, fxy/light-maths, fxy/flow, arty/lens-height, fxy/t
 - One setting for the whole film. Test it on dark, bright, skin and sky.
 - Look at it at the size and compression of delivery: strong grain breaks into blocks in small files.
 ## Avoid
-- Grain as cure for plastic skin; it lies on it like dust.
+- Grain as cure for plastic skin; it lies on it like dust. Grain by prompt: it does not come.
 - Sharpening after upscaling: crunchy edges; hard resize puts dark rings round lamps.
 - Colour fringes, flares and dirt as "film look".
 - Grain on each clip and again on the whole.
@@ -36,11 +36,12 @@ Four generated clips and one still of a stair. The still is sharper and dead. So
 ## With our tools
 `look` with grain, vignette, glow over the whole film (glow, colours, grain in this order); no grain in single clips. `media.py video upscale` first, look later. Our refused film had no whole-film `look`: do not skip it.
 MISSING: grain by brightness; measure of grain and sharpness for clips beside each other; removing grain before an edit.
-Measure: recipes 7. A clean H3 take had almost no moving grain (0.15): so a real or grained piece beside it is seen at once. Our `grain` is even over all tones and grey: keep it low.
+Measure: recipes 7. A clean H3 take had almost no moving grain (0.15): so a real or grained piece beside it is seen at once. Our `grain` is even over all tones and grey: keep it low. Aim 0.5 to 0.65, change between frames in flat parts: two real films had 0.51 and 0.64, our cut 0.31, another 1.88 [strength not tried].
 ## Checks
 - Freeze two frames: has the grain changed, everywhere?
 - Is there a part without grain?
 - Same softness left and right of the cut?
+- Played, not stopped: do cloth, roof tiles or fine lines swim?
 - Skin at 100%: skin, not wax and not sand?
 - Does it survive the delivery file?
 ## Sources

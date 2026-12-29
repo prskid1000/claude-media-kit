@@ -31,6 +31,8 @@ Word → cause → cure → card.
 - "Far thing too clear" → no air before it → sky-place
 - "In front of everything" → no layer covers it → rain
 - "Burns nothing" → no fuel, light, smoke → fire
+- "Digital, video" → no grain: the words "film grain" in a prompt do nothing (0.31 against 0.51 and 0.64) → in the finish → grain-lens
+- "Sandstorm" → grain 1.88, three times real → measure → grain-lens
 - "Too much" → 20 to 30% off → invisible
 - "Something is odd here" → compare neighbours → flow
 ## Avoid

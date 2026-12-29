@@ -6,7 +6,7 @@ steps: storyboard, review
 when: Two or more people talk for more than half a page and it turns into talking heads.
 gist: Keep place and sides still while people talk; vary who is seen, how large and what the hands do, and save the strongest view for the line that turns the talk.
 words: dialogue scene, conversation, talking heads, two people, listener, over the shoulder, argument, cafe, phone call, boring talk
-see: panely/bubbles, panely/acting, panely/camera, panely/time-and-silence
+see: toony/breath, panely/bubbles, panely/acting, panely/camera, panely/time-and-silence
 ---
 ## Why
 In a talk nothing moves, so beginners swing the camera. The reader then works out the room instead of the people. Published pages hold the room and change size, listener and distance.

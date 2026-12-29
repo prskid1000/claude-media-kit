@@ -27,6 +27,7 @@ Endless repair comes from looking at everything every time. Anime studios separa
 | story not understood | no retake: change the scene or the cut |
 | only seen when stopped | leave it, unless it is a tell of AI |
 | repair at its limit | shorten, cover, or change the shot |
+| any list of a critic | first: can the cut solve it (drop, start later, one light)? One film passed so with a single new take |
 
 Who repairs (the anime manual gives each kind of fault one owner; roles are ours):
 | Seen | Goes to |

@@ -11,7 +11,7 @@ see: kitty/versions, bossy/tracking, revy/flow
 ## Do
 1. One truth per fact: shot length in the shot file, look in the asset, order in the edit file. If two places hold it, one must be made from the other.
 2. Keep apart: source (script, shot files, designs), work (tries), result (picked take, cut, master). Only results are passed on, by a clear act (pick, approve), after a check by script.
-3. The cut is the measure. New results go into it at once, rough beside finished, and a changed length goes back into the shot file.
+3. The cut is the measure. New results go into it at once, rough beside finished, and a changed length goes back into the shot file. An export carries the number of the cut it came from. A tried alternative scene stays beside it for two or three versions, then it goes.
 4. A picked thing points to an exact version. "The newest" changes under your hands in the middle of a scene.
 5. A change to a shared thing has three parts: new version, list of who uses it, decision for each: stay, move, make again.
 6. Change shared things between scenes, never inside one. A face that gets better in shot 7 of 12 is a fault.

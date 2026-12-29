@@ -24,9 +24,11 @@ see: panely/name, panely/name-review, panely/flow, panely/opening, inky/order
 10. A reader without the script retells it; correct; pass (`panely/name-review`).
 
 **C. Pages**
+    Before the first page: one panel finished to the last letter and passed beside a real one (`inky/order`); plan of the room with counted things and three camera heights (`arty/place-sheet`).
 11. Draw the scene's wide panel, then key faces, then the rest; compare neighbours (`panely/consistency`).
 12. By hand the order is borders, figures, background, effects, finish; blacks and tone over the whole spread (`inky/order`).
 13. Sound words, planned since step 6 (`panely/sound-words`).
+    All panels of a scene drawn: a fresh arty as `arty/drawing-director`, before tones.
 14. Read at phone and print size; then `panely/tells`.
 
 ## Decide

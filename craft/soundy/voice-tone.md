@@ -47,7 +47,7 @@ Her line at the door sounds as near as the one at the table. Top down 5 dB, leve
 ## With our tools
 - `media.py audio eq F --low N --mid N --high N` has three broad bands: enough for body, box and top, not for a narrow fault. Keep the numbers in the character's voice asset and use them for every line.
 - `media.py audio through --what far|wall`, `denoise` only on real recordings.
-- MISSING: low cut, compressor, and a match of one line's tone to another. Until then: even out words with `audio trim`, `gain`, `join`.
+- Rumble: `audio filter --cut-low 80`; one narrow fault: `audio bands --band 300:-4:1.4`; sharp s: `audio de-ess`; uneven words: `audio level`, then `audio compress --what voice`; a new line to an old one: `audio match-tone F --to REF`. One at a time, compared at equal loudness.
 ## Checks
 - Do two lines of the same person, played in a row, sound like one place and one mouth?
 - Is every change 3 dB or less, or is there a reason?

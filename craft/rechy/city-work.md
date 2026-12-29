@@ -24,7 +24,7 @@ One trade, looked at closely, gives every kind of thing a crew needs. Ask the sa
 
 - **What goes wrong:** the lid is not ready in time; monsoon water stops the trains; a late box takes the fast train to overtake its own group; the carrier who is late gives up his own lunch hour.
 - **What passes through the box:** a note saying sorry, forgotten glasses, leftovers from which a wife reads the day. That is where the drama is, not in the famous numbers.
-- **Money, 2007:** 2,000 to 4,000 rupees a month for a hired man, 5,000 to 7,000 for a foreman. A round of customers is bought at auction from one who goes home; one man paid 40,000.
+- **Money, 2007:** 2,000 to 4,000 rupees a month for a hired man, about 6,000 to 7,000 for a foreman over several groups. A round of customers is bought at auction from one who goes home; one man paid 40,000.
 - **After work:** drum, harmonium and devotional songs in the shared room; yearly worship at the station.
 ## By format
 Song: wheels, bell, crates and the train give a rhythm that speeds up until 12.30 and then stops. Series: one box a day. Manga: the code on the lid tells the reader more than the men say.

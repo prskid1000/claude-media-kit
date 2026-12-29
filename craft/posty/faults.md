@@ -12,7 +12,7 @@ see: posty/period-type, posty/period-colour, posty/japanese-type, posty/print-fi
 Looks like → cause → cure → card.
 - Poster shows everything → no concept → write what remains after the film, show that → ideas, poster
 - All proposals look alike → begun at the computer → ask the question five ways, sketch by hand → ideas
-- Eye wanders → all equally loud → name first, second, third; make the steps big → layout
+- Eye wanders → all equally loud → first, second, third, in big steps → layout
 - Two faces over a sunset, orange and blue → first idea → eight thumbnails, throw away the first three → poster
 - Title glued on → picture had no room → plan quiet space before drawing → manga-cover
 - Title not seen on a phone → thin letters, low contrast → heavier, larger, fewer words → type-readability
@@ -29,11 +29,11 @@ Looks like → cause → cure → card.
 - Effects on letters: glow, bevel, metal → letters weak → better form, flat → logo
 - Credits like a slide show → same place, same length, dead ground → work words into moving picture → film-titles, credits
 - Letter whole again, same shirt on three days → no table by scene → breakdown
-- Everybody fresh from the salon → no story day for hair and skin → hair-makeup
 - Clothes like a shop window → new, ironed, fitting → size, wash, repair → costume, ageing
 - Brown splashes as "old" → dirt without cause → where do hands and water come? → ageing
 - Letter in scene too beautiful → made by a designer, not by the person → write as that person → props-and-papers
-- False letters on signs → model drew them → by code, placed on → props-and-papers
+- False letters on signs, sacks, papers → model drew them → order the thing EMPTY, letters by code → props-and-papers
+- Moves, but says nothing → movement as decoration → one sentence, else still → moving-graphics
 - All signs of the street in one font → one hand did it → one maker for each sign → production-design
 ## Avoid
 - Curing with more: second font, frame, texture, slogan.

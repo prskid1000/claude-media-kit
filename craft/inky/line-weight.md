@@ -16,7 +16,7 @@ Width is the only light and weight a pure line has. Martin changes the light on 
 - Outer contour thicker than inner detail; near thicker than far.
 - Within one stroke: in and out. Pressure goes where weight, bend or overlap is: under the jaw, armpit, sole on the floor, crease.
 - Kinds: a flowing line, thickest in the middle: cloth, women, soft. A stroke that grows to its end: hard, lean, tense. Even line: cool, designed, needs strong shapes.
-- Keep to classes: two or three widths, all lines of a class alike, for instance 3, 5 and 9 px on a 1600 page [ours].
+- Keep to classes: two or three widths, all lines of a class alike: on a 1600 page about 1 to 2 px for hair, lashes, folds; 3 for contours; 4 to 6 for the nearest or darkest edge. A printed manga measured 1, 2 and 3.2 px at 1414 wide (`inky/page-numbers`).
 - Join: small ink pools where lines meet; leave gaps where light eats the edge.
 - Speed by kind: hair, action, long curves in one quick go. Contours of walls, things and designed shapes slowly and evenly; there Dow and Maginnis draw with a deliberate drag, and a slight waver gives life. What is bad is hesitation, not slowness.
 - Break the contour in sun and on rough things, often at the lit edge; keep it closed in flat, designed pictures.
@@ -44,6 +44,7 @@ Tell the prompt what the line does: "outline heavy under chin and on the right s
 MISSING: line repair by code: a tool that thickens lines by plane mask or by light side.
 
 ## Checks
+- `look.py strokes` raw, finished and a real page: does the finished one keep thin lines (1 px) beside thick ones (3 px and more)?
 - Can you tell the light's direction from the lines alone, tone hidden?
 - Is the nearest thing held by the heaviest line?
 - Do strokes begin and end with intent, without tremble?

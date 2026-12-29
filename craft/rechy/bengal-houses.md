@@ -15,6 +15,7 @@ Choose the row, then add what this family does not own.
 | Village, poor farmers, 1960s and 70s | tiny plot; puffed rice in water as a meal; bags glued from old newspaper for sale; a radio is an event; children born at home; the paved road 8 km off, in the rains through deep mud; sari without blouse or petticoat out of need |
 | The same family about 2015 | two storeys of brick, wooden doors and shutters, ceiling fans, water from a tank on the roof, front verandah, hammock between trees, pond with fish, rice fields behind |
 | Next door, same year | mud walls, thatch, verandah round an inner yard, stools for guests; the family is Brahman and poor |
+| The poorest, same years | hut of crumbling mud under a blue plastic sheet, too low to stand up in |
 | One-room flat of a clerk, south Kolkata, about 2015 | room about 3 by 3 m; single bed with cotton cover, one armchair, small table with lace, cupboard with the TV on top, shelf with toiletries and framed gods; a tiny verandah with plants, view of roofs with drying saris |
 | Rich house, Kolkata | three storeys, polished floors, Western furniture, old people on the lower floors, garden on the roof |
 
@@ -32,7 +33,7 @@ Choose the row, then add what this family does not own.
 | roadside tea; tea room | 10; 200 |
 | state money for a schoolgirl who stays unmarried (scheme since 2013) | 1,000 a year, 25,000 at 18 |
 
-One salary can feed a household of 21. A wedding costs a cook some three years of pay: that is a plot without a villain.
+One regular salary, a teacher's, can carry a household of 21. For a part-time cook in Kolkata a wedding costs some three years of pay: that is a plot without a villain.
 ## Avoid
 - Mud and straw as "the village": both houses stand side by side.
 - Brass, conch and flowers in each corner. The TV on the cupboard and the lace cloth say more.

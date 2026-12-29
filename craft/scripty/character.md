@@ -25,12 +25,14 @@ see: scripty/want-need, scripty/dialogue, picky/acting
 ## Avoid
 - Traits spoken by others ("You were always stubborn").
 - Suffering as personality. Self-pity kills sympathy.
-- A bad man who thinks he is bad. Ask what he protects.
+- A bad man who thinks he is bad. Ask what he protects. Strongest: he wants the same thing as the lead by another way, and has one moment of doubt.
 - Random oddness: strange acts without a want push the reader away.
 
 ## Decide
 - A minor one who vows loyalty or hides something makes us wait for a pay-off: give it, or cut the line.
-- Remove a person: does another scene still work? Then merge or cut them.
+- Remove a person: does another scene still work? Then merge or cut them. Three who do the same job in the plot become one, with one trait of his own.
+- No opponent in the story: then the lead must want two things that exclude each other.
+- Series: do not show the lead complete in episode 1. Keep two sides back, each for a later turn, and let it come out in a decision, not in talk.
 - The deciding scene needs two people of equal weight: against somebody simple the lead turns simple too.
 - Two or three people in a scene for our clips; more only as background.
 
@@ -44,7 +46,7 @@ Not: "Mou is careful." But: Mou, a bus conductor, counts the change into a passe
 - Is each person seen wanting something within their first scene?
 
 ## Sources
-- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, unit 15: names, life sketch, equal weight (read)
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107966, units 5 and 15: opponent, small parts, names, life sketch, equal weight (read)
 - George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. VII: motive, change on stage, entrances, needless people (read)
 - Jump manga school 5, Riichiro Inagaki (Japanese), https://jump-manga-school.hatenablog.com/entry/05: reactions show character; cut scenes any other person could play (read)
 - Saito, Jump editor's blog 11, over and gap (Japanese), https://www.shonenjump.com/p/sp/2019/saito_blog/blog/011.html: over and gap; peeling like an onion; facts on entrance are forgotten (read)

@@ -6,7 +6,7 @@ steps: story, script, storyboard, make, edit, sound, review, release
 when: you are asked to judge anything and must choose what to look at and in what order
 gist: Judge pull first, faults second: first the whole at normal speed as a viewer, then the joins, last the single pictures; no pass without named strengths.
 words: review, order, steps, judge, start, checklist, gate, approve, what first, process, quality check
-see: picky/bar, picky/dullness, picky/verdict, picky/flow, picky/film-form, picky/refusal-notes, picky/test-audience
+see: picky/grading, picky/bar, picky/dullness, picky/verdict, picky/flow, picky/film-form, picky/refusal-notes, picky/test-audience
 ---
 ## Why
 Picky answered yes/no questions about hands and sweaters, all yes, and passed a dull film. The questions were right for a clip and blind for a film.
@@ -14,7 +14,9 @@ Picky answered yes/no questions about hands and sweaters, all yes, and passed a 
 ## Do
 **At the script** (cheapest place to refuse): `picky/script-coverage`, `picky/bar` 1 to 3, then `picky/richness` on each scene. A dull story stops here.
 **At the animatic**: `picky/dullness`, with voices, before GPU time. Refuse again if it sags.
-**At a take**: the shot's fixed questions, as your role file says. This never says anything about the film.
+**At each step that opens the next** (`grade.py`): `picky/grading`; a judge new to the kind first `picky/judge-check`.
+**At the stills**, whole scene in a row, before any take: lips closed? feeling one step under the peak? action not begun? irises, hands right at full size? light like its neighbour? people as many as in the shot file?
+**At a take**: first, beside the real partner, same size, names hidden (`real.py --blind`): which of the two is acted [not tried]? Is she alive? Then the shot's fixed questions.
 **At the joined scene**: `picky/flow`, `picky/bar`, `picky/acting`, then `picky/film-form` when it is correct and still empty.
 **At the finished work**, in this order:
 1. Say what you will not be able to judge: `picky/blind-spots`.
@@ -29,6 +31,7 @@ Picky answered yes/no questions about hands and sweaters, all yes, and passed a 
 ## Avoid
 - Beginning with faults: you will repair a film nobody wants.
 - Reading script or intentions before the first viewing of a cut.
+- Passing by frames and figures. They may refuse; a pass needs a person at normal speed, else write "not seen moving".
 - Judging what you wrote, made or repaired.
 
 ## Decide

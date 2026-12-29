@@ -28,7 +28,7 @@ see: inky/texture, inky/tone, inky/page-numbers, inky/line-weight
 
 **Materials**
 - Fur: broken strokes and dots; feathers: smooth fine ones; both gain on solid black. Velvet: solid black (Crane).
-- Cloth: strokes run into black in the deepest folds; a white edge of the nearer fold stays inside the shade.
+- Cloth: strokes start at the point that holds the fold (shoulder, hand, hip) and run into black in the deepest folds; a white edge of the nearer fold stays inside the shade.
 - Leaves: draw the tree first; free broken outline; mark the sky holes near the rim or the tree turns solid; each bundle of strokes ends abruptly in an uneven edge.
 - Old stone: short, thick, broken strokes; work out a few stones where the eye rests, let the rest melt into one grey. Bricks: a dragged, uneven line. Far masonry: only the main lines, loose.
 - Window: strong inner frame line, its shadow on the glass, uneven tone in the pane, dark either above or below; no two panes alike.
@@ -63,5 +63,5 @@ MISSING: strokes, spatter or dry brush by code.
 ## Sources
 - Gary Martin, The Art of Comic Book Inking (rewrite by Anina Bennett), https://timetunnel.bigredhair.com/work/writing_samples/InkingBook.pdf, chapters VI, VII, X. read
 - Maginnis, Pen Drawing (1903), https://www.gutenberg.org/ebooks/17502, chapters III, VI, VII. read
-- Crane, Line and Form (1900), https://www.gutenberg.org/ebooks/25290, chapters VII, VIII. read
+- Crane, Line and Form (1900), https://www.gutenberg.org/ebooks/25290, chapters VI to VIII. read
 - Dow, Composition (1913), https://www.gutenberg.org/ebooks/45410, chapter XIII. read

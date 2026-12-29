@@ -11,7 +11,7 @@ see: camy/line-and-eyelines, matchy/action-match, matchy/faults
 ## Why
 The screen has no compass. The viewer builds one from sides and directions. If someone leaves to the right and enters from the right, they seem to have come back, and in one test the movement was remembered worse. When a person goes out on one side, the eye swings back over the screen by itself.
 ## Do
-- Cut when the person is half out (eyes just over the edge: the common rule) or fully out; let them come in at the opposite edge at the same pace, already partly or wholly in the picture. Sooner than expected is accepted, later is not.
+- Cut when the person is half out (eyes just over the edge: the common rule) or fully out (in the test the eye was quickest with this); let them come in at the opposite edge at the same pace, already partly or wholly in the picture. Sooner than expected is accepted, later is not.
 - Note per shot: enters from, leaves to, looks to, travels to.
 - Give each journey one direction, and the way home the other.
 - Two parties who will meet move toward each other; pursuer and pursued move the same way.

@@ -94,7 +94,7 @@ if (typeof again_ === 'function') again_.live = 1
     for (let m = Math.ceil((sec() - HOUR) / 600) * 600; m < sec(); m += 600) if (x_(m) > 2 && x_(m) < 97) add('h', x_(m), null).textContent = hms(m).slice(0, 5)
     $('.tj', tb).replaceChildren(...out); drawn = Date.now()
   }
-  function head(t) { const v = Math.max(0, Math.min(100, x_(t))); $('.ph', tb).style.left = v + '%'; const m = Math.round((sec() - t) / 60); if (tb.getAttribute('aria-valuenow') !== String(60 - m)) { tb.setAttribute('aria-valuenow', 60 - m); tb.setAttribute('aria-valuetext', live ? 'live' : m + ' minutes ago') } }
+  function head(t) { const v = Math.max(0, Math.min(100, x_(t))); $('.hd', tb).style.left = v + '%'; const m = Math.round((sec() - t) / 60); if (tb.getAttribute('aria-valuenow') !== String(60 - m)) { tb.setAttribute('aria-valuenow', 60 - m); tb.setAttribute('aria-valuetext', live ? 'live' : m + ' minutes ago') } }
 
   // ---- playing
   function go(t, still) { if (t >= sec() - .5) return golive(); live = false; at = Math.max(sec() - HOUR, t); dwell = 0; if (still !== undefined) play = !still; draw(); tick_() }

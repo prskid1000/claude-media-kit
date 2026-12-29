@@ -12,7 +12,7 @@ see: toony/crying-shame, toony/acting, toony/eyes, arty/character-sheet, panely/
 - Grief: inner ends of the brows go up and together, short lines only in the middle of the forehead, lids sink, mouth corners a little down. Breath slow, with sighs. Tiny amounts are enough. It is the face before tears or while holding them; in open crying it is gone.
 - First sign of sorrow is the mouth corner, then the wet eye. The brow may stay calm.
 - Real smile: lower lids tighten, upper lip lifts a little, cheeks rise, small folds under the eyes, brows sink slightly. The mouth alone is a polite or false smile; use that on purpose. Quiet joy smiles slowly with closed mouth. Held-back laughter: lips pressed, bright eyes.
-- Surprise: brows, eyes and mouth open by the same measure. The lips may push forward a little, as for "oh". Mouth alone looks silly; brows alone is played surprise. Someone who listens hard stands still, mouth a little open, no breath.
+- Surprise: brows, eyes and mouth open by the same measure. The lips may push forward a little, as for "oh". Mouth alone looks silly; brows alone is played surprise. Someone who strains to hear a sound he cannot place stands still, breath stopped or quiet through a slightly open mouth; to a known sound the mouth stays shut (toony/breath).
 - Fear: first quite still, then crouch, pale; trembling begins at the lips, he swallows. Dry mouth opens and shuts, the voice fails; hands close and open. Greatest fear goes slack. Horror pulls brows up and together, shoulders high, arms to the body.
 - Anger, held: mouth shut, nostrils wide, eyes bright, upright, feet firm, hands closed. Rage may be pale.
 - Sneer: one side of the lip rises towards the other person, face half turned away. Contempt: lids half down, turning off, a short breath through the nose.
@@ -28,6 +28,7 @@ see: toony/crying-shame, toony/acting, toony/eyes, arty/character-sheet, panely/
 - Tears for the sad one. They come more easily over another's kindness than over own pain.
 - One full-strength face held through a cut. Most of these last a moment.
 - Signs of one country everywhere: in India yes is often a tilt or toss of the head, not a nod; no may be the head thrown back and aside with a click of the tongue. Card rechy/india.
+- Pretty at every price. A real comic hero bares the teeth in panic; ours keep one stern look. Order by parts with a strength from 1 to 5, the peak at 5 [not tried].
 ## Decide
 - Face reads false: name the part that is missing, usually the lower lids or the shoulders.
 - Two feelings: give the brows to one and the mouth to the other; the viewer takes the brow for the truth.

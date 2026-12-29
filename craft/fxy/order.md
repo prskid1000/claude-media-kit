@@ -21,22 +21,23 @@ see: fxy/recipes, fxy/elements, fxy/invisible, fxy/tracking, fxy/edges, fxy/spli
 10. Turn the light of the whole shot to the new weather, people guarded; then the ground → rain
 11. Moving element last of the layers → elements, rain, fire, smoke, water
 12. Fit: black, white, middle, colour, contact → sit-in. Blend rules → light-maths
-13. Edge colour and light over the edge → edges. Motion blur, softness, grain → grain-lens
+13. Edge colour and light over the edge → edges. Motion blur, softness, grain (measured, never by prompt) → grain-lens
 14. 20 to 30% less, compare. Then both neighbours in the cut → flow, tells
 15. Look of the whole film at the very end.
 ## Why
 Each step stands on the one before. A sky chosen after the grade needs a new grade; grain laid before the edge is repaired gets smeared.
 ## Avoid
-- Upscaling before the shot is passed.
+- Upscaling before the shot is passed. x2 of 5 s took 9 minutes and gave small glints on skin: better a final at 1344x768.
 - One mask, one key or one correction that shall do everything. Several small ones are the normal way.
 - Working from an already changed file: go back to the source.
 - One change of light, colour and place at once: split it, so each part can be taken back alone.
 ## Decide
 - Fault is in the still too: repair the still, make the clip again.
 - Seen only by stepping, once: leave it.
+- Irises change colour between shots: dark brown again in the finished take, by a small followed mask, then watched at normal speed; words did not cure it [not tried].
 - 3 tries without gain: change the content of the shot with camy.
 ## With our tools
-`media.py image mask|inpaint|blend`, `video mask|edit|apart|extend|steady|shake`; `layers`, `overlays`, `look` in edit.json. `look.py check`, side by side. What the kit has no command for: recipes (blend, light wrap, join, numbers) and elements (rain, snow, haze).
+`media.py image mask|inpaint|blend`, `video mask|edit|apart|extend|steady|shake`; `layers`, `overlays`, `look` in edit.json. `look.py check`, side by side. Inpaint paints some pixels past the mask: small things `--grow -3` (thread) to `-10` (beside fingers), and say "same outline". Wrong object in a good picture: mask it, give a crop of the right one in the same pose as reference. `--fill` copied a dot pattern and redrew 30 px too far: blur the pattern first, no `--fill`, paste back through a tight soft mask. What the kit has no command for: recipes (blend, light wrap, join, numbers) and elements (rain, snow, haze).
 ## Checks
 - Watched in its scene before and after?
 - Unchanged part measured as unchanged?

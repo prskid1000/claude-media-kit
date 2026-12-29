@@ -20,6 +20,8 @@ Colour tells time, warmth, danger, distance before anyone thinks. But if the vie
 - Lead the eye: surroundings a little darker, soft edge. If someone notices it, it is too much. Check on a thumbnail.
 - Teach the meaning of a colour early in this film, then use it.
 - Look on a phone and on a big screen.
+- Figures of real scenes against ours, on 0 to 255 [ours]: saturation 49 and 61, ours 125; darkest hundredth 7 and 13, ours 0. So: colour about halved, black lifted to 7 to 13, faces a little down, one grade a place. `look` "film" starts there; compare on one board, no eye has passed it yet [not tried].
+- Inside one place no jump of colour above 10 between shots; ours had 20 to 31, real 5.
 ## Avoid
 - Orange faces against blue as a default. "Cinematic" as an aim.
 - One dictionary of colours: red is not always danger; meaning grows by use in this film.

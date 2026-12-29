@@ -16,7 +16,7 @@ see: fxy/elements, fxy/recipes, fxy/order, fxy/light-maths, fxy/flow, fxy/sit-in
 - Traces: dark shoulders, hair in strands, drop on the nose, shining road, rings in puddles, stream along the kerb, steam on warm skin and on the tea.
 - Splashes at each surface that is hit: rim of the glass, handrail, umbrella.
 - People act rain: narrowed eyes, raised shoulders, wipe, step over a puddle.
-- Dry shot to rain, in this order: grey sky; mirrored people on the ground, dark, soft, joined at the feet, laid before the colour work so that it changes with them; whole shot a little blue, colour down by almost half, darker; then only the ground, people cut out of its mask: colour a touch down, middle tones to about half and cool, darkest tones slightly up and blue-green (wet air is never black), brightest tones up by about half: that is the wet shine. Falling rain last.
+- Dry shot to rain, in this order: grey sky; mirrored people on the ground, dark, soft, joined at the feet, laid before the colour work so that it changes with them; whole shot a little blue, colour down by almost half, darker; then only the ground, people cut out of its mask: colour a touch down, middle tones to about half and cool, darkest tones slightly up and blue-green (wet air is never black), brightest tones up by about half: that is the wet shine. Wet stone also shows its own colour stronger; keep some if it looks merely grey. Falling rain last.
 - Falling part: leaning about ten degrees, drop speeds spread by an eighth up and down, laid on by screen, blur half of the calculated. It falls already on the first frame: run it two seconds before.
 - State grows in the scene.
 - Sound tells what it falls on: sheet metal, leaves, cloth.

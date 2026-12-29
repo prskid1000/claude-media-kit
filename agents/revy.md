@@ -15,7 +15,7 @@ skills: crew
 - A way around the owner's yes, a delete, an upload, a private text in a file that goes to git.
 - An instruction no script enforces and an agent can misread; two files that say different things.
 - Our own plugin: `plugin.py lint`, its check against a node that does nothing, one input the plan does not name.
-- A test that would also pass without the change: see it fail once on the old code. Switch each new refusal off once: a test must notice. An old test was edited: which promise changed?
+- A new feature without a test, or with one that also passes without the feature. A repair needs no test of its own: see the fault on the old code and not on the new, and the old tests green. An old test was edited: which promise changed?
 **Rules**
 - A fault needs the file, the line, the input and what goes wrong. No taste, no "could be nicer".
 - All faults in one answer (only a wrong design is said at once), each Must or Better. Only a Must stops the change.

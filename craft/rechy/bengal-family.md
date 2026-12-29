@@ -30,15 +30,20 @@ Vermilion in the parting, white and red bangles (shakha, pola). Red alta on the 
 ### Pressures that make plots
 - Daughters marry in order of age: the elder one's "no" blocks the younger, and a brother's match too.
 - She earns for all, and hears from the brother's wife: "Does she think this is a hotel?"
-- By law (1956, widened 2005) daughters inherit as sons do. In life she signs her share away or is "bad".
+- Hindu law (1956, widened 2005, 2020) lets daughters inherit as sons do; other faiths have their own law. In life she signs her share away or is "bad".
 - Each form asks for the father's name.
 - Girls stay with a teacher, aunt or employer as half child, half servant.
 - After 1947 better-off families came from East Bengal with nothing; daughters became teachers, clerks, telephone operators, and some never got free to marry.
 - Neighbours count who comes, and how late.
+- An unmarried woman alone gets no flat: "Why not with your brother?" Some houses forbid it in writing, or let the parents sign: home by nine, no male visitors. Married colleagues stop inviting her. She lies to get a room: "My aunt fell ill on the way."
+- Asked for her life she leaves love out, or says it late and shyly. Late love exists: a teacher of 58 and a divorced man, breakfast at a table for two on a group tour, long calls at night, a hotel room taken out of respect.
+- Two women in love pass as "bandhobi", friends, and sit in a café more freely than she could with a man. Around 1978 they had no word for it; since 6 Sept 2018 it is no crime, and there is no marriage. Many keep silent as long as they care for their parents.
+- Small wounds: the yogurt is kept for the brother, and she never asks again.
 ### Feast
 Durga Puja is told as the daughter's yearly visit to her parents; songs bid her farewell. For an unmarried or a widowed woman that story cuts differently.
 ## Avoid
 - Villains. The brother's wife was married at 13 and has cooked for all of them since.
+- Only gloom. Give her pleasure too: work, travel, friends, jokes.
 - Explaining kin words in dialogue; let the reaction explain.
 - Vermilion and bangles on every woman, or on Muslim, Christian or unmarried ones without a reason.
 - Numbers without a year: of women aged 20 to 24 in West Bengal 42 per cent had married before 18 (UNICEF, 2019).
@@ -52,5 +57,5 @@ Write the words above into the script with their spelling for the voice (`script
 - Do the wife's signs start and stop at the right scene?
 - Is there love in the same scene as the injury?
 ## Sources
-- [Being Single in India, Sarah Lamb, 2022](https://archive.org/details/oapen-20.500.12657-57057): words for home, order of marriage, brothers' wives, law on inheritance, refugees, ch. 2 and 3; servants' kin words, ch. 2; signs of marriage, father's name, ch. 6; feast, ch. 3; figure on early marriage, ch. 1 (read). One scholar, 54 never-married women, mostly Hindu.
+- [Being Single in India, Sarah Lamb, 2022](https://archive.org/details/oapen-20.500.12657-57057): words for home, order of marriage, brothers' wives, law on inheritance, refugees, ch. 2 and 3; servants' kin words, ch. 2; signs of marriage, father's name, ch. 6; feast, ch. 3; rooms, late love, women who love women, ch. 5; figure on early marriage, ch. 1 (read). One scholar, 54 never-married women, mostly Hindu.
 - Two films which people there named to her: Meghe Dhaka Tara (Ghatak, 1960), Bariwali (Ghosh, 2000), ch. 3 and 7. Watch for the world, copy nothing.

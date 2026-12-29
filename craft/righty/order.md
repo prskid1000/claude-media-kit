@@ -6,7 +6,7 @@ steps: all
 when: You check a production for rights and want the right question at the right step
 gist: Check at five doors: idea, papers, design, material going in, publishing; the later a problem is found, the more finished work dies with it.
 words: order, steps, rights check, clearance, workflow, gate, legal, copyright, when to check, licence, originality, start
-see: righty/idea-title, righty/permissions, righty/design-compare, righty/references, righty/models, righty/people-voices, righty/music, righty/old-works, righty/things-in-frame, righty/record, righty/final-check, righty/publish-map, righty/labels, righty/clearance-file, righty/claims
+see: righty/idea-title, righty/permissions, righty/design-compare, righty/references, righty/models, righty/people-voices, righty/music, righty/old-works, righty/things-in-frame, righty/record, righty/final-check, righty/publish-map, righty/labels, righty/age-rating, righty/clearance-file, righty/claims
 ---
 Not legal advice: working knowledge for a crew, checked on 28 December 2026.
 ## Why
@@ -16,7 +16,7 @@ Film lawyers start with the script, not with the cut: they list every work and p
 2. Tools for this plan: may each model be used for this use and these countries? `righty/models`. Before the first take, since a finished film cannot change its model.
 3. Idea: search title, names, core situation: `righty/idea-title`. Uses another work: `righty/fan-parody`. Real event, real person, older work: stop and ask the owner.
 4. Papers: everyone who wrote, drew, sang or lent something: `righty/permissions`.
-5. Script breakdown: mark each song, brand, book, picture, place, real name. One line each: ours, free (why), paper, replace.
+5. Script breakdown: mark each song, brand, book, picture, place, real name. One line each: ours, free (why), paper, replace. Same reading: what lifts the age (`righty/age-rating`)?
 6. Before pictures: what may go in as reference, what may stand in a prompt: `righty/references`.
 7. Design: look at the picture alone, then compare: `righty/design-compare`. Each new view is looked at again for logos and lettering.
 8. Faces and voices: `righty/people-voices`. Songs, words, melodies: `righty/music`; anything old: `righty/old-works`.

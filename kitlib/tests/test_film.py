@@ -36,7 +36,7 @@ class T(unittest.TestCase):
         self.t.cleanup()
 
     def shot(self, i, **k):
-        d = {"id": i, "seconds": 2, "assets": ["character/mira", "place/shop"], "action": "{mira} lifts the cup", "camera": "A static medium shot of {mira} in {shop}", "from": 0.5, "questions": ["a", "b", "c"], **k}
+        d = {"id": i, "seconds": 2, "assets": ["character/mira", "place/shop"], "action": "{mira} lifts the cup", "alive": "her thumb rubs the rim", "camera": "A static medium shot of {mira} in {shop}", "from": 0.5, "questions": ["a", "b", "c"], **k}
         (self.p / "shots" / f"{i}.json").write_text(json.dumps(d, ensure_ascii=False), "utf-8")
 
     def go(self, *a, code=0):
@@ -55,8 +55,6 @@ class T(unittest.TestCase):
     def test_nobody_jumps_over_the_line(self):
         self.shot("s01", sides={"mira": "left", "bob": "right"}); self.shot("s02", sides={"mira": "right"}); self.assertIn("mira jumps from left to right", self.go("lint", "f", code=1))
         self.shot("s02", sides={"mira": "right"}, cross="she walks round the table"); self.go("lint", "f"); self.shot("s02", sides={"mira": "right"}, assets=["character/mira"], camera="A static medium shot of {mira}"); self.go("lint", "f")
-
-    def test_the_line_is_remembered_over_an_insert(self):
         self.shot("s01", sides={"mira": "left"}); self.shot("s02"); self.shot("s03", sides={"mira": "right"}); self.assertIn("s01 -> s03: mira jumps", self.go("lint", "f", code=1))
 
     def test_parts_of_one_line(self):
@@ -105,6 +103,10 @@ class T(unittest.TestCase):
         self.go("animatic", "f"); e = json.loads((self.p / "animatic.json").read_text("utf-8")); self.assertEqual([(c["shot"], c["seconds"], c.get("file")) for c in e["clips"]][1:], [("s02.1", 4.0, "stills/red.png"), ("s02.2", 4.0, "stills/blue.png")])
 
     def test_a_scene_in_one_take(self):
+        ff("-f", "lavfi", "-i", "aevalsrc='0.2*sin(2*PI*300*t)':s=48000:d=3", self.p / "sound" / "v.flac")
+        new = lambda n: {"id": f"N{n}", "who": "character/mira", "text": "चाय", "language": "Hindi", "file": f"sound/N{n}.flac", "voice": "sound/v.flac", "voice_text": "x", "at": 0.5 + 2 * n}
+        self.shot("s01", seconds=13, line=new(0), cuts=[{"at": 2.0 * n, "camera": "Static close-up of {mira}", "action": "{mira} nods", "over": "her look", "line": new(n)} for n in range(1, 6)])
+        t = self.go("go", "f", "s01"); self.assertEqual(t.count(" s01 line"), 6, t)   # six new lines in one take
         self.scene()
         self.go("lint", "f")
         t = self.go("prompt", "f", "s02")
@@ -143,13 +145,6 @@ class T(unittest.TestCase):
         self.shot("s02", camera="A close-up of {mira}, slow Push In")
         self.go("lint", "f")   # nobody speaks
 
-    def test_many_new_lines_in_one_take(self):
-        ff("-f", "lavfi", "-i", "aevalsrc='0.2*sin(2*PI*300*t)':s=48000:d=3", self.p / "sound" / "v.flac")
-        line = lambda n: {"id": f"N{n}", "who": "character/mira", "text": "चाय", "language": "Hindi", "file": f"sound/N{n}.flac", "voice": "sound/v.flac", "voice_text": "x", "at": 0.5 + 2 * n}
-        self.shot("s01", seconds=13, line=line(0), cuts=[{"at": 2.0 * n, "camera": "Static close-up of {mira}", "action": "{mira} nods", "over": "her look", "line": line(n)} for n in range(1, 6)])
-        t = self.go("go", "f", "s01")
-        self.assertEqual(t.count(" s01 line"), 6, t)
-
     def test_a_scene_in_one_take_has_faults(self):
         self.scene(line={"who": "character/mira", "text": "नहीं", "file": "sound/L2.flac", "at": 5.0})
         self.assertIn('has no "id"', self.go("lint", "f", code=1))
@@ -185,6 +180,10 @@ class T(unittest.TestCase):
         q = self.p / "shots" / "s01.json"; x = json.loads(q.read_text("utf-8")); self.assertIn("take", x); q.write_text(json.dumps({**x, "action": "She waits, lips closed, then speaks."}), "utf-8")   # the shot asks for something new: a draft may be made, a final not
         self.assertIn("as it was before", self.go("shoot", "f", "s01", "--final", "--why", "mouth open too early -> lips closed first", code=1)); self.assertIn("s01 take 3", self.go("shoot", "f", "s01", "--why", "mouth open too early -> lips closed first"))
         (self.p / "stills").mkdir(exist_ok=True); ff("-f", "lavfi", "-i", "color=red:s=864x480", "-frames:v", "1", self.p / "stills" / "n.png"); q.write_text(json.dumps({**x, "action": "She waits, then speaks.", "first": "She sits.", "still": "stills/n.png"}), "utf-8"); self.assertIn("must pass the picture first", self.go("shoot", "f", "s01", "--why", "a new still -> softer light on her", code=1))   # beside the old take too
+        sys.path.insert(0, str(KIT)); import film; from unittest import mock
+        # a drawing beside a take is no take
+        for n in ("s02-v2", "s02-v2-guide", "s02-v10"): (self.p / "takes" / f"{n}.mp4").write_bytes(b"x")
+        with mock.patch.object(film, "home", lambda p: self.p): self.assertEqual([f.stem for f in film.takes("f", "s02")], ["s02-v2", "s02-v10"])
 
     def test_fault_gets_red_boxes(self):
         ff("-f", "lavfi", "-i", "color=blue:s=864x480:d=3", self.p / "takes" / "s01-v1.mp4")
@@ -200,7 +199,7 @@ class T(unittest.TestCase):
         self.go("pick", "f", "s01", "1", "yes @1; yes @1; no @1.5 hand -> claw [0.1,0.2,0.3,0.3].", "--by", "picky", code=1); self.assertTrue((self.p / "faults" / "s01-v1-1.5s.png").is_file())
 
     def test_a_word_nobody_asked_for(self):
-        """29 Dec 2026: the woman said something before her line, and only a critic's eye saw the mouth move."""
+        """Sound in the mouth before or after the line is told with its place, or why it was not compared."""
         from unittest import mock; sys.path.insert(0, str(KIT)); import film
         d = self.p / "sound"; d.mkdir(exist_ok=True); ff("-f", "lavfi", "-i", "sine=300:d=1", d / "L1.flac"); q = self.p / "shots" / "s01.json"; x = {**json.loads(q.read_text("utf-8")), "seconds": 3, "from": 0.2, "line": {"id": "L1", "who": "character/mira", "text": "Yes", "file": "sound/L1.flac", "at": 1.5}}
         def take(burst): ff("-f", "lavfi", "-i", "color=blue:s=96x64:d=4", "-f", "lavfi", "-i", f"aevalsrc='0.2*sin(1900*t)*(between(t,1.5,2.5)+between(t,{burst},{burst}+0.3))+0.001*sin(3000*t)':d=4", self.p / "takes" / "s01-v7.mp4")
@@ -210,7 +209,7 @@ class T(unittest.TestCase):
             (self.p / "takes" / "s01-v7.mp4").write_bytes(b"x"); self.assertIn("not checked", told())
 
     def test_a_discussion_that_ended_with_no_refuses_its_file(self):
-        """The reviewer passed a disputed take three ways after `concede`, and one way after two judges agreed on no. A rule by shot name then refused a good still and let the take back in."""
+        """The no belongs to the file, not to the shot: copied, renamed or passed again it stays refused, another take is free."""
         sys.path.insert(0, str(KIT)); import gate, story, studio; from unittest import mock; h = self.p; f, f2 = (h / "takes" / f"s01-v{i}.mp4" for i in (1, 2)); ff("-f", "lavfi", "-i", "color=blue:s=864x480:d=3", f); ff("-f", "lavfi", "-i", "color=red:s=864x480:d=3", f2)
         ok = lambda n="1": ("pick", "f", "s01", n, "yes @1; yes @1; yes @2", "--by", "picky"); self.go(*ok()); A, B, T = gate.print_(f), gate.print_(f2), lambda y: f"20{y}-01-01T10:00:00"
         put = lambda *s, asks=(): (h / "project.json").write_text(json.dumps({**json.loads((h / "project.json").read_text()), "splits": [{"n": i, "q": "one cup?", "owner": False, "said": [], "item": "s01", "at": T(20 + i), "of": A, **x} for i, x in enumerate(s, 1)], "asks": list(asks)}))
@@ -285,11 +284,6 @@ class T(unittest.TestCase):
             f, notes = film.shape("f", "9:16", what={"s03": "red cup"}); n = json.loads(f.read_text()); self.assertEqual([x[1] for x in asked], ["head", "boy", "red cup"]); self.assertEqual((n["size"], n["clips"][0]["center"], "caption_up" in n, "move" in n["clips"][0]), ("768x1344", [[0, 0.3], [1, 0.7]], False, False)); self.assertNotIn("center", n["clips"][3]); self.assertEqual(film.cutting.faults(self.p, n), []); self.assertTrue(any("more than one person" in x for x in notes))
             self.assertRaises(film.No, film.shape, "f", "9:16"); self.assertRaises(film.No, film.shape, "f", "2:1"); self.assertRaises(film.No, film.shape, "f", "1:1", what={"s09": "x"}); self.assertRaises(film.No, film.shape, "f", "16:9"); f, notes = film.shape("f", "1:1"); self.assertTrue(any("nobody in it" in x for x in notes)); self.assertFalse(any("fits more than one" in x for x in notes)); (self.p / "edit-1x1.json").unlink()
         with mock.patch.object(film, "home", lambda p: self.p), mock.patch.object(film.cutting, "follow", follow), mock.patch.object(film, "pictures", lambda p, s: [("character/mira", "an old man", []), ("character/tom", "a young man", [])]): self.assertTrue(any("'man' fits more than one" in x for x in film.shape("f", "1:1")[1]))
-
-    def test_a_drawing_is_no_take(self):
-        sys.path.insert(0, str(KIT)); import film; from unittest import mock
-        for n in ("s01-v2", "s01-v2-guide", "s01-v10"): (self.p / "takes" / f"{n}.mp4").write_bytes(b"x")
-        with mock.patch.object(film, "home", lambda p: self.p): self.assertEqual([f.stem for f in film.takes("f", "s01")], ["s01-v2", "s01-v10"])
 
     def test_the_script_is_covered(self):
         f = self.p / "script.md"; w = lambda more="", l="| L1 | 1 | Mira | \u091a\u093e\u092f\u0964 |": f.write_text(f"## Mira (id: mira)\n## Shop (id: tea-shop)\n\n| Line | Shot | Speaker | Hindi |\n|---|---|---|---|\n{l}\n\n| Shot | Seconds | Time | Action |\n|---|---|---|---|\n| 1 | 2 | 0-2 | she lifts it |\n| 2 | 2 | 2-4 | she waits |\n{more}", "utf-8")
@@ -371,6 +365,17 @@ class T(unittest.TestCase):
         self.assertEqual((q["streams"][0]["width"], q["streams"][0]["height"]), (1344, 768))
         self.assertEqual(sorted(f.name for f in (self.p / "out").glob("*.mkv")), [])
         e["clips"][0]["to"] = 9; (self.p / "edit.json").write_text(json.dumps(e)); self.assertIn("the cut wants 9", self.go("cut", "f", code=1))
+
+    def test_the_music_of_a_cut_as_a_table(self):
+        (self.p / "edit.json").write_text(json.dumps({"clips": [{"card": "#000000", "seconds": 6}], "sounds": [{"file": "sound/L1.flac", "at": 4, "part": "music", "loop_to": 9, "note": "theme B"}, {"file": "sound/L1.flac", "at": 1, "duck": -3}, {"file": "sound/L1.flac", "at": 0, "text": "a"}]}))
+        t = self.go("cues", "f"); self.assertIn("1  1.0 to 2.0 s", t); self.assertIn("2  4.0 to 6.0 s", t)   # by time, never past the end, no voice
+        self.assertIn("theme B", (self.p / "out" / "edit-cues.csv").read_text("utf-8-sig"))
+
+    def test_the_manner_of_a_series_reaches_each_new_draft(self):
+        d = self.p.parent / "s"; d.mkdir(); w = "The camera stands at a child's height, one lamp, soft browns"
+        (d / "series.json").write_text(json.dumps({"manner": w, "episodes": [{"project": "f"}]})); self.assertIn(w, self.go("prompt", "f", "s01"))
+        self.shot("s03", take="takes/s03-v1.mp4"); (self.p / "takes" / "s03-v1.txt").write_text("an older draft"); self.assertNotIn(w, self.go("prompt", "f", "s03"))   # a final keeps its words
+        (d / "series.json").write_text(json.dumps({"manner": w, "episodes": []})); self.assertNotIn(w, self.go("prompt", "f", "s01"))
 
     def test_animatic_without_a_clip_or_a_line(self):
         (self.p / "stills").mkdir(); ff("-f", "lavfi", "-i", "testsrc2=s=864x480", "-frames:v", "1", self.p / "stills" / "a.png"); self.shot("s01", still="stills/a.png"); self.shot("s02")

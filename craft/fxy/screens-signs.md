@@ -6,7 +6,7 @@ steps: storyboard, make, review
 when: A sign, label, poster, phone or television in the shot needs other contents.
 gist: Clean one good frame, put the new face on with the folds and shadows of the old surface, and let it ride on the track.
 words: screen replacement, sign, logo, label, poster, phone screen, television, text on wall, clean plate, corner pin, patch, hologram, reflection
-see: fxy/recipes, fxy/tracking, fxy/sit-in, fxy/edges, fxy/light-maths, fxy/invisible
+see: fxy/moving-words, fxy/recipes, fxy/tracking, fxy/sit-in, fxy/edges, fxy/light-maths, fxy/invisible
 ---
 ## Do
 1. Follow the surface (card tracking). Test: steadied, it stands.
@@ -33,7 +33,7 @@ We believe a sign because the wall goes on through it. A clean, even face is wha
 A chemist's board gets a new name. One frame is cleaned, the paint laid on softly so that the rust runs through two letters. A cloud passes; the lower edge of the patch appears for a second. Only this edge gets softer. The awning rope, masked apart, still swings before it.
 ## With our tools
 Still: `media.py image inpaint`, then `image blend --mix --mode`. Fixed camera: recipes 2 lays the cleaned still under a soft mask; `overlays` with `box` for a plain rectangle. `video edit` can clean a surface; put exact text on afterwards.
-MISSING: riding on a moving surface.
+Moving surface: `media.py video pin F --put PICTURE --corners "x,y;x,y;x,y;x,y" --track --at s --front MASK`: corners taken at second s, MASK = what passes in front. Look at first, middle and last frame for sliding.
 Holograms: no professional source studied; only the rules of added light (light-maths).
 ## Checks
 - Do folds and dirt go through the new face?

@@ -1,6 +1,7 @@
 # reels: what is still open after two readings, 28 Dec 2026
 | Topic | Card | Still open |
 |---|---|---|
+| Moving words | fxy/moving-words | no test of moving against still words |
 | Hook | hook | which kind works: nobody knows; adverts only |
 | Evidence | evidence, studies | curves by the second for Reels and Shorts; share of views with sound; any test of loops or length on stories |
 | Micro story | story-in-60 | no free full textbook; shapes are ours |

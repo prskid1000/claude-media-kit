@@ -1,6 +1,6 @@
 ---
 id: tuney/when-no-music
-roles: tuney, camy, soundy, picky
+roles: tuney, echoy, camy, soundy, picky
 formats: film, series, anime, reel
 steps: edit, sound, review
 when: You are about to put music under a scene, or a film seems sugary, or wall to wall.

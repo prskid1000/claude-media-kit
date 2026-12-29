@@ -26,11 +26,12 @@ Films fail at the paper. A broadcaster, distributor or insurer asks for the chai
 | changes allowed: cut, dub, subtitle, crop, new title | ask again each time |
 | how the name is shown | their right to be named stays |
 | may an AI tool work on it? | not clear: ask by name |
-4. Transfer or licence? Transfer: the right is ours. Licence: we may use it in this way only. An option keeps a story free for us for a while; it is no right to film. Usual abroad: 12 to 18 months, once renewable, 5 to 10 percent of the price, counted towards it the first time only; fix the price at once.
+4. Transfer or licence? Transfer: the right is ours. Licence: we may use it in this way only. An option keeps a story free for us for a while; it is no right to film. No fixed rule: Hollywood tends to 18 months and the same again, Europe to a year and 6 to 12 months more; the fee, in English-speaking film trades 5 to 10 percent of the price, is not given back; the first counts towards the price, the second does not. Fix the price at once. Write in too: the rights go back if the film is not begun by a named year (4 and 10 years were agreed in two real cases).
 5. Author's own right: to be named and not be shown in a distorted way. In India and Japan it stays with the author after a sale; in India the heirs can use it too; in Japan even the title may not be changed against his will. UK and USA papers often waive it.
 6. Words and tune in a film: Indian writers and composers keep an equal share of royalties for every use except the film in a cinema hall, and cannot sign it away except to heirs or their society (ss. 18, 19).
 7. A performer: his written yes to be in the film, and his right not to be distorted.
 8. Keep paper, date and address in the private folder; the public list says only "yes, dated ...".
+9. Someone sells the film for us (sales agent): the paper names places and years, a cap on his expenses (they come off first), his share (5 to 30 percent is usual), and our way out if he misses an agreed minimum.
 ## Avoid
 - "All rights in the universe, for ever": not accepted everywhere; list them.
 - An e-mail "sure, use it" for a work that shall earn.
@@ -45,6 +46,6 @@ A cousin writes four lines for the title song. One page: these lines, for this f
 - Do years, places and media in it cover today's plan?
 - Does the credit list say what the papers promise?
 ## Sources
-- [WIPO, Rights, Camera, Action! (2022)](https://www.wipo.int/publications/en/details.jsp?id=4611), ch. 1 (chain of title, option, assignment, moral rights) and ch. 3 (talent) (read)
+- [WIPO, Rights, Camera, Action! (2022)](https://www.wipo.int/publications/en/details.jsp?id=4611), ch. 1 (chain of title, option, assignment, moral rights), ch. 3 (talent), ch. 5 (sales agent) (read)
 - [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 17, 18, 19, 30, 30A, 38A, 38B, 57 (read)
 - [Bunka-cho, Copyright Text Reiwa 8 (2026)](https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf), ch. 6, 7 (read, Japanese)

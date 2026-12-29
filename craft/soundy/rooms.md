@@ -12,7 +12,7 @@ see: soundy/perspective-and-space, soundy/treated-voices, soundy/room-tone-and-a
 The ear knows rooms better than we can say. It hears direct sound, then a few single echoes (5 to 100 ms), then a cloud that dies away. Size, walls and distance each change another part of that.
 ## Do
 1. **Size gives the tail** (time until 60 dB softer), see the table.
-2. **Nearest wall gives the first echo.** Sound needs about 3 ms for a metre and back again: wall at 2 m, about 12 ms. Late first echo = large.
+2. **Nearest wall gives the first echo.** Sound needs about 3 ms for each metre it travels, and it goes there and back: 6 ms per metre of distance, so a wall at 2 m gives about 12 ms. Late first echo = large.
 3. **Surface gives the colour.** Cloth and people take the top away, tile and concrete throw it back.
 4. **Distance gives the share.** Near the mouth hardly any room; beyond a certain distance (half a metre in a living room, a few metres in a hall) more echo than voice.
 5. Set it by ear or number on one test word with a hard end ("cut"), then a step lower than you like: speech drowns first.
@@ -51,7 +51,7 @@ Old flat in the morning: furnished, voices nearly dry. Moving day, same flat, em
 - `media.py audio through --what`: `room` tail 0.45 s, light; `hall` 2.2 s; `cave` 3.5 s, very wet, dull; `wall` only under about 500 Hz; `far` no bass, no top, 0.9 s, wet.
 - Bath, stairwell: `room`, then `eq --high 2`. Bedroom: dry file with `eq --high -2`. Temple hall: `hall`, laid as a second, softer copy under the dry one, so that the words stay.
 - Dose by two entries in `sounds` at the same `at`: dry file, and the treated file 6 to 12 dB lower [ours].
-- MISSING: tail and share as numbers, first echo, a room stored with the place.
+- A place that returns: keep one clap of it as a file, `audio space F --of CLAP --mix 0.3` on every sound. First echo alone: `audio echo --every 0.12 --times 1`. MISSING: tail as a number.
 ## Checks
 - Do size and surface seen fit the tail heard?
 - Is every sound in the place treated alike?

@@ -35,6 +35,8 @@ The third is the strongest tool for a song that must change something in a story
 ## Do
 - Bridge: leave the home chord out and stop on V, so that the return is wanted.
 - New key: turn towards the V of the new key. Quick ways are a shared note, a shared chord, or the motif bent into the new key with no chords at all. The last is the simplest and suits a score.
+- New key at a join: the old theme sounds on over it = the scene moves away from its height; the coming theme is heard before it = moves towards it. Way: the V of the new key, or its relative minor or IV. In a hurry: one diminished seventh chord opens any door; once in a film.
+- No home for a dream or unease: chords that rise by whole tones or by equal thirds, or C and Em in turn (two shared notes: it hovers). Short; the ear tires.
 - For small cues hold one chord and move one voice.
 - Score of a longer film: stay in a family of related keys (flow), but do not sit in one key all the time; Lang and West warn of the tiredness.
 ## Avoid
@@ -51,5 +53,5 @@ She practises saying no. Verse in E minor over C, D, C, D: E is never played und
 - Is the loop chosen, or is it what the model gave?
 - Did somebody listen to the change by hand? If not, say so.
 ## Sources
-- [Open Music Theory v2](https://viva.pressbooks.pub/openmusictheory/) (chapters read): the unit on pop harmony, blues to modal schemas; Fragile, absent and emergent tonics; AABA form (bridge). CC BY-SA 4.0. [Musical Accompaniment of Moving Pictures, Lang and West, 1920](https://archive.org/details/musicalaccompani00lang): 2c and 2d (2d in part), key and joining.
+- [Open Music Theory v2](https://viva.pressbooks.pub/openmusictheory/) (chapters read): the unit on pop harmony, blues to modal schemas; Fragile, absent and emergent tonics; AABA form (bridge). CC BY-SA 4.0. [Musical Accompaniment of Moving Pictures, Lang and West, 1920](https://archive.org/details/musicalaccompani00lang): 2c and 2d (read), key, theme over the join. Open Music Theory, collections and equal divisions (read): rows without home.
 - The four persons in the first table are our reading of the chapter [ours].

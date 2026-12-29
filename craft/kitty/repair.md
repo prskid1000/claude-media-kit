@@ -4,7 +4,7 @@ roles: kitty, revy, bossy
 formats: all
 steps: all
 when: A command fails, gives wrong results, or an old fault is back
-gist: Make the fault happen on purpose, change one thing, and leave behind a test that would have caught it.
+gist: Make the fault happen on purpose, change one thing, and leave the kit changed so that it cannot come back unseen.
 words: bug, fix, error, traceback, reproduce, root cause, comfyui error, out of memory, crash, regression, debug, issue
 see: kitty/incident, kitty/history, kitty/comfyui, revy/tests, kitty/models, kitty/faults, revy/risk
 ---
@@ -15,9 +15,9 @@ see: kitty/incident, kitty/history, kitty/comfyui, revy/tests, kitty/models, kit
 4. Write the cause as one sentence: "because X, at Y happens Z". Predict something else that must then also fail, and try it. If the prediction is wrong, so is the cause. A true cause is wrong by itself (code or data breaks its own rule) and brings the fault about: take it away and the fault goes, put it back and it returns.
 5. Change the place where it begins. One change at a time.
 6. Same cause elsewhere? Search the pattern in all scripts.
-7. Test: fails without, passes with. A fault that comes only sometimes: count in ten runs before and ten after; one good run proves nothing. All tests. Then `revy`.
-8. The test stays: the collection of old faults is the best guard. Settings and lists that a script reads need one as well. Should a script refuse this from now on? A rule in text is the weaker lock.
-9. Note cause and test at the issue, not only "fixed". Tries that did not help are noted too: they save the next one the same hour.
+7. Try it by hand: the fault comes on the old code and not on the new. A fault that comes only sometimes: count in ten runs before and ten after; one good run proves nothing. All old tests stay green. Then `revy`.
+8. The repair is the guard: no test for a single bug, tests are for features. Should a script refuse this from now on, or do it right by itself? Else a line in the guide of the agent who does the work, with a cue. A rule in text is the weaker lock.
+9. Note cause and change at the issue, not only "fixed". Tries that did not help are noted too: they save the next one the same hour.
 ## Decide
 | Sign | Look first at |
 |---|---|
@@ -33,7 +33,7 @@ see: kitty/incident, kitty/history, kitty/comfyui, revy/tests, kitty/models, kit
 - Repairing taste: a dull take is no bug.
 - Trying on the owner's production.
 ## With our tools
-`render.py list`, `render.py log <id>` (last 15 lines; all of it in `.state/queue/`), `studio.py` faults, `learn.py fixed <issue> "<check>"`, `setup.py save-patch`, tests in `kitlib/tests/`.
+`render.py list`, `render.py log <id>` (last 15 lines; all of it in `.state/queue/`), `studio.py` faults, `learn.py fixed <issue> "<check>"`, `setup.py save-patch`, tests of the touched areas: `sh kitlib/tests/all.sh`, everything once at the end: `all.sh full`.
 MISSING: a small package made at each failure (command, input, log, versions), so that step 1 is done already.
 ## Checks
 - Was the fault seen before and not seen after?

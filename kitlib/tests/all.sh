@@ -1,9 +1,16 @@
 #!/bin/sh
-# every test file, up to 14 at a time (45 at once made browsers and FFmpeg give up), the long ones in three parts; prints only what failed. all.sh guard keep: only these, while repairing; all of them before a save
+# runs the test files of a change: all.sh = the areas touched since the last commit (pick.py says which and why; care.py save runs the same); all.sh full = every area, once on the final state of a large change;
+# all.sh guard keep = these areas, while repairing; all.sh kitlib/scan.py = the areas that file touches. Up to 14 files at a time (45 at once made browsers and FFmpeg give up; MEDIA_TESTS=6: fewer), the long ones in parts; prints only what failed.
+# Exit codes: 0 all green or nothing to run, 1 something failed, 2 no such area, or pick.py could not say. The page of the dashboard: ui.py
 cd "$(dirname "$0")" || exit 2
 O=$(mktemp -d); T0=$(date +%s)
-one() { n=$1; shift; echo "python -X utf8 $*" | tr '\n' ' ' >"$O/$n.again"; while [ "$(jobs -rp | wc -l)" -ge 14 ]; do sleep 0.3; done; ( python -X utf8 "$@" >"$O/$n" 2>&1; echo $? >"$O/$n.code" ) & }
-P=${*:-"*"}; set -f; L=; for p in $P; do L="$L test_$p.py"; done; set +f
+one() { n=$1; shift; echo "python -X utf8 $*" | tr '\n' ' ' >"$O/$n.again"; while [ "$(jobs -rp | wc -l)" -ge "${MEDIA_TESTS:-14}" ]; do sleep 0.3; done; ( python -X utf8 "$@" >"$O/$n" 2>&1; echo $? >"$O/$n.code" ) & }
+P=$*
+case "$P" in
+  full) P="*" ;;
+  ""|*/*) python -X utf8 pick.py "$@" >"$O/pick" || exit 2; P=$(head -1 "$O/pick" | tr -d '\r'); echo "areas: ${P:-none}"; sed 1d "$O/pick"; [ "$P" ] || exit 0 ;;
+esac
+set -f; L=; for p in $P; do L="$L test_$p.py"; done; set +f
 for f in $L; do
   [ -f "$f" ] || { echo "no $f"; exit 2; }
   case $f in

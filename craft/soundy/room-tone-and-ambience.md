@@ -22,6 +22,7 @@ Each take carries the voice and the room. If the room changes at a cut, the ear 
 - Change the bed when the story changes it: a door opens, the shop next door shuts, rain stops. Then the bed tells time.
 - Put events in the gaps of the talk and off the cuts.
 - Fear or loss: keep the place, take its usual sounds out. In Jaws the beach has no gulls and no easy surf when the child is in danger, only sharp splashes.
+- Level and colour: 20 to 25 dB under the voice by ear-weighted measure, with energy up to 4 kHz; a hum below 240 Hz is gone on a phone. Three of our works met it, the dearest did not (36 dB) [ours].
 ## Avoid
 - One rain loop at one level for a whole film. Denoising to nothing: aim for an even background, not an absent one.
 - Crickets at every night by habit: seven of ten night scenes in the counted films have them. A night without them reads as threatening.
@@ -35,9 +36,9 @@ Each take carries the voice and the room. If the room changes at a cut, the ear 
 Night kitchen: fridge tone all through; a scooter far off at the first silence; the fridge clicks off just before she speaks, and only then do we notice it had been there.
 ## With our tools
 - `media.py sfx make` for tone, life and each event separately; measure levels, they differ by 20 dB (lesson 20). `media.py audio eq` for colour.
-- `loop_to` repeats a file with a hard seam: listen there, or lay two copies that overlap with `in` and `out` of 1 to 2 s.
+- Length: `media.py audio loop F --seconds N --cross 2`, no seam. (`loop_to` in edit.json has a hard one.)
+- Tone out of the pauses of a take: `audio room-tone F --seconds 30`; one sound into a bed: `audio place`.
 - Joins: `look.py seams F` prints the level on both sides of each cut; more than 3 dB apart inside one place [ours]: look there.
-- MISSING: bed maker that joins loops with a cross-fade and takes tone out of the pauses of a take.
 ## Checks
 - Is there no moment without any sound that was not planned as silence?
 - Does nothing recognisable return at a regular distance?

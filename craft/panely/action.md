@@ -6,7 +6,7 @@ steps: storyboard, make, review
 when: You stage a fight, chase, fall or accident, or an action scene is confusing or stiff.
 gist: Show the ground first, give each act its own panel, build up small and fast, then one large hit on an emptied background.
 words: fight, battle, action, chase, punch, hit, impact, fall, sword, speed, confusing fight, stiff pose, choreography
-see: inky/effect-lines, panely/panel-links, panely/scroll-recipes, panely/rhythm, panely/sound-words
+see: toony/weight, toony/gesture, inky/effect-lines, panely/panel-links, panely/scroll-recipes, panely/rhythm, panely/sound-words
 ---
 ## Why
 Readers want to know who hits whom, where, and what it costs. A fight fails by too much in one panel, no view of the ground, no reason, or the same picture five times.
@@ -21,6 +21,9 @@ Readers want to know who hits whom, where, and what it costs. A fight fails by t
 7. **Line of action.** One C or S curve through the body before any anatomy; the moment just before or after contact, off balance, partly out of the frame.
 8. **The hit.** Largest panel, background gone, few or no words, one sound word at the contact.
 9. **After.** A still panel: dust, a hand that shakes, the face of someone who watched.
+
+- **Work or a mob in one panel:** each figure at another moment of the same act, rising to the strongest; a running crowd has most lines one way.
+- **Act by its trace:** things flying up behind a wall tell of the man we do not see.
 
 ## Avoid
 - Effect lines in every panel; two sound words in one panel.
@@ -52,6 +55,8 @@ Page: put the hit after the turn (`panely/page-turn`).
 - Is there a still panel after it?
 
 ## Sources
+- Crane, Line and Form (1900), https://www.gutenberg.org/ebooks/25290, chapter VI: phases of one act, direction of a mass. read
+- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638: suggesting an act by its trace. read
 - Tatelab textbook: one action one panel; 8 framings for action; opening fight (name); angles in fights; speed; the big moment; the hero's low point; line of action; effects (JA), https://tatelab.sorajima.jp/textbook: most rules here. read
 - Shogakukan manga course 5 and 8 (JA), https://shincomi.shogakukan.co.jp/training/008.html: shaped panels and flash only for key moments. read
 - Jump manga school, lectures 6 and 8 (JA), https://jump-manga-school.hatenablog.com/entry/06: one or two hard views a chapter. read

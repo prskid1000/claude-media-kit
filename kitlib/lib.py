@@ -10,7 +10,7 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage.
-Sections: L24-126 basics · L127-258 assets · L259-335 approval · L336-367 overview · L368-444 command line"""
+Sections: L24-162 basics · L163-296 assets · L297-377 approval · L378-409 overview · L410-486 command line"""
 import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
@@ -91,6 +91,42 @@ def lines(p):
         except ValueError:
             pass
     return out
+
+
+class Watch:
+    """Wakes when a file in a folder is written, made, renamed or deleted: Windows tells, nobody asks again and again. Make it BEFORE the first look, then nothing is missed between look and wait."""
+    def __init__(self, folder):
+        import ctypes
+        folder.mkdir(parents=True, exist_ok=True)
+        self.k = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.k.FindFirstChangeNotificationW.restype = ctypes.c_void_p
+        self.k.FindFirstChangeNotificationW.argtypes = [ctypes.c_wchar_p, ctypes.c_int, ctypes.c_uint32]
+        self.k.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        self.k.FindNextChangeNotification.argtypes = self.k.FindCloseChangeNotification.argtypes = [ctypes.c_void_p]
+        self.h = self.k.FindFirstChangeNotificationW(str(folder), 0, 0x19)   # names, sizes, times of writing
+        if self.h in (None, ctypes.c_void_p(-1).value):
+            self.h = None
+
+    def wait(self, most):
+        """True when something changed, False after so many seconds: what tells nobody (a battery, a process that died) is looked at then."""
+        if not self.h:
+            time.sleep(min(most, 1))
+            return False
+        if self.k.WaitForSingleObject(self.h, int(most * 1000)) != 0:
+            return False
+        self.k.FindNextChangeNotification(self.h)
+        return True
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        if self.h:
+            self.k.FindCloseChangeNotification(self.h)
+            self.h = None
+
+    def __del__(self):
+        self.__exit__()
 
 
 @contextlib.contextmanager
@@ -189,6 +225,8 @@ def put(i, pairs):
         src = Path(f)
         if not f or not re.fullmatch(r"[a-z0-9_]+", role) or not src.is_file():
             raise No(f"wanted <role>=<file>, got {p}")
+        if (ROOT / "work" / "reference").resolve() in src.resolve().parents:
+            raise No(f"{src.name} comes from work/reference: other people's work is for study and tests only, never an asset")
         t = d / f"{role}{src.suffix.lower()}"
         if role in data["files"]:
             (d / data["files"][role]).unlink(missing_ok=True)
@@ -322,6 +360,10 @@ def approve(i, said, test=False, by=None):
         odd = [f"{r} ({m})" for r, f in data["files"].items() if not (m := proven(d / f)).startswith(own)]
         if odd or (k == "voice" and str(data["consent"]).strip().lower() != "designed"):
             raise No(f"{i}: {', '.join(odd) or 'its consent is not designed'}: not made here from words alone as far as the job log shows, maybe a real person: only the owner approves it")
+    if by is not None:
+        import grade   # late: it needs this one
+        if grade.on(home(i)):
+            grade.shut("<project>", grade.lacks("", i))
     v = max([0, *map(int, e["versions"])]) + 1
     t = home(i) / f"v{v:03d}"
     d.rename(t)

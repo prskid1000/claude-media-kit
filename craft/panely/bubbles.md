@@ -29,6 +29,7 @@ Readers go to the bubbles before the art (Saito). A bubble's place decides what 
 - All bubbles in the upper corners in one row, like labels.
 - Two people's four turns of talk in one panel.
 - Explaining the picture.
+- An outline thicker than the outer line of the figure beside it; heavy slanted letters. A real page has 1 to 2 px at 1414 wide, ours had 5 to 6.
 
 ## Decide
 - No room: cut words, then split the panel, then crop wider. Never shrink letters first.

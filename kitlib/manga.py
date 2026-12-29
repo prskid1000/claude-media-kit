@@ -28,14 +28,14 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Files: projects/<name>/: reads book.json, pages/*.json; writes panels, out/ (png, html, pdf, cbz, faults.json).
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L66-207 pages · L208-263 heads · L264-289 panels · L290-391 lint · L392-463 draw · L464-557 words · L558-685 page · L686-800 out · L801-860 command
+Sections: L66-207 pages · L208-263 heads · L264-289 panels · L290-391 lint · L392-465 draw · L466-559 words · L560-688 page · L689-803 out · L804-863 command
 line"""
 import json, math, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import film, gate, render   # noqa: E402
+import film, gate, grade, render   # noqa: E402
 from engine import EngineError   # noqa: E402
 from lib import No, load, patient, save, version, crew_args   # noqa: E402
 
@@ -238,7 +238,7 @@ def heads(p, n, only=None, order=(), again=False):
             continue
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
             try:   # sure 0.8: at 0.5 a glass and a fist were heads, true heads are found at 0.9 too (measured on 9 drawings)
-                found = blobs(media.image(media.parser().parse_intermixed_args(["image", "mask", str(a), "--what", "head", "--count", str(len(who) + 1), "--sure", "0.8", "--out", str(Path(t) / "m")]))["files"][0])
+                found = blobs(media.image(media.parser().parse_intermixed_args(["image", "mask", str(a), "--what", "head", "--count", str(len(who) + 1), "--sure", "0.8", "--wait", "1800", "--out", str(Path(t) / "m")]))["files"][0])
             except media.EngineError as x:
                 if "nothing found" not in str(x):
                     raise
@@ -294,7 +294,7 @@ def lint(p):
         return ["book.json: direction is ltr or rtl, format page or scroll"]
     if not 1 <= b["scale"] <= 4 or not re.fullmatch(r"#[0-9a-fA-F]{6}", b["paper"]):
         return ["book.json: scale 1 to 4, paper like #ffffff"]
-    if (t := b.get("tone")) and (b["colour"] or not isinstance(t, dict) or not 3 <= t.get("dot", 7) <= 30 or not 2 <= t.get("steps", 5) <= 12):
+    if (t := b.get("tone")) and (b["colour"] or not isinstance(t, dict) or not 3 <= t.get("dot", 4) <= 30 or not 2 <= t.get("steps", 5) <= 12):
         out.append("book.json: tone is for black and white, dot 3 to 30, steps 2 to 12")
     if not fs:
         return out + ["no pages/*.json"]
@@ -410,9 +410,11 @@ def prompt(p, n, q):
         names[nick] = names[a] = f"the {a.split('/')[0]} from {' and '.join(tags)}"
         wear = (q.get("clothes") or {}).get(nick)
         defs.append(f"{' and '.join(tags)}: {text.rstrip('.')}." + (f" Wears {wear}." if wear else ""))
-    look = b["style"] or ("Full-colour comic drawing, clean ink outlines, flat cel colours with one shadow tone." if b["colour"] else "Black and white manga drawing, crisp black ink lines, solid blacks, flat grey tones, white paper.")
+    style = film.style_for(q, b["style"], q["picture"])
+    light = page(p, n).get("light") or ("" if re.search(r"\b(light|lit|lamp|sun|moon|window|candle|fire|shadow|dark|night)", q["picture"], re.I) else "from the upper left")   # one side for a whole page
+    look = style or ("Full-colour comic drawing, clean ink outlines, flat cel colours with one shadow tone." if b["colour"] else "Black and white manga drawing, crisp black ink lines, solid blacks, flat grey tones, white paper.")
     seen = re.sub(r"\{([^}]+)\}", lambda m: names.get(m[1], m[1]), q["picture"]).rstrip(".")
-    return f"{look.rstrip('. ')}. One single full-frame drawing, {q.get('shot') or 'medium shot'}. {seen}. {'Redraw the people, things and place of the reference pictures in this drawn style, with the same faces, hair and clothes. ' if files else ''}The upper part of the background is calm and simple. All surfaces are plain and unmarked.\n" + "\n".join(defs), files
+    return f"{look.rstrip('. ')}. One single full-frame drawing, {q.get('shot') or 'medium shot'}. {seen}. {f'The light comes {light}; every shadow falls to the other side. ' if light else ''}{'Redraw the people, things and place of the reference pictures in this drawn style, with the same faces, hair and clothes. ' if files else ''}The upper part of the background is calm and simple. All surfaces are plain and unmarked.\n" + "\n".join(defs), files
 
 
 ASKED = ["Are these the right people or things, with the face, hair and clothes of their pictures?", "Does it show what the panel's picture text says, hands included?",
@@ -559,6 +561,7 @@ def number(p, n, d):
 def draw(p, n, only=None, seed=None, extra=False, rest=False, why=""):
     if bad := [x for x in lint(p) if x.startswith(f"{n}")]:
         raise No("; ".join(bad))
+    grade.before_panel(film.home(p), n, sorted({a for q in panels(page(p, n)) for a in q.get("assets") or []}))
     d, out = film.home(p) / "panels", []
     d.mkdir(exist_ok=True)
     todo = [(q, bx) for q, bx in boxes(book(p), page(p, n)) if only in (None, q["id"])]
@@ -612,7 +615,7 @@ def screened(src, out, w, h, focus, t, scale):
     k = max(w / im.width, h / im.height)
     size = (w * scale, max(h * scale, round(im.height * k * scale))) if w / im.width >= h / im.height else (max(w * scale, round(im.width * k * scale)), h * scale)
     g = np.asarray(im.resize([int(x) for x in size], Image.LANCZOS), np.uint8)
-    dot, steps, o = t.get("dot", 7) * scale, t.get("steps", 5), np.radians(t.get("angle", 45))
+    dot, steps, o = t.get("dot", 4) * scale, t.get("steps", 5), np.radians(t.get("angle", 45))
     base = cv2.medianBlur(g, int(max(3, dot)) // 2 * 2 + 1).astype(np.float32) / 255
     fine = g.astype(np.float32) / 255
     Y, X = np.mgrid[0:g.shape[0] * 2, 0:g.shape[1] * 2].astype(np.float32) / 2   # twice as fine, then halved: round dots with soft edges

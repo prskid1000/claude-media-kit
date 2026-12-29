@@ -19,13 +19,15 @@ see: scripty/premise, scripty/want-need, scripty/character, scripty/flow, script
 8. **Silent draft**: the whole story in actions, no speech. Mark only what cannot be understood.
 9. **Speech** for those marks. `scripty/subtext`, `scripty/dialogue`, `scripty/hindi-dialogue`, `scripty/bengali-dialogue`.
 10. **Rewrite in passes**, never all at once: order of scenes and rising stakes; then the lead's ups and downs; only then speech; last the style. After a rest. Making and judging are two sittings: do not correct while you invent.
+    After the lock one pass for each person alone: his one habit of speech, one exchange beside the point a scene, one long line that rambles [not tried].
 11. **Cut.** Remove the first and last line of each scene; put back only what is missed. Then `scripty/subtext`.
-12. **Scene pages**, whole scenes with running action, not a list of shots: `scripty/scene-for-takes`.
+12. **Scene pages**, whole scenes with running action, not a list of shots: `scripty/scene-for-takes`, with its list of what our tools cannot show. Then every sound the scene needs, named.
 13. **Tells**: `scripty/ai-tells`. Then hand to a picky who has not heard your intentions.
 14. **Other languages** when the cut stands: `scripty/dub-lines`.
 
 ## Decide
 - Stuck on a scene: write the one that excites you most, or ask why once more. You know where it must end.
+- Holes: walk through each room as each person: what would he hear, see, know by now?
 - Beat list dull when told aloud in one minute: go back to 2, not forward to 8.
 - Before a second draft ask: which moment is most alive? What makes me cringe? Which thread hangs loose? Where was more than one reader lost?
 - Picky names a scene: ask first if the cause lies earlier (setup, want), then repair there.

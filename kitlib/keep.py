@@ -7,7 +7,7 @@ The hooks (studio.py hook ...) use the rest:
   read      a whole Read of a very long file shows its first part and says how to go on; a large picture opens as a copy of 1280 pixels, except for those who judge
 Files: reads Claude Code's own logs; writes .state/small (smaller pictures).
 Exit codes: 0 ok, 1 nothing found, 2 usage.
-Sections: L57-117 log · L118-207 compaction · L208-267 reading · L268-331 spend · L332-345 command line"""
+Sections: L58-118 log · L119-208 compaction · L209-268 reading · L269-332 spend · L333-346 command line"""
 import ast, hashlib, json, os, re, sys, time
 from collections import Counter
 from pathlib import Path
@@ -32,6 +32,7 @@ ROLES = {
     "picky": "Per item the answers given with second or place, the verdict, what you saw yourself and what nobody checked. Not: who made it or how often.",
     "matchy": "Facts found with shot and second, contradictions open and closed, which seams were looked at.",
     "cutty": "Version of the cut, lock, changes since with the reason, places where sound and picture part, checks still red.",
+    "echoy": "Per scene: who listens, what leads, where it is silent; per line: wish and heavy word; changes asked of soundy and tuney; what no ear has heard.",
     "soundy": "Which recording belongs to which line, voice sample, levels chosen, lines still wrong.",
     "tuney": "Brief, tempo and key, takes with verdict, places of cues.",
     "scripty": "What is decided about people and story, picky's points by number: done, refused with reason, open; exact lines the owner liked.",

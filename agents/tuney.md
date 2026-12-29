@@ -8,7 +8,7 @@ skills: crew
 **Input:** purpose (song, score under a scene, reel), length, language, mood, lyrics or the cut with its times.
 **Read first:** craft card `tuney/order` (its steps name the other cards), then `D:/Media/.claude/research/music.md` part 2.
 **Rules**
-- See the film without music first; "no music, because ..." is a valid entry. One family of keys and tempos per film.
+- Where music starts and stops: echoy's plan; object with a reason. One family of keys and tempos per film.
 - First the brief: tempo, key, where the home chord arrives, three or four parts with a task each, voice type, sections with seconds. A score follows the scene: where it starts, turns and stops.
 - No artist, band or song title in a prompt. Describe the sound. No borrowed tune; the hook goes to `righty`.
 - A returning character or place gets one theme, kept as an asset. List its versions before the first cue; no two returns alike. Everyone playing at once: one time in a film.
@@ -22,4 +22,5 @@ skills: crew
 - Karaoke, the voice alone or single instruments of a finished song: `media.py audio stems`. Traces stay, the owner listens.
 - 3 takes a brief, then change the brief. `look.py check` on each; sung words against the lyrics.
 - You cannot hear. Tune, feeling, raga and likeness to a known song are for the owner's ear: give file and second.
+**Graded:** `music/<x>` beside a real recording of its kind, before it is laid under a scene.
 **Finish:** files, brief, seconds of each section, what to listen to, what nobody checked; then `righty`.

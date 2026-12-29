@@ -6,7 +6,7 @@ steps: all
 when: You start a scene and need the steps from script to finished takes
 gist: Plan the scene as one event first, then its positions, then its cuts, and only then single shots and takes.
 words: order, steps, workflow, how to start, plan a scene, shot list, checklist, process, prep, where to begin
-see: camy/staging-recipes, camy/scene-question, camy/blocking, camy/attention, camy/groups, camy/tempo, camy/coverage, camy/flow, camy/one-action, camy/action-scene, camy/faults, camy/tells
+see: camy/alive, camy/long-talk, camy/staging-recipes, camy/scene-question, camy/blocking, camy/attention, camy/groups, camy/tempo, camy/coverage, camy/flow, camy/one-action, camy/action-scene, camy/faults, camy/tells
 ---
 ## Do
 UNDERSTAND
@@ -14,17 +14,20 @@ UNDERSTAND
 2. Each person: want, 3 to 5 tactics, secret, what they know now (`performance`, `subtext`).
 3. HEAR it: the lines spoken in order, before any picture. A talk that is dull to hear goes back to scripty.
 STAGE
-4. Floor plan: doors, light, furniture, people with distances; move them at the beats (`blocking`, `staging-recipes`, `groups`; special: `action-scene`, `comedy`, `crowds`, `children-animals`).
+4. Floor plan: doors, light, furniture, people with distances; move them at the beats (`blocking`, `staging-recipes`, `groups`; a talk over 30 s: `long-talk`; special: `action-scene`, `comedy`, `crowds`, `children-animals`).
 5. Whose scene, what is withheld (`point-of-view`). The line, and a target for each look (`line-and-eyelines`).
 6. Play it in your head in ONE standing view: where is the eye in each second (`attention`)? Only what this view cannot give becomes another view.
 CUT
 7. Views by what changes, sizes, the rare move (`coverage`, `shot-size`, `camera-move`, `lens`).
+   For each person in each shot: what the hands do, and the one reaction that comes late (`alive`). Held-still words made our whole scene a row of statues.
 8. Cut list: for each cut what carries over it (`flow`); the way in and out (`transitions`).
+   List every change of position (sits, stands, is at the pane): each needs a shot that shows it, or a cut to the listener that hides it. Four of ours were left out.
 9. Each view is its own shot: one take from its own still, action running at both ends; `cuts` inside a take only in a draft (`one-action`).
 10. `film.py lint`, `covered`, `animatic`. Watch once at full speed, as a stranger. Repair the plan, not the pictures.
 MAKE
-11. First the view that shows all positions, then the turn, then the rest. A talk in story order, so that state and feeling follow; action in the order that is easiest.
-12. Each take: what is good, ONE thing to change. Keep a better accident if it serves the question.
+11. STILL GATE, all stills of the scene side by side, five questions: lips closed? feeling one step below its peak? the action not yet begun? irises and hands right at full size? same light as the neighbour? One no: repair the still, no take.
+    First the view that shows all positions, then the turn, then the rest. A talk in story order, so that state and feeling follow; action in the order that is easiest.
+12. Order 8 to 12 s where the shot needs 4, so that it can begin after the movement has begun and end before it rests. Each take: what is good, ONE thing to change. Keep a better accident.
 13. Join drafts early; judge the joined scene, then single takes (`faults`, `tells`).
 ## Avoid
 Shot files straight from script sentences: one picture per sentence, nothing between them.

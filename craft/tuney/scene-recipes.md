@@ -4,7 +4,7 @@ roles: tuney, camy, soundy, cutty
 formats: film, series, anime, reel
 steps: sound, edit
 when: You must score a known kind of scene: suspense, chase, letter, quarrel, comedy, reveal, information, or plan the life of one theme.
-gist: Tension grows by going softer and quicker, not louder; the loud place is one and comes after a silence.
+gist: Tension grows by going softer and quicker, not louder; the loud place is one: after a silence when it is dread, straight out of the rise when it succeeds.
 words: suspense music, chase, horror, reveal, comedy, letter, flashback, montage, battle, documentary, love scene, death, theme development, example cue sheet, tension
 see: tuney/spotting, tuney/themes, tuney/when-no-music, tuney/instrument-colours, tuney/size-and-sync
 ---
@@ -27,7 +27,8 @@ Accompanists of silent films scored whole features alone and wrote down what wor
 | **Comic mystery** | real suspense manner, one instrument, too serious | a silly true sound |
 | **Information, process** | one quiet colour, steady, no show | thins under each fact |
 | **Reveal of a place** | one held note, then width | rest |
-| **Climax** | low trill or roll grows, stops; gap; all players, once | tail or hard end |
+| **Climax, it succeeds** (leap, rescue, fall) | low trill or roll grows and runs STRAIGHT into the blow, no gap; all players, once | tail or hard end |
+| **Climax, dread** (death, horror, nearly missed) | softer, quicker, then silence; the act stands in the gap | the first note comes late, or never |
 Speed follows what is done, loudness follows light and distance: a dark room with fast hands is quick and soft.
 ### Life of one theme: a feature in cues
 | Story | Theme |
@@ -51,11 +52,11 @@ Eleven entries, two themes, one full force. Different keys, one family. That is 
 ## Example
 Suspense, 40 s, lift stuck, he hears steps. 0 to 12: only the fan. 12: one low note, very soft. 20: a second note trembles above it, quicker. 30: softer again, quicker still. 36: all stops. 38: knock. The knock is the loudest thing in the scene, no music on it.
 ## With our tools
-- "Softer and quicker": take one long note cue, bring in a second stem, lower `db` with each of two or three overlapping `sounds` entries (`in`, `out`). MISSING: a level line in one sound.
+- "Softer and quicker": take one long note cue, bring in a second stem, and let the level fall in steps with `media.py audio curve F --points 0:0,20:-4,40:-9` before you lay it.
 - Parallel action: two cues of the same tempo and family, or the joins will jump (flow).
-- Never crossfade into the silence before the climax: end at a bar line, `"out": 0.05`, bed stays.
+- Never crossfade into the silence before a climax of dread: end at a bar line, `"out": 0.05`, bed stays.
 ## Checks
-- Where is the softest second before the climax?
+- Is it a climax of dread (gap) or of success (no gap)? Which did you lay?
 - How often do all play? Only once is right.
 - Has the theme a different form in every row of your list?
 - Is anything here carrying a scene the actors carry already?

@@ -7,13 +7,13 @@ Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after 
 States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
 Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L26-96 queue · L97-174 add · L175-280 recover · L281-317 power · L318-441 work · L442-543 command line"""
+Sections: L26-100 queue · L101-179 add · L180-285 recover · L286-322 power · L323-448 work · L449-556 command line"""
 import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import care, conf, learn, mail   # noqa: E402
-from lib import No, PROJECTS, ROOT, load, locked, patient, save   # noqa: E402
+from lib import No, PROJECTS, ROOT, Watch, load, locked, patient, save   # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
@@ -71,6 +71,10 @@ def stopped(project=""):
 
 def put(j):
     save(Q / f"{j['id']:05d}.json", j)
+
+
+def there(i):
+    return str(i).isdigit() and (Q / f"{int(i):05d}.json").exists()
 
 
 def get(i):
@@ -149,7 +153,7 @@ def tries(project=""):
         if r.get("id") in v:
             said |= {str(Path(m).with_suffix("")).lower(): v[r["id"]] for m in r.get("made") or []}
     answer = lambda j: said.get(str(Path(j["cwd"], j["cmd"][j["cmd"].index("--out") + 1]).resolve()).lower()) if "--out" in j["cmd"][:-1] else None
-    right = lambda x: len(x) == 1 and answer(x[0]) is not False   # one try that picky refused was not right either
+    right = lambda x: len(x) == 1 and answer(x[0]) is True   # refused is not right, and neither is what nobody judged
     for j in jobs():
         if j["project"] and j["shot"] and j["cmd"][0] == "media.py" and len(j["cmd"]) > 2 and j["cmd"][2] in MAKES and project in ("", j["project"]):
             g.setdefault((j["project"], j["cmd"][1]), {}).setdefault((j["shot"], j.get("step", "")), []).append(j)
@@ -159,10 +163,11 @@ def tries(project=""):
         day = lambda x: time.time() - time.mktime(time.strptime(x[0]["added"], "%Y-%m-%dT%H:%M:%S"))
         new, old = [x for x in q.values() if day(x) < 7 * 86400], [x for x in q.values() if 7 * 86400 <= day(x) < 14 * 86400]
         if new and old:
-            pc = lambda xs: 100 * sum(map(right, xs)) // len(xs)
+            pc = lambda xs: 100 * sum(map(right, xs)) // max(1, sum(len(x) > 1 or answer(x[0]) is not None for x in xs))
             out.append(f"{p} {k}: last 7 days {pc(new)}%, the 7 before {pc(old)}%")
-        out.append(f"{p} {k}: {one} of {len(q)} right at the first try ({100 * one // len(q)}%), {sum(map(len, q.values()))} jobs" + (f", {open_} of them not judged yet" if open_ else ""))
-        out += [f"  {s} {t}: refused, not made again yet" for (s, t), x in q.items() if len(x) == 1 and not right(x)]
+        n = len(q) - open_
+        out.append(f"{p} {k}: " + (f"{one} of {n} right at the first try ({100 * one // n}%)" if n else "nothing judged") + f", {sum(map(len, q.values()))} jobs" + (f"; {open_} not judged and not counted" if open_ else ""))
+        out += [f"  {s} {t}: refused, not made again yet" for (s, t), x in q.items() if len(x) == 1 and answer(x[0]) is False]
         out += [f"  {s} {t}: {len(x)} tries" + "".join(f"\n    {j['cause']}" for j in x if j.get("cause")) for (s, t), x in q.items() if len(x) > 1]
     for f in PROJECTS.glob("*/project.json"):
         d = load(f)
@@ -334,12 +339,12 @@ def work():
                 CHARGE.touch()
                 n, on = power()
                 mail.event(f"the queue waits: battery at {n}%, {'plugged in, but the charger gives too little' if on else 'unplugged'}. It goes on by itself at {conf.get('power.resume'):g}%. Tell the owner: the laptop's own charger, straight into the wall")
-                since = 0
+                since, w = 0, Watch(Q)
                 while weak(True) and not STOP.exists():
                     if time.time() - since > 600:   # again now and then: a drawing from outside the queue loads models too
                         rest()
                         since = time.time()
-                    time.sleep(1 if os.environ.get("MEDIA_BATTERY") else 20)
+                    w.wait(1 if os.environ.get("MEDIA_BATTERY") else 20)   # the owner's stop wakes it at once; a battery tells nobody
                 if not weak(True):
                     CHARGE.unlink(missing_ok=True)
                     mail.event(f"battery at {power()[0]}%: the queue goes on")
@@ -375,7 +380,9 @@ def work():
                 put(j)
             if j["state"] == "failed" and j.get("why") != BY_HAND:
                 t = (Q / f"{j['id']:05d}.log").read_text("utf-8", "replace").strip().splitlines()[-1:] or ["no output"]
-                if not t[0].startswith(("NO:", "FAILED:")):   # those were noted by the script itself
+                look = "look.py" in j["cmd"][0]   # a check that finds something works: only its finding counts, never its last line
+                t = [x for x in (Q / f"{j['id']:05d}.log").read_text("utf-8", "replace").splitlines() if x.startswith("HARD")][:1] or t if look else t
+                if not t[0].startswith(("NO:", "FAILED:")) and not (look and not t[0].startswith("HARD")):   # those were noted by the script itself
                     learn.signal("failure", t[0], learn.verb(j["cmd"]), who="queue", run=j["project"])
                 mail.event(f"job {j['id']} failed ({j['shot'] or ' '.join(j['cmd'][:3])}): {t[0][:250]} | render.py log {j['id']}", j["project"])
             if code == 3:
@@ -505,6 +512,8 @@ def main(a):
                 raise No(f"jobs {w} wait for what it makes: drop them first")
             p = Q / f"{int(r[0]):05d}.json"
             patient(lambda: p.replace(p.with_suffix(".dropped")))   # keeps the number taken
+    elif v == "log" and r and r[0].isdigit() and not there(r[0]):
+        print(f"gone (dropped or never there): {r[0]}")
     elif v == "log" and r:
         get(r[0])
         p = Q / f"{int(r[0]):05d}.log"
@@ -512,12 +521,16 @@ def main(a):
     elif v == "wait" and r:
         end = time.time() + float(r[r.index("--minutes") + 1] if "--minutes" in r[:-1] else 9) * 60
         ids = [x for k, x in enumerate(r) if x != "--minutes" and (not k or r[k - 1] != "--minutes")]
+        if gone := [i for i in ids if i.isdigit() and not there(i)]:   # a loop that asks for a dropped job would ask for ever
+            print(f"gone (dropped or never there), do not ask again: {', '.join(gone)}")
+            ids = [i for i in ids if i not in gone]
+        w = Watch(Q)
         while any(get(i)["state"] in ("waiting", "running") for i in ids) and time.time() < end:
             if STOP.exists() or stopped() or not alive(worker()):
                 time.sleep(2)   # a worker may just be starting
                 if not alive(worker()):
                     raise No("the queue is not running: render.py start, or bossy")
-            time.sleep(1)
+            w.wait(max(0.1, min(end - time.time(), 20)))   # 20: a worker that died tells nobody
         js = [get(i) for i in ids]
         print("\n".join(f"{j['id']} {j['state']} {j['project']} {j['shot']}" + (f": {j['cmd'][j['cmd'].index('--out') + 1]}" if j["state"] == "done" and "--out" in j["cmd"][:-1] else f": render.py log {j['id']}" if j["state"] == "failed" else "") for j in js))
         for j in js:   # a warning in a log nobody opens helps nobody

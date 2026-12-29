@@ -27,6 +27,7 @@ see: kitty/flow, matchy/order, righty/flow, arty/order
 | new coat in the story | new costume, same character |
 | voice model changed | new version, compare three sentences |
 | colour of the logo | new version of the graphic, posters checked |
+Before the yes: strain it. A figure in its hardest poses, strongest feelings, from the side and behind, small and close, beside the others. What breaks is repaired now, or written as "never like this" beside the approved poses and faces.
 ## Avoid
 - Copying an asset into a project and changing it there. Then two truths exist.
 - Mixed versions inside a scene.
@@ -43,6 +44,6 @@ MISSING: states of a character (wet, hurt, older) as named children of one asset
 ## Sources
 - [Blender Studio, Pipeline proposal 2019](https://studio.blender.org/tools/archive/pipeline-proposal-2019/introduction): late asset changes break shots; approval must be clear (read)
 - [The Mayhem Co, Inside the review room](https://www.themayhemco.com/post/inside-the-review-room-how-to-run-and-survive-dailies-like-a-pro): log the version that was judged (read)
-- [Blender Studio Pipeline](https://studio.blender.org/tools/), Asset Pipeline: active, staged and test publishes, one owner per part; File and naming conventions: state as variant, apart from version
+- [Blender Studio Pipeline](https://studio.blender.org/tools/), Asset Pipeline: active, staged and test publishes, one owner per part; File and naming conventions: state as variant, apart from version; Animation testing: strain before approval, do and do-not sheet (read)
 - Digital Preservation Handbook (DPC, 2015), Retention and review: withdrawn things keep their entry
 - [ours] table

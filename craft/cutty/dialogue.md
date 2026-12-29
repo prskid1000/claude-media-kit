@@ -37,7 +37,7 @@ Words come through the ear in any case. The picture is free for what the words d
 A: "You could have called." B silent. A: "Mum asked for you." Cut plan: B from the first line, through the silence, through the second; to A only after it, and A is no longer looking at B.
 ## With our tools
 - Lines lie as separate files in `sounds` with `text`; pictures of either person can then go under them. `db` of the take low when its voice is laid over.
-- Lips: any shot in which a mouth is seen keeps its own timing; move only lines heard off screen. In a two-shot both mouths bind: change the gap by cutting away.
+- Lips: any shot in which a mouth is seen keeps its own timing; move only lines heard off screen. Measure each speaking take at two places (`look.py face --voice`): before an open "aa" the lips ran 2 to 3.5 frames early; shift the picture there. The mouth may go on after the line: cut at its end. In a two-shot both mouths bind: change the gap by cutting away.
 - A roll by hand, 0.4 s later: `to` +0.4; next clip `from` +0.4 and `early` +0.4. Earlier: `to` -0.4 and `late` +0.4; next `from` -0.4 (no word may lie in that new piece). Film length and voices stay. Then `cutting.py check`; after the cut `look.py seams`, and hear each cut.
 - Pauses come from the edit, not from the voice maker: place each line by `at`.
 ## Checks

@@ -1,5 +1,5 @@
 # Map: job -> command -> model -> nodes
-One model per job. Pick the row, run the command; its help has the options. No row: `rechy` agent, never a new model on your own.
+One model per job. Pick the row, run the command; its help has the options. No row: `rechy` agent.
 
 | Job | Command | Model file | Nodes | Know before |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@ One model per job. Pick the row, run the command; its help has the options. No r
 | Slower without judder; depth | `media.py video slower`, `depth` | rife_v4.26; depth_anything_3_small | core | |
 | Still background crawls | `media.py video calm` | none | own plugin calm (KitCalm) | single takes, 15 s |
 | Trim, join, dub, speed, loop, frame, sound, `tight` (pauses), `steady`, `shake` | `media.py video trim` ... | none | core, FFmpeg | |
+| Beside a real work; grade | `real.py`, `grade.py` | none | none | each step |
 | Film before its clips | `film.py animatic` | none | none | story, lengths |
 | Cut, soft changes, cards, colours, looks, music under speech | `film.py cut`, all words: `cutting.py` | none | FFmpeg | takes need a little more than the cut shows |
 | Captions word by word, sung lines, titles, credits | edit.json `captions`, `titles`; try: `words.py try` | word times: whisper-large-v3-turbo | none | |
@@ -40,7 +41,6 @@ One model per job. Pick the row, run the command; its help has the options. No r
 
 Text encoder for all H3 pictures and clips: qwen3vl_32b_minimax_h3_nvfp4_awq.
 
-Own plugins: `setup/plugin.py`, put in when a job needs them.
+Own plugins: `setup/plugin.py`.
 
-## Installed, used by no command
-- Plugins comfyui-kjnodes, comfyui-videohelpersuite, ComfyUI-Whisper.
+Installed, used by no command: comfyui-kjnodes, comfyui-videohelpersuite, ComfyUI-Whisper.

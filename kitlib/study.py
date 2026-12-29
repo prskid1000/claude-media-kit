@@ -5,9 +5,10 @@ Usage: python -X utf8 study.py due [--days 60]       what is worth studying: iss
        python -X utf8 study.py merge <folder>        checked cards into the kit. Then as every change of the kit: care.py change, revy, care.py save
        python -X utf8 study.py rebase <folder>              after a clash: you have brought the kit's newer cards into the study
        python -X utf8 study.py log                   what was studied, why, and whether the fault came back
-The student's order: .runtime/work/study/<role>-<date>/ORDER.md. Texts go into its sources/ as .txt; that folder may be deleted after the merge.
+The student's order: .runtime/work/study/<role>-<date>/ORDER.md. Texts go into its sources/ as .txt; the whole folder goes by itself 3 days after the merge.
 Files: .runtime/work/study/<role>-<date>/; merge writes craft/<role>/*.md and craft/_studied.jsonl.
-Exit codes: 0 ok, 1 refused or not ready, 2 usage."""
+Exit codes: 0 ok, 1 refused or not ready, 2 usage.
+Sections: L26-104 due · L105-258 ready"""
 import hashlib, json, os, re, shutil, sys, time
 from pathlib import Path
 
@@ -22,6 +23,7 @@ sums = lambda d: {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in so
 roles = lambda: sorted(d.name for d in craft.home().iterdir() if d.is_dir() and not d.name.startswith("_"))
 
 
+# ---- due: what to study
 def last(role):
     return max((r["t"] for r in lines(LOG()) if called(r["role"]) == role), default=0)
 
@@ -100,7 +102,9 @@ def start(role, q, issue="", named=""):
     return d
 
 
+# ---- ready: checked, merged, cleared
 def grams(t):
+    t = re.sub(r"https?://\S+", " ", t)   # a long link is no copied sentence
     w = re.findall(r"\w+", t.lower())
     out = {tuple(w[i:i + RUN]): i for i in range(len(w) - RUN + 1)}
     for m in re.finditer(r"[\u3040-\u30ff\u3400-\u9fff\u3001\u30fc]{%d,}" % (2 * RUN), re.sub(r"\s+", "", t)):   # Japanese has no spaces: two signs stand for a word
@@ -187,6 +191,20 @@ def merge(d):
     if s["issue"] and any(g["id"] == s["issue"] for g in learn.groups()):   # it opens by itself when the fault comes back
         learn.decide(s["issue"], "fixed", "study", "studied: " + ", ".join(todo))
     return todo
+
+
+def tidy(days=3):
+    """The texts of a study that is in the kit go by themselves: its cards, its sources' links and the log stay. Called at the start of a session."""
+    out = []
+    for f in DESK.glob("*/study.json"):
+        try:
+            t = load(f).get("merged")
+        except (ValueError, OSError, AttributeError):   # a damaged one stays: a person looks
+            continue
+        if t and time.time() - t > days * 86400:
+            shutil.rmtree(f.parent, ignore_errors=True)
+            out.append(f.parent.name)
+    return out
 
 
 def rebase(d):

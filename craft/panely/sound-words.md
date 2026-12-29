@@ -28,6 +28,7 @@ In manga sound words stand between picture and speech (Natsume). They give time 
 - The same straight font at every size. Letters over a face, hand or the thing that sounds.
 - Sound words for what we see anyway (footsteps in each panel).
 - So much design that nobody can read it.
+- A word of a font on a big moment. The four hand-made Hindi words of our test page were better than all typed ones: shape them, let the frame cut them.
 
 ## Decide
 - Continuous noise (rain, motor): long, low contrast, over several panels or in the background. Sudden: short, hard, at the point of contact.

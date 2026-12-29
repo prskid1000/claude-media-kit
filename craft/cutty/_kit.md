@@ -39,3 +39,14 @@ Test: snap by +0.2: picture and song still agree within one frame.
 8. **Sharpness and grain per clip.** LOW. `cutting.py colours` adds both; FLAG at one clip far off its neighbours. Test: one blurred copy flags.
 
 9. **Blind test.** LOW. Mixes named files of ours with real clips, equal size and loudness, tags off, key kept apart. Refuses fewer than 3 of each. Test: the key fits the order.
+
+10. **Takes of one shot side by side.** HIGH, small. (`cutty/choose-or-stop`)
+Does: `film.py choose <project> <shot>`: prints the shot's questions, then one picture: a row for each take, a column for the same second, only `from` to `from`+`seconds`; names replaced by letters, order by chance, key in a file. Also for stills. Twins: two takes whose used part differs by less than about 45 dB PSNR [ours, tune it]: "B and D are nearly one take: the still decides, a new seed will not help".
+Then `--best B --over D --why "<second, what>"`, kept in the shot; `pick` stays as it is and stays with another judge.
+Refuses: a shot without questions; a reason without a second.
+Test: six takes of `s06a` of test-tea-stall: v6, v7, v8 are named as twins (49 to 61 dB), v5 (39 to 40), v3 and v1 (18 to 21) not. The hand of v6 has a patch that v7 has not: twins still need a look at hands and faces.
+
+11. **The queue asks what kind of fault it was.** HIGH.
+Does: `film.py shoot --why` begins with `luck:`, `content:` or `place:`. `place:` (position, side, count, who holds what) with the same prompt, still and end: refused after one no; the same question answered no twice: refused with the ladder.
+Refuses: a new draft while a passed take exists, unless `--why` names what the scene lacks.
+Test: two takes with no at question 2: third is refused; a new still: accepted.

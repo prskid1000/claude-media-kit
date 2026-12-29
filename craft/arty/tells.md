@@ -6,7 +6,7 @@ steps: make, review
 when: You check whether a picture would be known as made by an AI.
 gist: Look for the average before the error: the middle pose, even light, new clothes and sameness betray us sooner than a sixth finger.
 words: AI look, tells, generated, fake, plastic skin, waxy, too perfect, hands, fingers, eyes, generic, real or AI, symmetrical, bokeh, distinguish
-see: arty/distinct-faces, arty/face-hands, arty/portrait-light, arty/faults, arty/background-detail, arty/lighting, arty/character-sheet, toony/tells, posty/tells, fxy/tells, inky/tells
+see: arty/living-portrait, arty/distinct-faces, arty/face-hands, arty/portrait-light, arty/faults, arty/background-detail, arty/lighting, arty/character-sheet, toony/tells, posty/tells, fxy/tells, inky/tells
 ---
 ## Do
 What a professional sees → cure. Last word: can we avoid it today?

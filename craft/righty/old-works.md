@@ -20,7 +20,7 @@ Not legal advice. State: 28 December 2026.
 ## Decide
 | Place | Words, tune, drawing | Film | Recording and singer |
 |---|---|---|---|
-| India | 60 years after the year of death; maker unknown: 60 after publication; first published after death: 60 after that, and public performance or sale of a recording counts as publishing (ss. 22 to 24) | 60 after publication (s. 26) | recording 60 after publication (s. 27), singer 50 after the performance (s. 38) |
+| India | 60 years after the year of death; maker unknown: 60 after publication; words, tune or engraving first published after death: 60 after that, and public performance or sale of a recording counts as publishing; a painting is not named there, so ask (ss. 22 to 24) | 60 after publication (s. 26) | recording 60 after publication (s. 27), singer 50 after the performance (s. 38) |
 | Japan | 70 after death; but whoever died in 1967 or earlier is free already, except extra war years (about ten) for works of some Allied countries, such as USA, UK, France | 70 after publication | singer 70 after the performance; recording: look it up |
 | USA | published before 1931: free in 2026; each 1 January one year more (1931 on 1 January 2027). Published 1931 to 1977: 95 years. Since 1978: 70 after death | the same | published before 1926: free in 2026; to 1946: 100 years; later ones longer |
 | EU, UK | 70 after death [known, no text opened] | look it up | look it up |

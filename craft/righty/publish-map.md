@@ -6,7 +6,7 @@ steps: release
 when: Someone wants to upload, screen, sell or send a finished work
 gist: Decide first where it may be seen; with H3 pictures in it, no worldwide upload without a written permission from the maker.
 words: publish, upload, countries, worldwide, youtube, geoblock, region, screening, festival, sell, territory, private, unlisted
-see: righty/final-check, bossy/festival, righty/models, righty/labels, righty/clearance-file, bossy/release-pack
+see: righty/final-check, bossy/festival, righty/models, righty/labels, righty/age-rating, righty/clearance-file, bossy/release-pack
 ---
 Not legal advice. State: 28 December 2026.
 ## Do
@@ -22,7 +22,7 @@ Not legal advice. State: 28 December 2026.
 | EU | AI Act article 50 for deployers since 2 Aug 2026: tell about deepfakes; milder form for clearly artistic work; the marking duty of tool makers had time until 2 Dec 2026 for older tools |
 | Japan | a result is judged like a drawn picture: similar + resting on the work; if it is similar, resting on it can be presumed, and showing is judged anew even if making was fine |
 | USA | the human part can be protected, prompts alone not; rights in face and voice differ by state |
-6. Then platform rules: `righty/labels`. Then the folder: `righty/clearance-file`.
+6. Then platform rules: `righty/labels`; age and its reason: `righty/age-rating`. Then the folder: `righty/clearance-file`.
 ## Avoid
 - "Nobody will notice". Accounts and later sales depend on it.
 - "Only a few people see it": in Japan even one viewer can be the public, and the upload alone is already a use.

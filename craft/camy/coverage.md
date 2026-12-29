@@ -18,7 +18,7 @@ Overlap is what makes a hidden cut possible: if each clip begins where the last 
 - CUT-IN (part of what we saw) needs the thing visible in the view before; CUTAWAY (something else) needs it known or expected.
 - One insert that belongs to the story: the thing they avoid.
 - WIDE tells where, MEDIUM who and what, CLOSE the peak. From a whole room straight to a face confuses: go over the medium. Backwards (close, medium, wide) is a rare effect: gun, fallen lamp, then the room.
-- SHOW THE PLACE AGAIN after three or four close views, when someone moves or comes, when a new thing counts, and at the end. Ways: draw back; draw back with the person who walks; the view from the other side.
+- SHOW THE PLACE AGAIN after three or four close views of one task (a rule from teaching films; a talk whose seats are clear can stay close longer [ours]), when someone moves or comes, when a new thing counts, and at the end. Ways: draw back; draw back with the person who walks; the view from the other side.
 - JOIN TWO PLACES: out of the picture, then into the next one = near; several exits and entries = far. Or one view that shows both.
 - A person who changes place between two views must be seen going: order that view.
 - Overlap: repeat the end of the action or line in the next view, same hand, same thing, same word; 1 to 2 s is our number [ours].

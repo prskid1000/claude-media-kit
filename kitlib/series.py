@@ -5,6 +5,7 @@ Usage: python -X utf8 series.py new <series> "<title>" [--again "Previously"]   
        python -X utf8 series.py facts <series> [<episode>]       what is true at the start of that episode: give it to scripty and matchy
        python -X utf8 series.py thread <series> open <episode> "<question the audience now has>" | touch <n> <episode> | close <n> <episode>
        python -X utf8 series.py arc <series> <episode> <character> "<where they stand at its end>"
+       python -X utf8 series.py manner <series> ["<how camera, light, pace and colour behave in every episode, in English, 20 to 300 characters>"]     goes into every new draft of its episodes; without words: shows it
        python -X utf8 series.py board <series>                   the season on one page: points, arcs, threads
        python -X utf8 series.py check <series>                   other asset versions, state that jumps between two episodes, threads left lying, facts that contradict each other
        python -X utf8 series.py recap <series> <episode> [--seconds 24]      writes recap.json there: picked shots of older episodes for the threads this one goes on with; then film.py cut <episode> recap
@@ -13,7 +14,7 @@ Usage: python -X utf8 series.py new <series> "<title>" [--again "Previously"]   
 In shots/*.json: "thread": [1] the threads a shot serves, "spoiler": true.
 Files: projects/<series>/: series.json; writes its episodes' project.json and cuts, out/.
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L25-71 series · L72-135 facts · L136-212 arc · L213-286 parts · L287-331 join · L332-385 command line"""
+Sections: L26-82 series · L83-146 facts · L147-223 arc · L224-297 parts · L298-342 join · L343-398 command line"""
 import json, re, sys
 from pathlib import Path
 
@@ -54,6 +55,16 @@ def new(s, title, again):
     if (PROJECTS / s / "series.json").exists():
         raise No(f"{s} exists")
     save(PROJECTS / s / "series.json", {"title": title, "again": again or "Previously", "episodes": [], "facts": [], "threads": [], "arcs": [], "intro": None, "outro": None})
+
+
+def manner(s, words=None):
+    """The one way of seeing that all episodes share: film.py puts it into the text of each new draft."""
+    if words is None:
+        return load(file(s)).get("manner") or "no manner yet: series.py manner <series> \"<words>\""
+    if not 20 <= len(w := " ".join(words.split()).rstrip(".")) <= 300 or not w.isascii():
+        raise No("the manner: English, 20 to 300 characters, as the video model reads it")
+    edit(s, lambda d: d.update(manner=w))
+    return w
 
 
 def add(s, ep, season, point):
@@ -357,6 +368,8 @@ def main(a):
     elif v == "arc" and n == 5:
         arc(*r[1:])
         print("noted")
+    elif v == "manner" and n in (2, 3):
+        print(manner(*r[1:]))
     elif v == "board" and n == 2:
         print(board(load(file(r[1]))))
     elif v == "check" and n == 2:

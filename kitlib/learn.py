@@ -4,7 +4,7 @@ Usage: python -X utf8 learn.py signal <kind> "<what happened>" [--about <script 
        learn.py judge <issue> fix|lesson|study|reject "<what is done about it, or why nothing>"
        learn.py fixed <issue> "<file or check that now stops it>"      comes back = open again
        learn.py retro done [--rest "<why the small open ones can wait>"]     after /learny: every heavy or returned issue needs a verdict first
-       learn.py cue <lesson> "<pattern>"   the lesson shows by itself before a matching command, once per agent; ! in front stops that command once; file:<pattern> before a matching file is read or changed; task:<pattern> at the first step of an agent with a matching order
+       learn.py cue <lesson> "<pattern>"   the lesson shows by itself before a matching command, once per agent; ! in front stops that command once; file:<pattern> before a matching file is read or changed; guide:<file> it stands in that guide; task:<pattern> at the first step of an agent with a matching order
        learn.py retire <lesson> "<why>" · tidy        same lessons become one, unused ones end after 60 days; the owner's never
        learn.py habits                     what the owner had to say on two days or more: ask, at most 5 a day
        learn.py habit <id> yes|no --owner-said "<their words>"       yes = a rule from now on
@@ -13,7 +13,7 @@ Usage: python -X utf8 learn.py signal <kind> "<what happened>" [--about <script 
 Lessons themselves: studio.py learn, count, lessons.
 Files: .state/: signals.jsonl, issues.json, lessons.json, habits.json, limits.json, retro.json, context/seen-*.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L42-79 signals · L80-159 issues · L160-308 lessons · L309-372 habits · L373-487 limits · L488-536 command line"""
+Sections: L42-79 signals · L80-161 issues · L162-321 lessons · L322-385 habits · L386-500 limits · L501-549 command line"""
 import hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
 
@@ -144,6 +144,8 @@ def digest(n=12):
         out.append(f"{g['id']} {'CAME BACK' if s == 'again' else 'to build' if x else 'open'} weight {g['weight']} ({len(g['rows'])}x) [{g['about']}] {g['kind']}: {g['text'][:220]}"
                    + (f"\n    did not hold: {x['what'][:160]}" if s == "again" else f"\n    decided: {x['what'][:160]}" if x else "")
                    + (f"\n    nearest lesson {near[1]['id']}: {near[1]['text'][:120]}" if near[0] >= 0.2 else ""))
+    if q := silent():
+        out.append(f"{len(q)} lessons reach nobody (cue them, write them into a guide, or retire): " + ", ".join(str(x["id"]) for x in q))
     return "\n".join(out)
 
 
@@ -185,6 +187,8 @@ def against(a, b):
 
 
 def teach(text, about="general", owner=False, cue=None):
+    if text.lstrip().startswith("-") or len(text.split()) < 4:
+        raise No("a lesson is a sentence: what happened -> what to do")
     with locked("lessons"):
         xs = lessons()
         for x in xs:
@@ -208,7 +212,7 @@ def teach(text, about="general", owner=False, cue=None):
         n = max([0, *(x["id"] for x in xs)]) + 1
         xs.append({"id": n, "about": about, "text": text, "owner": owner, "with": [0, 0], "without": [0, 0], "on": time.strftime("%Y-%m-%d"), "hits": 1, "used": NOW(), **({"cue": cue} if cue else {})})
         save(LESSONS, xs)
-        return f"lesson {n}"
+        return f"lesson {n}" + ("" if cue else f'. Nobody sees it yet: learn.py cue {n} "<command it belongs to>", or write it into the guide of the agent who needs it and learn.py cue {n} guide:<file>')
 
 
 def change(i, fn):
@@ -221,7 +225,16 @@ def change(i, fn):
         save(LESSONS, xs)
 
 
+def silent():
+    """Lessons that reach nobody: neither shown before a command nor written in a guide."""
+    return [x for x in alive() if not x.get("cue") and not x.get("guide")]
+
+
 def cue(i, pat):
+    if pat.startswith("guide:"):
+        if not (ROOT / ".claude" / pat[6:]).is_file():
+            raise No(f"no guide {pat[6:]}: a path inside the kit, like craft/camy/order.md")
+        return change(i, lambda x: x.update(guide=pat[6:]))
     p = re.sub(r"^!?(file:|task:)?", "", pat)
     try:
         re.compile(p)

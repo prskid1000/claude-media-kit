@@ -41,3 +41,12 @@ Done and struck: `film.py verdict` with delivery asking for it, `look.py seams`,
 
 9. **Shelf of lawful references** (low, needs the owner). Links and licences, fetched when needed, never stored twice. Missing kinds: drawn Japanese anime, Hindi or Bengali drama, reels.
    Source: `picky/compare-real`.
+
+10. **Grades that cannot be rounded up** (high). `grade.py give`: every answer, also A and B, needs a place (page, `@second`, `[x,y,w,h]`, scene) and may be "unsure", which stays shut. On an unchanged piece a pass after a refusal does not open: a third judge must agree. A scene's sum takes in the cut and its sound, not only the takes.
+   Test: "A it is good" is refused; D by one, B by another, same content: still shut; `edit.json` changed: the scene's grade is void. All three failed on 29 Dec 2026.
+   Source: `picky/grading`.
+
+11. **Second judge and shelf** (high). `grade.py` asks for a second row by another judge where `picky/grading` wants one, and shows neither the other's letter. `grade.py shelf <kind>` hands out known pieces under neutral names, `grade.py judges` prints for each judge: known bad passed, real refused, share of A and B, questions that never refused.
+   Refuses: a grade by a judge who failed the last shelf of this kind.
+   Test: a made-up judge who passes a known bad one twice is refused.
+   Source: `picky/judge-check`.

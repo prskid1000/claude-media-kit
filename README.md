@@ -64,6 +64,7 @@ Every script prints its usage with no arguments.
 | toony | animator: drawn movement |
 | panely | manga artist: pages and panels, lettering |
 | inky | inker: line, tone, colour |
+| echoy | sound director: what carries each moment, casting and directing voices |
 | soundy | sound: voices, noises, mix |
 | tuney | composer: songs and score |
 | fxy | effects: repairs, compositing, upscaling |

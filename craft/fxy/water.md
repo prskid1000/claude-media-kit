@@ -39,7 +39,7 @@ see: fxy/elements, fxy/rain, fxy/smoke, toony/timing, fxy/fire, toony/loops
 Bucket from the second floor. Sound of the handle first. The water hangs for a moment as one piece in the sun; cut to the ground: dust jumps up before it goes dark; a dog runs out. Last drops come long after, one on his shoe. We never see it hit him.
 ## With our tools
 First and last picture for level and place; `speed` in edit.json for the feel of size (slower is larger); sound sets the hit, picture follows by a frame or two of trying.
-MISSING: speed curve inside a clip (fast, slow, normal) in place of one `speed` for all.
+Fast, slow, normal inside one clip: `media.py video ramp F --speed "0=1;2=0.4;4=1"` (second=speed).
 ## Checks
 - Does it slow going up and quicken going down?
 - Speed fits size?

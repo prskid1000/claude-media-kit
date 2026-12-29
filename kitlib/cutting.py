@@ -16,9 +16,9 @@ title: {"kind":"title|top|lower|credits","text","small","at","to","how":"fade|no
 overlay: {"file","at","to","box":[x,y,w],"from":0,"h":0.5,"clear":1,"round":0,"how":"fade|none"}  in "overlays":[...]: a picture or clip on top of the film: a logo, picture in picture, half of a split screen. x, y (left top) and w (width) as shares of the frame, h too when it is cropped to a shape; its sound is off (lay it in "sounds"); clear 0 to 1; round: corners as a share of its height
 captions: file (beside the film), burn or plain (whole sentences), pop, one, sing (words light up when spoken), none. caption_up share of the height, caption_color, caption_scale, caption_font
 silent: true: this film is meant to have no sound.   open, close: seconds of fade from and to black.   match_to: "s01": every clip gets the colours of this one
-look: a name (warm, cool, night, faded, soft, noir) or {"light","contrast","color","warmth","grain","vignette","glow"}  light, warmth -1 to 1; contrast, color around 1; grain, vignette, glow 0 to 1
+look: a name (film, warm, cool, night, faded, soft, noir) or {"light","contrast","color","warmth","black","grain","vignette","glow"}  film: colour, black and grain between our raw takes and real films; black: how far the deepest black is lifted, 0 to 0.1; light, warmth -1 to 1; contrast, color around 1; grain, vignette, glow 0 to 1
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L45-98 basics · L99-243 faults · L244-295 picture · L296-335 shape · L336-541 build · L542-618 joins · L619-647 command line"""
+Sections: L45-98 basics · L99-243 faults · L244-297 picture · L298-337 shape · L338-543 build · L544-620 joins · L621-649 command line"""
 import re, subprocess, sys
 from pathlib import Path
 
@@ -31,9 +31,9 @@ STILL = (".png", ".jpg", ".jpeg", ".webp")
 INTO = {"dissolve": "fade", "dip": "fadeblack", "white": "fadewhite", "wipe": "wipeleft", "slide": "slideleft", "zoom": "zoomin"}
 MOVES = {"push": ((.5, .5, 1), (.5, .5, 1.12)), "pull": ((.5, .5, 1.12), (.5, .5, 1)), "left": ((1, .5, 1.12), (0, .5, 1.12)), "right": ((0, .5, 1.12), (1, .5, 1.12)),
          "up": ((.5, 1, 1.12), (.5, 0, 1.12)), "down": ((.5, 0, 1.12), (.5, 1, 1.12)), "still": None}
-LOOKS = {"warm": {"warmth": 0.35, "color": 1.05, "contrast": 1.04}, "cool": {"warmth": -0.35, "color": 0.95, "contrast": 1.04}, "night": {"warmth": -0.45, "light": -0.25, "color": 0.8, "contrast": 1.08, "vignette": 0.4},
+LOOKS = {"film": {"color": 0.7, "contrast": 0.95, "light": -0.06, "black": 0.022, "grain": 0.12, "vignette": 0.12}, "warm": {"warmth": 0.35, "color": 1.05, "contrast": 1.04}, "cool": {"warmth": -0.35, "color": 0.95, "contrast": 1.04}, "night": {"warmth": -0.45, "light": -0.25, "color": 0.8, "contrast": 1.08, "vignette": 0.4},
          "faded": {"contrast": 0.88, "color": 0.8, "light": 0.08, "grain": 0.3}, "soft": {"glow": 0.5, "contrast": 0.95, "warmth": 0.12}, "noir": {"color": 0, "contrast": 1.25, "grain": 0.4, "vignette": 0.5}}
-RANGE = {"light": (-1, 1), "contrast": (0.3, 2), "color": (0, 2.5), "warmth": (-1, 1), "grain": (0, 1), "vignette": (0, 1), "glow": (0, 1)}
+RANGE = {"black": (0, 0.1), "light": (-1, 1), "contrast": (0.3, 2), "color": (0, 2.5), "warmth": (-1, 1), "grain": (0, 1), "vignette": (0, 1), "glow": (0, 1)}
 CLIP = {"layers", "every", "shot", "file", "from", "to", "card", "seconds", "center", "middle", "fit", "move", "speed", "db", "early", "late", "into", "into_s", "look", "match", "note"}
 SOUND = {"file", "at", "db", "beat", "text", "from", "seconds", "in", "out", "loop_to", "duck", "part", "note"}
 PARTS = ("voice", "music", "effects")
@@ -265,6 +265,8 @@ def grade(l):
         f.append(f"eq=gamma={2 ** (l.get('light', 0)):.4f}:contrast={l.get('contrast', 1)}:saturation={l.get('color', 1)}")
     if w := l.get("warmth"):
         f.append(f"colorbalance=rm={0.25 * w:.3f}:bm={-0.25 * w:.3f}:rh={0.12 * w:.3f}:bh={-0.12 * w:.3f}")   # never pl=1: it turned an orange shirt grey in patches
+    if b := l.get("black"):
+        f.append(f"curves=all='0/{b} 1/1'")
     if v := l.get("vignette"):
         f.append(f"vignette=a={0.25 + 0.55 * v:.3f}")
     if l.get("color") == 0 and len(f) > 1:   # the vignette leaves a trace of colour in black and white
@@ -279,7 +281,7 @@ def finish(l, w, h, tag):
         g += f"split[{tag}g1][{tag}g2];[{tag}g2]gblur=sigma={min(w, h) / 40:.1f},lutyuv=y=(val-minval)*1.16[{tag}g3];[{tag}g1][{tag}g3]blend=c0_mode=screen:c0_opacity={0.45 * k:.3f},"   # brightness only: on the colour axes it adds purple
     f = grade(l)
     if n := l.get("grain"):
-        f.append(f"noise=c0s={round(4 + 14 * n)}:c0f=t+u")
+        f.append(f"noise=c0s={round(2 + 16 * n)}:c0f=t+u")
     return g + ",".join(f or ["null"])
 
 

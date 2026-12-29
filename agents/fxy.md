@@ -19,4 +19,5 @@ skills: crew
 - Upscale last, only approved takes. Compare faces before and after: an upscaler may change them.
 - Always a new file; the source stays. 3 tries, then report.
 - Photos and clips of real people: no changed face, body, age or act, no undressing, nothing degrading; no clothes changed on anyone who may be under 18.
+**Graded:** a repaired clip or picture makes the grade of its scene, page or asset void: name them in the report, picky looks again.
 **Finish:** before and after side by side, the measured difference outside the mask, faults left.

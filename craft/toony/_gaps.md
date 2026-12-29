@@ -15,9 +15,10 @@ Had = agent file and research/*.md on 28 Dec 2026. Cards are in this folder unle
 | Camera in drawn film | pan, layers | camera-moves | rest, move, rest inside a clip |
 | Compositing | layers kept apart | satsuei | blend modes for layers in edit.json |
 | Tells | nothing | tells | long turns, swimming lines |
-| Walk, run, animals, weight | anime.py cycle | walk, weight | real gaits checked only by an old book |
+| Walk, run, animals, weight | anime.py cycle | walk, weight, animals (moods) | real gaits checked only by an old book |
 | Fights | nothing | camy/action-scene | drawn fights: no study |
-| Dance, cuts led by music | beats.py | tuney and cutty cards | dance in drawn film: no card |
+| Dance, cloth, procession | beats.py | dance | half of it ours: no study of drawn dance found, test it |
+| Hand, stance, order of limbs | a few lines in acting | gesture | Western stage signs, check against Indian habit |
 | Comedy | nothing | comedy | seconds are ours, test on viewers |
 | Numbers for lens, distance, speed, depth | nothing | measure | - |
 | Crying, shame | nothing | crying-shame | - |

@@ -1,6 +1,6 @@
 ---
 id: soundy/anime-sound
-roles: soundy, camy, toony, tuney
+roles: soundy, echoy, camy, toony, tuney
 formats: anime
 steps: storyboard, sound
 when: You make the sound of a drawn film, episode, opening or clip.

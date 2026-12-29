@@ -32,6 +32,7 @@ Listeners who suspect machine songs name repeated phrases, generic words and lyr
 - Perfect rhymes in all lines. Each line of the same length and tune.
 - Lines translated from English into Hindi or Bengali: write in the language.
 ## Decide
+- **The gate, in this order** (how a publisher judged): title; chorus; all the words; tune played plainly; a second person. A trite or impossible title ends it there. Good words with a weak tune get a new tune; a poor verse kills a good chorus.
 - Words or tune first? Both occur: lyricists Siddharth-Garima say that some of the best words come on set tunes. With our model words first, then score.
 - Verse stronger than chorus: exchange them.
 ## Example
@@ -45,5 +46,5 @@ Idea: a father learns to text. Hook: "Seen at 9:14". Verse 1: he types with one 
 - Does each verse contain a visible thing nobody expects?
 - Would another song accept these lines unchanged? Then rewrite.
 ## Sources
-- [Echoes of Humanity, NeurIPS 2025 Creative AI](https://arxiv.org/pdf/2509.25601) (read in part): listeners' comments on lyrics. [Why anime openings are 89 seconds, Core Music School, Japanese](https://core-ms.net/2026/06/30/anime-opening-composition/) (read): chorus first, tension before it. [Lyricists Siddharth-Garima on Bajirao Mastani, BollySpice](https://bollyspice.com/117064/) (read): order of words and tune. [Writing the Popular Song, Wickes, 1916](https://archive.org/details/writingpopularso00wick) (read), III to V, VIII to XV: title, theme, clear words, stresses, joins, line ends, tune. Its ease about borrowed tunes is not ours: righty/music. [Open Music Theory v2](https://viva.pressbooks.pub/openmusictheory/) (chapters read): Melody and phrasing.
+- [Echoes of Humanity, NeurIPS 2025 Creative AI](https://arxiv.org/pdf/2509.25601) (read in part): listeners' comments on lyrics. [Why anime openings are 89 seconds, Core Music School, Japanese](https://core-ms.net/2026/06/30/anime-opening-composition/) (read): chorus first, tension before it. [Lyricists Siddharth-Garima on Bajirao Mastani, BollySpice](https://bollyspice.com/117064/) (read): order of words and tune. [Writing the Popular Song, Wickes, 1916](https://archive.org/details/writingpopularso00wick) (read), III to V, VIII to XV, XXII: the publisher's gate, title, theme, clear words, stresses, joins, line ends, tune. Its ease about borrowed tunes is not ours: righty/music. [Open Music Theory v2](https://viva.pressbooks.pub/openmusictheory/) (chapters read): Melody and phrasing.
 - Point about breaking the pattern, the bridge as doubt, and rhymes in the Avoid list are [ours].

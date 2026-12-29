@@ -59,6 +59,8 @@ class T(unittest.TestCase):
         with mock.patch("subprocess.run", return_value=out("List\n")): no("0 phones", gate.phone, f)
         with mock.patch("subprocess.run", side_effect=[out("List\nabc\tdevice\n"), out("", 1)]): no("not on the phone: full", gate.phone, f)
         with mock.patch("subprocess.run", side_effect=[out("List\nabc\tdevice\n"), out(""), out("")]) as r: self.assertEqual(gate.phone(f), "/sdcard/Movies/sea.pdf"); self.assertIn("application/pdf", r.call_args[0][0])
+        for t in ({"comment": '{"workflow": {"1": 2}}'}, {"prompt": "x"}, {"comment": json.dumps(json.dumps({"prompt": 1}))}): self.assertTrue(gate.LEAK.search(json.dumps(t)), t)
+        self.assertFalse(gate.LEAK.search(json.dumps({"comment": "Made with AI: a prompt answer, her workflow"})))   # our prompt under another name
 
     def test_rules_steps_and_doubts(self):
         d = json.loads((self.h / "project.json").read_text()); self.js("project.json", {**d, "rules": '["no red", "no blood"]'}); self.assertEqual(gate.rules("sea"), ["no red", "no blood"])

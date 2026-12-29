@@ -38,9 +38,9 @@ Ink that is fine at full size closes up or breaks when reduced. On paper lines t
 Page 182 mm wide. Print: 600 dpi = 4300 px, 60 lines = 10 px a dot. Screen: the same grey master at 1600 px, no dots, flat grey steps with hard edges.
 
 ## With our tools
-Our page 1600 px for 182 mm is 223 dpi, 446 with `scale` 2, 670 with 3. A 0.3 mm line is 2.6 page px. Lines that matter: 3 px or more. For print set `scale` 3 and `dot` 3.7 (60 lines); for screen build again without `tone`.
-`inches` must match the real width, else all sums are wrong.
-Our dots have soft edges, the PNG is no two-level file: tell the printer.
+Our page 1600 px for 182 mm is 223 dpi, 446 with `scale` 2, 670 with 3. A 0.3 mm line is 2.6 page px. Contours: about 3 px; fine lines stay fine, never thicken them by script (`inky/page-numbers`). For print set `scale` 3 and `dot` 3.7 (60 lines); for screen build again without `tone`.
+`inches` must match the real width.
+Dots have soft edges: tell the printer.
 MISSING: two outputs from one book ("print" and "screen") in one command; a warning for lines thinner than the limit; 1-bit export.
 
 Before sending: page size and bleed · dpi at final size · one dot screen · thin lines · black type plain black · no dots in the colour pictures · letters sharp · page count and order.

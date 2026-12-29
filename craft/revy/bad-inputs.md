@@ -27,6 +27,7 @@ Take the rows that fit the change; two or three inputs a row are enough. Work on
 | tests themselves | run beside real work | dummy data in the owner's records |
 ## Decide
 Found one? Make it as small as it goes: halve the input, keep the half that still fails, then quarters, until every piece is needed and the same error still comes. Only then report. A small input often shows that two faults are one.
+No idea what the right result is? Take what must always hold: clip lengths add up to the film, written and read again gives the same file, a second run changes nothing. Then try many values, and add 0, 1 and the limit by hand: chance seldom meets them. Give each try a time limit, since an endless loop reports nothing.
 Which first? What a normal production will meet next week, then what does harm, then the rare.
 ## Avoid
 - Inputs nobody could ever make. Each needs a sentence on how it comes about.
@@ -46,3 +47,4 @@ The tests make their own small clips with ffmpeg; copy that way of making them.
 - [ours] about 45 reviews of this kit that found faults, December 2026: every row, without the brackets
 - [Zeller, Reducing Failure-Inducing Inputs](https://www.debuggingbook.org/html/DeltaDebugger.html): halving until every piece is needed (read)
 - [The Fuzzing Book, Code Coverage](https://www.fuzzingbook.org/html/Coverage.html): inputs from the promise and from the code (read)
+- [The same, Introduction to Software Testing](https://www.fuzzingbook.org/html/Intro_Testing.html): what must always hold, chance misses 0, endless loop (read)

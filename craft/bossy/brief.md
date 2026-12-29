@@ -6,7 +6,7 @@ steps: script, design, storyboard, make
 when: You send agents to work or their results look like different films
 gist: Tell the crew what the film is, what it is not and what this scene must do to the viewer; leave the how to the person who does it.
 words: brief, instructions, handoff, tone, vision, delegate, prompt an agent, tone meeting, style, is and is not, misunderstanding, direction
-see: bossy/flow, bossy/notes, bossy/decisions, camy/scene-question
+see: bossy/stage-talks, bossy/flow, bossy/notes, bossy/decisions, camy/scene-question
 ---
 ## Do
 0. Everything the maker needs goes with it: storyboard, designs, breakdown row, order. Anime directors get it three days ahead, because reading a board well takes a day; an agent needs it complete, not early.

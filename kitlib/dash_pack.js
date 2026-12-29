@@ -158,9 +158,11 @@ else again_.pack = 1
   function wall() {
     for (const w of document.querySelectorAll('#sec-work .wall')) {
       if (!w.clientWidth) continue; w.style.gridTemplateColumns = ''
-      const ts = [...w.children], n = getComputedStyle(w).gridTemplateColumns.split(' ').length, more = w.nextElementSibling?.querySelector('[data-set]'), rest = more && ts.length > n ? ts.length % n : 0
-      ts.forEach((t, i) => { const off = i >= ts.length - rest; if (t.classList.contains('spare') !== off) t.classList.toggle('spare', off) })
-      if (!more && ts.length > n && ts.length % n) { let best = n; const gap = k => (k - ts.length % k) % k / k; for (let k = n; k >= n * .65; k--) if (gap(k) < gap(best) - .05) best = k; w.style.gridTemplateColumns = `repeat(${best},minmax(0,1fr))` }
+      const ts = [...w.children], n = getComputedStyle(w).gridTemplateColumns.split(' ').length, area = t => Math.min(+t.dataset.area || 1, n * 2), all = ts.reduce((a, t) => a + area(t), 0)   // a large card takes more than one place
+      const more = w.nextElementSibling?.querySelector('[data-set]'); let rest = more && all > n ? all % n : 0
+      for (const t of [...ts].reverse()) { const off = rest > 0 && area(t) === 1; if (off) rest--; if (t.classList.contains('spare') !== off) t.classList.toggle('spare', off) }
+      if (!more && all > n && all % n) { let best = n; const gap = k => (k - all % k) % k / k; for (let k = Math.floor(n * 1.2); k >= n * .6 && k > 1; k--) if (gap(k) < gap(best) - .05) best = k; w.style.gridTemplateColumns = `repeat(${best},minmax(0,1fr))` }
+      else if (!more && all < n && w.classList.contains('ths')) w.style.gridTemplateColumns = `repeat(${Math.max(all, Math.ceil(n * .4))},minmax(0,1fr))`   // few cards: larger ones
     }
   }
   addEventListener('resize', () => { wall(); for (const g of document.querySelectorAll('.pack')) if (kept.has(g)) ask(g) })

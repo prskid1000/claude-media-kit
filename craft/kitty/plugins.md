@@ -16,6 +16,7 @@ see: kitty/nodes, kitty/comfyui, reversy/order, reversy/flow, revy/tests
 5. `plugin.py test <name>`: its own ComfyUI in a throwaway folder, on the processor, about half a minute. The queue goes on beside it.
 6. A verb in `media.py`, a row in `MAP.md`, `sh kitlib/tests/all.sh`. The first real job puts it in and starts ComfyUI again by itself.
 7. Look at a real take before and after. Then the `revy`.
+8. First in one shot of one production, look, then the scene, then all. It needs a switch that turns only this off, so that a bad night does not cost the rest.
 ## Decide
 | What is needed | Way |
 |---|---|
@@ -41,4 +42,5 @@ MISSING: a comparison of speed on processor and card in the test.
 ## Sources
 - [ComfyUI documentation](https://docs.comfy.org), Custom nodes: V3 schema, Lifecycle, Images and masks
 - ComfyUI 0.48 source, `nodes.py`, `comfy_extras/nodes_canny.py`: how a plugin is found and what form the core uses (read here)
+- Site Reliability Engineering (Google, 2017), ch. 27: first in one place, then everywhere, switch for each novelty (read)
 - [ours] the order, the table, the example

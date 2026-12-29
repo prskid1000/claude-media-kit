@@ -19,6 +19,7 @@ see: bossy/breakdown, bossy/peak-first, bossy/budget, bossy/tracking, bossy/lock
 8. Keep a cover scene: another scene fully prepared, for the day the planned one fails.
 9. Leave the last making day empty, for missed shots, and give repairs a stretch of their own (a week in the anime sample).
 10. A stage slips: move all later dates the same day and tell everyone. Moving only the next one hides the jam at the end.
+11. The order of judging [ours]: stills of the whole scene side by side, then drafts of the whole scene joined, judged only for acting and time; irises, teeth and skin come in the next round. 14 of our 33 remade takes had their fault already in the still.
 ## Decide
 | When time runs out | Do |
 |---|---|

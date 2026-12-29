@@ -30,7 +30,7 @@ Director asks "is it what was wanted?", then the drawing check corrects form. No
 | 1 all | each looks at the own part: drawing, colour, background, light, camera | - |
 | 2 and later | only: is the ordered repair done, is nothing new broken? | taste, new ideas |
 
-**5. Retake list:** cut, second, fault, cure, who, where it is now, done half or whole. Decide the owner in the screening; leave no line unclear. Order: drawing first, it takes longest, then background, colour, compositing.
+**5. Retake list:** cut, second, fault, cure, who, where it is now. Mark a row half when the repaired cut is handed in, whole only when it was seen repaired in the next screening. Hand the orders out within the hour and say how many there are. Decide the owner in the screening; leave no line unclear. Order: drawing first, it takes longest, then background, colour, compositing.
 
 **6. Cut:** trim by the board's seconds. A dropped cut: tell its maker at once to stop. A new length: write the sheet anew.
 ## Avoid

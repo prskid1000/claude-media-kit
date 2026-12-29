@@ -36,6 +36,10 @@ How it looks -> cause -> cure -> card.
 - "Every panel starts anew." -> nothing carried over the gap -> `panely/panel-links`
 - "The fight is a row of poses." -> several acts in one panel, no place -> `panely/action`
 - "Too much to read." -> bubbles tell what is known -> cut by a third -> `panely/bubbles`
+- "The balloon is the loudest thing." -> its outline thicker than the drawing (5 px, a real one 1 to 2) -> no thicker than the outer line of the figure -> `panely/bubbles`
+- "The noise is typed." -> a font laid on top -> drawn as a shape -> `panely/sound-words`
+- "She always has the same worried mouth." -> a mood was ordered -> parts and strength -> `toony/face-feelings`
+- "What does the hand hold?" -> grip in close view -> show before and after, or paste the approved hand -> `arty/face-hands`
 - "They pose for me." -> no aim, idle hands -> `panely/acting`
 - "A flat grey page." -> no blacks, no whites -> `inky/blacks`
 - "The scroll drags", "rushes", or I stop to read -> equal gaps, two facts in a window -> `panely/webtoon-scroll`
@@ -48,6 +52,8 @@ How it looks -> cause -> cure -> card.
 
 ## With our tools
 Seen in our own test pages: a bubble over brow and one eye; the same black rain behind nearly every person; two busts in one wide panel; dots over hatching, so skin, wool and hair share one surface. The kit's list named only the unmeasured heads: it looks at boxes, not at meaning.
+A whole remake was refused for one head view and the same hair locks pasted again, no panel with both people in the place after page 2, a key on an upright palm, glow round figures, dots on every lock. So: each head view once, the place at least every 4th panel, hands first, tones by plane, five finished pages through a blind test before the rest.
+Repairs drawn by script, pasted, or edited from a script-drawn guide look like clip art (refused twice): draw anew from the corrected sheet, or inpaint with a soft wide mask, one mask for each thing; then line and tone over the whole panel.
 
 ## Checks
 - Was the fault described as a reader feels it, before a cure was named?

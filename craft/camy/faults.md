@@ -6,7 +6,7 @@ steps: review, make
 when: A scene is dull or wrong and you look for the cause in the directing
 gist: Find the cause in the plan first; most faults seen in a take were made on the shot list.
 words: fault, dull, boring, wrong, beginner mistakes, what is wrong, flat, fix, diagnose, amateur, generic
-see: camy/scene-question, camy/one-action, camy/blocking, camy/attention, camy/groups, camy/tempo, camy/reaction, camy/micro-acting, camy/camera-move, camy/tells, camy/shot-size
+see: camy/alive, camy/movement, camy/scene-question, camy/one-action, camy/blocking, camy/attention, camy/groups, camy/tempo, camy/reaction, camy/micro-acting, camy/camera-move, camy/tells, camy/shot-size
 ---
 ## Decide
 | Seen | Cause | Cure | Card |
@@ -19,6 +19,10 @@ see: camy/scene-question, camy/one-action, camy/blocking, camy/attention, camy/g
 | Standing view goes dead | eye has nowhere to go | hand it over: turn, step, reveal | attention |
 | We look at the wrong one | background moves, two things call | still listeners, one centre | attention |
 | Slow although cut fast | one line, one face | hold the listener, two-shot | reaction |
+| Everyone poses, waits for the line | stillness ordered: "restrained", "still", "slowly" in every file | one such word a shot at most; busy hands, one late reaction | alive |
+| She glides | walk seen from the front, shoulders level | waist up behind things, or steps heard | movement |
+| Head turns like an owl, freezes, turns back | "looks back" without body or end | shoulders lead, cut in the turn | alive |
+| The worst moment comes, nobody flinches | reaction not written | a written reaction, half a second late, in the body | reaction |
 | They seem to lie, or to be bored | eyes leave the partner for nothing | hold the look, one planned break | micro-acting |
 | Big faces, no feeling | emotion words in the action | verb, task, obstacle | performance |
 | Turn goes unnoticed | closest view used up early | redraw the size curve | shot-size |
@@ -28,16 +32,15 @@ see: camy/scene-question, camy/one-action, camy/blocking, camy/attention, camy/g
 | They talk past each other | look without target or height | name target, side, height | line-and-eyelines |
 | Joke understood, no laugh | plan or cause not seen, wrong wait | one view, longer wait, hold the result | comedy |
 | Mass view after mass view | nobody's story in it | one person with an aim | crowds |
-| Child acts like an adult | asked for a feeling | one task with a thing | children-animals |
+| Child acts like an adult | asked for a feeling | one task, one thing | children-animals |
 | Person is suddenly elsewhere | the walk was left out | show them go, or an exit and entry | coverage |
 | Where are we? | only close views | show the place again | coverage |
-| Hole in the middle | two people far apart | closer, into depth, or fill it | groups |
 | Fight without force | one speed, no rests, no effect | pause, burst, pause | action-scene |
 | Scenes like separate films | each ends in rest | hook, hanging cause | transitions |
 | All explained | says equals means | give the body the opposite | subtext |
 | Could be any film | default choices, stock gestures (the gun in the drawer) | one odd, true detail per scene | tells |
 ## Do
-Order of search: script, staging, cut list, acting, camera, picture quality. Watch once with sound only, once without sound, once at full speed as if you had not read the script. Note only where you stopped caring; look for the cause some seconds earlier [ours].
+Order of search: script, staging, cut list, acting, camera, picture quality. Watch once with sound only, once without, once at full speed as a stranger. Note where you stopped caring; the cause lies some seconds earlier [ours].
 ## Avoid
 Making a take again before the plan has been doubted. Listing twenty small faults and missing the one that makes it dull.
 ## Checks

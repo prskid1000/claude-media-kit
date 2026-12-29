@@ -6,7 +6,7 @@ steps: design, make, review
 when: You colour a webtoon, cover or colour page, or colours feel random or muddy.
 gist: Set a small palette and one light for the scene first, separate the person from the ground by value, then colour; never colour panel by panel.
 words: colour, color, palette, flats, shading, cel, webtoon colour, saturation, night colours, mood, muddy, colouring, grading
-see: inky/light, inky/depth, panely/webtoon-scroll
+see: inky/skin-drift, inky/light, inky/depth, panely/webtoon-scroll
 ---
 ## Why
 In a scroll colour does what the page's black and white design did: it says at once new place, new hour, new mood. If each panel is coloured for itself, the scroll flickers.
@@ -15,6 +15,7 @@ In a scroll colour does what the page's black and white design did: it says at o
 - Colour line for the episode: one small swatch row per scene, in order. Neighbouring scenes differ, the peak has the strongest or the emptiest.
 - Flats: each area closed, by exact value from the list; then one shade tint per base, hard edge. Hard-edged shade also reads better on a phone and repeats easily.
 - **Table of colours per light**, before the first panel [ours]: rows skin, hair, each garment; columns day, evening, lamp, night; in each cell base and shade as exact values. Make a column by one tint for all rows: base x tint / 255 for red, green and blue apart, then correct by eye once.
+- Skin: measured against the sheet in each panel (`inky/skin-drift`).
 - Test in grey: person and ground must part without colour. Safest way in: take a grey plan that works, colour one grey at the same darkness, then the next (Dow).
 - Warm light, cool shade, and the reverse: daylight beside a lamp turns the lamp's shadows blue and the day's shadows orange; a red fire greens them (Crane). Cool flat colours step back, warm ones come forward.
 - One cool or one warm key; one colour rules by area, one small strong spot among greyed neighbours lights the group.
@@ -42,13 +43,13 @@ Hospital scene: pale green-white, only her yellow raincoat keeps full colour. Sh
 
 ## With our tools
 Method for black and white pages with colour laid under kept lines: `research/manga.md`, "Colouring". Same colour list and light sentence in each prompt; `image match` to the scene's key panel afterwards; check the strip of all panels at thumbnail size.
-MISSING: palette or colour table in the page file, checked against the finished panel.
+MISSING: a colour table in the page file, checked against the panel.
 
 ## Checks
 - Does the strip of the episode show each scene as one colour family?
 - In grey, is the person still clear?
 - Is the light warm or cool, and from one side, through the scene?
-- Is the person's colour list kept exactly?
+- Is the person's colour list kept, skin within 4 Delta E in the same light?
 
 ## Sources
 - Tatelab, light tells time and season (JA), https://tatelab.sorajima.jp/textbook/AdxNSail: hours, seasons, one direction, warmth. read
@@ -59,4 +60,4 @@ MISSING: palette or colour table in the page file, checked against the finished 
 - Multic, colouring basics for comics, https://multic.com/guides/coloring-basics-for-comics/: colour line of an episode. only summary seen
 - Dow, Composition (1913), https://www.gutenberg.org/ebooks/45410, chapters XIV to XVI: three dials, colour from a value plan. read
 - Crane, Line and Form (1900), https://www.gutenberg.org/ebooks/25290, chapter X: key, proportion, dividing line. read
-- Krita Manual, https://docs.krita.org/en/, Flat Coloring, Colorize Mask, Mixing Colors: flats under lines. read
+- Krita Manual, https://docs.krita.org/en/, Flat Coloring, Colorize Mask, Mixing Colors, Color Managed Workflow: flats under lines, grey surround. read

@@ -49,6 +49,6 @@ MISSING: start and end times of a move inside a clip (rest, move, rest).
 - Watanabe Hideo, paper on limited animation (J-STAGE, Japanese), https://www.jstage.jst.go.jp/article/jjas/17/1/17_25/_pdf : slides, multiplane, slow push keep a still alive; repeated tricks are ugly (read)
 - Araki Tetsuro interview (fullfrontal), https://fullfrontal.moe/荒木哲郎/ : simple picture for hard words, the 17 s pan (read)
 - Togetter, viewers on AI anime (Japanese, public comments, weak), https://togetter.com/li/2623782 : ever creeping camera as a mark (read)
-- JAniCA perspective course, supplement to practical 3 (Japanese), https://www.janica.jp/course/perspective/ : slide per frame from the step, change by mood, spare width, sky in a fight, pan with two perspectives (read)
+- JAniCA perspective course, basics 1, answers, and basics 5 (Japanese), https://www.janica.jp/course/perspective/ : slide per frame from the step, change by mood, spare width, sky in a fight, pan with two perspectives (read)
 - Lutz, Animated Cartoons (1920), chapter VIII: near strip about twice as fast; a still thing in front strengthens motion (read)
 - Izutsui, Satsuei course 3 (Anime Style, Japanese), https://animestyle.jp/2016/02/22/9799/ : camera notes on layout and sheet (read)

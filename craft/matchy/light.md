@@ -23,6 +23,8 @@ A jump from sun to cloud says "later". Real crews meet it because the sun moves;
 - Mood words in single shots ("golden", "moody"): they bring another hour.
 - Demanding the same picture brightness: a face to the window is brighter than a back to it.
 ## Decide
+- Name the fault before you repair. Rim like a halo: back light too strong. Person sinks into the ground: too weak. Face flat: fill too strong, or the main light stands beside the camera; move it to the side of the face, never add more light. Flat AND too colourful outdoors: the sun is behind the camera; turn the view or go into the shade. Shadow on both sides of the nose: key too weak against a second source.
+- Sun behind the person: close view needs light thrown back into the face, wide view does not. So the close view may be a little brighter, never from another side.
 - Colour or brightness only: cutty. Direction or hardness: new take, or never neighbours.
 - A change in the story (lamp goes out): show the moment.
 ## Example
@@ -36,6 +38,7 @@ MISSING: `light` per scene (hour, source, plan position) that gives each view it
 - Is every lamp in the same state?
 - Does the room sound have the same parts throughout?
 ## Sources
+- [US Army SS0547, Field Television Production (1986)](https://archive.org/details/ss-0547-field-television-production-edition-6): lesson 4, key, fill, back and background light and their faults; frontal light and frontal sun flatten, the sun coarsens colour (read)
 - 日本動画協会, 制作進行のマニュアル (2020), https://aja.gr.jp/jigyou/ikusei: colouring meeting (read)
 - [Lowerated, Continuity in film](https://www.lowerated.com/post/continuity-in-film): light and time of day as a kind of continuity; sunny wide, dull close view (read)
 - [Pushing Pixels, interview with colourist Norman Nisbet](https://www.pushing-pixels.org/2017/04/09/the-art-and-craft-of-color-grading-interview-with-norman-nisbet.html): sun and cloud matched into one sequence; changing hardness makes it difficult (read in part)

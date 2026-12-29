@@ -29,6 +29,10 @@ see: bossy/order, bossy/breakdown, bossy/script-gate, bossy/green-light, bossy/s
 | Title or song changed at release | rights asked last | rights at the idea | `righty/order` |
 | Festival refuses: already public | put online first | ask the goal before release | `bossy/festival` |
 | Film may not be shown where the owner wanted | model licence closes the region | name the regions at the start | `bossy/festival-places` |
+| Refused as useless after sixteen cuts | no stranger read page one | cold reader at 25, 50, 75 % before any picture | `bossy/script-gate` |
+| 12 hours promised, 51 needed | wish instead of measure | 3.4 to 4.5 card hours a finished minute of live action, until our own are better | `bossy/budget` |
+| "100 % right at first try" | unseen counted as right | nobody has judged it = not judged; voices and sounds too, the same day | `bossy/dailies` |
+| One scene polished for 20 hours | no wire to trip over | third try or 1.5 times the hours: another one decides, change, cut or stop | `bossy/green-light` |
 ## Avoid
 - "I will know it when I see it": it hands deciding to people who cannot read your mind.
 - Hoping to find the film in the edit.

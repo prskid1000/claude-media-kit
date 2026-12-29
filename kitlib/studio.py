@@ -29,7 +29,7 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py hook start|before|after|guard|owner|tool|failed|stop|agent-end     (settings.json)
 Files: projects/<name>/project.json; .state/: owner.jsonl, stops.json, context/. Reads Claude Code's own logs of this folder.
 Exit codes: 0 ok, 1 refused, 2 usage (guard: 2 = blocked).
-Sections: L47-80 production · L81-149 agents · L150-233 state · L234-259 words · L260-429 overview · L430-595 after a step · L596-760 command line · L761-887
+Sections: L47-80 production · L81-149 agents · L150-233 state · L234-259 words · L260-429 overview · L430-600 after a step · L601-765 command line · L766-892
 discussions"""
 import collections, hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
@@ -540,13 +540,18 @@ def hook(kind):
         if m and not asked and not re.search(r"^(NO|FAILED|BUSY|BLOCKED|STOPPED once)\b", e, re.M) and "interrupt" not in e.lower():   # the script noted those itself
             ls = [l for l in e.splitlines() if l.strip()]
             t = [l for l in ls if re.search(r"\berror\b|\w+Error\b|no such|not found|cannot|invalid", l, re.I)][:1] or ls[-1:] or ["no message"]   # what went wrong stands first, the usage after it
-            learn.signal("friction", ("usage: " if "Usage:" in e else "") + t[0], m[1] + m[2], who=str(j.get("session_id") or "")[:8])
+            if m[1] == "look.py":
+                t = [l for l in ls if l.startswith("HARD")][:1] or ([l for l in ls if re.search(r"\w+Error\b", l)][:1])   # "not checked: ..." is no fault
+            if t: learn.signal("friction", ("usage: " if "Usage:" in e else "") + t[0], m[1] + m[2], who=str(j.get("session_id") or "")[:8])
         after_tool(j, "PostToolUseFailure")
     elif kind == "before":
         due(j).parent.mkdir(parents=True, exist_ok=True)
         due(j).write_text("5")   # the first calls after it look for what the summary dropped
         print(keep.before(j) + ("" if j.get("agent_id") else "\n\nState on disk now:\n" + (status() or "no project yet") + "\n" + render.brief()))
     elif kind in ("start", "after"):
+        if kind == "start":
+            import study   # late: only here
+            study.tidy()
         if kind == "start" and "MEDIA_STATE" not in os.environ:   # beside the session: it must not wait for ComfyUI. Not from a test
             import engine   # late: only this hook needs it
             engine.session()

@@ -25,11 +25,16 @@ The old rule "One action per shot" mixes two things.
 - Finished film: one shot = one take from its own passed still, asked for 1 to 2 s longer than needed, action running at both ends. Tested 28 Dec 2026: in two takes with written cuts only the shot that began from its still held; the later ones invented room, light and faces [ours, 5 shots].
 - Draft only: one take of 8 to 14 s with 2 or 3 written cuts; judge each part by itself.
 - Hard contact: own take, but with entry and exit movement to cut on.
+- A door that opens melted in both long takes: closed in one shot, open in the next, a cut between.
+- The end is the point (fist closes): give `end` a picture, best an edit of the draft's own last frame.
+- Final at 1344x768: 10 s at most. 243 frames took 9 minutes, 328 took 37. Longer: split at a cut.
 - A shot whose action ends completely: only at the end of a scene, or for a deliberate stop.
 ## Example
 Wrong: "he pours tea" (5 s, done). "She drinks" (5 s, done). Right: he pours and says her name, not looking; on the pour cut to her, already watching his hand; the pouring goes on in sound; it stops; she looks up.
 ## With our tools
 - `still` and `first`: a picture from the middle of a movement, not a pose. `end`: false, unless the end is the point.
+- Action, clothes and place words name only what the still shows. Shoes, a second person or a lamp outside the frame opened the take wider or were drawn (match 10 to 16 dB; without them 28 to 31). Under 20 dB is a miss.
+- Movements by body part and time, not feelings: "two short quick turns left and right within two seconds", "jaw loosens, gaze sinks". "Shakes her head" gave one slow turn.
 - `cuts` in the shot file writes several pictures into one take (drafts); `over` says what runs across.
 ## Checks
 - Does the first frame of each shot show something already going on?

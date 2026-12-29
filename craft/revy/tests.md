@@ -3,13 +3,13 @@ id: revy/tests
 roles: revy, kitty
 formats: all
 steps: review
-when: A change brings a test, or claims that it needs none
+when: A new feature brings its test, or an old test was changed
 gist: A test counts only if it fails without the change; take the change away on a copy and look.
 words: test, unit test, coverage, does it fail, regression, assert, mock, test quality, prove, all.sh, green, mutation
 see: revy/look-for, revy/bad-inputs, revy/order, revy/repair-review, kitty/repair
 ---
 ## Do
-1. On a throwaway copy take the repair out and run the new test. Still green = no test.
+1. On a throwaway copy take the feature out and run the new test. Still green = no test.
 2. Then spoil the new lines one by one: turn a comparison, make an `if` never true, replace a call by `pass`. What nobody notices has no test. Begin with the refusals.
 3. A survivor is a question, not yet a fault: some spoiled lines change nothing that matters (a print, a shortcut for speed).
 4. Does the test ask for the promise ("no cut shorter than 0.4 s") through the command, as an agent uses it? Or does it repeat the code's own sum, or ask which inner function was called?
@@ -28,7 +28,8 @@ see: revy/look-for, revy/bad-inputs, revy/order, revy/repair-review, kitty/repai
 ## Decide
 | Case | Answer |
 |---|---|
-| repair without a test | fault, unless it cannot be tested; then the reason in one line |
+| new feature without a test | fault, unless it cannot be tested; then the reason in one line |
+| repair of a single bug | no test of its own: fault seen before and gone after, old tests green. A new test for it is one too many |
 | clean-up, repair or addition edits an old test | warning: an old test changes only when the promise changes. Which promise, who agreed? |
 | only words changed in an instruction | no test; retell it (`revy/instructions`) |
 | something heavy is replaced (ComfyUI, ffmpeg, web) | best the real thing in small; then a working small copy tried with the same tests as the real one; last fixed answers. Many fixed answers = the test proves little |
@@ -37,7 +38,7 @@ see: revy/look-for, revy/bad-inputs, revy/order, revy/repair-review, kitty/repai
 ## Example
 Trial on a copy, December 2026: `lint` in `craft.py`, 33 lines spoiled, 23 noticed. Nobody noticed when the checks for length, id, missing head field and empty section were switched off: these four want a test. `save` in `care.py`: 18 spoiled, 16 noticed; the two left do no harm with a second look (a folder made in advance, "nothing to save"). Earlier it could ignore red tests unnoticed; a test written after that trial closed it.
 ## With our tools
-`sh kitlib/tests/all.sh`; copy `kitlib` and `agents` to a temporary folder first.
+`sh kitlib/tests/all.sh` (touched areas), `all.sh full` (final state); a single bug gets at most a missing case in its feature's test; copy `kitlib` and `agents` to a temporary folder first.
 MISSING: a command that spoils the changed lines by itself and lists what no test noticed.
 ## Checks
 - Was the test seen failing?

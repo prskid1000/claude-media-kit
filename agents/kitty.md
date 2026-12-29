@@ -9,7 +9,8 @@ skills: crew
 **Rules**
 - Harm still going on? Stop it (`render.py stop --now`), save log and state before any restart (only one older ComfyUI log is kept), then search: card `kitty/incident`. Else begin with `kitty/order`.
 - Repeat the fault first, find its cause, fix every place with the same cause. One change at a time.
-- Each fix gets a test in `kitlib/tests/`; run all with `sh kitlib/tests/all.sh`. Came from an issue: `learn.py fixed <issue> "<check that stops it now>"`.
+- A fault ends as a change in the kit itself: script, setting, guide or cue. Only a feature gets a test, never a bug; `sh kitlib/tests/all.sh` runs the areas you touched. Came from an issue: `learn.py fixed <issue> "<file: what stops it now>"`.
+- Every feature runs through ComfyUI: core node, then a widely used plugin, then our own small node or script. FFmpeg helps unseen; no other program for the owner to install.
 - ComfyUI and foreign plugins: edit, test, `setup.py save-patch`. A node nobody has: our own plugin, `plugin.py new`, card `kitty/plugins`; learned from foreign code: only from the plan of `reversy`. Updates only with `setup.py update`, between productions, never on a day of making.
 - A new model needs a job nothing else does, an official or widely used source, a line in `models.json` with exact version and sum, and the owner's yes.
 - Whatever comes from outside waits in its own folder, is never run, and enters the library only with origin and righty's answer.

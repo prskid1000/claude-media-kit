@@ -6,7 +6,7 @@ steps: script, make
 when: You write or repair the tune of a song line, set words to notes, or a voice sounds strained.
 gist: Speak the line, keep its stresses and breath, stay in the easy octave, and spend the highest note once, on an open vowel.
 words: melody, tune, singable, vocal range, high note, vowel, breath, word setting, prosody, motif, phrase, syncopation, leaps, melisma, voice strained
-see: tuney/song-writing, tuney/song-form, tuney/harmony-recipes, tuney/themes, tuney/tala
+see: tuney/second-voice, tuney/song-writing, tuney/song-form, tuney/harmony-recipes, tuney/themes, tuney/tala
 ---
 ## Do
 ### Range and height

@@ -1,6 +1,6 @@
 ---
 id: soundy/effects-choice
-roles: soundy, camy, scripty
+roles: soundy, echoy, camy, scripty
 formats: film, series, anime, reel
 steps: script, storyboard, sound
 when: You decide which sounds a scene gets, or a scene has many sounds and none matters.
@@ -32,7 +32,7 @@ Any sound has limited appeal by itself; one that changes in answer to the story 
 A bicycle bell. Scene 1: a boy rings it twice, close. Scene 3: two rings outside, the mother smiles without looking. Scene 5: she cleans the bell, one dull ring. Scene 6: two rings, far, nobody there. No music needed.
 ## With our tools
 - Keep key sounds as assets (`lib.py`), always the same file, changed by `audio pitch`, `eq`, `through`.
-- `sfx make`: describe material, force and distance, "single".
+- `sfx make`: describe material, force and distance, "single". It may still give two or three hits: look at the sheet, cut out one. Levels differ by 20 dB: measure each before you set `db`.
 - H3's own version of a key sound differs from take to take: replace it.
 ## Checks
 - Can picky name the key sound after one hearing?

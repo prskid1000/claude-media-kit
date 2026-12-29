@@ -28,8 +28,8 @@ Balance first, then space, then light: judge the panel as flat black shapes, wit
 - One perfect vanishing point for a whole street. Real places have many. Teachers disagree how loose it may be; camera height and size order matter more.
 - Two vanishing points close together: corners go sharp, the room looks strange.
 - Even dark lines to the horizon: they pull the far part forward.
-- Wide lens because the shot should be dramatic.
 ## Decide
+- Refused layouts are of two kinds: it does not serve what the director wanted, or it is badly drawn. Cure the first before the second.
 - Figure looks pasted: test horizon, then feet, then light, then line weight.
 - Tilted camera: construct it level, tilt the finished drawing.
 - Look up at a house: uprights straight or leaning together, both are right; choose once for the film, lean less than the ruler says.
@@ -49,7 +49,7 @@ MISSING: a plan of the place stored once and read by every shot, with camera spo
 - Masuyama Ryoji, note on background lines and books (Japanese), https://note.com/masuyama56/n/nc49f0fd4b3de : background lines, book layer, margins (read)
 - Masuyama Ryoji, note on keeping the board's balance (Japanese), https://note.com/masuyama56/n/n7e4b8f485714 : keeping the board's balance (read)
 - JAniCA perspective course, history handout 2 (Japanese), https://www.janica.jp/course/perspective/history02_handout.pdf : horizon rule, figure as ruler, compressed depth (read)
-- JAniCA perspective course, basics 1 and 5 (Japanese), https://www.janica.jp/course/perspective/basic01_handout.pdf : many vanishing points, constant eye distance; order plan, most important, horizon from figures, nearest point (read)
+- JAniCA perspective course, basics 1 and 5 (Japanese), https://www.janica.jp/course/perspective/basic01_handout.pdf : many vanishing points, constant eye distance; order plan, most important, horizon from figures, nearest point, two kinds of bad layout (read)
 - JAniCA perspective course, history handouts 3 and 4 (Japanese): character as ruler, camera height, line weight, empty space (read)
 - Sakuga Blog, The Layout Crisis, https://blog.sakugabooru.com/2022/08/05/the-layout-crisis-the-collapse-of-animes-traditional-immersion-and-the-attemps-to-build-it-anew/ : what is lost when layout is split (read)
 - Inoue Toshiyuki on Kimitachi (fullfrontal), https://fullfrontal.moe/inoue-kimi-tachi/ : feeling above correct perspective (read)

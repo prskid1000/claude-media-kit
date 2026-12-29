@@ -19,7 +19,8 @@ The US office (January 2025) is plain: a prompt, however long and often rewritte
 5. Write a reason beside each choice. It helps the next session and helps show how the work was arranged. By itself it is no proof of authorship.
 6. Applying somewhere? Say which parts people made and which came from tools; the US office requires it when the AI part is more than tiny.
 7. Logs can be asked for in a lawsuit: no "copy that film" in prompts, no real names.
-8. Private facts of the owner stay out of folders for others.
+8. Put the maker's name on the published work itself: in India whoever is named there as author or publisher is taken for it in court until someone proves otherwise (s. 55(2)).
+9. Private facts of the owner stay out of folders for others.
 ## Avoid
 - "We own everything" and "nobody can own AI pictures". The film as a whole can be protected although single pictures are not.
 - "You own the outputs" in a licence, read as copyright. It only says that the maker claims nothing.
@@ -42,7 +43,7 @@ MISSING: one file per production with the human part: who wrote, drew, changed, 
 - Are tool-made parts named as such?
 ## Sources
 - [US Copyright Office, Copyright and AI, Part 2](https://www.copyright.gov/ai/Copyright-and-Artificial-Intelligence-Part-2-Copyrightability-Report.pdf), ch. II (prompts, expressive inputs, arrangement) and III (abroad) (read in full)
-- [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 2, 17, 48 (read)
+- [Indian Copyright Act 1957, as on 15 June 2026](https://indiacode.gov.in/server/api/core/bitstreams/696240f0-b1ef-42f3-972d-9d03b1a6066f/content), ss. 2, 17, 48, 55 (read)
 - [Bunka-cho, Copyright Text Reiwa 8 (2026)](https://www.bunka.go.jp/seisaku/chosakuken/seidokaisetsu/pdf/94436101_01.pdf), ch. 13, page on AI (read, Japanese)
 - [Duke, Intellectual Property, 2026 supplement](https://law.duke.edu/centers/cspd/2026supplement.pdf): Thaler, Allen (read)
 - [IPWatchdog, AI and copyright in 2026](https://ipwatchdog.com/2026/12/23/ai-and-copyright-in-2026-what-we-learned-and-whats-ahead/): logs as evidence (read by the first student; the page was closed to us in the second reading)

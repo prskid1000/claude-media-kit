@@ -1,6 +1,6 @@
 ---
 id: soundy/line-reading
-roles: soundy, camy, scripty
+roles: soundy, echoy, camy, scripty
 formats: film, series, anime, reel
 steps: script, make, sound
 when: A line is said correctly but flat, sing-song or like reading, or you must mark a line before you order it.

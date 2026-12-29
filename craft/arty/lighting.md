@@ -18,12 +18,12 @@ see: arty/portrait-light, arty/light-plan, arty/colour-script, arty/composition,
   - 2 to 1, one stop: shadow cheek about 145. Gentle, comedy, romance.
   - 4 to 1, two stops: about 107. Serious talk.
   - 8 to 1, three stops: about 78. Crime, dread.
-  The grade shifts these numbers; compare shots of one scene with each other.
+  The grade shifts them; compare shots within the scene.
 - Build in this order: key alone until it is right, then fill, then light from behind, then the place. Fill lifts shadows; it never throws one of its own.
 - Near side not dark enough: take light away there (a dark wall or cloth beside the camera), do not make the key stronger.
 - Let light of a second colour enter from another place, weaker, with a cause (sky at the door).
 - Skin: a light that comes across it shows pores, dampness, small unevenness. Low, even front light with fill makes plastic; one high lamp in front with a shadow under the nose does not.
-- Eyes: one small highlight, from the real source. Without it a face seems dead or evil.
+- Eyes: one small highlight, from the real source, else a face seems dead or evil.
 - Let faces go dark at times. The voice, the outline and the hand carry it.
 ## Avoid
 - Rim light on everybody, without a source behind.
@@ -37,7 +37,8 @@ see: arty/portrait-light, arty/light-plan, arty/colour-script, arty/composition,
 - Threat: source low or hidden; the eyes in shadow.
 - Tired everyday place: tubes from above, a bit green, no beauty; it looks true.
 - Noon sun: people stand in open shade, the bright place behind them.
-- Night outside: no sky in the frame, name the source, bright signs or a lamp; edges from a light behind; the rest two stops down, dark blue-grey, not bright blue.
+- Night outside: name the source, a sign or a lamp; edges from a light behind.
+- Night made from a day picture: a cloudy day, no sky in the frame, the WHOLE picture about two stops down and cooler, then lamps or candles put in. Dark blue-grey, not bright blue [ours].
 ## Example
 Kitchen at five in the morning: one tube over the sink, hard from above. His eye sockets are dark; the daughter in the door gets only the weak blue of the hall. When she steps to the table the tube takes her too. Nobody needs a "sad" light.
 ## With our tools

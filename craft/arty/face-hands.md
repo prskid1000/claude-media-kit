@@ -17,7 +17,7 @@ Eyes
 Nose and mouth
 - Light from above: the underside of the nose is one joined shadow, not two black holes. The wall between the nostrils sits lower than the wings.
 - Upper lip: two flat planes, mostly darker. Lower lip: rounder, lighter.
-- A smile shows the upper teeth, hardly the lower; small dark spaces stay at the corners. Teeth are one light shape, not a row of counted tiles.
+- A smile shows the upper teeth, the lower only in open laughter; small dark spaces stay at the corners. Teeth are one light shape, not a row of counted tiles.
 Head
 - Ears sit between the line of the brows and the line under the nose.
 - Head bent forward: much crown, ears high, nose tip below the wings, corners of eyes and mouth curve up, lower face short. Tipped back: all reversed, and the undersides of jaw, nose and lip show. One part that does not follow gives a mask on a neck.
@@ -26,8 +26,8 @@ Head
 - Left and right differ a little (brow, corner of the mouth). A little is life; slightly more is a deformity.
 Hands and arms
 - A wrist lies between arm and hand; an arm comes out of the back and chest, it is not hung on like a doll's.
-- The thumb reaches about the middle joint of the forefinger. Fingers taper and lean toward the middle finger; middle and ring finger like to move together.
-- Wrist: nearly twice as broad as thick. Back of the hand flat, palm hollow. The first joint of a finger is as long as the other two together.
+- The thumb reaches about the middle joint of the forefinger. Fingers taper and lean toward the middle finger, the thumb hardly tapers; middle and ring finger like to move together.
+- Wrist: nearly twice as broad as thick. Back of the hand flat, palm hollow. Seen from the back, the first joint of a finger is as long as the other two together; from inside the palm covers half of it and all three look equal.
 - Hands have age, work and character as faces have: same hands on every sheet.
 ## Avoid
 - Judging parts before the swing of the whole body.

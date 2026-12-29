@@ -19,7 +19,7 @@
 | Picture lock, finishing | cut, deliver | lock | locked state; ears |
 | Festivals, premieres | none | festival, festival-places | sending is the owner's; rules change every year; Indian festivals not looked up |
 | Release pack | list of files | release-pack | separate trailer editor; no open source by an Indian publicity designer read |
-| Season running | series.md, series.py | series | season screen by stage |
+| Season running, who decides, hand-over talks | series.md, series.py | series, stage-talks | season screen by stage |
 | Editor beside panely | picky at the end | manga-editor | no role for it |
 | Producing songs | none | only By format lines; tuney/order | A&R, vocal producing: no hearing |
 | Money, contracts, insurance, crew safety | none | not written | not needed for home work; if work is sold: righty/clearance-file and a lawyer |

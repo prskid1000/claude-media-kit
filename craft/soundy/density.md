@@ -1,6 +1,6 @@
 ---
 id: soundy/density
-roles: soundy, tuney, cutty
+roles: soundy, echoy, tuney, cutty
 formats: film, series, anime, reel
 steps: sound, review
 when: The mix is muddy, or many sounds play and none is clear, or it is so thin that it seems unfinished.

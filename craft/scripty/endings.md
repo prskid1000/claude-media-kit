@@ -6,7 +6,7 @@ steps: story, script
 when: the last scene is weak, sweet, explained or expected
 gist: The end is a choice under pressure that nobody foresaw and everybody finds right afterwards; stop as soon as it lands.
 words: ending, climax, payoff, twist, last shot, resolution, too sweet, predictable, loop, final image
-see: scripty/want-need, scripty/short-film, scripty/episode-two-minutes
+see: scripty/echoes, scripty/want-need, scripty/short-film, scripty/episode-two-minutes
 ---
 ## Do
 - Write it first. No ending means the beginning is wrong.
@@ -15,6 +15,7 @@ see: scripty/want-need, scripty/short-film, scripty/episode-two-minutes
 - Pay with something planted for another reason in the first third.
 - Turn the meaning of a thing already seen instead of bringing a new thing.
 - Then leave. In a short, end at the top; one breath, no epilogue.
+- Quiet change over a long time: end on the event the story began with (same feast, same door) and let the viewer count what is missing.
 - Give the last picture an action or an object, not a smile at each other.
 
 ## Avoid
@@ -28,6 +29,7 @@ see: scripty/want-need, scripty/short-film, scripty/episode-two-minutes
 ## Decide
 - Closed story: question answered, price seen. Episode: this question answered or made worse, a new one open. Reel: end that changes how the start is seen, so a second view pays.
 - Loud or quiet? Quiet is a real climax when one plain line or act sums up the person; quiet only to seem fine is a hole.
+- Stop on the act or stay on the face? Stop when the act answers the question. Stay 3 to 6 s when the question is what it did to them [ours].
 - Two endings in the script: keep the first, cut the second.
 
 ## Example
@@ -40,6 +42,7 @@ A girl paints over a wall of missing-person posters, paid by the hour, and avoid
 - Would a viewer have guessed it at half time? Ask one.
 
 ## Sources
+- David Bordwell, Planet Hong Kong, 2nd ed., https://www.davidbordwell.net/books/planethongkong.php, ch. 7: abrupt stop against staying with the reaction; same yearly event at both ends (read)
 - Emma Coats, 22 story rules, https://www.aerogrammestudio.com/2013/03/07/pixars-22-rules-of-storytelling/: ending before the middle; coincidence may not rescue (read)
 - Craig Mazin, Scriptnotes 403 How to Write a Movie (transcript), https://johnaugust.com/2019/scriptnotes-ep-403-how-to-write-a-movie-transcript: temptation, relapse, proof by action (read)
 - Alexander Mackendrick, Slogans for the Screenwriter's Wall, https://thestickingplace.com/alexander-mackendrick/slogans-for-the-screenwriters-wall/: a surprise that is inevitable afterwards; no end means a wrong beginning (read)

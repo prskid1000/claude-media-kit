@@ -6,12 +6,14 @@ steps: edit, review
 when: A cut feels wrong and you want the cause and the cheapest cure
 gist: Find whether sound, picture or length causes it; then trim, sound, order and another face before a new take.
 words: fault, wrong cut, jump, choppy, fix, repair, bad edit, drags, beginner mistakes, diagnose, mismatch
-see: cutty/flow, cutty/rhythm, cutty/dialogue, cutty/match-on-action, cutty/sound-over-cut, cutty/colour-match, cutty/crosscut, cutty/colour-numbers, camy/faults
+see: cutty/choose-or-stop, cutty/flow, cutty/rhythm, cutty/dialogue, cutty/match-on-action, cutty/sound-over-cut, cutty/colour-match, cutty/crosscut, cutty/colour-numbers, camy/faults
 ---
 ## Decide
 | Seen or heard | Cause | Cure in this order | Card |
 |---|---|---|---|
 | Restarts at each clip | rest left at both ends | trim, sound over the cut, insert | flow |
+| Still stands visibly at each cut | clip shown from its first picture | in after the movement began, out before it rests | takes |
+| Lips hang open after the word | shot held too long | cut to the listener at the last word | dialogue |
 | Clock | equal lengths | let the scene decide; join, drop | rhythm |
 | Table tennis | speaker always seen | voices still, move only the picture cut onto the listener | dialogue |
 | Stiff talk | picture and sound change together, no pauses | roll some cuts, set gaps by ear | dialogue |
@@ -29,6 +31,7 @@ see: cutty/flow, cutty/rhythm, cutty/dialogue, cutty/match-on-action, cutty/soun
 | Music does it all | scene does not work | mute it, repair, then add | order |
 | Pretty row, no aim | no start and end state | choose a measure | montage |
 | Dissolves all over | hiding | straight cut plus sound | flow |
+| Good clip, weak scene | chosen alone, not between its neighbours | runner-up in the same place, compare the scene | choose-or-stop |
 | Lips slip in a song | clip moved, `from` not | `from` anew from song time | song-cut |
 | Trailer tells the film | scenes in film order | one question, lines first | trailer-cut |
 ## Do

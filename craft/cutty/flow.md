@@ -6,7 +6,7 @@ steps: edit, review
 when: The joined film feels like clips in a row, stops at each cut or restarts every few seconds
 gist: Cut away the rest at both ends of every clip, let sound run over the join, and lead the eye from cut to cut.
 words: flow, choppy, jerky, slideshow, joined clips, every 5 seconds, disconnected, smooth, restart, seams, does not flow
-see: camy/flow, camy/one-action, cutty/match-on-action, cutty/sound-over-cut, cutty/rhythm, cutty/cut-point, matchy/flow
+see: cutty/hide-the-cut, camy/flow, camy/one-action, cutty/match-on-action, cutty/sound-over-cut, cutty/rhythm, cutty/cut-point, matchy/flow
 ---
 ## Why
 Generated clips have a settling-in at the start and a dying-out at the end [ours]. Left in, the film breathes in and out with each clip. That, more than any mismatch, is "a new animation every 5 seconds".

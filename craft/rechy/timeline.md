@@ -18,7 +18,7 @@ see: rechy/source-check, rechy/fact-sheet, rechy/period, matchy/series-state
 7. Begin with sources that open easily, then ask them for the next.
 8. Save the page or paper on the day you find it, with link and date. If finding it again takes more than half a minute, repair the filing.
 9. Keep old versions with their date.
-10. Keep a list of open questions beside the table: question, who could answer, asked when, answer. Ready when these are answered and scenes can be seen.
+10. Keep a list of open questions beside the table: question, who could answer, asked when, answer. Go through it once a week. Ready when each is answered or given up on purpose, the test sentence is proved or broken, and scenes can be seen. Then copy the table, cut the copy to what the script needs, and swap each guess in it for a checked fact or the word "invented".
 11. Date unknown? Enter the first day of the month or year and mark it "about", so that it stands near its place.
 12. Read each line backwards and forwards: who gave the means for it, who lost by it, who tried to repair it? A line without a cause or an effect is a hole.
 13. Choose the main road: through time (one thing after another) or through places (one door after another). Let the material choose; use the other for turns.

@@ -16,7 +16,8 @@ Viewers forgive a cup that moved sooner than a break in story time: the missing 
 3. A new number for each morning. Mark flashbacks F1, F2 and set them where they belong.
 4. Test sums: age and year of birth, travel time and distance, weekday and shop hours, moon, harvest, exams, festival dates.
 5. For each gap ask the row: clothes, beard, hair, wound, food, fire, light, weather, who has heard the news by now?
-6. Say what the viewer SEES of the gap: one thing is enough, in the first seconds.
+6. Say what the viewer SEES of the gap: one thing is enough, in the first seconds. Strongest: the same framing as before with another dress or beard.
+   Story told out of order: each time has one mark on the PERSON that no other time has (groomed, unshaven, bruised). List it; a mixed mark is a fault of the first class.
 7. After each script change and each scene cut out: go through the table again.
 ## By format
 Hour in a picture (ours; for a place like India, sunny):
@@ -51,6 +52,8 @@ MISSING: story day as a field that `film.py lint` can check.
 - Does something visible tell each gap?
 - Do ages, ways and dates add up?
 ## Sources
+- [Bordwell and Thompson, Christopher Nolan, 2nd ed. (2019)](https://www.davidbordwell.net/books/nolan.php): ch. 2, 3: times told apart by the look of the person (read)
+- [Bordwell, Planet Hong Kong, 2nd ed. (2011)](https://www.davidbordwell.net/books/planethongkong.php): ch. 11: same framing, changed dress (read)
 - [Lowerated, Continuity in film](https://www.lowerated.com/post/continuity-in-film): story day before anything else; time breaks noticed, small prop shifts not (read)
 - [Studio Hero, Film continuity report](https://thestudiohero.com/film-continuity-report/): story day apart from shooting day (read)
 - [Feuillette, Le métier de scripte (2004)](https://www.lesscriptesassocies.org/IMG/pdf/me_moire_le_me_tier_de_scripte.pdf), I.1.C: time, place and date in the script tested before the shoot; III.1.C: does each thing belong to its period (read)

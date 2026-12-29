@@ -2,9 +2,10 @@
 Usage: python -X utf8 dash_view.py <section>     prints one section; sections: flags now productions work quality machine kit library settings
 In code: part(name, query) -> HTML or None; frame(key, version, theme, note, full) -> the page around them.
 Colours stand for one thing each: green = amount, five colours = kind of work, blue, red and yellow with a sign = passed, refused, out of date. Exit codes: 0 ok, 2 usage.
-Sections: L22-135 words · L136-157 flags · L158-227 now · L228-337 productions · L338-383 work · L384-481 machine · L482-557 quality · L558-618 kit · L619-637
-library · L638-680 settings"""
+Sections: L23-136 words · L137-158 flags · L159-228 now · L229-338 productions · L339-556 work · L557-584 large view · L585-682 machine · L683-758 quality ·
+L759-826 kit · L827-845 library · L846-888 settings"""
 import html, json, sys, time
+from collections import Counter
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
@@ -220,7 +221,7 @@ def stage():
             f"<button type=button class=q aria-label='What is this?'{tip('The picture of the running job gets clearer step by step; a clip shows its first frame. The last hour can be played again, it lies in the memory of this page only. Keys: space holds and plays, arrows go 10 seconds, L is live')}>?</button></div>"
             "<div class=scr><div class=pics></div><div class=nopic aria-hidden=true><i></i><i></i><i></i><i></i><i></i><b class=npw></b></div><span class=cap role=status></span><div class=ring data-tip=''><svg viewBox='0 0 36 36' aria-hidden=true><circle cx=18 cy=18 r=15.915 /><circle cx=18 cy=18 r=15.915 pathLength=100 /></svg><b class=big2></b><small class=un></small></div></div>"
             "<div class=film role=group aria-label='Steps, with the time each one took'></div>"
-            "<div class=tbar role=slider tabindex=0 aria-label='The last hour' aria-valuemin=0 aria-valuemax=60 aria-valuenow=60><div class=tj aria-hidden=true></div><i class=ph></i><div class=peek hidden><img alt=''><span></span></div></div>"
+            "<div class=tbar role=slider tabindex=0 aria-label='The last hour' aria-valuemin=0 aria-valuemax=60 aria-valuenow=60><div class=tj aria-hidden=true></div><i class=hd></i><div class=peek hidden><img alt=''><span></span></div></div>"
             f"<div class=ctl><button type=button data-jump=-10 aria-label='10 seconds back' data-tip='10 seconds back'>{icon(back)}</button><button type=button class=pl aria-label=Pause><span class=ic1>{icon('M7 4v16l13-8z')}</span><span class=ic2>{icon('M6 4h4v16H6zM14 4h4v16h-4z')}</span></button><button type=button data-jump=10 aria-label='10 seconds on' data-tip='10 seconds on'>{icon(on)}</button>"
             f"<span class=rates role=group aria-label=Speed>{rates}</span><button type=button class=sk aria-pressed=true data-tip='Goes on to the next change when nothing moves'>Skip still parts</button><span class=sp></span><button type=button class=golive data-tip='Back to now (L)'><i></i>Live</button></div></section>")
 
@@ -335,25 +336,225 @@ def production(q):
     return f"<div class=pack data-min=420 data-k='in-{e(n)}'>{main}{side}{deep}<p class=go data-k=go>{go}</p></div>"
 
 
-# ---- work: section 2 and the large view
+# ---- work: the tree of productions, the things of the chosen node
+addr = lambda node: "#work/" + quote(node, safe="/@")
+short_name = lambda f: f.rsplit("/", 1)[-1]
+MARKS = {"good": "✓", "refused": "✕", "open": ""}
+
+
+def leaf(node, label, n, on, mark="", more="", cls=""):
+    return f"<a class='tw1 {cls}' href='{e(addr(node))}'{' aria-current=page' if node == on else ''}{tip(more)}>{mark}<span>{e(label)}</span><small>{n}</small></a>"
+
+
+def branches(p, ts, on):
+    """The parts of one production as nested rows, only what has something in it."""
+    top = {}
+    for t in ts:
+        at, key = top, p
+        steps = [(t["part"], D.PARTS.get(t["part"], t["part"])), *t["way"]]
+        for a, l in steps:
+            key += "/" + a
+            at = at.setdefault(key, {"label": l, "n": 0, "kids": {}, "things": []})
+            at["n"] += t["what"] != "panel" or len(steps) > 1 and a == steps[-1][0]
+            last, at = at, at["kids"]
+        if p == on.split("/")[0] and t["part"] not in ("sounds", "release", "other", "versions", "stems") and t["what"] != "page":   # single things only where the owner is
+            last["things"].append(t)
+        if t["what"] == "page":
+            last["page"] = t
+    def mark(t):
+        s = t["busy"][0] if t["busy"] else t["state"] if t["main"] else "none"
+        return f"<i class='sg s-{s}' aria-label='{e(SAYS[s])}'>{SIGN[s]}</i>"
+    def row(key, x):
+        label = "Shots" if key.endswith("/scenes") and not x["kids"] else x["label"]
+        kids = "".join(row(k, y) for k, y in x["kids"].items()) + "".join(leaf("/".join([p, *D.key_of(t)]), t["name"], "", on, mark(t), t["name"] + (chr(10) + t["text"][:200] if t["text"] else ""), "tl2") for t in x["things"])
+        n = f"{x['page']['done'][0]}/{x['page']['done'][1]}" if "page" in x else x["n"]
+        me = leaf(key, label, n, on, mark(x["page"]) if "page" in x else "")
+        return f"<details class=tk1 data-k='{e(key)}'><summary>{me}</summary>{kids}</details>" if kids else me
+    return "".join(row(k, x) for k, x in top.items())
+
+
+def tree(on, all_):
+    """Left: Newest, Library, then every production with its parts; a series holds its episodes, tests and old ones lie folded at the end."""
+    ps = D.projects()
+    busy = {j["project"] for j in D.queue() if j["state"] in ("waiting", "running")}
+    last = {n: max([t for _, t in D.tree(D.PROJECTS / n, 25).values()] + [0]) for n in ps}
+    def prod(x, inner=False):
+        n = x["name"]
+        kids = "".join(prod(k, True) for k in x["kids"])
+        if not n:   # a season, a volume, an album
+            return f"<details class=tp data-k='{e(x['key'])}' open><summary>{leaf(x['key'], x['label'], len(D.under(x)), on)}</summary>{kids}</details>"
+        d, f = ps[n], D.poster(n)
+        done, total, what, _, _ = D.progress(d)
+        stage = str(d["stage"])
+        if x["kids"]:
+            done, total, what = sum(D.progress(ps[k])[0] or 0 for k, _ in D.under(x)), sum(D.progress(ps[k])[1] or 0 for k, _ in D.under(x)), "shots of all episodes"
+        me = (f"<a class=tr1 href='{e(addr(n))}'{' aria-current=page' if n == on else ''}{tip((str(d.get('title') or '') or n) + chr(10) + n + ', ' + d['kind'] + chr(10) + 'Stage: ' + stage + chr(10) + f'{done or 0} of {total or 0} {what} good' + chr(10) + str(d['idea'])[:300])}><span class=pst>{f'<img loading=lazy src={chr(39)}/thumb/{quote(f)}{chr(39)} alt={chr(39)}{chr(39)}>' if f else e(x['label'].split(' ')[-1][:3])}</span>"
+              f"<span class=tx><b>{e(x['label'])}</b><small>{e(d['kind'])} · {e(stage)}</small><span class=meter><i style='width:{100 * (done or 0) / (total or 1):.0f}%'></i></span></span><small class=tn>{f'{done or 0}/{total}' if total else ''}</small></a>")
+        return f"<details class='tp{' in1' if inner else ''}' data-k='{e(n)}'><summary>{me}</summary><div class=tb1>{kids}{branches(n, all_.get(n, []), on)}</div></details>"
+    names = lambda x: [n for n in [x["name"], *(k for k, _ in D.under(x))] if n]
+    rest = lambda x: all(D.rested(ps[n], busy) for n in names(x)) if names(x) else False
+    xs = sorted(D.stacks(), key=lambda x: (not busy & set(names(x)), -max((last[n] for n in names(x)), default=0)))
+    old = [x for x in xs if rest(x)]
+    lib = D.library_things()
+    parts = {}
+    for t in lib:
+        parts.setdefault(t["part"], []).append(t)
+    books = "".join(leaf(f"library/{k}", D.PARTS.get(k, k), len(v), on) for k, v in parts.items())
+    head = leaf("newest", "Newest", "", on, cls="big3") + (f"<details class=tk1 data-k=library open><summary>{leaf('library', 'Library', len(lib), on, cls='big3')}</summary>{books}</details>" if lib else "")
+    return (f"<nav class='fig tree' id=wtree aria-label='Productions and their parts'><div class=ts>{head}<h4>Productions</h4>{''.join(prod(x) for x in xs if x not in old) or empty('Nothing live now')}"
+            + (f"<details class='tk1 old1' data-k=told><summary><span class=tw1><span>Tests and finished ones</span><small>{len(old)}</small></span></summary>{''.join(map(prod, old))}</details>" if old else "") + "</div></nav>")
+
+
+def small(f, s="open", words=""):
+    """One try as a little picture, the frame says its answer."""
+    kind = " t-clip" if f.lower().endswith(D.CLIPS) else ""
+    return f"<button type=button class='tt v-{s}{kind}' data-f='{e(f)}' aria-label='{e(short_name(f))}, {STATES[s]}'{pop('file', f=f)}><span class=pic><img loading=lazy src='/thumb/{quote(f)}' alt=''></span>{f'<i>{MARKS[s]}</i>' if MARKS[s] else ''}{f'<small>{words}</small>' if words else ''}</button>"
+
+
+def grade(rs):
+    """The letter of a card: the grade of its last step, the others in the hover text."""
+    if rs is None:
+        return ""
+    if not rs:
+        return f"<i class='gb'{tip('Not graded yet')} aria-label='not graded'>–</i>"
+    return f"<i class='gb g-{rs[0][2]}{' stale' if rs[0][7] else ''}' aria-label='grade {rs[0][2]}'{tip(chr(10).join(map(graded, rs)))}>{rs[0][2]}</i>"
+
+
+def graded(r):
+    k, i, g, why, beside, by, t, stale = r
+    return f"{i if '/' in i or ':' in i else D.STEPS.get(k, k)}: {g}, {'good' if g in 'AB' else 'not good enough'}" + (f", by {by}" if by else "") + (", but it changed since" if stale else "") + (f"{chr(10)}{why}" if why else "") + (f"{chr(10)}Beside: {beside}" if beside else "")
+
+
+def heat(node, all_):
+    """One row for each production, episode or volume: the steps across, every item a cell with its letter."""
+    rs = D.grade_map(node, all_)
+    if not rs:
+        return ""
+    def group(k, xs):
+        n = Counter(r[2] for _, r, _ in xs if r)
+        cells = "".join(f"<a class='{f'g-{r[2]}' + (' stale' if r[7] else '') if r else ''}' href='{e(addr(a))}'{tip(graded(r) if r else f'{D.STEPS.get(k, k)} {i}: not graded yet')}>{r[2] if r else ''}</a>" for i, r, a in xs)
+        return f"<div class=hg><small{tip(', '.join(f'{b} {a}' for a, b in sorted(n.items())))}>{e(D.STEPS.get(k, k.capitalize()))} <span class=m>{sum(n.values())}/{len(xs)}</span></small><div class=hc>{cells}</div></div>"
+    body = "".join(f"<div class=hr data-k='{e(a)}'><a class=gn href='{e(addr(a))}'>{e(l)}</a><div class=hgs>{''.join(group(k, xs) for k, xs in row.items())}</div></div>" for a, l, row in rs)
+    return f"<section class='fig heat' data-k=heat><div class=fh><h3>Grades</h3><span class=m>beside real works: A, B good · C, D not yet · empty: not graded</span></div>{body}</section>"
+
+
+def thing(t, where="", play=False):
+    """One card for one shot, panel, page, asset, cut: the best picture large, its state, its tries small."""
+    f, node = t["main"], "/".join([t["project"] or "library", *D.key_of(t)])
+    group = where or (t["way"][-1][1] if t["way"] and t["what"] not in ("page", "panel") else t.get("kind") or {"cut": "book" if t["main"].lower().endswith(D.BOOKS) else "film", "sound": "sound"}.get(t["what"], ""))
+    if t["what"] == "production":
+        group, node = D.projects()[t["go"]]["kind"], t["go"]
+    many_ = [x for x in t.get("shown", t["files"]) if x != f and not x.lower().endswith(D.BOOKS)]
+    hover = pop("shot", p=t["project"], i=t["id"]) if t["what"] in ("shot", "panel") else pop("thing", t=node)
+    ext = f.rsplit(".", 1)[-1].lower() if f else ""
+    kind = "clip" if f.lower().endswith(D.CLIPS) else "audio" if f.lower().endswith(D.AUDIO) else "pic"
+    seen = f and "." + ext in D.PICS + D.CLIPS + D.AUDIO
+    pic = f"<img loading=lazy src='/thumb/{quote(f)}' alt='{e(t['name'])}'>{'<span class=play aria-hidden=true>▶</span>' if kind != 'pic' else ''}" if seen else f"<span class=wd>{f'<b>{e(ext.upper())}</b>' if f else ''}{e(t['text'] or ('' if f else 'nothing made yet'))}</span>"
+    b = t["busy"]
+    now_ = f"<i class='sg s-{b[0]}'{tip(b[1])}>{SIGN[b[0]]} {'running' if b[0] == 'run' else 'waiting'}</i>" if b else ""
+    tries, of = t.get("tries"), t.get("of", "")
+    facts = [f"{t['done'][0]} of {t['done'][1]} panels" if "done" in t else many(tries, of.rstrip("s")) if tries else "", t["info"], size(t["size"]) if "size" in t else "", f"used in {len(t['use'])}" if t.get("use") and t["what"] == "asset" else ""]
+    line = (state(t["state"], t["why"], t["say"]) if f or t["what"] == "production" else f"<span class=vd>{e('nothing yet')}</span>") + now_ + f"<span class=clip1{tip(' · '.join(x for x in facts if x))}>{e(' · '.join(x for x in facts if x))}</span>"
+    cap = f"<span class=cap><b>{e(t['name'])}</b>{grade(D.grades_of(t))}<small>{e(group)}</small></span><span class=sm>{line}</span>"
+    words = {x: w for x, w in zip(t.get("ends") or [], ("first", "last"))}
+    row = [x for x in t.get("ends") or [] if x in many_] + [x for x in many_ if x not in (t.get("ends") or [])] if t["what"] != "page" else t["panels"]
+    strip_ = "".join(small(x, t["marks"].get(x, "open"), words.get(x, "")) for x in row[:4])
+    if not strip_:
+        say = (t["text"] if seen else "") or (f"{'used in' if t['what'] == 'asset' else 'with'} {', '.join(map(str, t['use'][:9]))}" if t.get("use") else "one version" if f else "no picture and no take")
+        strip_ = f"<span class='say1 clip2'{tip(say)}>{e(say)}</span>"
+    strip_ = f"<span class=tries>{strip_}<a class=mo href='{e(addr(node))}'{tip(f'Everything of {t["name"]}: all tries, words, where it is used')}>{f'+{len(row) - 4}' if len(row) > 4 else '›'}</a></span>"
+    fk = e(" ".join([t["name"], t["id"], group, t["text"][:300], *map(str, t.get("use") or [])]))
+    if t["what"] == "production":
+        return f"<a class='tile th' data-fk='{fk}' data-k='{e(node)}' href='{e(addr(node))}'{hover}><span class=pic>{pic}</span>{cap}<span class=tries><span class='say1 clip2'>{e(t['text'] if seen else str(D.projects()[t['go']].get('next') or 'open it'))}</span><span class=mo>›</span></span></a>"
+    if play and kind == "clip":
+        return f"<div class='tile th big' data-area=4 data-fk='{fk}' data-k='{e(node)}'><video controls preload=none poster='/thumb/{quote(f)}?w=960' src='{url(f)}'></video><button type=button class='tm' data-f='{e(f)}'{hover}>{cap}</button>{strip_}</div>"
+    go = f"<button type=button class='tm t-{kind}' data-f='{e(f)}'{hover}><span class=pic>{pic}</span>{cap}</button>" if seen else f"<a class=tm href='{url(f) if f else e(addr(node))}'{' target=_blank rel=noopener' if f else ''}{hover}><span class=pic>{pic}</span>{cap}</a>"
+    return f"<div class='tile th{' wide' if t.get('spread') else ''}'{' data-area=2' if t.get('spread') else ''} data-fk='{fk}' data-k='{e(node)}'>{go}{strip_}</div>"
+
+
+def files_of(ts, cap=60, skip=()):
+    """Every file behind some things as small tiles, the real tries first."""
+    fs = [(f, t) for t in ts for f in t["files"] if f not in skip and not f.lower().endswith(D.BOOKS)]
+    fs = list({f: (f, t) for f, t in sorted(fs, key=lambda x: x[1]["kinds"].get(x[0]) == "finish")}.values())
+    return "".join(tile({"file": f, "state": t["marks"].get(f, "open"), "why": ""}, extra=f"<small>{dot(t['kinds'].get(f, 'finish'))}{e(D.KINDS.get(t['kinds'].get(f), 'Film').lower())}</small>") for f, t in fs[:cap]), len(fs)
+
+
+def about(t):
+    """The chosen thing itself: large, with all that its file says about it."""
+    f, p = t["main"], t["project"]
+    d = next((s for s in D.shots(p) if s["id"] == t["id"]), {}) if t["what"] == "shot" else next((q for g, x in D.pages(p) for q in x if f"{g}-{q.get('id')}" == t["id"]), {}) if t["what"] == "panel" else {}
+    links = "".join(f"<a class='chip flat' href='{e(addr(f'{p}/scenes/{u}' if t['what'] == 'asset' and p and ' ' not in str(u) else f'{str(u).split(" ")[0]}/scenes/{str(u).split(" ")[1]}' if str(u).split(" ")[0] in D.projects() and ' ' in str(u) else f'{p}/pages/{str(u).split(" ")[1].zfill(3)}' if str(u).startswith('page ') else str(u) if not p else f'{p}/characters/{u}'))}'>{e(u)}</a>" for u in t.get("use") or [])
+    line = d.get("line") if isinstance(d.get("line"), dict) else {}
+    seen = [x.strip() for x in str(d.get("seen") or "").split(";")]
+    qs = [q for q in d.get("questions") or [] if isinstance(q, str)]
+    asked = "".join(f"<li><i class='sg s-{'good' if a.startswith('yes') else 'refused' if a.startswith('no') else 'open'}'>{'✓' if a.startswith('yes') else '✕' if a.startswith('no') else '○'}</i><span>{e(q)}{f'<small>{e(a)}</small>' if a else ''}</span></li>" for q, a in zip(qs, seen if len(seen) == len(qs) else [""] * len(qs)))
+    facts = [("Grade", "<br>".join(e(graded(r)).replace(chr(10), "<br>") for r in D.grades_of(t) or ())), ("State", state(t["state"], "", t["say"]) + (f" <span class=m>{e(t['why'])}</span>" if t["why"] else "")), ("Now", e(t["busy"][1]) if t["busy"] else ""), ("Tries", e(many(t["tries"], t["of"].rstrip("s"))) if t.get("tries") else ""), ("Length", f"{e(d['seconds'])} s" if d.get("seconds") else ""), ("Camera", e(d.get("camera") or d.get("shot") or "")), ("Says", f"{e(line.get('text', ''))} <span class=m>{e(str(line.get('who', '')).split('/')[-1])}</span>" if line else ""), ("Sound", e(d.get("sound") or "")), ("Note", e(d.get("note") or "")),
+             ("Used in" if t["what"] == "asset" else "With", f"<span class=lks>{links}</span>" if links else ""), ("File", f"<span class=path>{e(f)}</span>" if f else "")]
+    s = f.lower()
+    big = (f"<video src='{url(f)}' poster='/thumb/{quote(f)}?w=960' controls loop preload=metadata></video>" if s.endswith(D.CLIPS) else media(f) if s.endswith(D.AUDIO) else f"<a class=wd href='{url(f)}' target=_blank rel=noopener><b>{e(s.rsplit('.', 1)[-1].upper())}</b>open the file</a>" if s.endswith(D.BOOKS) else f"<button type=button class=im data-f='{e(f)}' aria-label='{e(t['name'])}, large view'><img src='/thumb/{quote(f)}?w=960' alt='{e(t['name'])}'></button>") if f else ""
+    return f"<section class='fig ab{'' if big else ' no'}{' up' if t['what'] == 'page' else ''}' data-k='ab-{e(t['id'])}'>{f'<div class=am>{big}</div>' if big else ''}<div class=af>{f'<p class=idea>{e(t["text"])}</p>' if t['text'] else ''}<dl>{''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a, b in facts if b)}</dl>{f'<h4>What picky looks for</h4><ul class=asks>{asked}</ul>' if asked else ''}</div></section>"
+
+
 def work(q):
+    """Section 2: filters over all, the tree at the left, the chosen node at the right. p: the node, "newest" the stream of files, nothing = the production that is worked on."""
     k, p, v = q.get("k", ""), q.get("p", ""), q.get("v", "")
     try:
-        n = min(600, max(24, int(q.get("n") or 48)))
+        n = min(1200, max(24, int(q.get("n") or 48)))
     except ValueError:
         n = 48
-    x = D.work(k, p, v, n)
+    n = max(n, 72) if p == "newest" else n
+    ps, all_ = D.projects(), D.shelves(p.split("/")[0])
+    if not p or p.split("/")[0] not in ps and p.split("/")[0] not in ("newest", "library") and not D.stack(p):
+        busy = Counter(j["project"] for j in D.queue() if j["state"] in ("waiting", "running"))
+        p = next(iter(sorted((d for d in ps.values() if not D.rested(d, busy)), key=lambda d: (not busy[d["name"]], -max((t["at"] for t in all_[d["name"]]), default=0)))), {"name": "newest"})["name"]
     names = {**D.KINDS, "cut": "Films"}
+    if p == "newest":
+        x = D.work(k, "", v, n)
+        kinds, total = x["kinds"], x["all"]
+    else:
+        x = D.shelf_view(p, k, v, all_)
+        kinds, total, p = x["kinds"], len(x["things"]), x["node"]
+    top = p.split("/")[0]
     h = "<div class=filters>"
-    h += choice("work", "k", [("", "All but finishing", None)] + [(a, dot(a) + b, x["kinds"].get(a, 0)) for a, b in names.items()], k, "Kind")
+    h += choice("work", "k", [("", "All but finishing", None)] + [(a, dot(a) + b, kinds.get(a, 0)) for a, b in names.items()], k, "Kind")
     h += choice("work", "v", [("", "Any answer", None)] + [(a, b.capitalize(), x["states"].get(a, 0)) for a, b in STATES.items()], v, "Answer of picky")
-    h += "<label class=sel>Production <select data-pick='work.p'><option value=''>all</option>" + "".join(f"<option value='{e(a)}'{' selected' if a == p else ''}>{e(a)} ({b})</option>" for a, b in sorted(x["projects"].items(), key=lambda y: -y[1])) + f"</select></label><button type=button class=q aria-label='What is this?'{tip('Point at a clip to see it move. Click for the large view: arrow keys go on, Esc closes. Finishing: masks, crops, larger copies and other helper files')}>?</button></div>"
-    if not x["items"]:
-        return h + empty("Nothing fits this choice")
-    h += "<div class=wall data-list>" + "".join(tile(i, "", f" · {ago(i['at'])}", f"<small>{dot(i['kind'])}{e(i['project'])}</small>") for i in x["items"]) + "</div>"
-    return h + (f"<p class=under><button type=button data-set='work.n={n + 48}'>Show more</button> <span class=m>{n} of {x['all']:,}</span></p>" if x["all"] > n else "")
+    fits = {a: sum(D.view(t, k, v) is not None for t in ts if t["part"] != "other" and t["what"] != "panel") for a, ts in all_.items()}
+    h += f"<label class=sel>Production <select data-pick='work.p'><option value=newest{' selected' if top == 'newest' else ''}>all, newest first</option><option value=library{' selected' if top == 'library' else ''}>Library</option>" + (f"<option value='{e(top)}' selected>{e(x['names'][0][1])}</option>" if top.startswith("@") else "") + "".join(f"<option value='{e(a)}'{' selected' if a == top else ''}>{e(a)} ({b})</option>" for a, b in sorted(fits.items(), key=lambda y: -y[1])) + f"</select></label><button type=button class=q aria-label='What is this?'{tip('Left: productions and their parts; right: one card for each shot, page, asset or film, its tries small under it. The numbers count the cards of the chosen place. Point at a clip to see it move. Click for the large view: arrow keys go on, Esc closes. Finishing: masks, crops, larger copies and other helper files')}>?</button></div>"
+    crumbs = [("newest", "Newest")] if p == "newest" else x["names"]
+    h += f"<button type=button class=drw data-tree aria-controls=wtree aria-expanded=false>☰ <b>{e(' › '.join(l for _, l in crumbs))}</b></button>"
+    d = ps.get(top)
+    say = "every file as it was made, the newest first" if p == "newest" else f"assets that all productions share" if top == "library" else f"{d['kind']} · {d['stage']}" + (f" · next: {d['next']}" if d["next"] else "") if d and p == top else ""
+    head = "<div class=crumb>" + " <i>›</i> ".join(f"<a href='{e(addr(a))}'{' aria-current=page' if a == p else ''}>{e(l)}</a>" for a, l in crumbs) + (f"<span class='m clip1'{tip(say)}>{e(say)}</span>" if say else "") + "</div>"
+    body, more = "", ""
+    if p == "newest":
+        body = "<div class=wall data-list>" + "".join(tile(i, "", f" · {ago(i['at'])}", f"<small>{dot(i['kind'])}{e(i['project'])}</small>") for i in x["items"]) + "</div>" if x["items"] else empty("Nothing fits this choice")
+    else:
+        one, ts = x["one"], x["things"]
+        body += heat(p, all_) if not one else ""
+        if one:
+            body += about(one)
+            ts = [t for t in ts if t["id"] != one["id"]]
+            total = len(ts)
+        shown = ts[:n]
+        labels = {t["part"] for t in shown}
+        where = lambda t: {"scenes": "shot", "cuts": "book" if t["main"].lower().endswith(D.BOOKS) else "film"}.get(t["part"], "") if len(labels) > 1 and not t["way"] else ""
+        paper = " pgs" if shown and all(t["what"] == "page" for t in shown) else ""
+        rtl = " dir=rtl" if paper and d and (D.kept(str(D.PROJECTS / top / "book.json")) or {}).get("direction") == "rtl" else ""
+        if shown:
+            body += f"<div class='wall ths{paper}'{rtl} data-list>{''.join(thing(t, where(t), t['part'] == 'cuts' and (i < 2 or p.endswith('/cuts'))) for i, t in enumerate(shown))}</div>"
+        elif not one:
+            body += empty("Nothing fits this choice" if k or v else "Nothing there yet")
+        if total <= n and (one or 0 < len(ts) <= 40):   # few things: every file behind them has room too
+            tiles, m = files_of([one] if one else ts, max(60, n), () if one else {t["main"] for t in ts})
+            if tiles:
+                more = f"<h4 class=ev>{'All its files' if one else 'Every version'} <span class=cnt>{m}</span></h4><div class='wall sml' data-list>{tiles}</div>"
+    foot = f"<button type=button data-set='work.n={n + 48}'>Show more</button> <span class=m>{min(n, total)} of {total:,}</span>" if total > n else ""
+    if p != "newest" and x["other"]:
+        foot += f"<a class='chip flat' href='{e(addr(top + '/other'))}'{tip('Files that belong to no shot, page or asset, by folder')}>Other files {x['other']}</a>"
+    return h + f"<div class=wkt>{tree(p, all_)}<div class=wm data-node='{e(p)}'>{head}{body}{f'<p class=under>{foot}</p>' if foot else ''}{more}</div></div>"
 
 
+# ---- large view: one file with all that is known
 def media(f, large=True):
     u = url(f)
     s = f.lower()
@@ -561,7 +762,14 @@ def kit(q):
     a, c = x["agents"], y["live"]
     on = [r for r in a or [] if r[2] == "working"]
     quiet = [r for r in a or [] if r[2] == "stopped" and r[3] < 360]
-    li = lambda r: f"<li class=op data-fk{pop('agent', r=r[0], t=r[1])}><i class='sg s-{'run' if r[2] == 'working' else 'old'}'{tip('at work' if r[2] == 'working' else 'silent: it stopped without a report')}>{SIGN['run' if r[2] == 'working' else 'old']}</i><b class=clip1>{e(r[1] or r[0])}</b><span class='m clip1'{tip(r[4])}>{e(r[4])}</span><span class=m>{dur(r[3] * 60)}</span></li>"
+    def li(r):
+        """One agent: what it makes, its last step, its last thought."""
+        saw, t = x["minds"].get((r[0], r[1]), ((), None))
+        node = "/".join([t["project"] or "library", *D.key_of(t)]) if t else ""
+        pic = f"<a class=agt href='{e(addr(node))}'{tip(f'It works on {t["name"]} of {t["project"]}')}>{f'<img loading=lazy src={chr(39)}/thumb/{quote(t["main"])}{chr(39)} alt={chr(39)}{chr(39)}>' if t['main'] else ''}<small>{e(t['name'])}</small></a>" if t else ""
+        says = f"<p class='mind clip2'>thinks, <small>{ago(saw[-1][0])}</small>: {e(saw[-1][1])}</p>" if saw else ""
+        return f"<li class='ag1' data-k='{e(r[0])} {e(r[1])}' data-fk{pop('agent', r=r[0], t=r[1])}>{pic}<div class=agx>{step(r)}{says}</div></li>"
+    step = lambda r: f"<div class=op><i class='sg s-{'run' if r[2] == 'working' else 'old'}'{tip('at work' if r[2] == 'working' else 'silent: it stopped without a report')}>{SIGN['run' if r[2] == 'working' else 'old']}</i><b class=clip1>{e(r[1] or r[0])}</b><span class='m clip1'{tip(r[4])}>{e(r[4])}</span><span class=m>{dur(r[3] * 60)}</span></div>"
     done = [r for r in a or [] if r not in on and r not in quiet][:14]
     old = "".join(f"<li class='op xr' hidden data-fk{pop('agent', r=r[0], t=r[1])}><i class='sg s-good'>✓</i><span class=clip1>{e(r[1] or r[0])}</span><span class='m clip1'>{e(r[0])}</span><span class=m>{dur(r[3] * 60)}</span></li>" for r in done if r[2] not in ("working", "stopped"))
     ag = fig("agents", "Agents at work", (f"<ul class=pl>{''.join(map(li, on + quiet))}{old}</ul>" if on or quiet else empty("Nobody works now" if a is not None else "Reading the logs")), "Task, last step and how long ago that was. !: it fell silent without a report. ✓: finished, shown when there is room", f"{len(on)}{f' · {len(quiet)} silent' if quiet else ''}")

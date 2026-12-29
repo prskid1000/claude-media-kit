@@ -6,7 +6,7 @@ steps: storyboard, design, make, review
 when: Two or more people share a frame, or a group looks lined up for a photo.
 gist: Let one person lead each group by size, light or act, and let the others give up part of their faces.
 words: group, two people, couple, crowd, lined up, family, three people, stiff, pose, weight, tribhanga, relation, who leads
-see: arty/composition, arty/sequence-stills, arty/figure-ground, arty/indian-dress, toony/key-poses
+see: toony/dance, camy/crowds, arty/composition, arty/sequence-stills, arty/figure-ground, arty/indian-dress, toony/key-poses
 ---
 ## Do
 - Two: never equal. One speaks, one listens; one lit, one half dark; one near, one behind.
@@ -18,6 +18,9 @@ see: arty/composition, arty/sequence-stills, arty/figure-ground, arty/indian-dre
 - In a loud group the one calm person rules the picture.
 - Decide first: a place with people in it, or people with a place behind. Then the people must belong there by clothes, task and size.
 - Weight of the body tells: upright and even is formal, at rest; a slight shift of hip and head is natural life; head and hips one way with the trunk the other is grace; the strong bend is for dance and fight.
+- Work in one still: several people at the same task, each at another moment of it, rising to the strongest (mowers, porters, rowers).
+- A mass on the move: most faces and lines one way; heads turned everywhere stop it. Rest: lines sink to the level, one tense upright figure breaks it.
+- Hidden face or turned back can be the stronger grief; show the moment after the rage, not the rage.
 - A couple that leans together reads as love, one that leans apart as quarrel. Do it with the spine, before any face.
 ## Avoid
 - Heads at one height with equal gaps.
@@ -36,10 +39,12 @@ Honest limit: above three clear faces the model repeats features; that is one mo
 ## Checks
 - Who leads, seen in half a second?
 - Do at least two people overlap?
+- Moving mass: do most lines run one way?
 - Does somebody give up his face?
 - Are heads at different heights, gaps unequal?
 - Do body axes say what the relation is, faces covered?
 ## Sources
-- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638 : depth and isolation (III), one, two, three units (VIII), groups and plain backgrounds (IX) (read)
+- Poore, Pictorial Composition (1903), https://www.gutenberg.org/ebooks/26638 : depth and isolation (III), one, two, three units (VIII), groups and plain backgrounds (IX), the hidden and the later moment (XII, XVI) (read)
+- Crane, Line and Form (1900), https://www.gutenberg.org/ebooks/25290 : phases of one act, procession, rest (VI) (read)
 - Abanindranath Tagore, Some Notes on Indian Artistic Anatomy (1914), https://archive.org/details/cu31924020549725 : four bends of the body, couples leaning together or apart (whole booklet, read)
 - [ours] working with the model's limits

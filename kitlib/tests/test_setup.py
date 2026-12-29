@@ -88,14 +88,6 @@ class T(unittest.TestCase):
         self.assertRaises(self.s.Problem, self.s.update)
         self.back()
 
-    def test_failed_start_puts_the_old_version_back(self):
-        self.edit(b"line3\n", b"THREE\n"); self.s.save_patch("plug", "x")
-        self.upstream(b"line15\n", b"FIFTEEN\n")
-        def bad(): raise self.s.Problem("no start")
-        self.s.test = bad
-        self.assertRaises(self.s.Problem, self.s.update)
-        self.back()
-
     def test_questions_change_nothing(self):
         import contextlib, io
         h = io.StringIO()
@@ -111,12 +103,12 @@ class T(unittest.TestCase):
 
     def test_any_failure_puts_the_old_version_back(self):
         import urllib.error
-        for bad in (urllib.error.URLError("gone"), PermissionError("in use"), KeyboardInterrupt()):
+        for bad in (urllib.error.URLError("gone"), PermissionError("in use"), KeyboardInterrupt(), "no start"):
             for where in ("test", "put_on"):
                 self.tearDown(); self.setUp(); self.edit(b"line3\n", b"THREE\n"); self.s.save_patch("plug", "x"); self.upstream(b"line15\n", b"F\n"); old = getattr(self.s, where); n = []
                 def boom(*a, **k):
                     n.append(1)
-                    if len(n) == 1: raise bad
+                    if len(n) == 1: raise self.s.Problem(bad) if isinstance(bad, str) else bad
                     return old(*a, **k)
                 setattr(self.s, where, boom)
                 with self.assertRaises(self.s.Problem): self.s.update()

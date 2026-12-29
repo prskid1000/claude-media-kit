@@ -27,7 +27,7 @@ An invented voice needs a human ear before a copied one: numbers in `picky/ai-te
 - Every verdict ends with this list, only the lines that apply.
 - Raise the density where it matters: `look.py close` on the turn and on each cut instead of one sheet of 16 for a minute.
 - **Check yourself**: from time to time a planted fault (`tune.py control`), and a real released scene in the pile. If you refuse the real one for what you forgive in ours, or the reverse, your measure is bent.
-- **Order**: judge two versions A/B and again B/A. A changed answer is a tie.
+- **Order**: judge two versions A/B and again B/A. A changed answer is a tie (`picky/grading`).
 - **Fresh eyes**: whoever saw three versions does not give the last verdict.
 - **Without its history**: no story of how hard it was.
 
@@ -58,5 +58,5 @@ An invented voice needs a human ear before a copied one: numbers in `picky/ai-te
 - DF26: We Cannot Tell Fake From Real Anymore, https://arxiv.org/html/2609.07369v1: people too call real clips fake (read)
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: the maker cannot see the work as others do (read)
 - Davodi, Barrington, Farid, Cooper (Berkeley 2026), Perceptual Judgments of Video Authenticity, results 3.1 and discussion
-- Order effects and judging without history: [ours], from earlier reading
+- Zheng and others (2023), https://arxiv.org/abs/2306.05685, 3.4: both orders; ETS, Best Practices (2021), 4.8: tell the judge as little as possible about the maker
 - The table: [ours]

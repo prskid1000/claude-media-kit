@@ -17,6 +17,7 @@ A move says "this is important" or "come along". If each clip pushes in slowly, 
 - Keep one manner for the film: calm and fixed, or slightly alive in the hand; change it for a reason.
 - Continue direction and speed over a cut between two moving shots.
 ## Avoid
+- A camera that backs off or passes a pane: it invents the room behind it (3 tries). Let it stand; the person walks, with an end still.
 - Slow push on every face; orbits; drone openings; moves that hide thin staging.
 - Handheld as decoration.
 - A move in a talk because the talk seems long: hold the view and let small steps, a turn or a look renew it.
@@ -24,6 +25,7 @@ A move says "this is important" or "come along". If each clip pushes in slowly, 
 - Could a person's step do it? Then the person.
 - Need the reveal and the reaction: one move, or two shots with the look as carrier.
 - Upright picture: rather travel with the person than pan wide; pans in 9:16 can be unpleasant.
+- Our fixed views look like a tripod with nobody behind it: real scenes moved in 83 of 100 shots, ours in 4. A breath as if held by hand, 0.3 to 1 % of the width a second, no travel, laid on in the finish (`media.py video shake`): ONLY when the owner says yes to two versions of one shot [not tried]. Until then the camera stands.
 ## Example
 A girl searches a market. The camera walks beside her at child height; she stops; it goes on for one step, as if it lost her, and finds the empty stall she sees.
 ## With our tools

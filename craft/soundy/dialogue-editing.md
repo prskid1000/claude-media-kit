@@ -1,6 +1,6 @@
 ---
 id: soundy/dialogue-editing
-roles: soundy, cutty, camy
+roles: soundy, echoy, cutty, camy
 formats: film, series, anime
 steps: edit, sound
 when: Lines are recorded and picked and must become a talk between people instead of a row of files.

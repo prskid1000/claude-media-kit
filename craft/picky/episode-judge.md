@@ -19,7 +19,9 @@ see: scripty/episode-two-minutes, picky/dullness, picky/flow
 7. **Honest hook?** A danger that is nothing in the next first second costs trust.
 8. **Memory**: does everyone know only what they can know? Wounds, clothes, objects, places.
 9. **Same again?** List scenes with the same shape as in the last three episodes.
-10. Judge three episodes in a row at least once in each block. Fatigue shows only there.
+10. **Chart** (long episode or film): cut it into tenths; under each a mark for danger, action, laugh, song, tender moment. A tenth without a mark: lift it or drop it. Slack is forgiven early, never in the last third.
+11. **Return with a change**: each scene shape or place that comes back differs in one thing that matters. Same again without it: cut.
+12. Judge three episodes in a row at least once in each block. Fatigue shows only there.
 
 ## Avoid
 - Judging the pilot by its explanations. It is judged by its engine: can you think of five more troubles at once?
@@ -47,4 +49,5 @@ see: scripty/episode-two-minutes, picky/dullness, picky/flow
 - Chi Odogwu, How to Write a Vertical Drama Script, https://verticalwriters.com/articles/how-to-write-a-vertical-drama-script/: the end is what producers judge first; weak ends (read)
 - Black List and Nicholl readers, Kinolime podcast 47 (transcript), https://blog.kinolime.com/articles/what-black-list-and-nicholl-readers-look-for-in-screenwriting-competitions-podcast: promise of the beginning kept and turned (read)
 - Saito, Jump editor's blog 9, serials (Japanese), https://www.shonenjump.com/p/sp/2019/saito_blog/blog/009.html: a lead who acts, people built to clash (read)
+- [Bordwell, Planet Hong Kong, 2nd ed. (2011)](https://www.davidbordwell.net/books/planethongkong.php): ch. 6, 7: a chart of attractions for each reel of about ten minutes, slack placed early, returns that vary (read; tenths are ours)
 - Stranger test, 10 s, 8 s and three in a row: [ours]

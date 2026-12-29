@@ -6,13 +6,14 @@ steps: storyboard, edit, review
 when: you want to know how far a work is from released work, before or after making it
 gist: Lay one of our scenes beside a released scene with the same job and compare what each does to a viewer in the same seconds, not how each looks.
 words: reference, compare, side by side, real film, benchmark, professional, released, standard, difference, gap
-see: picky/bar, picky/blind-test, picky/verdict, picky/flow, cutty/rhythm
+see: picky/judge-check, picky/bar, picky/blind-test, picky/verdict, picky/flow, cutty/rhythm
 ---
 ## Why
 Alone, our work is judged against our last try and always seems better. Beside a real one the distance is seen at once.
 
 ## Do
 1. Choose the partner by **job**: two people, one secret, night; a chase; a first page. Same length. Two or three from different makers, one of them ordinary.
+   Fix them for the whole project before ours exists, and let somebody else than the grader choose: a partner picked afterwards is picked to suit. A masterpiece alone makes all of ours C, a weak one makes all A; the ordinary published work is the line for a pass [ours].
 2. Cut both to the same seconds, size, loudness.
 3. Write down for theirs, then for ours: question by second 10; changes of situation in 60 s; shortest, middle, longest shot; sizes and angles; each camera move and its cause; time without speech and what happens in it; depth and life behind; sounds at once and from outside the picture; looks and acts of the listener; one thing I will remember.
 4. Pick the **one** difference that costs us most. Make it the next task. Compare again.

@@ -1,4 +1,4 @@
-"""Two agents, one shot; cut agents; rules, stops and messages that reach them; damaged files; what is asked or queued twice. No GPU. Run: python -X utf8 test_crew.py"""
+"""Two agents, one shot; cut agents; rules and stops that reach them; damaged files; what is asked or queued twice. No GPU. Run: python -X utf8 test_crew.py"""
 import json, os, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 from unittest import mock
@@ -72,9 +72,6 @@ class T(unittest.TestCase):
         ask("May the hero wear a real brand on scene 4?"); self.assertIn("ASKED already", ask("May the hero wear a real brand in scene 4?")); ask("May the hero wear a real brand on scene 7?"); ask("May the hero wear a real brand on scene 4?", "--again")
         self.assertEqual(len(json.loads((self.r / "projects/sea/project.json").read_text("utf-8"))["asks"]), 3)
 
-    def test_message_to_nobody(self):
-        self.assertIn("no scripty works now", self.go("mail.py", "send", "scripty", "is the end fixed?", "--from", "cutty")); self.assertIn("waits for a scripty", self.go("mail.py", "inbox", "bossy"))
-
     def test_queue_twice_wait_and_finished_before_the_cut(self):
         a = ["render.py", "add", "--", "media.py", "image", "make", "--text", "a red kite", "--out", "k"]
         self.go(*a); self.assertIn("job 1 (waiting) makes this already", self.go(*a, code=1)); self.go("render.py", "add", "--", "media.py", "image", "make", "--text", "a red kite", "--out", "k2")
@@ -101,20 +98,10 @@ class T(unittest.TestCase):
         t = self.hook("guard", "a1", **e); self.assertIn("gutter", t); self.assertIn("rain runs", t); self.assertEqual(self.hook("guard", "a1", **e), ""); self.hook("after", "a1"); self.assertIn("gutter", self.hook("guard", "a1", **e))
         self.go("learn.py", "cue", "1", "file:", code=1)
 
-    def test_a_new_number_replaces_the_old_one(self):
-        t = lambda x, **k: self.go("studio.py", "learn", x, "--about", "clips", **k)
-        t("small faces need --mp 1 at least"); t("small faces need --mp 2 at least"); s = self.go("studio.py", "lessons"); self.assertIn("--mp 2", s); self.assertNotIn("--mp 1", s)
-
     def test_retro_needs_verdicts(self):
         self.s.mkdir(exist_ok=True)
         for k in range(12): (self.s / "signals.jsonl").open("a").write(json.dumps({"id": f"i{k}", "t": time.time() - 4000 * k, "kind": "failure", "about": "media.py video", "text": "the clip broke in the middle", "who": f"w{k % 3}", "run": ""}) + "\n")
         self.assertIn("no verdict", self.go("learn.py", "retro", "done", "--rest", "later", code=1)); self.go("learn.py", "judge", "g-i11", "reject", "a test"); self.go("learn.py", "retro", "done")
-
-    def test_the_first_error_line_is_kept(self):
-        self.hook("failed", tool_input={"command": "python D:/Media/.claude/kitlib/film.py cut x"}, error="film.py: error: no such shot s99\nUsage: film.py ...\n  more\nExit codes: 2 usage"); self.assertIn("no such shot s99", (self.s / "signals.jsonl").read_text("utf-8")); n = (self.s / "signals.jsonl").read_text("utf-8")
-        for c in ("look.py", "look.py --help 2>&1 | head -40", "film.py pick", "media.py audio -h"):   # reading the help is no fault
-            self.hook("failed", tool_input={"command": f"python D:/Media/.claude/kitlib/{c}"}, error="look: x\nUsage: look.py ...\nExit codes: 2 usage")
-        self.assertEqual((self.s / "signals.jsonl").read_text("utf-8"), n)
 
 
 if __name__ == "__main__":

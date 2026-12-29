@@ -16,7 +16,7 @@ Tables, samples and limits: reels/studies.
 - **Polish is not the lever.** In the same study picture quality scores matched watch time only at 0.07 to 0.31. For us: sharper pictures do not save a dull reel. (Owner's quality bar stays.)
 - **Strangers watch.** 9.2 million TikTok views given by 347 people: 45% watched to the end, 24% left before a fifth, 40% before half. Only about one view in ten came from an account they followed: a reel must stand alone.
 - **Cuts in talk.** 50 successful German talking clips: 0.37 cuts a second on average, from 0.13 to 0.82; the usual one cuts about every 3 s. In a test (242 people, stated wishes) clean removal of pauses raised the wish to like from the middle rate up; voice laid over the cut raised the wish to watch on at low and middle rates. More than the middle rate gave nothing further.
-- **Ads only:** two or more shots in the first 5 s went with better recall (Google and Ipsos, 5,000 adverts, 2018); near framing and people at once with more attention (Nielsen, 6,000 adverts, 2013 to 2016), not with recall. Links, not causes.
+- **Ads only:** two or more shots in the first 5 s went with better recall (Google and Ipsos, 5,000 adverts, 2018); near framing and faces at once with more attention (Nielsen, 6,000 adverts, 2013 to 2016). People as the core of the story, and a surprising picture in the first 5 s, went with better results in all brand measures (Ipsos). Links, not causes.
 ## Avoid
 ### Often quoted, wrong or unproven
 - "47% of the value in 3 s", "half the effect in 2 s": advertising recall, reported by Facebook and TikTok. Not about people leaving.

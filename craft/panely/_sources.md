@@ -17,8 +17,8 @@ Works studied whole or in large parts; web articles stand with their links in th
    Read: text of basic01, 02, 03, 05, supplements of basic02 and practical03. Good for: plan first, silhouettes, many vanishing points, no swollen corners.
    Unread: construction drawings (pictures); history sheets are with toony.
 6. **The Theory and Practice of Perspective**, G. A. Storey, 1910, public domain in the USA. https://www.gutenberg.org/ebooks/20165
-   Read: Book First and Second whole; from the later books shadows (sun, lamp, on walls and slopes) and reflections (water, looking-glass). Good for: people on one horizon, uneven ground, shadow and mirror laws. Figures not seen.
-   Unread: angular construction, arches, stairs, domes: drawing-board geometry, needed only if somebody builds a room by script.
+   Read: Book First and Second whole; Book Fourth whole, twice: shadows (sun, lamp, on walls and slopes) and reflections (water, looking-glass); of Book Third the stairs. Good for: people on one horizon, uneven ground, shadow and mirror laws. Figures not seen.
+   Unread: angular construction, arches, domes: drawing-board geometry, needed only if somebody builds a room by script.
 7. **The Expression of the Emotions in Man and Animals**, Charles Darwin, 1872, public domain. https://www.gutenberg.org/ebooks/1227
    Read: VII, IX, X, XI. Good for: signs of held-back feeling. Toony's card `toony/face-feelings` goes further. His remarks on peoples and patients are not used.
 

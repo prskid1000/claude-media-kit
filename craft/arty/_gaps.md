@@ -18,3 +18,4 @@ Had = agent file and research/*.md on 28 Dec 2026. Cards are in this folder unle
 | Drapery | nothing | folds by cause in indian-dress, path of the cloth in saree-cloth | full draping lessons, dhoti, turban tying |
 | Indian dress by region, cloth, decade | nothing | indian-dress, saree-cloth, indian-period | one weak source; photos needed each time |
 | Indian light, streets and rooms from real references | nothing | only method in posty/production-design | needs reference study for each story |
+| Choosing among several | "one picture first, up to 4 seeds" | choose-among, refuse-by | trial on new pictures; a casting director or art director who names real refusals; Hindi or Bengali source; whether a board or separate pictures are judged better |

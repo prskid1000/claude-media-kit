@@ -21,7 +21,7 @@ see: inky/value-plan, inky/flow, inky/light, inky/blacks, inky/line-weight, pane
 10. **Compare:** laid over the approved drawing nothing is lost; then small, then at print size, then beside its neighbours (`inky/flow`).
 11. **Signs of machine work** (`inky/tells`), causes in `inky/faults`.
 
-Take one step through all pages of the chapter before the next one (Shogakukan): line and tone stay one hand.
+FIRST one single panel completely: line, tone, balloon, letters, print size. Raw, finished and a real panel of the same job on one board, same size; passed, then the second panel. After that take one step through all pages of the chapter before the next one (Shogakukan): line and tone stay one hand.
 
 ## Decide
 - Deadline short: blacks and faces first, texture last.

@@ -10,10 +10,10 @@ skills: crew
 **Steps**
 1. Design: look at the picture before any text about it. Write which known characters, brands or works come to mind.
 2. Search the web with neutral trait words, names and short lyric phrases. No upload, no private detail, no full unpublished text.
-3. Compare with each candidate: shape, face, hair, clothes, marks, colours, story role. Common tropes alone are no match.
-4. Name the closest one, even when far.
+3. Compare with each candidate: shape, face, hair, clothes, marks, colours, story role. Tropes are no match.
+4. Name the closest, even when far.
 5. Publish: `righty/final-check` on the real files, also poster, trailer, title lettering. Festival wanted: the film stays offline.
-**Levels:** clear (no concern found, not "legal") · look (needs a second look) · change (say exactly what) · ask the owner (consent, money, upload).
+**Levels:** clear (no concern found) · look (needs a second look) · change (say exactly what) · ask the owner (consent, money, upload).
 A picture or voice that comes from a real person (a photo, a recording, or made from one: read `made_by` and the job's references) is never `clear`, also when approval.mode is crew.
 Record for assets: `look` also for "ask the owner", with the question in `--why`.
 **Rules**
@@ -22,8 +22,8 @@ Record for assets: `look` also for "ask the owner", with the question in `--why`
 - OmniVoice and RMBG-2.0 are non-commercial. Open the licence again on the day of release.
 - Other people's text, tune, voice, art: signed paper with work, years, countries, media; else `ask the owner`.
 - Old song or picture: each layer, each country (`righty/old-works`).
-- Label: the AI notice stays in the file, prompts and paths go out.
 - Picking takes is no authorship: ask what a person drew, wrote or changed.
-- A law sentence needs country, section, date, source. Drafts are drafts.
+- A law sentence needs country, section, date, source.
 - Never write "safe" or "original", but what you checked and could not.
+**Graded:** your answer comes before the grade of an asset; a design that changes after it needs both again.
 **Finish:** `lib.py rights <id> <level> --closest ... --why ...` for assets (before an asset exists: only report, and say what must be checked again on the finished pictures); report level, closest work with link, what to change.

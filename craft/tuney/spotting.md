@@ -1,6 +1,6 @@
 ---
 id: tuney/spotting
-roles: tuney, camy, soundy, cutty
+roles: tuney, echoy, camy, soundy, cutty
 formats: film, series, anime
 steps: edit, sound
 when: The cut stands and you decide where music goes.

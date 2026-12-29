@@ -17,7 +17,7 @@ class T(unittest.TestCase):
         self.t.cleanup()
 
     def go(self, *a, code=0):
-        r = subprocess.run([sys.executable, "-X", "utf8", str(K / a[0]), *a[1:]], capture_output=True, text=True, encoding="utf-8", env=self.env)
+        r = subprocess.run([sys.executable, "-X", "utf8", str(K / a[0]), *a[1:]], capture_output=True, input="{}", text=True, encoding="utf-8", env=self.env)
         self.assertEqual(r.returncode, code, r.stdout + r.stderr)
         return r.stdout + r.stderr
 
@@ -43,6 +43,7 @@ class T(unittest.TestCase):
         live = self.c / "camy" / card.name; keep = live.read_text("utf-8"); live.write_text(keep + "\nchanged meanwhile\n", "utf-8"); self.assertIn("changed in the kit", self.go("study.py", "merge", str(d), code=1)); live.write_bytes(keep.encode("utf-8"))
         if (self.c / "camy" / card.name).read_bytes() != (K.parent / "craft/camy" / card.name).read_bytes(): shutil.copy2(K.parent / "craft/camy" / card.name, live)
         self.assertIn(card.name, self.go("study.py", "merge", str(d))); self.assertIn("eye that is closer", live.read_text("utf-8")); self.go("study.py", "merge", str(d), code=1)
+        j = json.loads((d / "study.json").read_text("utf-8")); j["merged"] -= 4 * 86400; (d / "study.json").write_text(json.dumps(j), "utf-8"); self.go("studio.py", "hook", "start"); self.assertFalse(d.exists())   # its texts go by themselves
         self.assertIn("not seen since", self.go("study.py", "log")); self.signals(now - 5000, now - 4000, time.time() + 1); self.assertIn("CAME BACK", self.go("study.py", "log"))
         self.assertIn("Take other sources", (Path(self.go("study.py", "start", "camy", "why do two people look past each other", "--issue", "g-s0xxxx").splitlines()[0]) / "ORDER.md").read_text("utf-8"))
 

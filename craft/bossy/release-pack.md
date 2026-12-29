@@ -31,7 +31,7 @@ Film about the ferry farewell: not two people hugging, but one suitcase alone on
 ## By format
 Series: a key picture per season, a still per episode, a teaser without spoilers. Manga: cover is colour and one look; check it beside ten others on a shelf page. Song: cover works at 64 pixels; clip starts at the hook.
 ## With our tools
-Files and sizes: skill produce, last step. `series.py teaser` keeps out shots marked as spoilers.
+Files and sizes: skill makey, step 9. `series.py teaser` keeps out shots marked as spoilers.
 MISSING: trailers are cut by the film's own cutty; use a fresh one with only the film.
 ## Checks
 - Does the trailer leave the main question open?

@@ -6,15 +6,17 @@ steps: make, review
 when: A drawn cut or scene looks wrong and you need the cause and the cure fast.
 gist: Name the fault, find its cause in the table, cure the cause; a new seed cures none of these.
 words: faults, mistakes, wrong, beginner, looks cheap, AI look, floating, sliding, mushy, off model, dead, stiff, fix, retake, why does it look bad
-see: toony/timing, toony/key-poses, toony/acting, toony/eyes, toony/talking, toony/action-cut, toony/camera-moves, toony/layout, toony/satsuei, toony/tells, toony/walk, toony/loops, toony/weight, toony/face-feelings, toony/crying-shame, toony/retakes, toony/comedy
+see: toony/between-check, toony/timing, toony/key-poses, toony/acting, toony/eyes, toony/talking, toony/action-cut, toony/camera-moves, toony/layout, toony/satsuei, toony/tells, toony/walk, toony/loops, toony/weight, toony/face-feelings, toony/crying-shame, toony/retakes, toony/comedy
 ---
 ## Do
 Looks like → cause → cure → card.
 - Everything drifts all the time → motion without a reason → hold the body, move one part → timing
+- Paper doll: eyes and rain live, shoulders and feet nailed → start and end picture nearly equal → other shoulders, head, cloth in the end picture; one body action → between-check
+- Pot, bag, stone without weight → arms never give → sink first, then lift; elbow and knee answer → weight
+- Everything lands together → no after-movement → petal, hem, hair two or three drawings later, a little too far, back → timing
 - Even, mechanical gliding → equal distances, no breakdown → uneven spacing, joints bend differently in each drawing → key-poses
 - Body floats → no carrying leg → pose with weight → key-poses
 - Feet slide → background speed and step do not fit → step length divided by its frames, or crop the feet → walk, camera-moves
-- Thing has no weight → one speed, no answer from the ground → name weight, hardness, ground → weight
 - Loop beats like a clock, or runs back → even set, there-and-back → odd number, uneven, break the order → loops
 - Each cut restarts → action begins and ends inside the cut → open inside the action → flow, action-cut
 - Doll eyes → iris fixed to the head, blink like a clock → eye leads, blink with a thought → eyes

@@ -14,9 +14,11 @@ skills: crew
 - Key poses are stills. `film.py go` makes them, picky passes them (`film.py pick ... first|last`), `go` again makes the clips. One shot = one take from its own still; `cuts` only in drafts.
 - In "first"/"then" say what each spot shows now ("every rain line becomes a petal at the same spot"), never "gone" or "in place of".
 - Correct a drawing against the character sheet: face, eyes, hair shape, line width, flat colours. Correct the key pose, not the clip.
+- Before the clips and after them: `toony/between-check`; a scene's key pictures first go to a fresh arty as drawing director.
 - Before each move: how heavy, what ground, which leg carries. A standing foot never slides.
 - Characters, background and effects stay separate layers as long as possible.
 - Shot files and takes as in `film.py` help; `film.py lint` first.
 - Judge timing before colour and effects.
 - Draft, sheet, picky answers with `film.py pick`, then `--final`; at most 3 tries, one named change each (`--why`). `look.py check`, then picky.
+**Graded:** `pilot`, the first finished shot beside a real anime cut, before a second one is begun; then each `scene:<n>`.
 **Finish:** a line per cut: route, take, result, fault; hours used and left (`studio.py estimate`).

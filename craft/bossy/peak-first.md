@@ -16,6 +16,7 @@ Plans always slip. When time runs out, what is done last suffers. If the big sce
 3. Mark the one or two peaks from the story, separately from difficulty.
 4. Order: a) one test of the hardest physical thing, b) the peak scene in drafts, c) scenes grouped by place and light, d) links and simple shots last.
 5. Hard work goes in the first third of the time. Look at the first joined result with outside eyes before places and designs are closed. Never two red scenes in a row: put a green one between, so something is always finished.
+   A fight, chase or dance is the exception to free order: make its cuts one after the other, choose the best take of each, and plan the next cut from what that take really shows. No take of the whole is needed.
 6. Keep one free day in five to seven; the last one for missed shots.
 7. When late, thin out green scenes: fewer shots, longer holds. Never the peak.
    Red for us [ours]: long talking close-up, hands passing a thing, two people touching, walking feet, crowds, rain on faces. For a camera crew talk is the easy green scene; for us it is not.
@@ -37,6 +38,7 @@ MISSING: `film.py` has no field for peak or difficulty, so the queue cannot foll
 - Was the hardest physical thing tested before the scene was planned around it?
 - Is there free time left in the plan, as a number?
 ## Sources
+- [David Bordwell, Planet Hong Kong, 2nd ed.](https://www.davidbordwell.net/books/planethongkong.php): ch. 5, fights made in short pieces in story order, next day planned from the best takes (read)
 - [AJA, Manual for anime production assistants](https://aja.gr.jp/jigyou/ikusei): ch. 5, script read for climax and effects before the storyboard arrives (read)
 - [Dermer, Short Film Pre-Production](https://openbooks.fitchburgstate.edu/preproduction/): ch. 12, stunts alone on the first day, last day with room (read)
 - [Review of Masumoto (Trigger), book on 制作進行 (Japanese)](https://note.com/toratugumi/n/nf3c7f9771c3b): plan for the slip; read the script for the peak and start it early (read)

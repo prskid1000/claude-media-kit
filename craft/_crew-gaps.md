@@ -1,26 +1,26 @@
-# Crew gaps: real jobs against our 18 agents and bossy
+# Crew gaps: real jobs against our 19 agents and bossy
 
-State 28 December 2026. "Covered" = an agent does it and a card teaches it. "Thin" = somebody is named, but nobody does it well. "Nobody" = no one. "n/a" = no such work here, because nothing is filmed. Cards are in `work/craft/<role>/`; the names were compared with the folders of the other teams on that day.
+State 29 December 2026. "Covered" = an agent does it and a card teaches it. "Thin" = somebody is named, but nobody does it well. "Nobody" = no one. "n/a" = no such work here, because nothing is filmed. Cards are in `work/craft/<role>/`; the names were compared with the folders of the other teams on that day.
 Lists used: [Follows, 118 film jobs](https://stephenfollows.com/p/who-does-what-on-a-film-set-118-film), [Renlogi, anime credits (Japanese)](https://lenlogi.com/posts/anime-credits-roles-guide), [Tombo Studio, manga assistants (Japanese)](https://www.tttombo.com/chishiki-manga-asisutanto.html), [ASMAC, music jobs](https://asmac.org/about/what-we-do/) (all read at least in part), and the crew table in `research/review.md`.
 
 ## What nobody covers, most harmful first
 1. **Someone who hears.** Voice director, dialogue editor, mixer, music producer and accent listener all need ears. Our agents measure sound and read numbers. The owner is the only listener. Proposal: a fixed listening sheet of three minutes for the owner at the rough cut; no agent may write "sounds good".
 2. **Someone who sees motion.** Agents judge frames. Acting, weight and rhythm in motion are judged from pictures. Proposal: dense frame strips around each cut and gesture, and one human viewing of the joined scene before finals.
 3. **Head of the scene (the "1st AD plus episode director").** Shots were given out singly. Nobody owned a scene from question to joined cut. Proposal: one `camy` agent per scene, kept until the scene is joined (`camy/flow`, `bossy/flow`).
-4. **Performance (casting, acting coach, voice direction).** Camy, toony and soundy each hold a third of it. Nobody decides one acting line for face, body and voice together. Proposal: camy writes one acting line per beat, which both picture and voice job receive.
-5. **Story editor / manga editor (担当編集) beside scripty.** Picky refuses at the end; nobody asks questions in the middle. Proposal: a second `scripty` agent as partner (`bossy/manga-editor`, `picky/script-coverage`).
-6. **Director of photography.** Light and lens are split between camy, arty and fxy; no one answers for the light of the whole scene. Proposal: a light plan per scene, written by arty, signed by camy (`arty/light-plan`, `camy/lens`).
+4. **Performance (casting, acting coach, voice direction).** Camy, toony and soundy each hold a third of it. Now: camy writes one acting line per beat for picture and voice, `camy/casting` chooses whole persons, `camy/movement` gives each a body, `echoy` directs the voices. Not tried on a production yet.
+5. **Story editor / manga editor (担当編集) beside scripty.** Now: a fresh `scripty` with `scripty/story-editor` after beats and draft 1, called in /makey.
+6. **Director of photography.** Light and lens are split between camy, arty and fxy; no one answers for the light of the whole scene. Now: a light plan per scene, written by arty, signed by camy (`arty/light-plan`, `camy/lens`).
 7. **World research for the story, and a reader from the place.** In /makey since step 2 (`rechy/order`). Still open: a native reader for Bengali and Hindi: the owner or someone they name.
 8. **Production runner (制作進行).** Bossy does it by the way. Proposal: state table with "seen in the scene" (`bossy/tracking`).
 9. **Test audience and research on it.** Agents play viewers but feel no boredom. Real viewers: the owner's decision (`bossy/test-screening`).
 10. **Archivist.** Checks of sums and references (`kitty/integrity`). No second copy: the owner decided against it.
 11. **Trailer editor who did not cut the film**, and **publicity** (texts, timing, which viewers). Proposal: a fresh cutty for the trailer (`reels/trailer-structure`).
-12. **Colour as own job in anime (色彩設計) and grading.** A table of colours per light (day, evening, lamp) for each character does not exist as a file. Cards: `arty/colour-script`, `inky/colour`, `cutty/colour-match`.
+12. **Colour as own job in anime (色彩設計) and grading.** Now: `arty/scene-colours`, one table for each light. Also: `arty/colour-script`, `inky/colour`, `cutty/colour-match`.
 13. **Quality control of the finished file** by someone outside: whole length, phone and speakers, subtitles, loudness. Today a part of `look.py`; see `bossy/lock`.
-14. **Translation and access**: checked subtitles, captions with sounds, description for blind viewers. `film.py subs`, `dub` make files, nobody reviews the meaning. No card.
+14. **Translation and access**: checked subtitles, captions with sounds, description for blind viewers. `film.py subs`, `dub` make files; cards `scripty/access`, `picky/proofreading`. Still nobody native reviews the meaning.
 15. **Lawyer.** `righty` prepares, does not advise.
 
-No new agent is needed for 1 to 15 [ours]: a new role adds another handover. Better a longer-lived camy per scene, a second scripty, and cards for the rest.
+One new agent came for 1 to 15, the sound director `echoy`: one who decides and passes, beside one who makes. All else is a card played by a fresh agent, since each new role adds a handover [ours]. Test of echoy: one scene made twice, the owner listens blind; no clear win on two scenes: back to a mode of soundy.
 
 ## Film and series
 | Real job | Here | Card | State |
@@ -30,7 +30,7 @@ No new agent is needed for 1 to 15 [ours]: a new role adds another handover. Bet
 | Production coordinator, AD (schedule) | main session, render.py | bossy/peak-first, tracking | thin |
 | 1st AD running the scene | camy | camy/order, bossy/flow | nobody |
 | Screenwriter, series writers' room | scripty | scripty/order, scene-turn, episode-two-minutes | covered |
-| Script editor, reader | picky | picky/script-coverage | thin: only as judge |
+| Script editor, reader | second scripty, picky | scripty/story-editor, picky/script-coverage | covered, not tried |
 | Director | camy | camy/order, scene-question | covered |
 | Script supervisor | matchy | matchy/lined-script, state-sheet | covered |
 | Storyboard, previs | camy | camy/coverage | covered |
@@ -41,10 +41,10 @@ No new agent is needed for 1 to 15 [ours]: a new role adds another handover. Bet
 | Graphics in the scene | posty | posty/props-and-papers, type-readability | covered |
 | Costume, ageing | posty, arty | posty/costume, ageing | covered |
 | Hair and make-up | arty | arty/character-sheet, matchy/state-sheet | thin: no own card for skin, sweat, hair over time |
-| Casting | camy, arty, soundy | camy/performance, soundy/voice-performance | nobody decides face and voice together |
+| Casting | camy, echoy, arty | camy/casting | covered, not tried |
 | Acting coach | camy | camy/micro-acting, subtext | thin |
 | Dialect coach | rechy, soundy | rechy/language | nobody can hear |
-| Choreographer, fight | camy, toony | toony/key-poses, camy/blocking | nobody: no card for dance or fights |
+| Choreographer, movement director, fight | camy, toony | camy/movement, camy/dance, camy/action-scene | covered, not tried |
 | Cultural, military, medical adviser | rechy | rechy/india, period | thin |
 | Intimacy, stunts, safety, transport, catering | none | none | n/a; for sensitive scenes the owner decides |
 | Location scout | rechy, arty | rechy/place | thin |
@@ -55,9 +55,9 @@ No new agent is needed for 1 to 15 [ours]: a new role adds another handover. Bet
 | Colourist | cutty, fxy | cutty/colour-look, colour-match | thin |
 | Titles | posty, cutty | posty/film-titles | covered |
 | Sound designer, foley, dialogue edit, mix | soundy | soundy/order, foley, dialogue-editing, mix-and-loudness | thin: cannot hear |
-| Voice replacement (ADR), voice director | soundy | soundy/voice-performance | thin: cannot hear |
+| Voice replacement (ADR), voice director | echoy, soundy | echoy/order, echoy/radio-cut, soundy/voice-performance | thin: cannot hear |
 | Composer, music editor | tuney | tuney/spotting, size-and-sync, themes | thin: cannot hear |
-| Music supervisor | righty, tuney | righty/music | thin: no cue list |
+| Music supervisor | righty, tuney | righty/music, `film.py cues` | covered |
 | Clearance | righty | righty/clearance-file | covered, no pack tool |
 | Stills photographer | none | bossy/release-pack | nobody collects stills during making |
 | Poster, trailer, publicity | posty, cutty, bossy | posty/poster, reels/trailer-structure | thin |
@@ -76,21 +76,21 @@ No new agent is needed for 1 to 15 [ours]: a new role adds another handover. Bet
 | 絵コンテ | camy, toony | toony/ekonte | covered |
 | キャラクターデザイン, プロップ | arty, posty | arty/character-sheet | covered |
 | レイアウト | toony | toony/layout | covered |
-| 総作画監督 / 作画監督 (corrects faces to one hand) | picky, matchy | picky/anime-judge | nobody: faults are refused, not redrawn to the sheet |
+| 総作画監督 / 作画監督 (corrects faces to one hand) | fresh arty | arty/drawing-director | covered, not tried |
 | 原画, 動画 | toony | toony/key-poses, timing, time-sheet | covered |
-| 動画検査 | look.py, picky | toony/faults | thin |
+| 動画検査 | toony, look.py | toony/between-check | covered, not tried |
 | 美術監督, 背景 | arty | arty/background-detail, place-sheet | covered |
-| 色彩設計, 色指定, 仕上げ | inky, arty | inky/colour, arty/colour-script | thin: no colour table per light |
+| 色彩設計, 色指定, 仕上げ | inky, arty | arty/scene-colours, inky/colour | covered, not tried |
 | 3DCG | none | none | nobody; block models would help places and camera |
 | 撮影 (compositing) | toony, fxy | toony/satsuei | covered |
-| 音響監督, 音響効果 | soundy | soundy/anime-sound | thin: cannot hear |
+| 音響監督, 音響効果 | echoy, soundy | echoy/order, soundy/anime-sound | thin: cannot hear |
 | Opening, ending | toony, tuney, cutty | tuney/openings | covered |
 
 ## Manga and webtoon
 | Real job | Here | Card | State |
 |---|---|---|---|
 | Mangaka (name, story, acting) | panely, scripty | panely/order, name, acting | covered |
-| 担当編集 | bossy or second scripty | bossy/manga-editor, picky/manga-editor | nobody sits in the middle |
+| 担当編集 | second scripty | scripty/story-editor, bossy/manga-editor | covered, not tried |
 | Chief assistant (unity of finish) | inky, picky | inky/flow, panely/consistency | thin |
 | Background assistant | arty | panely/backgrounds, arty/background-detail | covered |
 | Finishing: blacks, tone, effect lines | inky | inky/blacks, tone, effect-lines | covered |

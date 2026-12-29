@@ -31,7 +31,13 @@ see: scripty/order, scripty/narration, scripty/anime-script, righty/idea-title, 
 | Narrator's irony | what the picture shows against what is said |
 | "Years went by" | one object in two states |
 | Letter | read by the wrong person |
-| Long stage speech | faces and work, a third of the words |
+| Long stage speech | faces and work, a third of the words; the listener's change is written at the exact word |
+
+**From a play**
+- First tell it as a story in prose, then scenes, then lines. Going through the play and cutting lines gives filmed theatre.
+- Its people sit and talk about what happened elsewhere: go there, or give the talk a task that moves them (packing, to the window, down the stairs). The people move, not the camera.
+- Names and relations: a stage may keep them back; here give them in the first scene, by how one is called.
+- Take out what only the stage needed: servants who stay through a quarrel, exits with a last word, a speech before the killing.
 
 ## Decide
 - **Size**: 200 book pages hold about four times the words of a two hour script. Ten pages can pass in two or three minutes of picture. For a 15 minute film take a story of under 3,000 words, or one chapter.
@@ -56,6 +62,6 @@ Folk tale: a potter breaks a finished pot each year for the river. In the text a
 - Which three things did you cut that you loved?
 
 ## Sources
-- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107967, units 16 and 17 (18 on plays in part): choice of story, lists, treatment, sizes, relations, contradicting line (read)
+- IGNOU, BHDS-185 Television Writing (Hindi), https://egyankosh.ac.in/handle/123456789/107967, units 16 to 18: choice of story, lists, treatment, sizes, relations, contradicting line, a play for the screen (read)
 - George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. V: joining scenes by same people, place or time (read, quoted scenes skipped)
 - Table in part, length advice and example: [ours]

@@ -42,3 +42,15 @@ Checked against kitlib on 28 Dec 2026. Exists already, so struck: `look.py seams
    - Refuses: a camera inside a wall or a lens that needs more distance than the room has.
    - Test: door and counter have the right order and size from two opposite spots.
    - Cards: place-sheet, lens-height.
+
+8. **`look.py choose A B C [D]`: a fair choice** (high; small)
+   - Does: copies under neutral letters without version numbers, writes one board for each pair in both orders (3 pictures: 6 boards), keeps the key in a file, counts the answers, prints the winner or "open".
+   - Refuses: a picture that `film.py pick` or `manga.py pick` has refused; answers of the maker; a win in one order only.
+   - Notes: "these are one picture": when all candidates have nearly the same outline at stamp size, there is no choice, only repairs. The limit must be set on real sets.
+   - Test: three copies of one picture with a changed scar give the note; the same answers in another order give the same winner; a refused one stops it.
+   - Cards: choose-among.
+9. **Step of the fault in a refusal** (middle; cheap)
+   - Does: "no" in `film.py pick` and `manga.py pick` takes part, act, company, form or slip as its first word; `learn.py` counts by it.
+   - Refuses: a "no" without a thing one can see. Notes: another seed after a no at part or act.
+   - Test: "no act: eyes left, strip right" is taken, "no weak" is refused.
+   - Card: refuse-by.

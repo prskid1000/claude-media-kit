@@ -22,7 +22,7 @@ At a cut the whole picture changes at once, so one changed detail does not stand
 - Main thing jumps in place, or comes too late: repair, though every detail fits.
 - Main thing right, a side detail changed: likely unseen; `matchy/triage`.
 - Detail is what the scene is about (the ring, the wound): the eye is on it, so it counts as main thing.
-- After three or four close views in a row people lose the room: a wider view reminds them.
+- After three or four close views of a task in a row people lose the room: a wider view reminds them. (From training films; in a talk ask whether the seats are still clear.)
 - A picture put between to hide a slip must belong: a part of what we just saw, or something seen or expected earlier.
 - A look to the side points the eye at the next picture but does not hide the cut; a movement hides it better.
 ## Example

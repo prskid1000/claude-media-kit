@@ -1,6 +1,6 @@
 ---
 id: tuney/under-dialogue
-roles: tuney, soundy, camy
+roles: tuney, echoy, soundy, camy
 formats: film, series, anime, reel
 steps: sound
 when: Someone speaks while music plays.
@@ -32,10 +32,11 @@ Music that competes is simply turned down in the mix; music that leaves room sta
 ## Example
 Doctor explains a scan. Cello, one low note. On "but" it moves half a tone. He goes on. She looks at the window: a second cello, two seconds. He says her name: both stop.
 ## With our tools
-- Lay the music 6 to 10 dB under the speech for the whole talk with `db`; coming down over about a second: until there is a level line, two overlapping `sounds` entries with `in` and `out`. On top `"duck": -3` to -4. If words are still lost, the piece is wrong.
+- Lay the music 6 to 10 dB under the speech for the whole talk with `db`; coming down over about a second: `audio curve F --points 0:0,1:-8` before laying. On top `"duck": -3` to -4. If words are still lost, the piece is wrong.
 - Thin a finished take: `audio stems`, leave out drums and voice. `audio eq --mid -4`; Fairlight's guide thins around 400 Hz, wide, by 5 to 10 dB.
 - Whisper over the mix against the script.
-- MISSING: music level curves by hand; dip depth differing by line.
+- Dip only where voices lie: `audio duck MUSIC --under SPEECH --middle`. Then `audio clear SPEECH BED` names each phrase that is still covered.
+- MISSING: dip depth differing by line.
 ## Checks
 - Are all words right in Whisper with music in?
 - Does music move only in the gaps?

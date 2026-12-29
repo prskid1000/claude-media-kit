@@ -12,7 +12,7 @@ The crew learns from real courses, so that its cards answer what went wrong. Kno
 3. `study.py start <role> "<question>" [--issue <id>] [--from "<what the owner named>"]`. The question names the fault as it looks on screen or page, not a topic: "why do two people in one shot look past each other", not "eyelines".
 4. Start a fresh agent of that role with the printed line. Up to three at once: they read and need no GPU; trials go through the queue.
 5. Its report says KNOWN: back to 2. Else open one changed card yourself: would the agent have done the shot right with it? No: send it back with what is missing.
-6. `study.py check`, `merge`. Then `care.py change`, `revy`, `care.py save`.
+6. `study.py check`, `merge`. Books and downloads lie only in the study's own folder under `.runtime/work/study/`; it goes by itself 3 days after the merge. Then `care.py change`, `revy`, `care.py save`.
 7. Next production: the fault opens again by itself if it returns (`study.py log`: CAME BACK).
 8. To the owner, five lines: what the crew can do now that it could not, from which sources, what was tried and seen, what is still open, paid courses worth buying with price. Buying and logging in are the owner's.
 

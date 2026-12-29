@@ -27,9 +27,11 @@ More lengths look heroic or like a fashion drawing; fewer look young or cute. Dr
 **Neck and shoulders**
 - The neck leans forward and is shorter behind than in front; the pit of the throat lies lower than the nape. It widens into the shoulders like a trunk into roots.
 - Men: often shorter, thicker, steeper. Women: often longer, more forward lean, sloping shoulders. Then vary by person.
+- Spine: ribs stay one block that leans back, the pelvis leans the other way. Backward and sideways bends sit in waist and neck, never in the ribs.
 - The shoulder goes with every movement of the arm. Raised arm with a quiet shoulder is a doll.
 **Limbs**
 - An arm narrows in steps, not like a cone. Seen from the side the hand sits a step lower than the arm, with a wrist between.
+- Leg from the side is one swinging line, thigh forward, calf back; a straight tube is dead. Outer calf higher than the inner. Bent knee: broad and bony, kneecap sinks. A loaded foot spreads.
 - Leg enters the foot behind its middle: there is a heel. Inner ankle higher than the outer. The outer edge of a bare foot touches the ground.
 - Widest part: usually shoulders in men, hips in women.
 **Under clothes**

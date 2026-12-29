@@ -6,7 +6,7 @@ steps: release
 when: The final files exist and somebody wants to show, send or upload them
 gist: One hour with the finished files, not with the plan: tools, people, sound, signs, words, label, place, then one dated answer with its holes.
 words: before publishing, last check, upload, checklist, publish gate, final cut, release, sign off, go or no go, poster, trailer
-see: righty/publish-map, righty/labels, righty/clearance-file, righty/models, righty/things-in-frame, bossy/festival, kitty/masters
+see: righty/publish-map, righty/labels, righty/age-rating, righty/clearance-file, righty/models, righty/things-in-frame, bossy/festival, kitty/masters
 ---
 Not legal advice.
 ## Do
@@ -18,7 +18,7 @@ Not legal advice.
 6. **People.** Each face and voice: designed, or with a paper that covers this work, this place, today's date?
 7. **Sound.** Go through the cue list with the edit file: does each sound in the cut have a line? Temp music gone? A person with ears names what the hook reminds of.
 8. **Words.** Title in all spellings once more; names of places and shops; credits as the papers promise.
-9. **Label.** In the picture, in the credits, in the post text, the platform's field; a song for India: spoken notice in front (`righty/labels`).
+9. **Label.** In the picture, in the credits, in the post text, the platform's field; a song for India: spoken notice in front (`righty/labels`). Age line with its reason: `righty/age-rating`.
 10. **File data.** `ffprobe -v error -show_format -show_streams <file>`: no prompt, path or private name; search stills and songs for `class_type`.
 11. **Small files.** Poster, thumbnail and trailer get steps 3 to 9 again. They are seen by more people than the film.
 12. **Answer.** One level, one line per hole, what could not be checked. Then the owner says yes for this file and this place in his own words.

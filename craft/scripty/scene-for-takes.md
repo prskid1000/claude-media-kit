@@ -36,6 +36,12 @@ The even table was in the script before any clip was made. That is the "new anim
 - A thought as an action ("realises"). Write the visible part.
 - Several difficult actions at the same moment in one stretch: contact, pouring, handing over. Put the hard one just before or after a cut.
 - Naming what must stay outside the picture; the model draws it.
+- What our tools cannot show, so write it another way [ours]:
+  walking seen whole -> waist up behind furniture, or steps heard;
+  a hand on glass, a grip, a tool in use -> cut before the contact, sleeve or frame edge over it, then the result;
+  handing over -> held out, then already held; the face that takes between them (17 versions of one handover failed);
+  a long talk in close faces -> the listener, a back, a voice from the next room;
+  writing by hand, reflection that acts -> a finished paper, the thing itself.
 
 ## Decide
 - Scene carried by talk: 1 or 2 long stretches with cuts inside, plus one or two inserts.

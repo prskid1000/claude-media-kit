@@ -6,7 +6,7 @@ steps: make, sound
 when: You know the feeling and the turn of a scene or song and need actual chords to write into the ABC.
 gist: Pick the row by its movement: does it come home, circle, sink or open; then change one chord at the story's turn and leave the rest.
 words: chord recipes, chords for a feeling, nostalgia, lament, hope, wonder, fear, mode, lydian, dorian, phrygian, borrowed chord, cadence, half cadence, key change, ABC chords
-see: tuney/harmony, tuney/melody, tuney/themes, tuney/scene-recipes, tuney/raga-table
+see: tuney/harmony, tuney/second-voice, tuney/melody, tuney/themes, tuney/scene-recipes, tuney/raga-table
 ---
 ## Decide
 All in C or C minor; move the whole row to your key. Bars: one chord each, unless the scene is quick.

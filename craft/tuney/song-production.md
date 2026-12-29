@@ -36,9 +36,9 @@ The rise between sections is made by number of notes, range, volume and harmonic
 Verse 1: voice, one guitar, room. B: guitar stops on the off-beat, organ holds. Chorus: bass, kit, second voice below. Verse 2: chorus kit stays, guitar goes. Bridge: voice and handclaps. Last chorus: one line without band.
 ## With our tools
 - Takes and choice: research/music.md stages 6 to 12. `audio stems`, `eq`, `mix --gains`, `loudness --lufs -14`.
-- One voice too uneven or sharp: ffmpeg has `acompressor`, `deesser` and `alimiter`; start mild: ratio 1.5 to 2:1, attack about 100 ms, release 150 to 250 ms; compare at equal loudness.
+- One voice too uneven or sharp: `audio compress --what voice --ratio 2 --attack 100 --release 200`, `audio de-ess`, at the end `audio limit`; start mild, compare at equal loudness.
 - Mono test: `ffmpeg -i F -ac 1 out.wav`; the voice must stay.
-- MISSING: these as verbs; check of level difference between sections.
+- MISSING: check of level difference between sections.
 ## Checks
 - Does the arrangement table show a change in each section?
 - Is the chorus measurably louder than the verse?

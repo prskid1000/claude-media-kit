@@ -9,6 +9,7 @@
 | Model licences | table in rights.md | models | licence facts as fields; reread at release |
 | Regions, last check | H3 rule | publish-map, final-check | automatic "not for ..." print |
 | Labels | platform table in rights.md | labels | label step in deliver; India: spoken notice at the start of pure sound |
+| Age rating | nothing | age-rating | field in the release pack; examples rated by a real service |
 | Persons, voices, India | consent rule | people-voices | consent file with end date; faces have no field at all |
 | Music | YuE2 part | music | melody comparison, cue list |
 | Things in frame | nothing | things-in-frame | reading all text in a picture |

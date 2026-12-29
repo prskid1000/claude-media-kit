@@ -6,7 +6,7 @@ steps: storyboard, make, review
 when: A character must feel something and the drawing shows only a label face.
 gist: Draw what the person does while hiding the feeling; let the true face slip out for a moment between two poses.
 words: acting, performance, emotion, expression, subtext, gesture, body language, wooden, blank face, overacting, dead, shibai
-see: toony/face-feelings, toony/eyes, toony/key-poses, toony/talking, toony/timing, toony/ekonte
+see: toony/breath, toony/gesture, toony/face-feelings, toony/eyes, toony/key-poses, toony/talking, toony/timing, toony/ekonte
 ---
 ## Do
 - Write one line for each cut: she wants ..., she shows ..., she does ... with .... The thing in her hand does half of the acting.

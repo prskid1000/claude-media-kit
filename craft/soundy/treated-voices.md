@@ -14,10 +14,11 @@ A treated voice tells two things at once: the words, and what stands between spe
 1. Ask: must each word be understood, or only that somebody speaks? Must we feel near or cut off?
 2. Record the actor right: on the phone people speak near and low; at a counter window they push.
 3. Copy the line. Track A clean, track B treated. Never destroy A.
-4. Build B in this order: narrow band (cut lows and highs), dirt (small speaker overdriven), the room in which the **speaker box** stands, a little noise or crackle.
+4. Build B in this order: narrow band (cut lows and highs), dirt (about 80 of 100), the room in which the **speaker box** stands (25 to 50 of 100), a hint of echo, a little noise. Go too far first, then back. Keep the numbers with the place: next episode the same box.
 5. Mix A under B until words are clear.
 6. Give the other end its place: behind the caller a station, a ward, a kitchen.
 7. End it with its own sound: click, carrier noise gone, dialling tone if the world has one.
+- One line through two speakers (wall, desk): two treated copies of the dry line, changed at the cut to whoever's side we are on. In our darwaza this ran; nobody has heard it yet [ours].
 ## Decide
 | Voice | Treatment |
 |---|---|
@@ -25,6 +26,8 @@ A treated voice tells two things at once: the words, and what stands between spe
 | phone on speaker | the same plus the room it lies in |
 | radio, old TV | 200 to 5000 Hz, light dirt, room of the set |
 | hall or station announcement | narrow, one or two late echoes, words half lost |
+| speaker of a loudspeaker, seen near | own voice first, box behind it |
+| calling outdoors, off screen | one echo after 0.11 to 0.18 s, half as strong, a little to one side |
 | off screen, same room | top down first, then level, a bit more room |
 | next room | only the lows, words unclear; opens when the door opens |
 | thoughts | nearest of all, dry, no body sounds, softer than speech |
@@ -40,7 +43,7 @@ A treated voice tells two things at once: the words, and what stands between spe
 ## Example
 She calls home. We hear her brother thin and small, behind him plates and laughter. He says "he is asleep". Then the plates stop at his end. She has understood before he speaks again.
 ## With our tools
-- `media.py audio through F --what phone|radio|wall|far|hall` makes B from the dry file; A and B both in `sounds` with equal `at`, A 8 to 14 dB lower [ours, start value]. Give `text` to one of them only.
+- `media.py audio through F --what phone|radio|wall|far|hall` makes B from the dry file; A and B both in `sounds` with equal `at`, A 8 to 14 dB lower [ours, start value]. Finer: `audio filter --cut-low 300 --cut-high 3300`, `warm --what fuzz`, `echo --every 0.15 --times 1`. Give `text` to one of them only.
 - Speaker in a room: `phone`, then `room` on the result. Switch at the cut: two entries, `from` and `seconds` meeting there.
 - Noise bed: `sfx make`, on during the call only.
 ## Checks

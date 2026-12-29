@@ -34,7 +34,7 @@ see: fxy/recipes, fxy/screens-signs, fxy/tracking, fxy/sit-in, fxy/edges, arty/b
 A generated yard is too neat. We remove a second door that led nowhere, put the first one's shadow a little deeper, hang a cable with a slack bend, set a bucket under the pipe and move a wall joint by hand out of the line. Nobody will praise it. They will only believe that someone lives there.
 ## With our tools
 `media.py image inpaint|outpaint` on the still; `video edit` with words for the change only; measured difference outside the mask; crop in edit.json.
-Standing camera: take a frame, clean it, lay only the cleaned place back over the whole clip: recipes 2, with grain. MISSING: the same with a moving camera.
+Standing camera: take a frame, clean it, lay only the cleaned place back over the whole clip: recipes 2, with grain. Camera moves and the place is flat: `video pin --put CLEANED --track`. MISSING: the same for deep places.
 ## Checks
 - Did a new viewer mention the effect? (then refuse)
 - Are shadow and reflection of the removed thing gone?

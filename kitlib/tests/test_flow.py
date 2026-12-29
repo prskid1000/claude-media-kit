@@ -1,4 +1,4 @@
-"""Queue, claims, learned settings, care, dashboard and after-tool hooks on a throwaway root. No GPU. Run: python -X utf8 test_flow.py"""
+"""Queue, claims, learned settings, care and after-tool hooks on a throwaway root. No GPU. Run: python -X utf8 test_flow.py"""
 import json, os, shutil, subprocess, sys, tempfile, time, unittest
 os.environ["MEDIA_PORT"] = "1"   # never the real ComfyUI
 from concurrent.futures import ThreadPoolExecutor
@@ -194,6 +194,7 @@ class T(unittest.TestCase):
         self.go("studio.py", "hook", "owner", stdin='{"prompt":"hello","session_id":"s"}'); self.assertFalse((self.s / "owner.jsonl").exists())
         c("set", "disk.warn", "500"); c("reset", "limits.video"); self.assertIn("limits.video = 3:", c("list"))
         (self.r / ".claude/kit.json").write_text('{"limits.video": "broken"}'); self.assertIn("limits.video = 3:", c("list"))
+        for k in ("image", "video", "voice", "sfx", "song"): self.go("render.py", "add", "--project", "sea", "--shot", "x", *(["--why", W] if k != "image" else []), "--", "media.py", k, "make", "--text", f"a {k}")   # every kind has a limit
 
     def test_messages_and_events(self):
         def tool(**j): return self.go("studio.py", "hook", "tool", stdin=json.dumps(j))
@@ -208,6 +209,7 @@ class T(unittest.TestCase):
         self.until(lambda: "queue is empty" in self.go("mail.py", "log"))
         with ThreadPoolExecutor(8) as x: list(x.map(lambda i: send("soundy", f"m{i}"), range(16)))
         ns = [json.loads(l)["n"] for l in (self.s / "mail.jsonl").read_text("utf-8").splitlines()]; self.assertEqual(len(ns), len(set(ns))); self.assertGreaterEqual(len(ns), 20)
+        self.assertIn("no scripty works now", send("scripty", "is the end fixed?")); self.assertIn("waits for a scripty", self.go("mail.py", "inbox", "bossy"))   # a message to nobody
 
     def test_reading_never_breaks_a_save(self):
         code = "import sys,time;sys.path.insert(0,sys.argv[1]);from pathlib import Path;from lib import load,save;p=Path(sys.argv[2]);t=time.time()\nwhile time.time()-t<3:\n  save(p,{'a':[1]*500}) if sys.argv[3]=='w' else load(p)"
@@ -226,35 +228,8 @@ class T(unittest.TestCase):
         dead = self.s / "gpu-line" / "1-1"; dead.write_text(""); os.utime(dead, (1, 1))
         self.assertEqual([p.wait(40) for p in ps], [0] * 5); self.assertEqual(log.read_text(), "aebcd"); self.assertEqual(list((self.s / "gpu-line").iterdir()), [])
 
-    def test_every_kind_has_a_try_limit(self):
-        for k in ("image", "video", "voice", "sfx", "song"):
-            self.go("render.py", "add", "--project", "sea", "--shot", "x", "--", "media.py", k, "make", "--text", "t")
-
     def test_autostart(self):
         self.go("conf.py", "set", "queue.autostart", "true", "--owner-said", "on"); self.add("a"); self.until(lambda: self.states() == ["done"])
-
-    def test_dash_saves_only_with_its_key(self):
-        import re, socket, urllib.error, urllib.parse, urllib.request
-        with socket.socket() as s:
-            s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
-        p = subprocess.Popen([sys.executable, "-X", "utf8", str(self.k / "dash.py"), "--port", str(port)], env=self.env, stdout=subprocess.PIPE, text=True)
-        try:
-            p.stdout.readline(); u = f"http://127.0.0.1:{port}/"; time.sleep(0.5)
-            html = urllib.request.urlopen(u).read().decode(); key = re.search(r"name=key value='([^']+)'", html)[1]
-            def post(path, host=None, **f):
-                q = urllib.request.Request(u + path, urllib.parse.urlencode(f).encode(), {"Host": host} if host else {})
-                try: return urllib.request.urlopen(q).read().decode()
-                except urllib.error.HTTPError as e: return e.code
-            self.assertEqual(post("set", name="limits.video", value="5"), 403); self.assertEqual(post("set", key="x", name="limits.video", value="5"), 403)
-            self.assertEqual(post("set", host="evil.example", key=key, name="limits.video", value="5"), 403)
-            self.assertIn("Saved", post("set", key=key, name="limits.video", value="5")); self.assertIn("limits.video = 5", self.go("conf.py", "list"))
-            self.assertIn("Not saved", post("set", key=key, name="limits.video", value="500")); self.assertIn("nothing to do", post("start", key=key))
-        finally:
-            p.kill(); p.stdout.close(); p.wait()
-
-    def test_dash_escapes(self):
-        self.go("studio.py", "new", "film", "sea", "x"); self.go("studio.py", "stage", "sea", "design", "<script>alert(1)</script>")
-        out = self.go("dash.py", "print"); self.assertIn("&lt;script&gt;", out); self.assertNotIn("<script>alert", out)
 
 
 unittest.main()

@@ -13,14 +13,14 @@ Money is given in stages, and after each stage a project may be dropped without 
 ## Do
 1. Idea: the feeling at the end, who it is for, three similar works and what sets ours apart: `bossy/idea`. Title: `righty/idea-title`. **May stop here.**
 2. Research question for scripty before the script: `rechy/order`.
-3. Script in stages: one page of story, read aloud, rewrite, lock. A reader who knows only the page: `bossy/script-gate`. **May stop here.**
+3. Script in stages: one page of story, read aloud, rewrite, lock. A reader who knows only the page answers at 25, 50 and 75 % what he wants to know now, in a file of the project: `bossy/script-gate`. No answer: no design, no picture. **May stop here.**
 4. Number the scenes. Breakdown, one row per scene: `bossy/breakdown`; mark peak and hardest thing: `bossy/peak-first`.
 5. Plan backwards from the date, hours by weight, a tenth kept free: `bossy/schedule`, `bossy/budget`.
 6. Crew talk: one page, what this film is and is not: `bossy/brief`.
 7. Designs with a rights answer. List the 3 to 5 stills the release will need: `bossy/release-pack`.
 8. Moving storyboard with voices and rough sound: `bossy/animatic-gate`. Last cheap place to change the story.
 9. Green light, asked apart from taste: `bossy/green-light`. **May stop here.**
-10. Hardest scene first, as a whole joined scene in drafts. Look at it before anything else is made: `bossy/flow`.
+10. Hardest scene first, as a whole joined scene in drafts. Look at it before anything else is made: `bossy/flow`. ONE work at a time: ours had ten begun in two days and 52 seconds passed.
 11. Whole scenes to one maker each; joined look daily: `bossy/dailies`, `bossy/tracking`. Repairs in rounds: `bossy/retakes`.
 12. First cut without music, second with rough music, then people: `bossy/test-screening`, `bossy/tells`.
 13. Lock, then colour, sound, titles: `bossy/lock`.

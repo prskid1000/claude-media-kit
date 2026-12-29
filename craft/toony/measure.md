@@ -44,7 +44,7 @@ Short rule: metres = lens / 10 for 2 m of height; half the height, half the dist
 ## Decide
 - Flat things tell the distance: with the same camera height you look well onto a chair's seat at 1 m, from far it is nearly a line. Seat and face must agree.
 - Two lenses in one picture (wide room, long-lens face): choose the face's distance and push the far part of the room together.
-- Number and feeling disagree: the number is the start, the eye decides. Calm: slower than counted. Chase: faster.
+- Number and feeling disagree: the number is the start, the eye decides. Following somebody: near things may run faster than counted, far ones rather slower. Chase: the far part too must hurry.
 ## Example
 Tram window, 1920 wide. A house storey (3 m) is 240 px high: 80 px per metre. Tram at 30 km/h: 0.35 m a frame, so 28 px. The fence near the track, 1 m = 300 px high, runs 104 px a frame: only streaks, so draw streaks. Hills: 1 px or still.
 ## With our tools
@@ -55,6 +55,6 @@ Models do not obey millimetres; write the effect ("camera an arm's length away, 
 - Is the spare width at least px per frame x frames?
 - Are near layers faster than far ones?
 ## Sources
-- JAniCA perspective course (Japanese), https://www.janica.jp/course/perspective/ : history handout 2, lens, sensor and distance; practical 3 supplement, speeds, storeys and slide per frame; basics 3 and 5, division and circles (read)
+- JAniCA perspective course (Japanese), https://www.janica.jp/course/perspective/ : history handout 2, lens and distance; practical 3 supplement, cinema against still camera; basics 1, answers, speeds, storeys and slide per frame; basics 3 and 5, division and circles (read)
 - AJA, Animator's workbook (Japanese, 2021), exercise 13 steps in depth; challenge: chair seen from different distances (read)
 - [ours] angles and distances for 24 and 85 mm counted by the same rule, the tram example

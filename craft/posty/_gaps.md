@@ -10,6 +10,7 @@ Had = agent file and research/*.md on 28 Dec 2026. Cards are in this folder unle
 | Ageing | nothing | ageing | - |
 | Papers, signs, screens | flat picture for fxy | props-and-papers | tracking onto a moving surface |
 | Titles and credits | `titles`, words.py | film-titles | words fixed in a moving place |
+| Moving words, name lines, logo motion | fade and roll | fxy/moving-words | no working title animator's course read |
 | Logo | SVG, open fonts | logo | drawing to clean vector |
 | Poster, thumbnail | nothing about ideas | poster | - |
 | Manga cover | nothing | manga-cover | template for spine, band, bleed |

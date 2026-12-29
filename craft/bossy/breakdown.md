@@ -36,6 +36,7 @@ Harun is in the library already. Sum: 150 s, about 19 takes, 2 places, 2 people,
 | a red mark in a scene that is not the peak | restage it easier |
 | "may go" empty everywhere | mark now, calmly; later it is done in panic |
 | no red and no peak | the script is flat: back to `bossy/script-gate` |
+| red by our tools: hands that carry the plot, a talk in close faces, glass or a reflection | at most ONE of them a scene, marked before the script is locked; the second is written another way (`scripty/scene-for-takes`) |
 ## By format
 - Anime: per cut, from the storyboard: number, length, place, time, who, action, clothes, props, notes for compositing; moving layers and pictures used again.
 - Manga: per page: panels, places, faces, crowds, sound words, page turn.

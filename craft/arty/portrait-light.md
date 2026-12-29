@@ -11,11 +11,11 @@ see: arty/distinct-faces, arty/lighting, arty/light-plan, arty/character-sheet, 
 ## Do
 - Start with one lamp and look at the shadow of the nose. It falls down and to the side. No nose shadow means a flat face.
 - Glamour: one lamp straight in front, high, about 45 degrees down, face lifted a little. Small shadow under nose and cheekbones, slim face; suits many skin tones. A pale surface under the chin, tilted up, softens it. Slightly darker than normal looks best. It holds only while the person hardly moves.
-- Character with beauty: one lamp 45 degrees to the side, a little above the head. A small triangle of light stays on the shadow cheek, not wider than the eye, not longer than the nose. Lift the dark side only slightly, by a pale surface about an arm and a half away; too much lift and the triangle is gone.
+- Character with beauty: one lamp 45 degrees to the side, a little above the head. A small triangle of light stays on the shadow cheek, not wider than the eye, not longer than the nose. Lift the dark side only slightly, by a pale surface about 1.2 m away, turned 45 degrees to the face; too much lift and the triangle is gone. This light too looks best a little under normal.
 - Talk: key on the side away from the camera (arty/lighting), large and near, so its edge is soft.
 - Brown and deep skin: set brightness by the middle of the skin, not by a white shirt. Large soft source, warm light thrown back from below or the side, no heavy black in the eye sockets. Brighter is not better: too much light washes the colour out. In the dark cheek the eye, the lid and the edge of the jaw must still be seen.
 - Very fair skin washes out too: less light, a warmer lamp.
-- Shine cuts a face in pieces: move the lamp back or take off a little shine. Keep pores, fine hair and the change of colour at nose, lips and ears.
+- Shine cuts a face in pieces: move the lamp back or put a cloth before it. Keep pores, fine hair and the change of colour at nose, lips and ears.
 - A small highlight in both eyes, from the lamp of the scene.
 - Dark hair needs a ground a little lighter, or light from the place behind.
 ## Avoid

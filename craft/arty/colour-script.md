@@ -16,7 +16,7 @@ see: arty/lighting, arty/light-plan, arty/figure-ground, arty/flow, posty/costum
 - Keep one thing back. If red belongs to the last scene, no red bucket in scene two.
 - Tell places apart by palette and shape, so the viewer knows at once where he is.
 - Spend contrast once: strong steps of light and dark with quiet colour, or strong colour with quiet steps. Both at full is noise.
-- Share of tones to start from: a quarter light, a quarter dark, half between. The scarce tone draws the eye; an eighth of light is already drama.
+- Share of tones in ONE picture, to start from: a quarter light, a quarter dark, half between; an eighth of light is already drama. It is an old painter's rough count, not a law and not a rule for the row. The scarce tone draws the eye.
 - A strong spot of colour needs a small echo of it elsewhere, else it sits like a stain. The colour of sky or lamp lies on all things and binds them.
 - A warm picture needs one cool mass. Red clothes (a bride) glow before cool, grey surroundings, not before hot brown.
 - Take colours from things: brick, tarpaulin, tube, skin, wet road. From a palette name you get a filter.

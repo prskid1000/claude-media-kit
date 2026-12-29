@@ -1,6 +1,6 @@
 """mail: messages between agents and events for bossy. They reach an agent by themselves, after its next tool call.
 Usage: python -X utf8 mail.py send <to> "<text>" --from <who> [--project P] [--kind note|question|blocked|handoff|done]
-           to: bossy, crew (everyone at work on that project), or a role (scripty arty inky posty panely camy toony soundy tuney fxy cutty picky matchy righty kitty rechy)
+           to: bossy, crew (everyone at work on that project), or a role (scripty arty inky posty panely camy toony echoy soundy tuney fxy cutty picky matchy righty kitty rechy)
        python -X utf8 mail.py inbox <reader>           unread ones, then they count as read
        python -X utf8 mail.py wait [--minutes 55]      bossy, in the background: ends when something arrives, which wakes the session
        python -X utf8 mail.py log [n]                  the last ones, read or not
@@ -11,13 +11,13 @@ import json, os, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, ROOT, lines, load, locked, save, who as called, crew_args   # noqa: E402
+from lib import No, ROOT, Watch, lines, load, locked, save, who as called, crew_args   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 WAIT = STATE / "wait.json"
 ON = STATE / "context"   # <agent id>.on: the productions an agent works for
 BOX, SEEN = STATE / "mail.jsonl", STATE / "mail-seen.json"
-ROLES = ("bossy", "scripty", "arty", "inky", "posty", "panely", "camy", "toony", "soundy", "tuney", "fxy", "cutty", "picky", "matchy", "righty", "kitty", "rechy", "revy", "reversy")
+ROLES = ("bossy", "scripty", "arty", "inky", "posty", "panely", "camy", "toony", "echoy", "soundy", "tuney", "fxy", "cutty", "picky", "matchy", "righty", "kitty", "rechy", "revy", "reversy")
 KINDS = ("note", "question", "blocked", "handoff", "done", "event")
 KEEP = 12 * 3600   # an older message to a role is history: a new agent does not get it
 
@@ -121,7 +121,7 @@ def main(a):
         me = {"pid": os.getpid(), "born": render.born(os.getpid())}
         save(WAIT, me)
         asked = 0
-        end = time.time() + float(o.get("--minutes", 55)) * 60
+        end, w = time.time() + float(o.get("--minutes", 55)) * 60, Watch(STATE)
         while time.time() < end:
             if load(WAIT) != me:
                 print("another, newer wait gets the events now: do not start this one again")
@@ -135,10 +135,11 @@ def main(a):
                 print(text(rs), flush=True)
                 unread("bossy")   # counted as read only after it was told
                 return 0
-            time.sleep(1)
             if time.time() - asked > 60:
                 asked = time.time()
                 quiet()
+                continue   # it may have found something
+            w.wait(max(0.1, min(end - time.time(), 60)))
         print("nothing came")
         return 1
     elif a and a[0] == "log":

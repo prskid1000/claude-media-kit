@@ -1,8 +1,8 @@
 """dash_pop: what opens over a cell, a bar or a small picture of the dashboard: figures, shares, what to look at, the files behind it.
 Usage: python -X utf8 dash_pop.py hour [p=<production>]     prints one; dash.py serves them as /part/pop?w=<what>&...
-In code: part(query, lock) -> HTML or None. What: hour shot pace why first job agent role model lesson use file mem.
+In code: part(query, lock) -> HTML or None. What: hour shot pace why first job agent role model lesson use file thing mem.
 Every figure comes from dash_data. Files: reads what dash_data and keep.py read, writes nothing. Exit codes: 0 ok, 2 usage.
-Sections: L20-44 panel · L45-137 work · L138-193 queue and crew · L194-250 things"""
+Sections: L20-44 panel · L45-138 work · L139-196 queue and crew · L197-268 things"""
 import contextlib, re, statistics, sys, time
 from collections import Counter
 from pathlib import Path
@@ -76,18 +76,19 @@ def shot(q):
     n, i = q.get("p", ""), q.get("i", "")
     d = D.projects().get(n)
     r = next((r for _, rs in D.board(d)[0] for r in rs if r["id"] == i), None) if d else None
-    if not r:
-        return None
-    js = [j for j in D.log() if j["project"] == n and j["files"] and D.story.item_of(j["files"][0].split("/", 2)[-1]) == i]
+    t = next((t for t in D.shelf(n) if t["id"] == i and t["what"] in ("shot", "panel")), None) if d else None
+    if not r:   # a take of a shot that is not in the list any more
+        return thing({"t": "/".join([n, *D.key_of(t)])}) if t else None
+    js = [j for j in D.log() if j["project"] == n and j["files"] and (j["files"][0] in t["files"] if t else D.story.item_of(j["files"][0].split("/", 2)[-1]) == i)]
     v, c = D.verdicts(), r["cells"]
-    fs = sorted((f for f in D.tree(D.PROJECTS / n) if re.fullmatch(r"(stills|takes|panels)/[^/]+\.(png|mp4)", f) and D.story.item_of(f) == i and not re.search(r"(mask|sheet)\.png$", f)), key=lambda f: -D.tree(D.PROJECTS / n)[f][1])
+    fs = [f.split("/", 2)[2] for f in (t["files"] if t else ()) if t["kinds"].get(f) != "finish"]
     no = [j for j in js if v.get(j["id"]) is False]
     look = ([("run" if any(x[0] == "run" for x in c.values()) else "wait" if any(x[0] == "wait" for x in c.values()) else "open", "Next: " + r["next"])] if r["next"] else []) + [(x[0], x[2]) for x in c.values() if x[0] in ("old", "run", "wait")]
     if no:
         look.append(("refused", f"{dur(sum(j['s'] for j in no))} went into {many(len(no), 'refused take')}"))
     s = next((s for s in D.shots(n) if s["id"] == i), {})
     return panel(f"{n} {i}", str(s.get("title") or s.get("what") or "")[:90], [(r["jobs"], "try" if r["jobs"] == 1 else "tries"), (dur(sum(j["s"] for j in js)), "graphics card"), (len(fs), "versions kept"), (f"{sum(v.get(j['id']) is True for j in js)} / {len(no)}", "good / refused")],
-                 kinds(js, lambda j: j["s"]), ("Work", "Time", "Jobs"), look, shown([f"projects/{n}/{f}" for f in fs[:6]]))
+                 kinds(js, lambda j: j["s"]), ("Work", "Time", "Jobs"), look, shown([f"projects/{n}/{f}" for f in fs[:6]]), text=t["text"][:300] if t else "")
 
 
 def pace(q):
@@ -173,7 +174,9 @@ def agent(q):
     big = re.findall(r"^  ([\d.]+k) (.+)$", s, re.M)
     figs = [(f"{m[3]}k", "fullest context"), (f"{m[2]}k", "at the start"), (m[4], "times packed")] if m else []
     look = ([("run" if x[2] == "working" else "old", f"{V.dur(x[3] * 60)} ago: {x[4]}")] if x else []) + ([("old", f"{many(int(m[1]), 'agent')} had this task; the figures are the middle one")] if m and int(m[1]) > 1 else [])
-    return panel(task or role, role, figs + ([(len(h), "hours with work")] if h else []), [(n, D.num(int(p)), f"{a}k", "", many(int(c), "call") if c else "") for p, a, c, n in rows], ("Sent with every call", "New text", "Calls"), look, end=("Largest results", [(w, k) for k, w in big[:5]]), text="" if s else "Its log could not be read")
+    saw = (D.minds().get((role, task)) or {}).get("thoughts", ())
+    more = f"<h4>What it thought</h4><ul class=minds>{''.join(f'<li><small>{V.ago(t)}</small><span>{e(w)}</span></li>' for t, w in reversed(saw))}</ul>" if saw else ""
+    return panel(task or role, role, figs + ([(len(h), "hours with work")] if h else []), [(n, D.num(int(p)), f"{a}k", "", many(int(c), "call") if c else "") for p, a, c, n in rows], ("Sent with every call", "New text", "Calls"), look, end=("Largest results", [(w, k) for k, w in big[:5]]), text="" if s else "Its log could not be read") + more
 
 
 def role(q):
@@ -222,6 +225,21 @@ def file(q):
     return panel(short(f), x["project"] or "library", figs + [(V.size(x["bytes"]), "file")], look=look, pics=[(g, st, w if st == "refused" else "") for n, g, st, w in reversed(x["takes"]) if g != f][:4], end=("Made with", [(k, str(v)[:60]) for k, v in {**s, **({"seed": x["seed"]} if x["seed"] is not None else {})}.items()][:6]), text=x["prompt"][:300])
 
 
+def thing(q):
+    """An asset, a page, a film, a sound: its state, its tries, where it is used."""
+    t = D.find(q.get("t", ""))
+    if not t:
+        return None
+    mk, v, use = D.makers(), D.verdicts(), [str(u) for u in t.get("use") or []]
+    js = list({j["id"]: j for f in t["files"] if (j := mk.get(f))}.values())
+    real = [f for f in t["files"] if t["kinds"].get(f) != "finish" and not f.lower().endswith(D.BOOKS)]
+    no = sum(v.get(j["id"]) is False for j in js)
+    look = ([(t["state"], (t["say"] + ": " if t["say"] and t["why"] else t["say"]) + t["why"])] if t["why"] or t["say"] else []) + ([t["busy"]] if t["busy"] else []) + ([("old", "A newer version is not the passed one")] if t.get("old") else [])
+    pics = t.get("panels") if t["what"] == "page" else [f for f in real if f != t["main"]] or real
+    return panel(t["name"], f"{t['project'] or 'library'}, {t.get('kind') or t['what']}{', ' + t['info'][:120] if t['info'] else ''}", [(len(real), "file" if len(real) == 1 else "files")] + ([(dur(sum(j["s"] for j in js)), "graphics card"), (f"{sum(v.get(j['id']) is True for j in js)} / {no}", "good / refused")] if js else []) + ([(f"{t['done'][0]} / {t['done'][1]}", "panels chosen")] if "done" in t else []),
+                 look=look, pics=[(f, t["marks"].get(f, "open"), "") for f in (pics or [])[:8] if (D.ROOT / f).is_file() and f.lower().endswith(D.PICS + D.CLIPS + D.AUDIO)], end=("Used in", [(", ".join(use[:24]) + (f" and {len(use) - 24} more" if len(use) > 24 else ""), "")]) if use else ("", ()), text=t["text"][:420])
+
+
 def mem(q):
     k = q.get("k", "")
     x = D.memory().get(k)
@@ -233,7 +251,7 @@ def mem(q):
     return panel({"gpu": "Graphics memory", "ram": "Memory of the PC", "disk": "Disk"}[k], f"{total:.0f} GB in all", [(f"{total - parts[-1][1]:.1f} GB" if total < 200 else f"{total - parts[-1][1]:.0f} GB", "used"), (f"{parts[-1][1]:.1f} GB", "free")], [(n, a, f"{a:.1f} GB", "p6" if n == "Free" else f"p{i}") for i, (n, a, _) in enumerate(parts)], ("What", "Size"), look, end=end)
 
 
-WHAT = {"hour": hour, "shot": shot, "pace": pace, "why": why, "first": first, "job": job, "agent": agent, "role": role, "model": used, "lesson": lesson, "use": use, "file": file, "mem": mem}
+WHAT = {"hour": hour, "shot": shot, "pace": pace, "why": why, "first": first, "job": job, "agent": agent, "role": role, "model": used, "lesson": lesson, "use": use, "file": file, "thing": thing, "mem": mem}
 
 
 def part(q, lock=None):

@@ -9,7 +9,7 @@ words: budget, gpu hours, tries, seeds, cost, time, estimate, queue, reserve, co
 see: bossy/schedule, bossy/retakes, bossy/peak-first, bossy/green-light, bossy/tracking, camy/one-action
 ---
 ## Do
-1. Total first: shots x time per take x tries. Take real numbers from `studio.py estimate`, never from a model page.
+1. Total first: shots x time per take x tries. Take real numbers from `studio.py estimate`, never from a model page. Measured here in December 2026: 3.4 to 4.5 card hours for a finished minute of live action; 3.5 drawings a panel and 12.5 minutes a manga page. A plan below that needs a reason.
 2. Split by weight, not evenly [ours]: peak scene 30 percent, other scenes 45, repairs 15, reserve 10. The tenth in reserve is the trade's usual figure; the rest is ours.
 3. Drafts for the whole film before any final. A draft answers: does the staging read, does it join? Only then resolution.
 4. Set the number of tries before starting and write why a new try will be different. Same words, new seed is not a reason after the second time.

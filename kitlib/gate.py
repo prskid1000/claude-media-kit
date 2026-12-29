@@ -10,7 +10,7 @@ Usage: python -X utf8 gate.py open <project> [<name>]       every open point bef
        python -X utf8 gate.py phone <file>          puts a finished file on the owner's phone (adb, already paired) and opens it: small screen, real speaker
 Files: reads projects/<name>/; writes <file>.verdict.json beside the judged file, release/ and release/list.json; .state/steps.json.
 Exit codes: 0 nothing open, 1 something is, 2 usage.
-Sections: L169-249 verdict · L250-340 release · L341-476 compare"""
+Sections: L171-251 verdict · L252-342 release · L343-478 compare"""
 import hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 
@@ -146,6 +146,8 @@ def points(p, name="edit"):
     import story
     ps, by = story.promises(p)
     out += [f"the script promises {k}, no shot shows it: {t[:120]}" for k, t in ps.items() if not by[k]]
+    import grade
+    out += grade.open_(p) if grade.on(h) else []
     return out + (loose(p, name) if (h / f"{name}.json").is_file() else []) + stale(p)
 
 

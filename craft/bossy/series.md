@@ -6,7 +6,7 @@ steps: all
 when: You plan or run a season, or several episodes are in work at once
 gist: Plan the season on one page first, then keep each episode in a different stage and one person who guards tone and memory.
 words: showrunner, season, episodes, series bible, arc, several episodes, story room, continuity between episodes, cliffhanger, running, plan
-see: bossy/tracking, bossy/brief, matchy/flow, scripty/order, camy/series
+see: bossy/stage-talks, bossy/tracking, bossy/brief, matchy/flow, scripty/order, camy/series
 ---
 ## Do
 1. Break the season before any episode: where each main person begins and ends, who works against them, what secret comes out when. One writers' room spends its first weeks only on this.
@@ -16,7 +16,7 @@ see: bossy/tracking, bossy/brief, matchy/flow, scripty/order, camy/series
 4. Then write the episodes one by one, in order, reading the last one again before.
 5. One person reads all coming scripts and lists faces, clothes, places and props before they are needed; a TV run of 10 to 13 half-hour episodes needs 200 to 400 designs, so count ours before the green light. Each order gets its day; the list says which episode needs it first.
 6. Keep the stages apart: one episode in idea, one in script, one in design, one in pictures, one in cut. A show has about six stages running at once; bossy looks at all, does none alone and stays closest to the story.
-7. Tone talk for each episode: `bossy/brief`.
+7. Tone talk for each episode: `bossy/brief`. Who has the last word, and the talk at each door: `bossy/stage-talks`.
 8. Decide per episode which scene gets the extra effort. Not every episode can be the big one; the quiet one needs its own reason.
 9. Finish two episodes to the end before the third gets pictures: they show what the shared parts lack.
 10. After each episode write down new facts, open questions, worn tricks.

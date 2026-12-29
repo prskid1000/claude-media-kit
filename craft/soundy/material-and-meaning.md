@@ -6,7 +6,7 @@ steps: script, sound
 when: You order or describe a sound and get something general, or you want wind, water, metal, glass or a rumble to say something about the story.
 gist: Describe a sound by source, movement, material, tone and place; then choose the material whose feeling fits, and vary it slightly at every return.
 words: describe sound, prompt for sound effect, material, metal, water, rain, wind, thunder, glass, wood, rumble, unidentified sound, door, layers, symbol
-see: soundy/effects-choice, soundy/foley, soundy/hearing, soundy/rooms
+see: soundy/creature-sounds, soundy/effects-choice, soundy/foley, soundy/hearing, soundy/rooms
 ---
 ## Why
 We hear the stuff a thing is made of faster than the thing itself. One study counted 24 933 sounds in feature films: each good door there was one certain door, not "door". That detail is what reads as real, and material is where feeling enters without being noticed.

@@ -18,7 +18,7 @@ see: toony/key-poses, toony/timing, toony/walk, toony/action-cut, fxy/water, sou
 - Rolling coin: slows, tilts, draws a circle that narrows, rattles and stops.
 - Lifting and hitting: the tool leads, the body follows. A heavy head is swung up on a circle and not pushed; at the top it nearly falls by itself, the hands only steer and grip tight just before the hit. Then a new grip, a backward swing, up again. Six keys: swinging up, top, coming down on its circle, contact, new grip, back swing.
 - Throw: the free shoulder pulls back first, the body bends like a bow, then elbow, hand, fingertips, one after another.
-- Jump: crouch, stretched body, bend, landing with deep knees and arms still behind, rise. Swinging on a bar: catch it early, fold at the lowest point to win speed.
+- Jump: crouch, stretched body, bend, landing on the balls of the feet, then heels, with deep knees and arms still behind, rise. Swinging on a bar: catch it early, fold at the lowest point to win speed.
 - Swing with a person: head and body behind the rope, sink, push the feet; at the far end the weight goes to the other side. The rope never changes its length. Four keys: head behind the rope; head far back, feet forward, low; body before the rope; sunk low on the way back.
 - Bend in the road: a bicycle leans inwards, more with speed, almost not when slow; rear wheel runs inside the front one. A careful car takes the same inner line; a fast one throws its tail out, leans outwards, steers against it.
 ## Avoid
@@ -41,4 +41,5 @@ Give H3 cause, ground and end: "it hits the stone floor with a corner, jumps onc
 - Do rope, handle and limbs keep their length?
 ## Sources
 - AJA, Animator's workbook (Japanese, 2021), exercises 5 card, 6 bicycle, 7 coin, 8 bend, 9 swing, 10 jump, 11 throw, 12 hammer, 14 falling phone, with their analysis pages (read)
+- Vanderpoel, The Human Figure (1911), on the foot: ball first after a jump (read, plates not seen)
 - Lutz, Animated Cartoons (1920), chapter V: contraction and stretch alternate in every strong movement (read)

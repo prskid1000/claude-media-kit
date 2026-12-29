@@ -6,7 +6,7 @@ steps: all
 when: Something in the kit is broken, missing, full or must be handed over
 gist: Stop the damage first, keep the evidence, one cause, one change, one test, a second reader; look after files on fixed days, not when they are missed.
 words: order, steps, maintenance, kit, archive, assets, library, repair, storage, daily work, keeper, start
-see: kitty/incident, kitty/repair, kitty/history, kitty/comfyui, kitty/intake, kitty/naming, kitty/versions, kitty/integrity, kitty/models, kitty/masters, kitty/faults, kitty/disk, kitty/nodes
+see: kitty/incident, kitty/repair, kitty/history, kitty/comfyui, kitty/intake, kitty/naming, kitty/versions, kitty/integrity, kitty/models, kitty/releases, kitty/masters, kitty/faults, kitty/disk, kitty/nodes
 ---
 ## Do
 Something fails:

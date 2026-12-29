@@ -6,7 +6,7 @@ steps: all
 when: You start drawn animation for a scene and need to know what comes before what.
 gist: Finish the rough of the whole scene before any finished drawing, pass place and movement together, and retake first what takes longest.
 words: workflow, pipeline, order of work, where to start, steps, process, genga, douga, konte, planning a scene, rough first, retake, layout check
-see: toony/ekonte, toony/layout, toony/key-poses, toony/time-sheet, toony/satsuei, toony/spend-drawings, toony/flow, toony/acting, toony/talking, toony/loops, toony/retakes, toony/faults, toony/measure, toony/comedy
+see: arty/drawing-director, toony/between-check, toony/ekonte, toony/layout, toony/key-poses, toony/time-sheet, toony/satsuei, toony/spend-drawings, toony/flow, toony/acting, toony/talking, toony/loops, toony/breath, toony/retakes, toony/faults, toony/measure, toony/comedy
 ---
 ## Do
 1. Read the whole board, not your cut only. Before and after decide pose, side and speed. Card ekonte.
@@ -14,8 +14,10 @@ see: toony/ekonte, toony/layout, toony/key-poses, toony/time-sheet, toony/satsue
 3. Cut film of timed stills (`film.py animatic`). Repair here: seconds now, an hour later.
 4. Choose which two or three cuts really move. Card spend-drawings.
 5. Links: what each cut comes in with and goes out with. Card flow.
+   Then for each moving cut: does the end picture differ from the first in shoulders, head and cloth, and is there ONE body action [not tried]? Two nearly equal pictures let only eyes and smoke live.
 6. Rough of all cuts, the master first: place, figure, layers and camera, rough poses of the movement, and the sheet with its times. These are one packet. Cards layout, key-poses, time-sheet.
 7. Gate. First the director's question: is it what was asked? Then drawing: is it right? Nothing is finished before both say yes.
+   Key pictures of the scene then go to a fresh arty as `arty/drawing-director`; `toony/between-check` before and after the clips.
 8. Now figure and place can be made side by side. Background from the passed layout, key poses against the model sheet. Cards key-poses, acting, face-feelings, eyes.
 9. Motion by the cheapest route: held, mouth, loop, layers, full. Cards talking, loops, walk, weight, camera-moves.
 10. Look at timing alone, before colour and effects are judged.

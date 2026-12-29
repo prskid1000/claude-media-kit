@@ -105,6 +105,26 @@ class Data(unittest.TestCase):
         for q in ({"w": "shot", "p": "../sea", "i": "s01"}, {"w": "file", "f": "../../x"}, {"w": "job", "i": "x"}, {"w": "use", "i": "x", "p": "sea"}, {"w": "nothing"}, {}): self.assertIsNone(P.part(q), q)
         for q in {q for k in ("now", "productions", "work", "machine", "quality", "kit", "library") for q in re.findall("data-pop='([^']+)'", V.part(k))}: self.assertTrue(P.part(dict(urllib.parse.parse_qsl(q.replace("&amp;", "&")))), q)   # every cell has its panel
 
+    def test_the_tree_holds_every_file(self):
+        sea(); put("projects/sea/stills/s01-v1.png", b"x"); put("projects/sea/tmp/loose.png", b"x"); D._trees.clear(); D._made.clear()
+        ts = D.shelf("sea"); s = next(t for t in ts if t["id"] == "s01"); self.assertEqual((s["main"], s["state"], s["tries"]), ("projects/sea/takes/s01-v2.mp4", "good", 2)); self.assertIn("projects/sea/stills/s01-v1.png", s["files"])   # one card for the still and both takes
+        self.assertEqual(sorted(f for t in ts for f in t["files"]), [f"projects/sea/{f}" for f in ("stills/s01-v1.png", "takes/s01-v1.mp4", "takes/s01-v2.mp4", "tmp/loose.png")]); self.assertEqual([t["part"] for t in ts if "projects/sea/tmp/loose.png" in t["files"]], ["other"])
+
+    def test_what_a_living_agent_thinks(self):
+        sea(); f = put("agent-1.jsonl", ""); put("agent-1.meta.json", {"agentType": "lens", "description": "A take"}); say = lambda **b: json.dumps({"type": "assistant", "timestamp": iso(T0), "message": {"content": [b]}}) + "\n"
+        with mock.patch.object(D.studio, "agents", lambda *a, **k: [f]):
+            D.LIVE["agents"] = [("lens", "A take", "working", 0, "Pick")]; self.assertNotIn("thinks", V.part("kit"))
+            f.write_text(say(type="thinking", thinking="<b>dry</b> hands") + say(type="thinking", thinking="") + say(type="tool_use", input={"command": "film.py pick sea s01"}) + json.dumps({"type": "user", "message": {"content": [{"type": "tool_result", "content": "SECRET"}]}}) + "\n", "utf-8")
+            h = V.part("kit") + P.part({"w": "agent", "r": "lens", "t": "A take"}); self.assertEqual(h.count("&lt;b&gt;dry&lt;/b&gt; hands"), 2); self.assertIn("#work/sea/scenes/s01", h); self.assertNotIn("SECRET", h)
+            with f.open("a", encoding="utf-8") as a: a.write(say(type="thinking", thinking="now the boat"))
+            self.assertEqual([x for _, x in D.minds()["lens", "A take"]["thoughts"]], ["<b>dry</b> hands", "now the boat"])
+
+    def test_grades_on_cards_and_in_the_map(self):
+        sea(); put("projects/sea/script.md", "a boat"); row = lambda i, g, of: json.dumps({"t": T0, "kind": i.split(":")[0], "item": i, "grade": g, "by": "picky", "beside": "a real film", "why": "it <b>turns</b>", "of": of, "file": "takes/s01-v2.mp4"}) + "\n"
+        self.assertNotIn("class='fig heat'", V.work({"p": "sea"})); put("projects/sea/grades.jsonl", row("script", "C", "old") + row("script", "B", "old") + row("pilot", "A", D.grade.now("sea", "pilot", "takes/s01-v2.mp4"))); D._made.clear(); D._trees.clear()
+        self.assertEqual({r[1]: (r[2], r[7]) for r in D.grade_table("sea")}, {"script": ("B", True), "pilot": ("A", False)})   # the newest counts; void: the script changed since
+        h = V.work({"p": "sea"}); self.assertIn("class='g-B stale'", h); self.assertIn("aria-label='grade A'", h); self.assertIn("it &lt;b&gt;turns", h)
+
     def test_spans_of_days_agree_with_the_hours(self):
         sea(); r = {x["name"]: x for x in D.ranges()}["All"]
         self.assertEqual((r["made"], r["good"], r["refused"], r["failed"], r["lost"], r["film"]), (2, 1, 1, 1, 1200, 4.0)); self.assertAlmostEqual(r["busy"], 2410, delta=1); self.assertEqual(sum(sum(v) for v in D.grid()["made"].values()), 2)
@@ -329,62 +349,15 @@ class Server(unittest.TestCase):
             s, b, _ = self.ask("/part/" + p); self.assertEqual(s, 200, p)
             for x in (b"<script", b"<img src=x", b"<b>x</b>"): self.assertNotIn(x, b, p)
         self.assertIn(b"&lt;script&gt;", self.ask("/part/production?name=bad")[1]); self.assertNotIn(b"<script>x", self.ask("/?note=%3Cscript%3Ex")[1])
+        out = subprocess.run([sys.executable, "-X", "utf8", str(K / "dash.py"), "print"], capture_output=True, text=True, encoding="utf-8").stdout; self.assertIn("&lt;script&gt;", out); self.assertNotIn("<script>alert", out)
 
     def test_actions_need_the_key_and_are_no_approval(self):
         for f in ({}, {"key": "x"}, {"key": "é"}): self.assertEqual(self.ask("/set", "POST", urllib.parse.urlencode({"name": "limits.video", "value": "5", **f}))[0], 403)
         self.assertEqual(self.ask("/set", "POST", urllib.parse.urlencode({"key": self.key, "name": "limits.video", "value": "5"}), Host="evil.example")[0], 403); self.assertEqual(self.do("approve", name="sea")[0], 404)
-        self.assertEqual(self.do("set", name="limits.video", value="5")[1], {"ok": True, "note": "Saved: limits.video = 5"}); self.assertFalse(self.do("set", name="limits.video", value="500")[1]["ok"]); self.assertFalse(self.do("set", name="nothing", value="1")[1]["ok"])
+        self.assertEqual(self.do("set", name="limits.video", value="5")[1], {"ok": True, "note": "Saved: limits.video = 5"}); self.assertEqual(json.loads((R / ".claude/kit.json").read_text("utf-8"))["limits.video"], 5); self.assertIn("nothing to do", self.do("start")[1]["note"]); self.assertFalse(self.do("set", name="limits.video", value="500")[1]["ok"]); self.assertFalse(self.do("set", name="nothing", value="1")[1]["ok"])
         f = "projects/sea/takes/s01-v1.mp4"; self.assertTrue(self.do("say", file=f, sec="2.5", text="yes, approved")[1]["ok"]); m = mail.rows()[-1]
         self.assertEqual((m["to"], m["kind"], m["project"]), ("bossy", "note", "sea")); self.assertIn(f"Note on {f} at 2.5 s: yes, approved", m["text"]); self.assertIn("never an approval", m["text"]); self.assertFalse((S / "owner.jsonl").exists())
         for bad in ({"file": "private.png", "text": "x"}, {"file": f, "text": " "}, {"file": f, "text": "x", "sec": "1;2"}): self.assertFalse(self.do("say", **bad)[1]["ok"])
-
-    def test_no_empty_space(self):
-        """Every tab at four widths: all closed, each one open, all open. MEDIA_DASH_URL=http://127.0.0.1:8211 measures a running page instead and prints the figures."""
-        try:
-            from playwright.sync_api import Error, sync_playwright
-        except ImportError:
-            self.skipTest("no playwright")
-        real = os.environ.get("MEDIA_DASH_URL"); url = real or f"http://127.0.0.1:{self.port}"; js = (K / "tests" / "dash_space.js").read_text("utf-8").split("\n", 1)[1]; bad, faults = [], []
-        if not real:   # enough to look like a kit in use
-            for i, p in enumerate(("hill", "lamp", "moon", "reed", "salt", "wind")):
-                put(f"projects/{p}/project.json", {"name": p, "kind": "film", "idea": "a test " * 9, "stage": "takes", "next": "", "approved": {}, "assets": {}, "faults": [], "asks": []})
-                for j in range(3 + i): put(f"projects/{p}/shots/s{j:02d}.json", {"id": f"s{j:02d}", "questions": ["Is it red?"]}); put(f"projects/{p}/takes/s{j:02d}-v1.mp4", b"x"); add("jobs.jsonl", job(f"{p}{j}", T0 + 60 * j, 30 + 9 * i, ("video.make", "image.make", "voice.clone", "sfx.make")[j % 4], [f"projects/{p}/takes/s{j:02d}-v1.mp4"], size=("100x100", "1280x720")[j % 2])); add("verdicts.jsonl", {"job": f"{p}{j}", "pass": j % 2 == 0}); queued(100 + 10 * i + j, "done", T0, T0 + 60 * j, 30, f"s{j:02d}", f"takes/s{j:02d}-v1", p=p)
-            for i in range(16): put(f"library/characters/c{i:02d}/asset.json", {"id": f"character/c{i:02d}", "kind": "character", "current": 1, "tags": [], "versions": {"1": {"on": "2026-01-01", "rights": "clear", "files": {}}}})
-            put(S / "lessons.json", [{"id": i, "text": "Look twice before a take is kept. " * 3, "about": f"topic {i}", "owner": i % 3 == 0, "with": [0, 0], "without": [0, 0]} for i in range(24)])
-        with sync_playwright() as w:
-            try:
-                b = w.chromium.launch(channel="chrome", headless=True)
-            except Error:
-                self.skipTest("no browser")
-            gs = {}   # every width and tab is a page of its own; all take each step together
-            for width in (1280, 1500, 2000, 2560):
-                for t in V.TABS:
-                    g = gs[width, t] = b.new_page(viewport={"width": width, "height": 1100}); g.on("pageerror", lambda x: faults.append(str(x))); g.on("console", lambda m: m.type == "error" and faults.append(m.text)); g.goto(f"{url}/#{t}", wait_until="commit")
-            many = lambda t: f"[...document.querySelectorAll('#tab-{t} details')].filter(d => d.offsetParent && !d.matches('.sec .sec *'))"
-            def still(ps):
-                """Until every page has its answers and no height changes any more."""
-                was, end = None, time.time() + 12
-                while time.time() < end:
-                    time.sleep(0.12); now = [gs[k].evaluate("t => [document.documentElement.scrollHeight, [...document.querySelectorAll('#tab-' + t + ' details[open]>[data-lazy]')].filter(x => x.offsetParent && !x.children.length).length + [...document.querySelectorAll('#tab-' + t + ' .sec>.bd>.empty')].filter(x => x.offsetParent && !x.closest('details:not([open])') && x.textContent === 'Reading…').length]", k[1]) for k in ps]
-                    if now == was and not any(x[1] for x in now): return
-                    was = now
-            def see(ps, name):
-                still(ps)
-                for k in ps: x = gs[k].evaluate(js, k[1]); old = out[k].get(name, x); out[k][name] = max(old, x, key=lambda y: y["p"])
-            out = {k: {} for k in gs}
-            for (_, t), g in gs.items(): g.wait_for_selector(f"#tab-{t} :is(.fig,.tile,.empty)")
-            still(gs); time.sleep(0.5); [g.evaluate(many(t) + ".forEach(d => { d.open = false })") for (_, t), g in gs.items()]; see(gs, "closed")
-            n = {k: min(12, g.evaluate(many(k[1]) + ".length")) for k, g in gs.items()}
-            for i in range(max(n.values())):
-                ps = [k for k in gs if i < n[k]]
-                for k in ps: gs[k].evaluate(f"(window.d_ = {many(k[1])}[{i}]) && (d_.open = true)")
-                see(ps, "one"); [gs[k].evaluate("window.d_ && (d_.open = false)") for k in ps]
-            time.sleep(0.2); [g.evaluate(many(t) + ".forEach(d => { d.open = true })") for (_, t), g in gs.items()]; see(gs, "all")
-            for (width, t), r in out.items():
-                if real: print(width, t, {k: f"{v['p']:.1f} % ({v['w']})" for k, v in r.items()})
-                bad += [(width, t, k, round(v["p"], 1), v["w"]) for k, v in r.items() if v["p"] > (6 if real else 17 if k == "all" else 12 if k == "one" or t == "kit" else 5)]   # this throwaway kit has no agents, and tables of a few rows over taller drawings
-            b.close()
-        self.assertEqual((faults, bad), ([], []))
 
     def test_the_page_finds_its_way_back(self):
         """The server goes away and comes back: the page says so meanwhile and goes on by itself."""

@@ -38,3 +38,19 @@ Checked against the code on 28 Dec 2026. Struck because it exists: view of joins
 9. **Contact times** of feet and hands from the pose model, as proposals for `at`. Value: middle. Test: a walk clip with eight steps gives eight times within 0.05 s.
 
 10. **Target by option** `look.py check --lufs N` and "left and right are the same". Value: low. Test: a -23 file passes with `--lufs -23`, fails without.
+
+11. **Waits between speakers** from the times of the lines in edit.json or a radio scene. Value: high.
+   Does: list of each change of speaker: wait or overlap; middle and longest. Notes: middle over 0.35 s; each over 0.6 s without a reason; fewer than two overlaps.
+   Test: a scene with nine waits 1.5 s longer is noted; today's `real.py` stays silent on it (tried).
+
+12. **More partners for `real.py`**, several real files at once. Value: high.
+   Does: FLAG only when ours lies outside the span of all; adds loudness range, share over 4 kHz, room level just after a word against 1 s later, level of each line, room too loud as well as too soft.
+   Why: tried on 29 Dec 2026, it saw 1 of 7 planted faults and flagged real against real in 21 to 32% of pairs.
+   Test: the seven planted faults; real scenes against each other under 10%.
+
+13. **Flat tops at any level** (`look.py check`). Value: middle. A clipped file turned down passes today. Test: such a copy is noted; a clean one passes.
+
+14. **Listening page for the owner**: letters, equal loudness, one clip twice, big buttons, one question, key kept apart. Value: high.
+   Refuses: more than 5 clips, more than 20 s in a comparison. Test: loudness within 0.5 LU, the key is not on the page.
+
+15. **"mix" as an item of `grade.py`**, and "not heard" as a mark on a grade; a leading voice, a radio scene and a song wait for the owner. Value: high.

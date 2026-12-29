@@ -8,7 +8,7 @@ Usage: python -X utf8 care.py disk            free space and what takes it
        python -X utf8 care.py spoil <script> <test> [<n>]      on copies: switches off each refusal of a script, one at a time, n at most (24), and runs that test file; what nobody notices has no test
        python -X utf8 care.py change          what is new in the kit since the last saved state: files, and the whole change as one file for revy
        python -X utf8 care.py reviewed clean|"<fault; fault>" --by revy --state <what change printed>     the answer of a second reader who did not write the change
-       python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when revy found this exact state clean, and lint and tests pass. Uploads nothing
+       python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when revy found this exact state clean, lint passes and so do the tests of the areas it touches (kitlib/tests/pick.py). Uploads nothing
 Files: reads the whole kit; writes .state/wip (snapshots), .state/reviews.jsonl, .runtime/work (desks, INDEX.md, kit/kit-change.diff), the kit's git.
 Exit codes: 0 ok, 1 problems, 2 usage.
 Sections: L31-68 disk · L69-103 snapshots · L104-229 lint · L230-256 spoil · L257-320 save · L321-363 desks · L364-408 command line"""
@@ -301,16 +301,16 @@ def keep(*text):
         raise RuntimeError(f"{v}. A `revy` agent who did not write it reads care.py change first; every edit after that needs a new look")
     if bad := lint():
         raise RuntimeError("lint: " + "; ".join(bad))
-    shaky = []
-    if (t := KIT / "kitlib" / "tests" / "all.sh").is_file():
+    told = []
+    if (t := KIT / "kitlib" / "tests" / "all.sh").is_file():   # without names: the areas of this change
         r = subprocess.run(["sh", t.as_posix()], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
-            raise RuntimeError("tests: " + ("\n".join(x for x in r.stdout.splitlines() if not x.startswith("ok "))[:3000] or r.stderr[-600:]))
-        shaky = [x for x in r.stdout.splitlines() if "SECOND TRY" in x]
+            raise RuntimeError("tests: " + ("\n".join(x for x in r.stdout.splitlines() if not x.startswith("ok "))[:3000] + r.stderr[-600:]))
+        told = [x for x in r.stdout.splitlines() if x.startswith(("areas:", "NO TEST ", "UI ")) or "SECOND TRY" in x]
     if state() != now:
         raise RuntimeError("the kit changed while the tests ran")
     git("commit", "-q", *(x for t in text for x in ("-m", t)))
-    return "\n".join(["saved " + git("log", "-1", "--format=%h %s"), *shaky])
+    return "\n".join(["saved " + git("log", "-1", "--format=%h %s"), *told])
 
 
 TOP = {".claude": "the kit; .state = its records, .runtime = everything temporary", ".comfyui": "engine, plugins, models", "library": "characters, places, props, voices for all productions", "projects": "one folder for each production"}

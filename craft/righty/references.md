@@ -16,6 +16,7 @@ Not legal advice.
 4. Start from our own sketch, blocking or photo whenever possible. It shows what humans gave, and it gives us the staging we want.
 5. Tracing a photo of somebody else can touch his right even as a drawing; so can one single frame of a film, or a flat thing made solid (India, s. 14). Take your own photo or build the view from several.
 6. Check references for faces of real people, tattoos, logos, art on the wall.
+   Practice remakes of real scenes or pages: only from works whose licence allows it, only in `D:/Media/work/reference`, never pinned, delivered or shared.
 7. Write file, source, licence, date for each thing that goes in.
 8. Saving a picture is already a copy. India frees private study, criticism and news; Japan frees own private use, and using a work inside while asking its owner for permission. Neither covers a finished film. Knowingly saving from a pirate site is unlawful in Japan even at home.
 9. Never remove a maker's mark or rights data from a file: an offence in India (s. 65B).

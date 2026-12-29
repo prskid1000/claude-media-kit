@@ -4,7 +4,7 @@ roles: inky, panely, posty, kitty, picky
 formats: manga, webtoon
 steps: design, make, review, release
 when: You need the figure itself: pixels for a line, gap, letter or bubble, dot for lines per inch, tone steps, ink limit.
-gist: At 1600 px for 182 mm: lines 3 px, gaps 4 px, letters 26 px, 60 lines an inch with dot 3.7 at scale 3, five or six greys.
+gist: At 1600 px for 182 mm: contours about 3 px, fine lines taper to 1 px, gaps 4 px, letters 26 px, 60 lines an inch with dot 3.7 at scale 3, five or six greys.
 words: numbers, table, px, mm, pt, dpi, lpi, lines per inch, dot size, minimum line, gap, letter size, bubble size, ink limit, bleed, steps
 see: inky/print-and-screen, inky/tone, panely/bubbles
 ---
@@ -14,10 +14,13 @@ see: inky/print-and-screen, inky/tone, panely/bubbles
 **Lines and gaps (B5)**
 | Thing | mm | px |
 |---|---|---|
-| Least line that matters | 0.3 | 3 |
+| Contour that must be read on a phone | 0.3 | 3 |
+| Fine lines: hair, lashes, folds, hatching, line ends | 0.1 to 0.2 | 1 to 2 |
 | Least gap between strokes | 0.45 | 4 |
 | Martin's limits, after his reduction to 60% | 0.18 line, 0.42 gap | 1.6, 3.7 |
 | Panel border, bubble outline by the kit | 0.6, 0.9 | 5, 8 |
+
+In 100 printed pages of a real manga the thin tenth of the lines measured 1.0 px, the middle 2.0, the thick tenth 3.2 (page 1414 wide). A script that made every line at least 3 px ruined our good drawings: never thicken fine lines.
 
 Shown 1080 px wide, a 1 px line is mid grey, 2 px nearly black, 3 px black; at 800 px wide 2 px is dark grey and two lines need 3 px between them (measured).
 
@@ -56,8 +59,8 @@ Paint greys at 10, 20, 40, 60, `steps` 10; from 60 up rather black.
 **Colour and press**
 - Picture ppi at final size = 2 x the screen's lines: 175 lines need 350. Line and lettering 600 dpi, black and white.
 - Ink total: printers set 240 to 400%; 360 is usual for sheet-fed offset, less on uncoated paper. Never 400.
-- Black type up to 18 pt (56 px) prints over the colour in plain black; larger type and big black areas may get other inks under them.
-- Colours that touch: offset overlaps them by about 0.08 mm; toner and inkjet need none. The printer's program does it.
+- Black type up to about 18 pt (56 px) prints over the colour in plain black; the limit is higher for thin or script letters, lower for heavy ones. Larger type and big black areas may get other inks under them.
+- Colours that touch: offset overlaps them by about 0.08 mm, printing on bags and labels by up to 0.35; toner and inkjet need none. The printer does it.
 - Bleed 3 to 5 mm. B5 printed as A5 = 81%: a 3 px line falls to 0.28 mm.
 
 ## Avoid
@@ -66,8 +69,8 @@ Paint greys at 10, 20, 40, 60, `steps` 10; from 60 up rather black.
 
 ## Checks
 - Does book.json `inches` match the real page width?
-- Is lines per inch worked out and written in the notes?
-- Is every line that matters 3 px or more, every gap 4?
+- Is lines per inch written in the notes?
+- `look.py strokes`: thick lines at least 2.5 times the thin ones, on the raw drawing and on the finished page?
 - Was calm room for the longest bubble left before inking?
 
 ## Sources

@@ -30,6 +30,9 @@ see: panely/name-review, inky/value-plan, panely/flow, scripty/manga-chapter, sc
 
 **Layers of a dull part**: is the idea weak, the order wrong, or the staging? In this order. Do not redraw a weak idea.
 
+**As a jury** (one magazine, 88 entries, nine editors): each first names favourites with a reason, alone. Then the votes are counted, and only then come the objections. Unclear ones are put on hold and taken up again at the end. Ten stay, and the chiefs judge once more. For us: strengths before faults, hold instead of a kind yes.
+Another magazine gives 0 to 5 for each of six: do I want more of this person; surprise and ups and downs; panels clear and strong; people and places drawn, style fits the matter; something no other work has; subject that catches. Use them to find the weakest side, not to add up.
+
 ## Avoid
 - Judging panels one by one on a board. A page is one picture and one breath.
 - Praising drawing when the pages do not pull.
@@ -53,6 +56,8 @@ see: panely/name-review, inky/value-plan, panely/flow, scripty/manga-chapter, sc
 - Are place and distance clear on each pair?
 
 ## Sources
+- Shonen Jump+ first jury meeting 2019, minutes (Japanese), https://rookie.shonenjump.com/etc/kaigi01_chorensai (read)
+- Comic Bunch Kai, monthly prize, score sheet (Japanese), https://comicbunch-kai.com/article/entry/getureimannga01st (read)
 - Jump manga school 3, deputy editor Saito on panels (Japanese), https://jump-manga-school.hatenablog.com/entry/03: each panel understood, long and middle shots, bubbles lead, tails, faces free (read)
 - Jump manga school 4, deputy editor Saito on one-shots (Japanese), https://jump-manga-school.hatenablog.com/entry/04: change, liking, early big picture, power over neatness (read)
 - Jump manga school 6, Yusei Matsui on defence (Japanese), https://jump-manga-school.hatenablog.com/entry/06: cost to the reader; the easier one wins the vote; fold; two jobs in one (read)

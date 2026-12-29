@@ -30,7 +30,7 @@ Few readers can say what is wrong, but a shadow in two directions or a reflectio
 - Ripples stretch the reflection downward and break it. Low eye: more of far things in the water.
 - Lines of a reflection run to the same vanishing points as the thing.
 
-**Mirror on a wall:** the image stands as far behind the glass as the thing before it. Hand, parting and scar change sides; a face looking at us in the mirror does not look at itself.
+**Mirror on a wall:** the image stands as far behind the glass as the thing before it. Hand, parting and scar change sides; a face looking at us in the mirror does not look at itself. A person's own image covers half of his height on the glass, however far he steps back, so a mirror half as tall as he shows all of him.
 
 **Pull of perspective**
 - Upright walls lean together only when we look up or down. Eye level: keep them upright.
@@ -45,6 +45,7 @@ Few readers can say what is wrong, but a shadow in two directions or a reflectio
 ## Decide
 - Which one first? Decide where the light stands on the floor plan, then all others follow.
 - Too hard to get right: overcast light with a soft dark patch under the feet; ripples; a mirror seen from the side.
+- Room by day without sun: hardly any cast shadows but on the floor; light thrown back from floor and walls brightens the shutters, the door and the dark side.
 - Shadow as story: a person outside the picture enters by the shadow first.
 
 ## Example
@@ -61,6 +62,6 @@ MISSING: a check of shadows or reflections in code.
 - Does the mirrored person hold the thing in the other hand?
 
 ## Sources
-- Storey, The Theory and Practice of Perspective, 1910, sections on viewing distance and horizon, Book Third and Fourth on shadows and reflections, https://www.gutenberg.org/ebooks/20165: the laws. read; figures not seen
+- Storey, The Theory and Practice of Perspective, 1910, sections on viewing distance and horizon, Book Fourth on shadows (CXLVII to CLXIII) and reflections (CLXIV to CLXVII), https://www.gutenberg.org/ebooks/20165: the laws. read again; figures not seen
 - JAniCA perspective course (JA), https://www.janica.jp/course/perspective/: upright lines, swollen corners. read
 - Tatelab textbook, light by hour (JA), https://tatelab.sorajima.jp/textbook: long and short shadows. read

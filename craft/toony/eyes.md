@@ -6,7 +6,7 @@ steps: make, review
 when: Eyes look glassy, stare past the partner, or blink like a machine.
 gist: Eyes jump, then the head follows; a blink marks a change of thought, never a time interval.
 words: eyes, blink, gaze, look, stare, dead eyes, doll, glassy, eye line, iris, highlight, looks past, cross-eyed, saccade
-see: toony/face-feelings, toony/acting, toony/key-poses, toony/talking, arty/lighting
+see: toony/gesture, toony/face-feelings, toony/acting, toony/key-poses, toony/talking, arty/lighting
 ---
 ## Do
 - Decide the point the person looks at, in the plan of the room, and draw both irises for that distance. Near things bring the eyes together, far things make them parallel.

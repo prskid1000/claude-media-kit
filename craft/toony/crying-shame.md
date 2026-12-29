@@ -14,18 +14,19 @@ see: toony/face-feelings, toony/acting, toony/eyes, toony/time-sheet, camy/micro
 2. Inner brows up, chin or lip twitches, he swallows, looks up or aside.
 3. Breath catches: short jerks in, shoulders lift with each.
 4. Eyes fill; lids sink; a tear runs when the lids close or the head goes down.
-5. Open crying: eyes pressed shut, brows now DOWN and together, folds round the eyes, upper lip pulled up, fold from nose to cheek, mouth open and nearly square.
+5. Open crying, in this order: brows DOWN and together, eyes pressed shut, folds round the eyes, upper lip pulled up, fold from nose to cheek, mouth open and nearly square.
 6. After it: red lids and nose, small twitches, one late sob, the mouth corners calm down last.
 - Trying to stop makes it stronger. That fight is the scene: play steps 2 and 3 long, 5 short or not at all.
 - Adults cry from hurt of the soul, children also from pain and anger. Babies scream without tears in their first months.
-- Kindness from another breaks the dam sooner than the pain itself.
+- Kindness from another breaks the dam sooner than the pain itself; "don't cry" makes it worse.
 
 **Shame and blush**
 1. The act stops half done. Eyes drop or go aside, wander, try to come back and cannot; quick blinks.
 2. Head turns off or sinks, then the shoulders; hands find something to do, clumsily.
 3. Colour: begins on the cheeks, spreads to ears and neck, not below. It may come in a second wave, and goes in patches; sometimes he is a little pale afterwards.
 4. Speech: stammer, a sentence broken off.
-- Blame makes red, praise and being looked at too. Alone it is rare, and then because he thinks of what others saw.
+- Blame makes red, praise and being looked at too. A remark on her looks reddens more than blame does. Alone it is rare, and with close friends too.
+- Very small children stare at a stranger without a blink and are not ashamed.
 - Darker skin: Indian people show it by lowered or averted head and wavering eyes far more than by colour. No pink paint on brown cheeks; at most a warmer tone on the ears.
 - Children hide the face in the mother's clothes.
 ## Avoid
@@ -47,5 +48,5 @@ Make steps 1, 2 and 4 as pictures of the one face with `media.py image inpaint`,
 - Do breath and shoulders join in?
 - Shame: do eyes and head turn away before the colour comes?
 ## Sources
-- Darwin, The Expression of the Emotions (1872), chapter VI weeping; VII low spirits; XIII blushing, with the notes on India. Old observations, checked against life (read; of VI and XIII the first halves)
+- Darwin, The Expression of the Emotions (1872), chapter VI weeping; VII low spirits; XIII blushing, with the notes on India. Old observations, checked against life (read; the theory at the end of VI and XIII not)
 - [ours] when to show which step

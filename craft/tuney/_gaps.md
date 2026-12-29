@@ -6,11 +6,11 @@ Had: agents/tuney.md (rules, tools), research/music.md (model, stages, checks, v
 | Order for score and song | technical stages | order | |
 | Spotting | one table row | spotting | |
 | Leaving music out | no | when-no-music | |
-| Themes over a film | "one theme, varied" | themes | motif check |
+| Themes over a film | "one theme, varied" | themes, second-voice (third pass) | motif check |
 | Entry, exit | trim at bar | cue-in-and-out | |
 | Size, hits | beat maths | size-and-sync | |
 | Under words | "no singing, few in voice range" | under-dialogue | a strong source for frequency ranges |
-| Flow | no | flow | level curves |
+| Flow | no | flow | level curves inside edit.json |
 | Anime stock and film scoring | no | anime-score | the book on gekiban is not open |
 | Openings | 90 s, 89 unverified | openings | an opening director's own words on cutting to music (page empty) |
 | Song writing | syllable rules | song-writing, melody | open course on lyrics |

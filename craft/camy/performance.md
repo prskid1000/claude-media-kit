@@ -20,6 +20,7 @@ Feeling is a by-product of trying to get something. Asked for "angrier", an acto
 - An arc within the scene: write size 1 to 5 per beat; the peak once.
 - First and last picture of a person in the film: set them side by side; the difference is the arc.
 - Vary the attempt: ask, joke, threaten, give up. Same want, new tactic.
+- Choosing a face or voice: central part first; then judge the others only BESIDE it, two in one picture, two voices in one exchange. A candidate alone proves little.
 ## Avoid
 - Adjectives (sad, intense, emotional), "cinematic acting", tears as proof.
 - The peak in the first shot. Every person at the same energy.

@@ -19,6 +19,10 @@ see: rechy/flow, rechy/place, rechy/interview, camy/blocking
 8. Look for what repeats, then for the one time it goes differently. The routine makes the world, the break makes the scene.
 9. Go through the senses one by one: seen, heard, smelled, tasted, touched; then balance and movement. Who touches whom, when, and is it habit or feeling? What do people here never speak of?
 10. Come back at another hour. Write out notes the same day.
+11. More than three pages of notes: put one word beside each passage (waiting, rank, heat, joke), join words that mean the same, then write one sentence on what each word shows. Often is not important: the thing said once may be the scene.
+12. A place or person that refuses to talk is a finding. Note who refused what, and let the story know it.
+13. While one speaks, write down the others: what their hands are busy with, where they look, who is spoken to and who is passed over, what is said without words. That is the listening side of the scene.
+14. For each hold ask: which muscle is tight, what is pushed or leaned against, where does the weight sit? Low in the pelvis looks heavy and settled, high at the ribs light. Hand toony the answer, not "she stands".
 ## Avoid
 - Noticing only what fits. One bad driver is not "all drivers".
 - Trusting behaviour for the camera: people who know they are watched work neater. The tenth minute is truer than the first.
@@ -37,4 +41,5 @@ A clip that may lawfully be on this PC: `look.py sheet F --every fps` for the or
 - Is there a move that surprised us?
 - Are guesses only in the right column?
 ## Sources
-- [Ethnography Made Easy, Guttman College](https://academicworks.cuny.edu/nc_oers/37/): chapters Ethnographic Mapping (room, process, bumping), Collecting Data and Taking Notes (columns, no judging, five senses), Observations (being watched, picking), Sensory Ethnography (weight, balance, heat), Participant Observation (routine), Analyzing Data (what is absent) (read)
+- [Ethnography Made Easy, Guttman College](https://academicworks.cuny.edu/nc_oers/37/): chapters Ethnographic Mapping (room, process, bumping), Collecting Data and Taking Notes (columns, no judging, five senses, who speaks to whom and what goes without words), Observations (being watched, picking), Sensory Ethnography (weight, balance, heat), Participant Observation (routine), Analyzing Data (what is absent), Coding (one word for each passage) (read)
+- [Documentary Making for Digital Humanists, Reid and Sanders](https://zenodo.org/records/19849081), ch. 18: silence as a finding (read)

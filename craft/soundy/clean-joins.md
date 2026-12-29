@@ -32,9 +32,10 @@ A waveform that jumps makes a click. A cross-fade that sums wrongly makes a hole
 ## Example
 A rain loop of 20 s has a dip each time. The two ends were joined with straight fades. Same place, equal power, 2 s: the dip is gone. The seam is then moved under a passing scooter, and nobody will ever find it.
 ## With our tools
-- `"in"` and `"out"` in `sounds`; two entries that overlap make the cross-fade. These fades are straight lines: right for the same sound, but two unlike sounds dip by about 3 dB in the middle (measured on noise). Until that is mended begin the way in earlier than the way out. `media.py audio fade|join|trim|gain|loudness`.
+- `"in"` and `"out"` in `sounds`; two entries that overlap make the cross-fade. These fades are straight lines: right for the same sound, but two unlike sounds dip by about 3 dB in the middle (measured on noise). Two entries: begin the way in earlier than the way out. `media.py audio fade|join|trim|gain|loudness`.
 - To the owner: two versions at the same LUFS, called A and B, not "old" and "new".
-- MISSING: an equal power curve for `in` and `out`, and a loop maker (room-tone-and-ambience).
+- `media.py audio crossfade A B --seconds 1` joins equally loud all the way; use it for unlike sounds, then place the one file.
+- MISSING: that curve for `in` and `out` in edit.json.
 ## Checks
 - Is each edge faded, and no dip or bump in level at a join?
 - Was nothing compressed twice?

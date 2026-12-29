@@ -11,7 +11,7 @@ see: scripty/premise, bossy/script-gate, bossy/green-light, righty/idea-title
 ## Why
 Everything after this costs more and cannot add what is missing. Producer Lindsay Doran often stayed about four years on one script before she showed it. We have days, so the choice counts even more.
 ## Do
-1. Ask for ten ideas, not one. The first three are what everyone has.
+1. Ask for ten ideas, not one. The first three are what everyone has. For a story with set pieces: five or six short rounds, several writers throw in moments, one only notes, each round must outdo the last; then ONE writer joins them alone. Moments without a cause between them are not yet a story.
 2. For each write one line: person + want + what stands in the way + what it costs. No line, no idea.
 3. Pitch it to a fresh agent in 30 words. Ask: what do you want to know now? No question back = drop it.
 4. Name the bond. Audiences stay for people and how they are to each other, and for how they get up again, more than for the victory. Write the last moment and who shares it.
@@ -33,6 +33,7 @@ Reel: the idea must be readable in the first picture. Series: it must give twent
 - Is there a person who can lose something we can see?
 - Could the same idea have come from anybody? Then it is not ready.
 ## Sources
+- [David Bordwell, Planet Hong Kong, 2nd ed.](https://www.davidbordwell.net/books/planethongkong.php): ch. 5, invention in a group, one takes notes, one writes the draft (read)
 - [Go Into The Story, reports on Lindsay Doran's talk](https://gointothestory.blcklst.com/first-hand-reports-lindsay-doran-on-the-psychology-of-story-telling-edf125ef2f64/): relationships and resilience over achievement; last moment shared (read, reports by listeners)
 - [Scriptnotes 68, with producer Lindsay Doran](https://johnaugust.com/2012/scriptnotes-ep-68-talking-austen-in-austin-transcript): years on one script, hand in only what is ready to shoot (read in part)
 - [Mannavi, Shonen Magazine editor (Japanese)](https://mannavi.net/12378/): draw out the artist's own nature instead of correcting details (read in part)

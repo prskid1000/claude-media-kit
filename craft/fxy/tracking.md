@@ -34,7 +34,7 @@ Compare with the start frame: no drift, but small jumps. Compare with the frame 
 Handheld shop front, a new name on the board. The board is followed, not the street with its cars. Steadied by it, the board stands like a photo. The name is painted once, then the hand's tremble comes back over both.
 ## With our tools
 `media.py video steady` for calm, `shake` for a small hand tremble over the finished whole.
-MISSING: flat-area track, error in pixels, camera solve. Until then: still camera for shots with added things, or change the still before the clip.
+Flat area: `video pin --track`; a small thing on one point: `video overlay --stick`. MISSING: error in pixels, camera solve. Until then: still camera for shots with added things, or change the still before the clip.
 ## Checks
 - Does the thing stand in the steadied view?
 - Error known, in pixels?

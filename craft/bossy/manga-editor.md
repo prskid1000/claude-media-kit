@@ -28,7 +28,7 @@ Name about a school race, well drawn, cold. Editor: "Who here is glad when she l
 ## With our tools
 Use a fresh agent for this seat, kept for the whole series, separate from the `picky`. `manga.py` pages at reading size.
 The final judgement is another job: `picky/manga-editor`.
-MISSING: an editor role. Proposed: a second `scripty` agent sits beside panely.
+The editor is a second, fresh `scripty` beside panely, called with the card `scripty/story-editor`.
 ## Checks
 - Was the first impression written before any reason?
 - Can the editor say what only this work has?

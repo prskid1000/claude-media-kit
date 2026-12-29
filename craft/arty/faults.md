@@ -6,7 +6,7 @@ steps: design, make, review
 when: A picture looks wrong, cheap or generated and you want cause and cure.
 gist: First find out whether staging, light or detail is at fault; detail never cures staging or light.
 words: faults, mistakes, looks wrong, flat, boring, pasted, muddy, plastic, generic, too clean, busy, beginner, fix
-see: arty/distinct-faces, arty/composition, arty/groups, arty/lighting, arty/portrait-light, arty/face-hands, arty/light-plan, arty/lens-height, arty/figure-ground, arty/character-sheet, arty/background-detail, arty/tells, matchy/light
+see: arty/refuse-by, arty/drawing-director, arty/place-sheet, arty/colour-script, arty/distinct-faces, arty/composition, arty/groups, arty/lighting, arty/portrait-light, arty/face-hands, arty/light-plan, arty/lens-height, arty/figure-ground, arty/character-sheet, arty/background-detail, arty/tells, matchy/light
 ---
 ## Do
 Looks like → cause → cure → card.
@@ -16,6 +16,8 @@ Looks like → cause → cure → card.
 - Brown skin grey, washed out or paler than the sheet → brightness set by something else, too much light → set by the skin, soft warm bounce → portrait-light
 - Stare, doll's face or doll's arm → full round iris, pure white eye, far half too broad, no wrist → repair by form → face-hands
 - Light jumps in the scene → light written anew each time → one text fixed to the room → light-plan
+- Hard cyan, shiny skin, bright empty wall in one still → made apart from its scene → grow it by edit from a passed still of that scene, matt skin → light-plan
+- Jaw, moles or collar doubled at 100% → two generated pictures of a face blended → take one, grade the light onto it → face-hands
 - Person like cut out → sharp all round, or horizon, contact, black tone wrong → lose the outline in places, then test the others → figure-ground, lens-height
 - Face lost in the picture → background as bright and as coloured as skin → figure-ground
 - All in blur → blur used to skip the place → smaller blur, real things behind → background-detail
@@ -25,15 +27,15 @@ Looks like → cause → cure → card.
 - Orange lamp and blue night again → first idea of the model → colour from story and real lamps → colour-script
 - Detail everywhere → nothing chosen → join tones to three large shapes → composition
 - All handsome in the same way → no difference written down → two or three big differences per face, cast side by side → distinct-faces
+- One work, two artists (engraved he, smooth she) → sheets made one by one → all people in one picture, freeze line and shade → drawing-director
+- Lamp glows behind her, not on her → glow painted as background → its colour on cheek, sleeve, hand on that side → light-plan
+- Black behind the subject again and again → place skipped → at most one in four, else a wall, a horizon → place-sheet
+- Unknown people in an empty place → people words in the order → count people against the shot → order
 - Lined up like a group photo → all faces shown, equal gaps → one leads, others overlap and turn away → groups
-- Eye slips out → bright spot or second opening near the edge → one exit, weaker than the subject → composition
-- Loud and tiring → strong tones and strong colours together → let one of them rest → colour-script
-- Tourist India → feast dress on a normal day → region, work, day → indian-dress
-- Rain, steam or smoke where it cannot be → no plan → name where it falls and what is dry → fxy/rain
 ## Avoid
 - Adding "cinematic, detailed, beautiful" to the words. It pushes to the average picture.
 - Repairing at full size before the small view is right.
-- Taking the best of four when all four have the same fault.
+- Taking the best of four when all four have the same fault: arty/choose-among.
 ## Decide
 - Bad at stamp size: new composition, from flat large tones.
 - Good small, bad large: repair local parts, inpaint.

@@ -45,15 +45,14 @@ class T(unittest.TestCase):
             (self.r / f"e{i}").mkdir(); self.js(f"e{i}/project.json", {"assets": {}}); self.go("add", "s", f"e{i}")
         self.go("thread", "s", "open", "e1", "who broke the lamp?"); self.assertIn("nothing since e1, 5 episodes ago", self.go("check", "s", code=1)); self.go("thread", "s", "touch", "1", "e6"); self.assertIn("silent from e1 to e6", self.go("check", "s", code=1))
         self.go("thread", "s", "close", "1", "e6"); self.go("thread", "s", "touch", "1", "e6", code=1); self.go("arc", "s", "e1", "mira", "alone"); b = self.go("board", "s"); self.assertIn("mira: alone", b); self.assertIn("thread 1 closes", b); self.assertIn("NO POINT YET", b)
-
-    def test_a_change_inside_an_episode_explains_itself(self):
         self.shot("e1", "s01", after={"cup": "full"}); self.shot("e2", "s01", after={"cup": "broken"}); self.shot("e2", "s02", before={"cup": "broken"}); self.assertNotIn("cup", self.go("check", "s", code=1))
+
+    def test_a_manner_for_all_episodes(self):
+        self.assertIn("no manner yet", self.go("manner", "s")); self.go("manner", "s", "The camera stands, one lamp, soft browns."); self.assertIn("one lamp, soft browns", self.go("manner", "s")); self.go("manner", "s", "short", code=1)
 
     def test_threads_and_facts_need_sense(self):
         self.go("thread", "s", "open", "e1", " ", code=1); self.go("thread", "s", "open", "e1", "why?"); self.go("thread", "s", "touch", "1", "e3"); self.assertIn("still goes on in e3", self.go("thread", "s", "close", "1", "e2", code=1))
         self.go("fact", "s", "e1", "", "a", "b", code=1); self.go("recap", "s", "e3", "--seconds", "-5", code=1); self.go("teaser", "s", "e3", "--seconds", "abc", code=1)
-
-    def test_a_recap_that_is_too_short_says_so(self):
         (self.r / "e1/sound").mkdir(); subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=d=2.8", str(self.r / "e1/sound/l.flac")], check=True); self.go("thread", "s", "open", "e1", "a?"); self.go("thread", "s", "touch", "1", "e3")
         self.shot("e1", "s01", 20, thread=[1], line={"id": "L1", "file": "sound/l.flac", "at": 0.1, "text": "a"}); self.assertIn("short enough", self.go("recap", "s", "e3", "--seconds", "4", code=1))
 

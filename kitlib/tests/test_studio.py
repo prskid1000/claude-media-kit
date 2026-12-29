@@ -228,10 +228,10 @@ class T(unittest.TestCase):
         bad.unlink()
         suite.write_text("echo FAIL the planted one\nexit 1\n")
         self.assertIn("tests: FAIL the planted one", save(1))
-        suite.write_text('echo late > "$(dirname "$0")/../late.txt"\nexit 0\n')
+        suite.write_text('echo late > "$(dirname "$0")/../late.txt"\necho areas: studio\nexit 0\n')
         self.assertIn("changed while the tests ran", save(1))
         self.assertEqual(g("log", "-1", "--format=%s"), "one")
-        self.assertIn("saved", save(0))   # late.txt is part of it now
+        self.assertRegex(save(0), "(?s)saved.*areas: studio")   # late.txt is part of it now
 
     def test_kit_change_needs_a_second_reader(self):
         k = self.r / "kit"; (k / "kitlib").mkdir(parents=True); g = lambda *a: subprocess.run(["git", "-C", str(k), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True, text=True).stdout

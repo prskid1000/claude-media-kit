@@ -8,11 +8,13 @@ Usage: python -X utf8 look.py check F [--script "words that must be said"] [--si
        python -X utf8 look.py seams F [--cuts 2.5,4.0]                   every cut as a row: half a second before, last picture, first picture, half a second after, with the loudness on both sides. The cuts of a finished film are known. No GPU needed
        python -X utf8 look.py zoom PICTURE|CLIP --part x,y,w,h [--at s]  one part enlarged, in shares of the picture: 0.4,0.1,0.3,0.3. No GPU needed
        python -X utf8 look.py face CLIP [--from s --to s] [--near x,y] [--voice]    eyes and mouth of the largest face, or of the one nearest to that place (shares of the picture), enlarged, up to 40 moments with times: before any close shot of a speaking person passes. --voice: every frame, up to 1.6 s, the mouth over a bar with the loudness of that frame: do lips and voice fit? No GPU needed
+       python -X utf8 look.py motion CLIP [--from s --to s]              does it move like something alive? speed of the people and of the camera as a curve, stretches where nobody moves, and the largest moves as rows of pictures, 12 a second. No GPU needed
+       python -X utf8 look.py strokes PAGE.png [...] [--share 0.5]       black and white drawing: how thin and how thick its lines are beside a real printed manga; --share: how much of the page's width this panel takes. Raw drawing, finished page, real page: all three
        python -X utf8 look.py mark PICTURE|CLIP --box x,y,w,h "what is wrong" [--box ...] [--at s] [--out F.png]    red numbered boxes on the faults
 Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
 Files: writes beside the file it looks at: <file>.look.json, sheets and marked pictures.
 Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage.
-Sections: L26-89 basics · L90-254 checks · L255-376 sheets · L377-570 compare · L571-600 answers · L601-656 command line"""
+Sections: L28-91 basics · L92-256 checks · L257-378 sheets · L379-572 compare · L573-719 answers · L720-779 command line"""
 import argparse, difflib, itertools, json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -598,6 +600,123 @@ def mark(f, boxes, at=0.0, out=None):
     return made(out, f, at)
 
 
+def strokes(a):
+    """Widths in pixels at a page 1414 wide. Real: 100 pages of Give My Regards to Black Jack 1: thin 1.0, middle 2.0, thick 3.2.
+    On 29 Dec 2026 a finishing script had made every fine line 3 px wide: the raw drawings were good, the pages looked filtered."""
+    import cv2
+    import numpy as np
+    share = float(a[a.index("--share") + 1]) if "--share" in a[:-1] else 1.0
+    if not 0.05 <= share <= 1:
+        raise engine.EngineError("--share: the panel's part of the page's width, 0.05 to 1")
+    bad = 0
+    for f in [x for i, x in enumerate(a) if i and x != "--share" and a[i - 1] != "--share"]:
+        g = cv2.imdecode(np.fromfile(f, np.uint8), cv2.IMREAD_GRAYSCALE) if Path(f).is_file() else None
+        if g is None:
+            raise engine.EngineError(f"no picture: {f}")
+        k = 1414 * share / g.shape[1]
+        g = cv2.resize(g, None, fx=2 * k, fy=2 * k, interpolation=cv2.INTER_AREA if 2 * k < 1 else cv2.INTER_CUBIC)
+        ink = (g < 128).astype(np.uint8)
+        n, l, s, _ = cv2.connectedComponentsWithStats(ink, connectivity=8)
+        keep = np.zeros(n, np.uint8)
+        keep[1:] = np.maximum(s[1:, 2], s[1:, 3]) >= 30   # dots are no lines
+        d = cv2.distanceTransform(keep[l], cv2.DIST_L2, 5)
+        w = d[(d >= cv2.dilate(d, np.ones((3, 3)))) & (keep[l] > 0)]
+        w = w[w < 9]
+        if len(w) < 200:
+            print(f"{Path(f).name}: too few lines to measure")
+            continue
+        lo, mid, hi = np.percentile(w, [10, 50, 90])
+        print(f"{Path(f).name}: thin {lo:.1f}, middle {mid:.1f}, thick {hi:.1f} px, thick is {hi / lo:.1f} times thin (real page: 1.0, 2.0, 3.2, 3.2 times)")
+        if hi / lo < 2.5 or lo > 1.6:
+            bad += 1
+            print("FLAG the fine lines are gone: look at the raw drawing beside it; no script may thicken lines or lay dots over them")
+    return 1 if bad else 0
+
+
+def speeds(f, t0, t1):
+    """(pictures 12 a second, speed of the people, speed of the camera), in percent of the width for 1/12 s."""
+    import cv2
+    import numpy as np
+    p = media.probe(f)
+    w, h = media.square(p["video"])
+    w, h = 480, round(480 * h / w / 2) * 2
+    x = np.frombuffer(ff("-v", "error", "-ss", t0, "-t", t1 - t0, "-i", f, "-vf", f"fps=12,scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-", binary=True), np.uint8).reshape(-1, h, w, 3)
+    g, flow = [cv2.cvtColor(i, cv2.COLOR_BGR2GRAY) for i in x], cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
+    Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
+    cam, body = [0.0], [0.0]
+    for u, v in zip(g, g[1:]):
+        d, q, m = flow.calc(u, v, None), cv2.goodFeaturesToTrack(u, 200, 0.01, 8), None
+        if q is not None and len(q) > 12:
+            m, _ = cv2.estimateAffinePartial2D(q[:, 0], np.float32([k + d[int(k[1]), int(k[0])] for k in q[:, 0]]), ransacReprojThreshold=1.0)
+        m = np.float32([[1, 0, 0], [0, 1, 0]]) if m is None else m
+        c = np.dstack([m[0, 0] * X + m[0, 1] * Y + m[0, 2] - X, m[1, 0] * X + m[1, 1] * Y + m[1, 2] - Y])
+        cam.append(float(np.hypot(c[..., 0], c[..., 1]).mean()) / w * 100)
+        r = np.hypot(*(d - c).transpose(2, 0, 1)).ravel()
+        body.append(float(np.partition(r, -h * w // 20)[-h * w // 20:].mean()) / w * 100)   # the twentieth of the picture that moves most
+    body[0], cam[0] = body[min(1, len(body) - 1)], cam[min(1, len(cam) - 1)]
+    return x, body, cam
+
+
+def motion(a):
+    """Speeds in percent of the picture's width for 1/12 s; the camera's own movement is taken out of that of the people.
+    Measured on 24 shots of two real films: the middle speed of the people 0.14 to 1.3 for most, the longest rest 0.7 s."""
+    import cv2
+    import numpy as np
+    f = Path(a[1])
+    if not f.is_file():
+        raise engine.EngineError(f"no such file: {f}")
+    p, val = media.probe(f), lambda k: float(a[a.index(k) + 1]) if k in a[:-1] else None
+    try:
+        t0, t1 = val("--from") or 0.0, val("--to")
+    except ValueError:
+        raise engine.EngineError("--from and --to take seconds") from None
+    if not p["video"]:
+        raise engine.EngineError(f"{f.name} has no picture")
+    t1 = min(p["seconds"], t1 or p["seconds"])
+    if not 0 <= t0 < t1 or not 0.5 <= t1 - t0 <= 30:
+        raise engine.EngineError(f"half a second to 30 s at once, inside {p['seconds']:.2f} s: --from s --to s, shot by shot")
+    x, body, cam = speeds(f, t0, t1)
+    h, w = x.shape[1:3]
+    at, rest, s = lambda i: t0 + i / 12, [], None
+    for i, v in enumerate([*body, 9.0]):
+        if v < 0.06 and s is None:
+            s = i
+        elif v >= 0.06 and s is not None:
+            rest += [(at(s), at(i))] if i - s >= 12 else []
+            s = None
+    left, peaks = list(np.argsort(body)[::-1]), []   # the largest moves, a second apart
+    while left and len(peaks) < 3:
+        i = int(left.pop(0))
+        if all(abs(i - k) >= 12 for k in peaks):
+            peaks.append(i)
+    tw, th = 176, round(176 * h / w)
+    top = np.full((150, 9 * tw, 3), 24, np.uint8)
+    hi = max(1.0, *body, *cam)
+    for vs, col in ((cam, (200, 150, 90)), (body, (120, 220, 120))):
+        cv2.polylines(top, [np.int32([[k * (9 * tw - 1) / max(1, len(vs) - 1), 128 - 105 * v / hi] for k, v in enumerate(vs)])], False, col, 2, cv2.LINE_AA)
+    for k in range(int(t1 - t0) + 1):
+        cv2.putText(top, f"{t0 + k:g}s", (int(k * 12 * (9 * tw - 1) / max(1, len(body) - 1)) + 2, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (170, 170, 170), 1, cv2.LINE_AA)
+    cv2.putText(top, f"green: people   blue: camera   top = {hi:.1f}", (6, 14), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (220, 220, 220), 1, cv2.LINE_AA)
+    rows = [top]
+    for i in sorted(peaks):
+        s, row = max(0, min(i - 4, len(x) - 9)), []
+        for k in range(s, s + 9):
+            t = cv2.resize(x[min(k, len(x) - 1)], (tw, th), interpolation=cv2.INTER_AREA)
+            cv2.putText(t, f"{at(k):.2f}", (3, 13), cv2.FONT_HERSHEY_SIMPLEX, 0.42, (255, 255, 255), 1, cv2.LINE_AA)
+            row.append(t)
+        rows.append(np.hstack(row))
+    d = media.WORK / "boards"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / f"{f.parent.name}-{f.stem}-motion-{t0:g}-{t1:g}s.png"
+    cv2.imencode(".png", np.vstack(rows))[1].tofile(out)
+    print(out)
+    print(f"people: middle speed {np.median(body):.2f}, largest {max(body):.2f} at {at(int(np.argmax(body))):.2f} s; camera: middle {np.median(cam):.2f}, largest {max(cam):.2f}. Real film shots: people 0.14 to 1.3")
+    for u, v in rest:
+        print(f"FLAG nobody moves from {u:.2f} to {v:.2f} s: somebody alive breathes, blinks, shifts; real shots rested 0.7 s at most")
+    print("look at each row: eyes or breath first, then head, then body? weight, a reason, an end? hair and cloth a little later? no glide at one speed, no floating, no loop")
+    return 0
+
+
 # ---- command line: verbs
 def main(a):
     if a[:1] == ["mark"] and len(a) > 1:
@@ -619,6 +738,10 @@ def main(a):
         return zoom(a)
     if a[:1] == ["face"] and len(a) > 1:
         return face(a)
+    if a[:1] == ["strokes"] and len(a) > 1:
+        return strokes(a)
+    if a[:1] == ["motion"] and len(a) > 1:
+        return motion(a)
     if a[:1] == ["board"] and len(a) > 1:
         out = a[a.index("--out") + 1] if "--out" in a[:-1] else None
         return board([x for i, x in enumerate(a) if i and x != "--out" and a[i - 1] != "--out"][:16], out)

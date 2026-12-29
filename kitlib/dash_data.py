@@ -3,15 +3,16 @@ Usage: python -X utf8 dash_data.py <part>     its figures as JSON; parts: flags 
 In code: the same names as functions. What the machine says this moment (graphics card, memory, ComfyUI) lies in LIVE; dash.py fills it.
 A record that is damaged is left out, a figure that nobody recorded is None and the page says so. Exit codes: 0 ok, 2 usage.
 Files: reads .state, projects, library; writes only .state/flags-told.json (flags bossy was told).
-Sections: L25-135 reading · L136-216 records · L217-274 answers · L275-339 time · L340-484 now · L485-735 productions · L736-787 work · L788-921 machine ·
-L922-1009 speed · L1010-1031 library · L1032-1094 crew · L1095-1126 engine · L1127-1134 settings · L1135-1236 flags · L1237-1280 live"""
-import ctypes, json, os, re, shutil, statistics, subprocess, sys, time
+Sections: L26-136 reading · L137-217 records · L218-306 answers · L307-371 time · L372-517 now · L518-768 productions · L769-1202 shelf · L1203-1262 grades ·
+L1263-1315 work · L1316-1449 machine · L1450-1537 speed · L1538-1559 library · L1560-1691 crew · L1692-1723 engine · L1724-1731 settings · L1732-1833 flags ·
+L1834-1877 live"""
+import ctypes, json, os, re, shutil, statistics, subprocess, sys, threading, time
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import care, conf, gate, learn, mail, render, story, studio   # noqa: E402
+import care, conf, gate, grade, learn, mail, render, story, studio   # noqa: E402
 from lib import LIB, No, PROJECTS, ROOT, who as called   # noqa: E402
 
 HERE, STATE, HOUR, DAY = Path(__file__).resolve().parent, render.STATE, 3600, 86400
@@ -165,7 +166,7 @@ def queue():
     for _, p, t in sorted(fs):
         j = kept(p)
         if isinstance(j, dict) and isinstance(j.get("cmd"), list) and len(j["cmd"]) and all(isinstance(c, str) for c in j["cmd"]) and isinstance(j.get("id"), int) and j.get("state") in ("waiting", "running", "done", "failed"):
-            out.append({"project": "", "shot": "", "added": "", "cwd": "", **j, "end": t})
+            out.append({"project": "", "shot": "", "added": "", "cwd": "", "cause": "", **j, "end": t})
     return out
 
 
@@ -243,10 +244,41 @@ def refused():
     return once("refused", tuple(stamp(STATE / n) for n in ("signals.jsonl", "verdicts.jsonl", "jobs.jsonl")), work)
 
 
+said_at = lambda: (*(stamp(STATE / n) for n in ("signals.jsonl", "verdicts.jsonl", "jobs.jsonl")), stamp(render.Q))   # when somebody last made or judged something
+
+
+def causes():
+    """{result of a queue job, without suffix: what was wrong with it}: the next try of the same shot says it in its --why."""
+    out, last = {}, {}
+    for j in queue():
+        k = j["project"], j["shot"], j.get("step", ""), tuple(j["cmd"][:2])
+        if (t := target(j).lower()) and all(k[:2]):
+            if j["cause"] and k in last:
+                wrong, _, new = map(str.strip, str(j["cause"]).partition("->"))
+                out[last[k]] = wrong + (f" (the next try: {new})" if new else "")
+            last[k] = t
+    return out
+
+
 def reasons():
-    """{file: why it was refused}, only the sure ones."""
+    """{file: why it was refused}, only the sure ones: picky's notes, the verdict itself, a discussion about the file, the --why of the next try."""
     rs = refused()
-    return once("reasons", id(rs), lambda: {f: "; ".join(b or a for a, b in qa) for _, _, qa, f in rs if f})
+    def work():
+        said, by, out = {}, causes(), {}
+        for r in rows("verdicts.jsonl"):
+            if r.get("pass") is False and isinstance(r.get("why"), str):
+                said[r.get("job")] = "; ".join(b.strip() or a.strip() for x in re.split(r"; (?=[A-Z][^;]*? -> )", r["why"]) for a, _, b in [x.partition(" -> ")])
+        for n, d in projects().items():
+            for x in d["splits"]:
+                no = [str(y.get("why") or "") for y in x.get("said") or [] if isinstance(y, dict) and y.get("v") == "no"]
+                if no and isinstance(x.get("file"), str):
+                    out[f"projects/{n}/{x['file']}"] = no[-1]
+        v = verdicts()
+        for f, j in makers().items():
+            if v.get(j["id"]) is False and (t := said.get(j["id"]) or by.get(os.path.splitext(f)[0].lower())):
+                out[f] = t
+        return out | {f: "; ".join(b or a for a, b in qa) for _, _, qa, f in rs if f}
+    return once("reasons", said_at(), work)
 
 
 def judged(f, picked=()):
@@ -478,6 +510,7 @@ def live(frames):
 def soon():
     """The files whose small pictures a page asks for next, the most wanted first."""
     js, new = queue(), [x["file"] for x in work(n=24)["items"]]
+    shelves()   # worked out before somebody opens the tab
     src = lambda state: [source(j)[0] for j in js if j["state"] == state][:6]
     return [f for f in dict.fromkeys([*src("running"), *new[:6], *src("waiting"), *new[6:]]) if f]
 
@@ -561,7 +594,7 @@ def tried():
         if j["project"] and j["shot"] and c[0] == "media.py" and len(c) > 2 and c[2] in render.MAKES:
             g.setdefault((j["project"], c[1]), {}).setdefault((j["shot"], j.get("step", "")), []).append(j)
     ans = lambda j: said.get(os.path.normpath(Path(j["cwd"], j["cmd"][j["cmd"].index("--out") + 1])).lower()) if "--out" in j["cmd"][:-1] else None
-    return {k: {s: [len(x) == 1 and ans(x[0]) is not False, len(x) == 1 and ans(x[0]) is None, len(x)] for s, x in q.items()} for k, q in g.items()}
+    return {k: {s: [len(x) == 1 and ans(x[0]) is True, ans(x[-1]) is None, len(x)] for s, x in q.items()} for k, q in g.items()}
 
 
 def share(qs):
@@ -733,6 +766,500 @@ def production(n):
             "open": points(n), "versions": versions(n), "decisions": [x for x in d.get("decisions") or [] if isinstance(x, dict)], "promises": [(k, t, by.get(k) or []) for k, t in ps.items()], "events": once(("events", n), like(n, stamp(STATE / "mail.jsonl")), lambda: sure(story.events, n)) or []}
 
 
+# ---- shelf: what belongs to which shot, page or asset of a production
+PARTS = {"cuts": "Finished and cuts", "versions": "Versions", "stems": "Stems", "video": "Lyric video", "characters": "Characters", "places": "Places", "props": "Props", "voices": "Voices", "scenes": "Scenes", "pages": "Pages", "sounds": "Sounds and music", "release": "Release pack", "other": "Other files"}
+PLURAL = {"character": "characters", "place": "places", "prop": "props", "voice": "voices"}
+BOOKS = (".pdf", ".cbz", ".epub")
+HELP = re.compile(r"(^|[._/-])(mask|sheet|sheets|review|raw|seams|match|close|crop|contact_sheet|tmp|refs?)([._-]|$)|(mask|sheet)\.png$", re.I)   # made on the way to something, never the thing itself
+PLAN = re.compile(r"(floor|_)?(plan|board|casting|rooms|sheets?|animatic|contact)", re.I)
+PEOPLE, SPOTS = re.compile(r"(man|woman|boy|girl|couple|child|people|crowd|oldman)s?$"), re.compile(r"(room|hut|house|office|street|well|hall|landing|lab|place|tree|roof|yard|lake|shop|pantry)s?$")
+VIEWS = ("face", "front", "wide", "main", "master", "three", "side", "back")
+slug = lambda t: re.sub(r"[^\w.-]+", "-", str(t).strip()).strip("-") or "x"
+bare = lambda t: re.fullmatch(r"(\w+ )?\d*", str(t)) is not None   # "2", "season 1": a number is no name
+
+
+def file_kind(f, taken=()):
+    """The kind of work a file is, by the job that made it; a numbered try that was only put together counts like a drawn one."""
+    j, x = makers().get(f), f.lower()
+    if f in taken:
+        return "picture" if x.endswith(PICS) else "clip" if x.endswith(CLIPS) else "voice"
+    if re.fullmatch(r"projects/[^/]+/out/.*\.mp4", f):
+        return "cut"
+    if HELP.search(f.split("/", 2)[-1]):
+        return "finish"
+    if j and j["kind"] != "finish":
+        return j["kind"]
+    if x.endswith(AUDIO):
+        return "sound" if "/fx-" in x or not re.search(r"(cast|sample|voice|line|dry|/l\d)", x) else "voice"
+    if j and not re.search(r"/(stills|takes|panels[^/]*)/", f):
+        return "finish"
+    return "picture" if x.endswith(PICS) else "clip" if x.endswith(CLIPS) else "finish"
+
+
+def levels(xs):
+    """Leaves out a level with one member and no name: a single film does not show "season 1". xs: [[(key, label), ...]] of one part."""
+    for i in range(max(map(len, xs), default=0)):
+        ks = {x[i] for x in xs if len(x) > i}
+        if len(ks) == 1 and bare(next(iter(ks))[1]):
+            return levels([x[:i] + x[i + 1:] for x in xs])
+    return xs
+
+
+def shot_finder(n, ss, js, fs):
+    """file -> the ids of its shots. First what the shot files say, then the jobs, then the names of files that are sure, last the name alone."""
+    ids, sure_, stems = [s["id"] for s in ss], {}, {}
+    def tell(f, i):
+        sure_.setdefault(f.lower(), {})[i] = 1
+        if re.match(r"(stills|takes)/", f):
+            stems.setdefault(story.item_of(f), Counter())[i] += 1
+    known = lambda t: next((i for i in ids if i == t), None) or next((i for i in sorted(ids, key=len, reverse=True) if re.match(re.escape(i) + r"(?![a-zA-Z0-9])", t)), None)
+    end = lambda t: x[0] if len(t) > 1 and len(x := [i for i in ids if i.endswith(t)]) == 1 else None
+    label = lambda t: known(t := re.sub(r"^(still|take|line|shot)-", "", t)) or end(t)
+    for s in ss:
+        for f in [s.get(k) for k in ("still", "end", "take")] + [s["line"].get("file") if isinstance(s.get("line"), dict) else None] + list(s.get("passed") or {}):
+            if isinstance(f, str) and f:
+                tell(f, s["id"])
+    lines = {re.sub(r"-(loud|mix|dry)$", "", story.item_of(s["line"]["file"])): s["id"] for s in ss if isinstance(s.get("line"), dict) and isinstance(s["line"].get("file"), str)}
+    base = len(f"projects/{n}/")
+    for j in js:
+        if not (i := label(str(j["shot"]))):
+            continue
+        if t := target(j)[base:]:
+            tell(t, i)
+        for a in j["cmd"][3:]:
+            if a.lower().endswith(PICS) and re.match(r"(?i)stills/", r := rel(a, j["cwd"] or None)[base:]):
+                tell(r, i)
+    def of(f):
+        name, folder, stem = f.rsplit("/", 1)[-1], f.split("/")[0], re.sub(r"^board-", "", story.item_of(f))
+        if x := sure_.get(f.lower()) or sure_.get(os.path.splitext(f)[0].lower()):
+            return list(x)
+        if folder == "sound":
+            i = lines.get(stem) or next((lines[k] for k in sorted(lines, key=len, reverse=True) if re.match(re.escape(k) + r"(?![a-zA-Z0-9])", name)), None)
+            return [i] if i else []
+        if folder in ("stills", "takes"):
+            i = known(stem) or (max(stems[stem], key=stems[stem].get) if stem in stems else None) or end(stem) or known(re.sub(r"[_.].*", "", stem)) or end(re.sub(r"(?<=\d)[a-z]$|-.*", "", stem))
+            i = i or next((i for i in sorted(ids, key=len, reverse=True) if folder == "takes" and re.match(re.escape(i) + r"\d", stem)), None)
+            return [i] if i else []
+        i = known(stem)   # any other folder: only a name that says clearly "shot"
+        return [i] if i and re.match(r"[a-z]+\d{2}", i) else []
+    return of
+
+
+def wanted(n):
+    """{asset: the shots or pages that name it} of one production."""
+    out = {}
+    for s in shots(n):
+        for a in {*(s.get("assets") or []), s["line"].get("who") if isinstance(s.get("line"), dict) else None}:
+            if isinstance(a, str) and "/" in a:
+                out.setdefault(a, []).append(s["id"])
+    for p, x in pages(n):
+        for a in dict.fromkeys(a for q in x for a in [*(q.get("assets") or []), *(w.get("who") for w in q.get("words") or [] if isinstance(w, dict))] if isinstance(a, str) and "/" in a):
+            out.setdefault(a, []).append(f"page {p.lstrip('0') or p}")
+    return out
+
+
+def episodes(n):
+    x = kept(str(PROJECTS / n / "series.json"))
+    return [y for y in (x.get("episodes") if isinstance(x, dict) else None) or [] if isinstance(y, dict) and isinstance(y.get("project"), str) and y["project"] != n and (PROJECTS / y["project"]).is_dir()]
+
+
+def asset_finder(ids, told):
+    """name of a design picture -> the asset. ids: the assets that shots, pages and the production name. told: {file: asset} from book.json."""
+    by = {i.split("/", 1)[1]: i for i in ids if "/" in i and not i.startswith("voice/")}
+    def of(f, voices=()):
+        if f in told:
+            return told[f]
+        t = re.sub(r"^(cast|crop|mask|ref|test|lines?|voice)-", "", story.item_of(f))
+        for a in sorted(by, key=len, reverse=True):
+            if re.match(re.escape(a) + r"(?![a-z])", t):
+                return by[a]
+        one = re.sub(r"\d+[a-z]?$", "", re.split(r"[-_.]", t)[0]).lower()
+        rest, near = t[len(one):], [a for a in by if len(one) > 2 and one in a.split("-")]
+        if len(near) > 1 and "wide" in rest:
+            near = [a for a in near if by[a].startswith("place/")]
+        if len(near) == 1:
+            return by[near[0]]
+        if not one or PLAN.match(one) or PLAN.search(t):
+            return None
+        if f.count("/") > 1 and not f.startswith("stills/design/") or len(one) < 3 or HELP.search(f):   # an old or helper picture of nothing we know
+            return None
+        if one in voices or PEOPLE.search(one) or re.search(r"[-_](face|heads|sitting)", rest) and not SPOTS.search(one):
+            return f"character/{one}"
+        return f"place/{one if SPOTS.search(one) or 'wide' in rest else t}" if SPOTS.search(t) or SPOTS.search(one) or "wide" in rest else f"prop/{one}"
+    return of
+
+
+def pack_part(f):
+    x = f.rsplit("/", 1)[-1].lower()
+    return next((g for g, p in (("Trailer", r"trailer|teaser|(^|-)ad-.*mp4"), ("Posters", "poster|title"), ("Covers", "cover"), ("Handout", "handout|press|leaflet"), ("Texts", r"\.(srt|txt|md|vtt)$|text"), ("Film and book", r"\.(mp4|pdf|cbz|epub|flac|wav|mp3)$")) if re.search(p, x)), "Pictures")
+
+
+def marks():
+    """{production: what the job record and the judges say about its files}, short: a new job of one production leaves the others as they are."""
+    js, v, r = log(), verdicts(), reasons()
+    def work():
+        out = {}
+        for j in js:
+            out.setdefault(j["project"], []).append((j["id"], v.get(j["id"]), *(r.get(f) for f in j["files"][:1])))
+        return {p: hash(tuple(x)) for p, x in out.items()}
+    return once("marks", said_at(), work)
+
+
+def shelf(n, q=None, every=4):
+    """Everything of one production, one entry for each thing: [{id, path [(key, label)], what, name, files, main, state, why, busy, ...}], in the order of PARTS. every: how old the look at the folder may be."""
+    q = [j for j in (queue() if q is None else q) if j["project"] == n]
+    tree(PROJECTS / n, every)
+    return once(("shelf", n), (hash(frozenset(_trees[PROJECTS / n][1].items())), marks().get(n), tuple((j["id"], j["state"]) for j in q), stamp(LIB)), lambda: sure(_shelf, n, q) or [])
+
+
+def shelves(p=""):
+    """{production: its shelf}, the folder of p looked at anew."""
+    q = queue()
+    return {n: shelf(n, q, 4 if n == p else 25) for n in projects()}
+
+
+def _shelf(n, js):
+    d, base, all_ = projects()[n], f"projects/{n}/", _trees[PROJECTS / n][1]
+    fs = {f: t for f, (_, t) in all_.items() if f.lower().endswith(PICS + CLIPS + AUDIO + BOOKS) or f.startswith("release/") and f != "release/list.json"}
+    ss, pg, out, left = shots(n), pages(n), [], set(fs)
+    picked, busy = {f[len(base):] for f in chosen(n)}, {}
+    b = kept(str(PROJECTS / n / "book.json"))
+    b = b if isinstance(b, dict) else {}
+    new = lambda xs: sorted(xs, key=lambda f: -fs[f])
+    def put(part, way, what, i, name, files, main="", **more):
+        """main: the chosen file; without one the newest real try."""
+        files = [f for f in dict.fromkeys(files) if f in fs]
+        left.difference_update(files)
+        if what in ("shot", "panel") and main not in fs:   # a spoken line alone is no picture of the shot
+            main = next((f for f in files if not f.startswith("sound/") and not HELP.search(f)), "-")
+        ks = {f: file_kind(base + f, {base + p for p in picked | {main}}) for f in files}
+        main = main if main in fs else "" if main == "-" else next((f for f in files if ks[f] != "finish"), files[0] if files else "")
+        s, why = ("open", "nothing made yet") if not main else cut_state(base + main) if ks.get(main) == "cut" else judged(base + main, {base + p for p in picked})
+        out.append({"id": i, "part": part, "way": way, "what": what, "name": name, "files": [base + f for f in files], "kinds": {base + f: k for f, k in ks.items()}, "main": base + main if main else "", "state": s, "why": why, "marks": {base + f: cut_state(base + f)[0] if k == "cut" else judged(base + f, {base + p for p in picked})[0] for f, k in ks.items()}, "at": max((fs[f] for f in files), default=0), "project": n, "busy": None, "text": "", "info": "", "say": "", **more})
+        return out[-1]
+    seq = [s for s in ss] or [{"id": i} for i in takes(n)]
+    of = shot_finder(n, seq, js, fs)
+    lost = sorted({m[1] for f in fs if re.fullmatch(r"takes/[^/]+\.mp4", f) and not of(f) and (m := VERSION.fullmatch(f[6:-4]))}) if ss else []   # takes of shots that were joined, split or dropped
+    if lost:
+        seq += [{"id": i, "lost": 1} for i in lost]
+        of = shot_finder(n, seq, js, fs)
+    for j in js:
+        if j["state"] in ("running", "waiting") and busy.get(j["shot"], ("",))[0] != "run":
+            busy[re.sub(r"^still-", "", str(j["shot"]))] = ("run" if j["state"] == "running" else "wait"), f"job {j['id']}, {words_of(j)}: " + ("runs now" if j["state"] == "running" else "waits in the queue")
+    song = d["kind"] == "song"
+    # books first: a panel or a page has its number in the name
+    shot_of, mine = {}, {}
+    if pg:
+        ps = {f"{p}-{q.get('id')}" for p, x in pg for q in x}
+        for f in fs:
+            m = re.search(r"(?<!\d)(\d{3})(?:-(p\d+\w*))?(?=[-_.])", f.rsplit("/", 1)[-1])
+            if m and not f.startswith(("release/", "tmp/")):
+                i = f"{m[1]}-{m[2]}" if m[2] else m[1]
+                shot_of[f] = i if i in ps else m[1] if m[1] in dict(pg) else None
+    for f in fs:
+        if not shot_of.get(f) and not f.startswith("release/"):
+            for i in of(f):
+                mine.setdefault(i, []).append(f)
+    # cuts and books
+    group = {}
+    if not song:
+        for f in new(fs):
+            if f.startswith("out/") and f.lower().endswith(CLIPS + BOOKS) and "-release-" not in f:
+                x = f.split("/")[1] if f.count("/") > 1 and VERSION.fullmatch(f.split("/")[1]) and not re.search(r"-v\d+\.", f) else f.rsplit("/", 1)[-1].rsplit(".", 1)[0]   # out/<cut>-v6/phone.mp4 is a form of that cut
+                group.setdefault((m[1] if (m := VERSION.fullmatch(x)) else x) + ("" if f.lower().endswith(CLIPS) else " (book)"), []).append(f)
+        for g, xs in group.items():
+            xs.sort(key=lambda f: f.count("/"))
+            help_ = [f for f in fs if f.startswith("out/") and f not in xs and not shot_of.get(f) and f.lower().endswith(PICS + AUDIO) and any(f.rsplit("/", 1)[-1].startswith(x.rsplit("/", 1)[-1].rsplit(".", 1)[0] + ".") or f.startswith(x.rsplit(".", 1)[0] + "/") for x in xs)]
+            passed = next((f for f in xs if cut_state(base + f)[0] == "good"), "")
+            put("cuts", [], "cut", g, g, xs + new(help_), passed or xs[0], info=(m[0] if (m := re.search(r"v\d+$", (passed or xs[0]).rsplit(".", 1)[0])) else ""), book=g.endswith("(book)"), old=bool(passed and passed != xs[0]))
+        out.sort(key=lambda x: (bool(x["book"]) != (d["kind"] == "manga"), x["state"] != "good", re.search("animatic|test|trailer|reel|blind", x["name"]) is not None, -x["at"]))
+    else:
+        for part, pat in (("stems", r"(.*/)?stems?/.*|.*[-_.]stem[-_.].*"), ("video", r".*\.(mp4|webm)"), ("versions", r"(takes|out|songs|sound)/.*\.(flac|wav|mp3|ogg)")):
+            for f in new(f for f in fs if f in left and re.fullmatch(pat, f, re.I)):
+                put(part, [], "sound" if part != "video" else "cut", f, f.rsplit("/", 1)[-1], [f])
+    # people, places, things and their voices
+    named = wanted(n)
+    eps = [y["project"] for y in episodes(n)]
+    for e in eps:   # a series holds what several of its episodes need, an episode what only it needs
+        for a, xs in wanted(e).items():
+            named.setdefault(a, []).extend(f"{e} {x}" for x in xs)
+    home = next((x for x in projects() if n in [y["project"] for y in episodes(x)]), "")
+    shared = Counter(a for y in episodes(home) for a in wanted(y["project"])) if home else {}
+    if eps:
+        named = {a: xs for a, xs in named.items() if len({x.split(" ")[0] for x in xs}) > 1}
+    ids = {a: len(xs) for a, xs in named.items() if shared.get(a, 0) < 2}
+    pins = d["assets"] if isinstance(d["assets"], dict) else {}
+    told = {f: a for a, xs in (b.get("drawn") or {}).items() for f in xs if isinstance(f, str)}
+    lib = {x["id"]: x for x in once("lib", int(NOW() // 5), library)}
+    voiced = {re.sub(r"^voice-", "", m[1]): 1 for f in fs if (m := re.match(r"sound/(.+?)-(cast|sample)", f))}
+    voiced |= {re.sub(r"\d+$", "", re.split(r"[-_.]", f.rsplit("/", 1)[-1])[0]): 1 for f in fs if re.search(r"^(design|refs)/[^/]*[-_](face|heads)", f)}
+    of_asset, own, voice = asset_finder({*named, *pins, *told.values()}, told), {}, {}
+    for f in new(fs):
+        if f not in left or shot_of.get(f) or any(f in x for x in mine.values()):
+            continue
+        folder = f.rsplit("/", 1)[0].split("/")
+        if m := re.match(r"sound/(.+?)-(cast|sample)", f):
+            voice.setdefault(m[1], []).append(f)
+        elif folder[0] in ("design", "refs", "cast") or folder[:2] == ["stills", "design"] or folder == ["stills"]:
+            if (a := of_asset(f, voiced)) and (folder != ["stills"] or a in ids or a in pins):
+                own.setdefault(a, []).append(f)
+    bare_ = [a for a in ids if a.startswith("place/") and a not in own]   # a place without a picture gets the one most of its shots were drawn from
+    for a in bare_:
+        c = Counter(b for j in js for x in j["cmd"][3:] if x.lower().endswith(PICS) and j["shot"] in named[a] for b, fs_ in own.items() if b not in ids and b.startswith("place/") and rel(x, j["cwd"] or None)[len(base):] in fs_)
+        if c and c.most_common(1)[0][1] >= 3:
+            own[a] = own.pop(c.most_common(1)[0][0])
+    front = lambda f: (bool(HELP.search(f)), next((i for i, v in enumerate(VIEWS) if v in f.rsplit("/", 1)[-1]), 9), -fs[f])
+    for a in sorted({*ids, *pins, *own, *(f"voice/{v}" for v in voice)}, key=lambda a: (-ids.get(a, 0), a)):
+        k, _, name = a.partition("/")
+        if k not in PLURAL:
+            continue
+        xs, x = voice.get(name, []) if k == "voice" else own.get(a, []), lib.get(a)
+        use = named.get(a, []) if k != "voice" else [s["id"] for s in ss if isinstance(s.get("line"), dict) and str(s["line"].get("who")).endswith("/" + name)]
+        t = put(PLURAL[k], [], "asset", name, name, xs, min(xs, key=front, default=""), use=use, kind=k, asset=a, views=[])
+        if x and (a in pins or k == "voice"):
+            t |= {"main": next((x["files"][v] for v in (*VIEWS, "sample") if v in x["files"]), t["main"]), "views": list(x["files"].values()), "text": x["text"]}
+            t["files"] = t["views"] + t["files"]
+            t["kinds"] |= {f: "voice" if k == "voice" else "picture" for f in t["views"]}
+            t |= {"state": "good", "say": f"locked v{pins.get(a) or x['current']}", "why": "a fixed version of the library" + (f", {x['test']}" if x["test"] else "")} if x["current"] else {"state": "open", "say": "draft", "why": "a draft in the library, not locked yet"}
+        else:
+            t["info"] = "draft"
+    # shots, in the order of the film; pages and panels in reading order
+    way = lambda *xs: [(slug(l), l) for l in xs if l]
+    word = lambda w, v: "" if v in (None, "") else f"{w} {v}" if re.fullmatch(r"\d+\w?", str(v)) else str(v)
+    for s in seq if not song and (seq and (not pg or ss)) else []:
+        i, xs = s["id"], new(mine.get(s["id"], []))
+        take, still = (s[k] if isinstance(s.get(k), str) and s[k] in fs else "" for k in ("take", "still"))
+        clips_, pics = [f for f in xs if f.startswith("takes/") and f.lower().endswith(CLIPS)], [f for f in xs if f.startswith("stills/") and not HELP.search(f)]
+        first, last_ = still or next((f for f in pics if "end" not in f), ""), s["end"] if isinstance(s.get("end"), str) and s["end"] in fs else ""
+        order = [f for f in (take, *clips_, first, last_, *pics) if f]
+        t = put("scenes", way("Not in the shot list") if s.get("lost") else way(word("Act", s.get("act")) or word("Sequence", s.get("sequence")), word("Scene", s.get("scene"))), "shot", i, i, order + xs, take or next(iter(clips_), "") or first, text=str(s.get("action") or ""), use=[a.split("/")[1] for a in s.get("assets") or [] if "/" in str(a)], ends=[base + f for f in (first, last_) if f], tries=len(clips_ or pics), of="takes" if clips_ else "pictures")
+        t["busy"] = next((v for k, v in busy.items() if k == i or s.get("still") is None and k.startswith(i + "-") or len(k) > 1 and i.endswith(k)), None)
+        if t["main"] and t["state"] == "good" and not clips_:
+            t["say"] = "picture good"
+    vols, one = b.get("volume") or d.get("volume"), b.get("chapter") or d.get("chapter")
+    for p, x in pg:
+        y = kept(str(PROJECTS / n / "pages" / f"{p}.json"))
+        w = way(word("Volume", y.get("volume") or vols), word("Chapter", y.get("chapter") or one)) + [(p, f"Page {p.lstrip('0') or p}")]
+        have, inner = {}, []
+        for f in fs:
+            if f in left and (shot_of.get(f) or "").split("-")[0] == p:
+                have.setdefault(shot_of[f], []).append(f)
+        for q in x:
+            i = f"{p}-{q.get('id')}"
+            xs, art = new(have.get(i, [])), q["art"] if isinstance(q.get("art"), str) and q["art"] in fs else ""
+            tries_ = [f for f in xs if re.match(r"panels[^/]*/", f) and not HELP.search(f)]
+            t = put("pages", w, "panel", i, f"{p.lstrip('0') or p}, panel {str(q.get('id')).lstrip('p')}", [f for f in (art, *tries_) if f] + xs, art or next(iter(tries_), ""), text=str(q.get("picture") or q.get("action") or ""), tries=len(tries_), of="drawings", use=[a.split("/")[1] for a in q.get("assets") or [] if "/" in str(a)])
+            t["busy"] = busy.get(i)
+            if art and q.get("seen") and t["state"] != "good":
+                t |= {"state": "good", "why": "picky passed it for the page"}
+            inner.append(out.pop())
+        xs = sorted(have.get(p, []), key=lambda f: (f.count("/") > 1 or HELP.search(f) is not None, not f.startswith("out"), "-v" in f.split("/")[0], -fs[f]))
+        t = put("pages", w, "page", p, f"Page {p.lstrip('0') or p}", xs, xs[0] if xs else "", spread=y.get("spread") is True, text="; ".join(q["text"] for q in inner if q["text"]), panels=[q["main"] for q in inner if q["main"]], done=(sum(q["state"] == "good" for q in inner), len(inner)))
+        if not t["main"] and t["panels"]:
+            t["main"] = t["panels"][0]
+        if xs and not xs[0].startswith("out"):
+            t["info"] = "rough"
+        st = {q["state"] for q in inner if q["main"]}
+        t["state"], t["why"] = ("good", "every panel is chosen") if inner and t["done"][0] == len(inner) else ("refused", "refused: " + ", ".join(q["name"] for q in inner if q["state"] == "refused")) if "refused" in st else ("open", f"{t['done'][0]} of {len(inner)} panels chosen")
+        t["busy"] = next((q["busy"] for q in inner if q["busy"]), None)
+        out.extend(inner)
+    # sounds, the pack, the rest
+    group = {}
+    for f in new(f for f in fs if f in left and f.startswith("sound/")):
+        group.setdefault(re.sub(r"-(cut|trim|mix|loud)$|-t?\d+$|(?<=[a-z])\d+$", "", re.sub(r"-(cut|trim|mix|loud)$", "", story.item_of(f))), []).append(f)
+    for g, xs in group.items():
+        put("sounds", [], "sound", g, g, xs)
+    pack = [f for f in fs if f.startswith("release/")] + [f for f in fs if re.fullmatch(r"out/[^/]*-release-[^/]*\.mp4", f)]
+    for t in [t for t in out if t["part"] == "cuts" and re.search(r"(^|[-_])reel([-_]|$)", t["name"])]:   # it stands at the film and in the pack
+        out.append({**t, "part": "release", "way": way("Reels")})
+    for f in sorted(pack, key=lambda f: (pack_part(f), f)):
+        put("release", way(pack_part(f)), "file", slug(f), f.rsplit("/", 1)[-1], [f], f, size=all_[f][0])
+    for x in projects().values():   # a reel cut from this film
+        if x.get("cut_from") == n:
+            put("release", way("Reels"), "production", x["name"], str(x.get("title") or x["name"]), [], text=str(x["idea"]), go=x["name"])
+    for f in new(left):
+        folder = f.rsplit("/", 1)[0] if "/" in f else "top folder"
+        put("other", way(folder.replace("/", " / ")), "file", slug(f), f.rsplit("/", 1)[-1], [f], f, size=all_[f][0])
+    for part in PARTS:
+        xs = [x for x in out if x["part"] == part]
+        for x, w in zip(xs, levels([x["way"] for x in xs])):
+            x["way"] = w
+    at = {k: i for i, k in enumerate(PARTS)}
+    return sorted(out, key=lambda x: at[x["part"]])
+
+
+def stacks():
+    """The productions as they belong together: [{key, label, name (a production) or "", kids}]. A series holds its seasons and episodes, an album its songs; a level with one unnamed member is left out."""
+    ps, inside, tops = projects(), {}, {}
+    for n in ps:
+        for i, y in enumerate(episodes(n), 1):
+            if y["project"] in ps:
+                inside[y["project"]] = n, [("season", y.get("season"))], i, "Episode"
+    for n, d in ps.items():
+        top = next((str(d[k]) for k in ("series", "album", "collection", "campaign") if d.get(k)), "")
+        if n not in inside and top and top != n:
+            w = next((w for w in ("episode", "chapter") if d.get(w)), "")
+            inside[n] = top if top in ps else "@" + slug(top), [(k, d.get(k)) for k in ("season", "volume")], d.get(w) or 0, w.capitalize()
+            if top not in ps:
+                tops.setdefault("@" + slug(top), top)
+    def node(k, label, name, level=0):
+        mine = [(c, ws, i, w) for c, (p, ws, i, w) in inside.items() if p == k]
+        ways = levels([[(slug(f"{a} {v}"), f"{a} {v}" if re.fullmatch(r"\d+", str(v)) else str(v)) for a, v in ws if v not in (None, "")] for _, ws, _, _ in mine])
+        kids, by = [], {}
+        for (c, _, i, w), way in sorted(zip(mine, ways), key=lambda x: ([y[0] for y in x[1]], x[0][2] if isinstance(x[0][2], (int, float)) else 0, x[0][0])):
+            at, key = kids, k if k.startswith("@") else "@" + k
+            for a, l in way:
+                key += "." + a
+                if key not in by:
+                    by[key] = {"key": key, "label": l[:1].upper() + l[1:], "name": "", "kids": []}
+                    at.append(by[key])
+                at = by[key]["kids"]
+            at.append(node(c, f"{w} {i}" if w and i else str(ps[c].get("title") or c), c, level + 1) if level < 3 else {"key": c, "label": c, "name": c, "kids": []})
+        return {"key": k, "label": label, "name": name, "kids": kids}
+    return [node(n, n, n) for n in ps if n not in inside or inside[n][0] == n] + [node(k, l, "") for k, l in tops.items()]
+
+
+def library_things():
+    out = []
+    for x in library():
+        k = PLURAL.get(x["kind"], x["kind"])
+        fs = [f for v, f in sorted(x["files"].items(), key=lambda y: VIEWS.index(y[0]) if y[0] in VIEWS else 9)]
+        out.append({"id": x["name"], "part": k, "way": [], "what": "asset", "name": x["name"], "files": fs, "kinds": {f: "voice" if f.lower().endswith(AUDIO) else "picture" for f in fs}, "marks": {}, "main": next(iter(fs), ""), "state": "good" if x["current"] else "open", "say": f"locked v{x['current']}" if x["current"] else "draft", "why": x["test"] or ("locked " + x["on"] + (f", passed by {x['by']}" if x["by"] else "") if x["current"] else "not locked yet"),
+                    "at": 0, "project": "", "busy": None, "text": x["text"], "info": "", "views": fs, "kind": x["kind"], "asset": x["id"], "use": [p for p, _, _ in x["use"]]})
+    at = list(PARTS)
+    return sorted(out, key=lambda x: (at.index(x["part"]) if x["part"] in at else 99, x["name"]))
+
+
+def view(t, k="", v=""):
+    """The thing as the filters show it, None when it does not fit. k: a kind of work, "" = all but finishing."""
+    fs = [f for f in t["files"] if (t["kinds"].get(f, "finish") == k if k else t["kinds"].get(f, "finish") != "finish")]
+    if t["files"] and not fs and (k or t["what"] not in ("page", "cut", "production") and t["part"] != "release") or k and not fs:
+        return None
+    if t["main"] and k and t["main"] not in fs:   # the same thing, by its newest file of this kind
+        s = t["marks"].get(fs[0], t["state"])
+        t = {**t, "main": fs[0], "state": s, "why": reasons().get(fs[0], "") if s == "refused" else "", "say": ""}
+    return {**t, "shown": fs or t["files"]} if v in ("", t["state"]) else None
+
+
+key_of = lambda t: [t["part"], *(a for a, _ in t["way"]), *([] if t["what"] == "page" else [t["id"]])]
+
+
+def as_thing(n, label=""):
+    """A production as one card: in a series, an album, a pack."""
+    d = projects()[n]
+    done, all_, what, _, _ = progress(d)
+    f = poster(n)
+    point = next((str(y.get("point") or "") for x in projects() for y in episodes(x) if y["project"] == n), "")
+    return {"id": n, "part": "episodes", "way": [], "what": "production", "name": label or str(d.get("title") or n), "files": [f] if f else [], "kinds": {f: "cut"} if f else {}, "marks": {}, "main": f, "state": "good" if all_ and done == all_ else "open", "say": f"{done or 0} of {all_ or 0} {what}", "why": "", "at": 0, "project": n, "busy": None, "text": point or str(d["idea"]), "info": str(d["stage"]), "use": [], "go": n}
+
+
+def stack(k, xs=None):
+    """The entry of stacks() with this key, None without one."""
+    for x in stacks() if xs is None else xs:
+        if x["key"] == k or (x := stack(k, x["kids"])):
+            return x
+    return None
+
+
+def under(x):
+    """The productions of a stack, with their names in it."""
+    return [y for k in x["kids"] for y in ([(k["name"], k["label"])] if k["name"] else under(k))]
+
+
+def shelf_view(node="", k="", v="", all_=None):
+    """What stands on the right for a node "production/part/.../thing": {things, kinds, states, names [(node, label)], one: the thing itself or None}. A node that is gone: the thing of that name, else the production."""
+    p, *rest = [x for x in node.split("/") if x] or [""]
+    all_ = shelves(p) if all_ is None else all_
+    x = stack(p) if p not in ("", "library") else None
+    ts = library_things() if p == "library" else [as_thing(*y) for y in under(x)] + all_.get(p, []) if x else all_.get(p, [])
+    hit = [t for t in ts if key_of(t)[:len(rest)] == rest]
+    if rest and not hit:
+        hit = [t for t in ts if t["id"] == rest[-1]][:1]
+        rest = key_of(hit[0]) if hit else []
+        hit = hit or ts
+    one = next((t for t in hit if rest and key_of(t) == rest), None)
+    names = [(p, "Library" if p == "library" else x["label"] if x else p)]
+    for i, a in enumerate(rest):
+        names.append(("/".join([p, *rest[:i + 1]]), PARTS.get(a, a) if i == 0 else dict(hit[0]["way"]).get(a, hit[0]["name"])))
+    if not rest:
+        hit = [t for t in hit if t["part"] != "other"]
+    if not one:
+        hit = [t for t in hit if t["what"] != "panel"]   # a page stands for its panels until it is opened
+    see = lambda k_, v_: [x for t in hit if t is not one or len(hit) == 1 for x in [view(t, k_, v_)] if x]
+    kinds, states = Counter(), Counter(x["state"] for x in see(k, ""))
+    for t in hit:
+        for a in set(t["kinds"].values()):
+            kinds[a] += bool(view(t, a, v))
+    return {"things": see(k, v), "kinds": kinds, "states": states, "names": names, "one": one, "node": "/".join([p, *rest]), "other": 0 if rest else sum(t["part"] == "other" for t in ts)}
+
+
+def find(node):
+    p, *rest = [x for x in node.split("/") if x] or [""]
+    if rest == [] and p in projects():
+        return as_thing(p)
+    return next((t for t in (library_things() if p == "library" else shelf(p) if p in projects() else []) if key_of(t) == rest), None)
+
+
+# ---- grades: how good each piece is beside a real work, by grade.py
+STEPS = {"script": "Script", "character": "Characters", "voice": "Voices", "place": "Places", "prop": "Props", "music": "Music", "name": "Page sketches", "radio": "Voices of a scene", "pilot": "First shot", "still": "Stills", "take": "Takes", "panel": "Panels", "page": "Pages", "scene": "Scenes", "work": "Whole work"}
+stem = lambda f: re.sub(r"\.[a-z0-9]{2,4}$", "", re.split(r"[/:\\]", str(f))[-1].lower())
+
+
+def grade_table(n):
+    """[(kind, item, grade, why, beside, by, t, void)], the newest of each item; n "" = the library. The one place that asks grade.py."""
+    own, lib_ = str(PROJECTS / n / "grades.jsonl"), str(LIB / "grades.jsonl")
+    if not stamp(own) and not stamp(lib_):
+        return []
+    def work():
+        if n:
+            rs = grade.table(n)
+        else:
+            rs = [(r["kind"], r["item"], r["grade"], r["why"], r["beside"], r["by"], r["t"], r["of"] != grade.now("", r["item"])) for r in {r["item"]: r for r in rows(lib_)}.values()]
+        return [(k, i, g, str(w or ""), re.split(r"[/\\]", str(b or ""))[-1], called(y), t, v) for k, i, g, w, b, y, t, v in rs if g in ("A", "B", "C", "D")]
+    return once(("grades", n), (stamp(own), stamp(lib_), hash(frozenset(tree(PROJECTS / n, 20).items())) if n else 0, int(NOW() // 60)), lambda: sure(work) or [])
+
+
+def grades_of(t):
+    """The rows for one card, the step that counts most first; None when nobody grades such a thing by itself."""
+    n, rs = t["project"], grade_table(t["project"])
+    one = "voice" if t["what"] == "voice" else {v: k for k, v in PLURAL.items()}.get(t["part"], t["part"])
+    ks = {"page": ("page", "name"), "asset": (one,), "voice": (one,), "production": ("work", "script"), "cut": ("work",)}.get(t["what"])
+    names = {stem(t["id"]), stem(t["name"])}
+    if t["what"] in ("shot", "panel"):
+        names |= {stem(f) for f in t["files"]}
+        return sorted((r for r in rs if r[0] in ("take", "still", "panel") and stem(r[1]) in names or r[0] == "pilot" and pilot(n) in t["files"]), key=lambda r: ("pilot", "take", "still", "panel").index(r[0])) or None
+    return None if ks is None else sorted((r for r in rs if r[0] in ks and (stem(r[1]) in names or t["what"] == "production")), key=lambda r: ks.index(r[0]))
+
+
+def pilot(n):
+    r = next((r for r in reversed(rows(str(PROJECTS / n / "grades.jsonl"))) if r.get("item") == "pilot"), {})
+    return f"projects/{n}/{r['file']}" if isinstance(r.get("file"), str) else None
+
+
+def grade_map(node, all_):
+    """The heat rows of a production, a series or a volume: [(node, name, {step: [(item, row or None, node of its thing)]})]. Nothing for a work without any grade."""
+    p, *rest = node.split("/")
+    x, out = stack(p), []
+    for n, label in ([(p, "All episodes")] if p in all_ else []) + under(x) if x and x["kids"] else [(p, p)] if p in all_ else []:
+        rs = {r[1]: r for r in grade_table(n)}
+        if not rs:
+            continue
+        at, vol = {}, {}
+        for t in all_[n]:
+            k = {"voice": "voice", "page": "page"}.get(t["what"]) or {v: k for k, v in PLURAL.items()}.get(t["part"])
+            at.setdefault((k, stem(t["id"])), "/".join([n, *key_of(t)]))
+            if t["what"] == "page":
+                vol[stem(t["id"])] = next(((f"{n}/{t['part']}/{a}", b) for a, b in t["way"] if b.startswith("Volume")), None)
+        lines = {}
+        for i in dict.fromkeys([*(once(("grade items", n), int(NOW() // 60), lambda: sure(grade.items, n)) or []), *rs]):
+            k = grade.kind(i)
+            lines.setdefault(vol.get(stem(i)) if k in ("page", "name") else None, {}).setdefault(k, []).append((i if ":" not in i and "/" not in i else re.split("[/:]", i, maxsplit=1)[1], rs.get(i), at.get(("page" if k == "name" else k, stem(i)), n)))
+        for v, row in lines.items():
+            if not rest or v and v[0] == node:
+                out.append((v[0] if v else n, v[1] if v else label, {k: row[k] for k in [*STEPS, *row] if k in row}))
+    return out
+
+
 # ---- work: the newest files, one file
 def work(k="", p="", v="", n=60):
     """The newest things made, one tile for each file; k: kind, p: production, v: good, refused or open. {items, counts, more}."""
@@ -751,8 +1278,9 @@ def work(k="", p="", v="", n=60):
             if re.fullmatch(r"out/[^/]*-v\d+\.mp4", f):
                 all_.append({"file": f"projects/{d}/{f}", "kind": "cut", "project": d, "at": t, "s": None, "job": None})
     for x in all_:
-        pick = picks.setdefault(x["project"], None) or picks.update({x["project"]: chosen(x["project"])}) or picks[x["project"]]
-        x["state"], x["why"] = cut_state(x["file"]) if x["kind"] == "cut" else judged(x["file"], pick)
+        if x["project"] not in picks:
+            picks[x["project"]] = chosen(x["project"])
+        x["state"], x["why"] = cut_state(x["file"]) if x["kind"] == "cut" else judged(x["file"], picks[x["project"]])
     hit = lambda x, a, b, c: (x["kind"] == a if a else x["kind"] != "finish") and b in ("", x["project"]) and c in ("", x["state"])
     all_.sort(key=lambda x: -x["at"])
     items = [x for x in all_ if hit(x, k, p, v)]
@@ -1079,9 +1607,78 @@ def tokens(book):
 BOOK = {}
 
 
+_minds, _mind_lock = {}, threading.Lock()
+
+
+def mind(f):
+    """What an agent's log says of its thinking and doing: {"thoughts": the last five [(t, text)], "said": its last commands and words, "task"}. Only the new end is read; results of tools are never touched."""
+    s = stamp(f)
+    with _mind_lock:
+        m = _minds.get(str(f))
+        if not s or m and m["s"] == s:
+            return m
+        if not m or s[0] < m["to"]:
+            m = {"to": max(0, s[0] - 600000), "thoughts": [], "said": []}
+        with open(f, "rb") as h:
+            h.seek(m["to"])
+            new = h.read()
+        cut = new.rfind(b"\n") + 1
+        for l in new[:cut].splitlines():
+            if b'"assistant"' not in l:
+                continue
+            try:
+                r = json.loads(l)
+                bs = r["message"]["content"] if r.get("type") == "assistant" else ()
+            except (ValueError, KeyError, TypeError, AttributeError):   # the first line may be cut
+                continue
+            for b in bs if isinstance(bs, list) else ():
+                if not isinstance(b, dict):
+                    continue
+                if b.get("type") == "thinking" and (x := str(b.get("thinking") or "").strip()):
+                    t = str(r.get("timestamp") or "")
+                    m["thoughts"].append((ts(t.replace("Z", "+00:00")) or s[1] / 1e9, x))
+                elif b.get("type") == "tool_use" and isinstance(b.get("input"), dict):
+                    m["said"].append(" ".join(v for v in b["input"].values() if isinstance(v, str))[:6000])
+                elif b.get("type") == "text":
+                    m["said"].append(str(b.get("text") or "")[:6000])
+        m = _minds[str(f)] = {"s": s, "to": m["to"] + cut, "thoughts": m["thoughts"][-5:], "said": m["said"][-12:]}
+        return m
+
+
+def minds():
+    """{(role, task): mind of its newest log} for the agents that are shown as living."""
+    want = {(r[0], r[1]) for r in LIVE.get("agents") or [] if r[2] in ("working", "stopped")}
+    if not want:
+        return {}
+    def logs():
+        out = {}
+        for f in studio.agents(None, 12):   # the newest first
+            m = kept(str(f.with_name(f.stem + ".meta.json"))) or {}
+            out.setdefault((called(m.get("agentType", "?")), m.get("description", "")), f)
+        return out
+    at = once("agent logs", (int(NOW() // 15), frozenset(want)), lambda: sure(logs) or {})
+    return {k: m for k in want if k in at for m in [mind(at[k])] if m}
+
+
+def making(task, said):
+    """The shot, page or asset an agent works on, by the newest of its commands or words that names one; None when none does."""
+    ps, texts = projects(), [*reversed(said), task]
+    now = next((p for x in texts for p in sorted(ps, key=len, reverse=True) if re.search(rf"(?<![\w-]){re.escape(p)}(?![\w-])", x)), None)
+    for x in texts:
+        p = next((p for p in sorted(ps, key=len, reverse=True) if re.search(rf"(?<![\w-]){re.escape(p)}(?![\w-])", x)), now)
+        if not p:
+            return None
+        ws = set(re.findall(r"[\w-]+", x)) | {re.sub(r"-v\d+$", "", w) for w in re.findall(r"[\w-]+", x)}
+        pages_ = {m.zfill(3) for m in re.findall(r"\bpage (\d+)", x, re.I)}
+        best = [t for t in shelf(p, None, 25) if t["what"] in ("shot", "panel", "page", "asset") and (t["id"] in ws and (t["what"] != "asset" or f"{t['part']}/{t['id']}" in x) and (t["what"] != "page" or t["id"] in pages_) or t["what"] == "page" and t["id"] in pages_)]
+        if best:
+            return min(best, key=lambda t: ("shot", "panel", "page", "asset").index(t["what"]))
+    return None
+
+
 def crew():
     sig = stamp(STATE / "signals.jsonl"), stamp(STATE / "issues.json")
-    return {"agents": LIVE.get("agents"), "tokens": tokens(dict(BOOK)) if BOOK else None, "mail": [{**r, "from": called(r.get("from")), "to": called(r.get("to"))} for r in rows("mail.jsonl") if isinstance(r.get("text"), str)][-30:][::-1],
+    return {"agents": LIVE.get("agents"), "minds": {k: (m["thoughts"], sure(making, k[1], m["said"])) for k, m in (sure(minds) or {}).items()}, "tokens": tokens(dict(BOOK)) if BOOK else None, "mail": [{**r, "from": called(r.get("from")), "to": called(r.get("to"))} for r in rows("mail.jsonl") if isinstance(r.get("text"), str)][-30:][::-1],
             "issues": once("issues", sig, lambda: [(s, g["weight"], len(g["rows"]), g["about"], g["kind"], g["text"], (x or {}).get("what", "")) for s, g, x in learn.issues()[:12]]),
             "lessons": lessons()}
 

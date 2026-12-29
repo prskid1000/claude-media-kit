@@ -6,7 +6,7 @@ steps: story
 when: you choose or judge an idea before a script exists
 gist: A premise is one person, one pressing want, one thing that makes it hard for exactly this person, and a new angle that fits in one line.
 words: idea, concept, logline, hook, originality, what is it about, dull story, cliche, theme, argument, pitch
-see: scripty/want-need, scripty/endings, picky/dullness
+see: scripty/echoes, scripty/want-need, scripty/endings, picky/dullness
 ---
 ## Why
 Curators say most films they turn down are not bad but good and familiar. The idea decides that, long before the pictures.
@@ -17,6 +17,7 @@ Curators say most films they turn down are not bad but good and familiar. The id
 - Look for the irony: the worst possible opponent, helper or place for this very person (the judge is her father).
 - Pair idea and argument against each other: a person who searches must learn to let go.
 - Put the two main people silently in one room. Nothing tense before anyone speaks? The premise is weak.
+- Tell it to a friend in three sentences. What you say is the story; what you leave out is plot and can change.
 - Name the nearest known work, then the thing yours does that it does not.
 
 ## Avoid
@@ -41,6 +42,7 @@ Stronger: "On its last night a tea seller refuses to serve the friend who, he ha
 - Can somebody disagree with the argument?
 
 ## Sources
+- George Pierce Baker, Dramatic Technique (1919, public domain), https://www.gutenberg.org/ebooks/36580, ch. II and III: story as told to a friend, plot as its order; ask where you saw it before (read)
 - Short of the Week, Greatness: Why Good Isn't Good Enough, https://www.shortoftheweek.com/news/greatness-why-good-isnt-good-enough/: good and familiar is the real competitor; a line a curator could repeat (read)
 - Short of the Week, 15 Things Wrong With Your Short Film, https://www.shortoftheweek.com/news/15-things-wrong-short-film/: acting sad is not drama; people with no events (read)
 - Craig Mazin, Scriptnotes 403 How to Write a Movie (transcript), https://johnaugust.com/2019/scriptnotes-ep-403-how-to-write-a-movie-transcript: central dramatic argument, ironic pairing (read)

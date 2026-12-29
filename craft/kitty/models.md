@@ -6,7 +6,7 @@ steps: make
 when: A model, node or ComfyUI should be added, updated or removed
 gist: Change tools between productions, one at a time, with a way back and the same hard test shots before and after.
 words: model update, comfyui update, install, checkpoint, node, plugin, rollback, disk space, upgrade, new model, remove model, patch
-see: rechy/tools, righty/models, kitty/repair, revy/risk, kitty/comfyui, kitty/integrity
+see: kitty/releases, rechy/tools, righty/models, kitty/repair, revy/risk, kitty/comfyui, kitty/integrity
 ---
 ## Do
 1. Reason: a job that cannot be done, a safety repair, or a fault that is solved there. "New" is no reason. Stable releases only, no nightly builds.

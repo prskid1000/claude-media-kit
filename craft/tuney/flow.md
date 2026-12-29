@@ -28,7 +28,7 @@ Mother packs (home) - bus stop - hostel room. One cue: enters when she hides mon
 ## With our tools
 - Same BPM and key words in each style text; then check with `beats.py find` and keep only takes that fit. `audio pitch` shifts a finished take by half tones: small steps only.
 - `audio stems`: bring in drums or voice later than the rest and one take behaves like a written cue. Hayashi describes this for anime: single instruments muted and brought in at a door make a stock piece seem written to picture.
-- MISSING: volume line and mute points for one sound in edit.json (now: several entries of the stems).
+- Volume line: `audio curve F --points second:dB,...`; mute points: `audio mute F --from --to`, on a stem, before laying. MISSING: both in edit.json.
 ## Checks
 - Is the number of cues far lower than the number of shots?
 - Does no cue begin or end on a cut without a reason?

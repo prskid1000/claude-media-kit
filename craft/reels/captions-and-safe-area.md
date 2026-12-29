@@ -6,7 +6,7 @@ steps: storyboard, edit, release
 when: A reel needs words on the picture, or faces and text may lie under the app's buttons.
 gist: Keep faces, hands and words inside the shared safe box; captions follow the voice, two to five words, and never sit on the thing we should see.
 words: captions, subtitles, safe area, safe zone, text on screen, buttons, 9:16, title, font, readable, sound off, upright, framing
-see: reels/evidence, reels/hook, camy/vertical
+see: fxy/moving-words, reels/evidence, reels/hook, camy/vertical
 ---
 ## Why
 Some watch without sound; how many is not known (evidence). Captions also help those who hear badly or know another language, and that is reason enough. The app lays its own words over the lower part.

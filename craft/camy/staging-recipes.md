@@ -4,7 +4,7 @@ roles: camy, toony, panely
 formats: film, series, anime, manga, reel
 steps: storyboard, make
 when: The scene is clear, but you need a concrete way to move people so that one standing view stays alive
-gist: Fourteen ready movements for one view: cover and reveal, pointer, balance, advance and retreat, end stop.
+gist: Eighteen ready movements for one view: cover and reveal, pointer, balance, advance and retreat, end stop.
 words: staging recipe, pattern, blocking idea, reveal, doorway, farewell, seduction, confession, quarrel, long take, choreography, one view
 see: camy/attention, camy/blocking, camy/groups, camy/coverage, camy/one-action
 ---
@@ -25,6 +25,10 @@ Directors who could not cut much built a stock of small movements that lead the 
 12. PATH CLEARS: one steps left and a hidden reaction is seen; two step forward and the way out is free.
 13. WATCHER: the near person moves off and shows who has been standing behind all the time.
 14. FRONT IS PEAK: the strongest moment happens nearest to us; going back into the depth ends the part. Diagonal ways show several people longer than walks from side to side.
+15. GAP: a row of people with one place empty. We wait for the one who fills it; or the gap stays.
+16. SMALL AND FAR: people talk in front; behind them a tiny figure crosses toward the thing they fear for. Nobody turns.
+17. MASK: umbrella, open lid, door hides the faces; legs and hands act alone.
+18. EMPTY SIDE: one person far off the middle, the rest of the frame empty, until somebody or something answers from there.
 FLAT ROW, faces front, like a police photo: only for stiffness, cold or comedy, and with one thing that changes.
 ## Avoid
 - Two recipes at once. A move whose reason only the camera knows: give each step an errand.
@@ -42,4 +46,4 @@ For us: four takes of 6 to 12 s from the SAME side, joined on the covering body 
 - Can you name the recipe and the errand behind each step?
 ## Sources
 - [Bordwell, On the History of Film Style, 2nd ed. (2018)](https://www.davidbordwell.net/books/onthehistory.php): ch. 6: all recipes, retold (read)
-- [Bordwell, Poetics of Cinema (2008), ch. 10 CinemaScope](https://www.davidbordwell.net/books/poetics.php): watcher behind, unused space, front plane kept back (read)
+- [Bordwell, Poetics of Cinema (2008), ch. 10 CinemaScope](https://www.davidbordwell.net/books/poetics.php): watcher behind, unused space, front plane kept back; 15 to 18 (read)

@@ -11,7 +11,7 @@ see: righty/references, righty/permissions, righty/record, soundy/order, righty/
 Not legal advice. State: 28 December 2026.
 ## Do
 1. Ask of each face and voice: made from words, or from a person? Look into the job's inputs, not into memory.
-2. From a person: written consent on its own page, in plain words: who, which recording, which work, what the copy will say or do, where shown, earning or not, until when, how to take it back. The US office suggests five or ten years at most and no sale for ever; works finished in that time may stay out, new ones need a new yes. A paragraph in a long contract is not enough.
+2. From a person: written consent on its own page, in plain words: who, which recording, which work, what the copy will say or do, where shown, earning or not, until when, how to take it back. The US office suggests five or ten years at most and no sale for ever; works finished in that time may stay out, new ones need a new yes. A line hidden in a long contract is not enough: the US actors' union wants a sheet of its own, or a clause that stands out.
 3. Children: better not at all. The US office asks for extra protection, such as an end at 18.
 4. Keep the consent beside the voice. A second production needs a new yes.
 5. Without a person: describe age, breath, place, tempo. Never "like" somebody.

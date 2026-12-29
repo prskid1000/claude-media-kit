@@ -34,7 +34,7 @@ Stairwell. Wide from above: her steps ring, small. Medium: ring less, sole scrap
 ## With our tools
 - `media.py audio through --what room|hall|cave|wall|far|phone|radio` on dry files; six fixed characters. `far` + lower `db` for distance; `eq --high -4` for a small step back.
 - Use the same `through` for everybody in a place.
-- MISSING: amount of room as a number and one saved space per place; left-right position of a sound; both as words in edit.json.
+- Amount of room: `audio space F --of ROOM --mix 0.3`, ROOM = one clap kept with the place, for all its sounds. Side: `audio pan`; a passing thing: `audio move --pass-by`; speech stays in the middle. MISSING: both in edit.json.
 ## Checks
 - Do voice, steps and things share one space?
 - Is outside clearly drier than inside?

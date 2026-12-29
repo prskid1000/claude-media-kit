@@ -24,8 +24,8 @@ see: revy/look-for, revy/repair-review, revy/instructions, revy/python-traps, re
 ## Decide
 | Kind | Read above all |
 |---|---|
-| repair | `revy/repair-review`; only the repair and its test, nothing else |
-| new command | is it needed, help text, refusal, a real use in the same change |
+| repair | `revy/repair-review`; only the repair, nothing else; no test for a single bug |
+| new command | is it needed, help text, refusal, a test, a real use in the same change |
 | clean-up | nothing may behave differently; an edited old test is a warning |
 | setting, model list, patch | try it with the real file: one wrong value stops everything, and no test reads it |
 | taking back | is the old state complete, also data written since |

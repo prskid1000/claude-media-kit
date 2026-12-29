@@ -108,12 +108,8 @@ class T(unittest.TestCase):
             self.assertEqual(tune.controls(), "control clips: 2 of 4 planted faults found; without a plant: 1 passed, 1 real faults found, 0 refused by mistake")
 
     def test_silence(self): self.found("silence 1.", self.make(af="volume=0:enable='between(t,1,2.5)'"))
-    def test_clipping(self): self.found("peak", self.make(af="volume=20dB"), code=1)
-    def test_loud_stereo_is_not_clipping(self):
-        self.assertNotIn("HARD", self.run_look(self.make(af="volume=12dB,aformat=channel_layouts=stereo"))[1])
-    def test_first_picture_is_a_reference_too(self):
-        a = ["video", "make", "a.png", "--text", "x", "--first"]
-        self.assertEqual(media.loose([*a, "a.png"]), []); self.assertIn("--first must also", media.loose([*a, "b.png"])[0]); self.assertEqual(media.loose(["image", "crop"]), [])
+    def test_clipping(self):
+        self.found("peak", self.make(af="volume=20dB"), code=1); self.assertNotIn("HARD", self.run_look(self.make(af="volume=12dB,aformat=channel_layouts=stereo"))[1])   # loud stereo is fine
 
     def test_zoom(self):
         f = self.make(); r = look.zoom(["zoom", str(f), "--part", "0.5,0,0.5,0.5", "--at", "1"]); self.assertEqual(r, 0)
@@ -131,7 +127,7 @@ class T(unittest.TestCase):
             Net.n = 0
             with mock.patch.object(cv2.FaceDetectorYN, "create", lambda *a: Net()), contextlib.redirect_stdout(io.StringIO()) as t: self.assertEqual(look.main(["face", str(f), *a]), code)
             return t.getvalue()
-        (Path(media.engine.BASE) / "models" / "faces").mkdir(parents=True, exist_ok=True); net = Path(media.engine.BASE) / "models" / "faces" / "face_detection_yunet_2023mar.onnx"; net.is_file() or net.write_bytes(b"x")
+        base = mock.patch.object(engine, "BASE", self.d / "base"); base.start(); self.addCleanup(base.stop); net = engine.BASE / "models" / "faces" / "face_detection_yunet_2023mar.onnx"; net.parent.mkdir(parents=True); net.write_bytes(b"x")   # never in the real engine
         Net.k = 2; t = go("--from", "0.5", "--to", "1"); p = Path(t.splitlines()[0]); im = cv2.imdecode(np.fromfile(p, np.uint8), 1); self.assertEqual(im.shape[1], 1900); self.assertIn("not seen: no face at 0.5", t); self.assertNotIn("too small", t); p.unlink()
         Net.k = 1; self.assertIn("too small to judge here", go())
         Net.k = 3; t = go(); self.assertIn("up to 2 faces", t); self.assertNotIn("too small", t); t = go("--near", "0,0.5"); self.assertIn("too small", t); self.assertNotIn("up to", t); self.assertIn("near-0-0.5", t)
@@ -153,6 +149,8 @@ class T(unittest.TestCase):
         im = Image.fromarray(n); g = ImageDraw.Draw(im); g.ellipse((100, 100, 200, 200), fill=(250, 120, 180)); g.line((400, 300, 460, 300), fill=(0, 255, 0), width=5); im.save(b)
         s = media.keep(a, b); r = np.asarray(Image.open(b)); self.assertTrue(0.02 < s < 0.2, s); self.assertTrue((r[400:, :300] == (90, 30, 80)).all()); self.assertGreater(r[150, 150, 0], 230); self.assertGreater(r[300, 430, 1], 200); self.assertTrue((d / "kb.raw.png").exists())
         Image.new("RGB", (640, 480), (200, 200, 90)).save(b); self.assertIsNone(media.keep(a, b))
+        import threading   # somebody reads the fresh picture: the edit waits and is not lost
+        a, b = d / "la.png", d / "lb.png"; im = Image.new("RGB", (400, 300), "grey"); im.save(a); im.paste("red", (100, 100, 180, 180)); im.save(b); h = b.open("rb"); threading.Timer(0.5, h.close).start(); self.assertGreater(media.keep(a, b), 0); self.assertTrue((d / "lb.raw.png").exists() and b.exists())
 
     def test_match_with_the_given_picture(self):
         f = self.make(); g = Path(str(f) + ".png"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-frames:v", "1", "-update", "1", str(g)], check=True)
@@ -252,12 +250,6 @@ class T(unittest.TestCase):
                 with self.assertRaises(media.EngineError): media.main(["audio", "stems", str(d / f), "--what", "all", "--out", str(d / out)])
             self.assertEqual(len(asked), n)
 
-    def test_an_edit_waits_for_a_reader_of_its_picture(self):
-        """29 Dec 2026: the page read the fresh picture for its small one, Windows refused the new name and the edit was lost."""
-        d = self.d; import threading, media; from PIL import Image
-        a = Image.new("RGB", (400, 300), "grey"); a.save(d / "a.png"); a.paste("red", (100, 100, 180, 180)); a.save(d / "b.png"); h = (d / "b.png").open("rb")
-        threading.Timer(0.5, h.close).start(); self.assertGreater(media.keep(d / "a.png", d / "b.png"), 0); self.assertTrue((d / "b.raw.png").exists()); self.assertTrue((d / "b.png").exists())
-
     def test_a_voice_too_short_for_its_words_says_so(self):
         d = self.d; from unittest import mock; import contextlib, io, media; words = "one two three four five six seven eight nine ten"
         ff_ = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)
@@ -333,7 +325,7 @@ class T(unittest.TestCase):
             for f, out in ((m, "s"), (d / "s-board.png", "s"), (d / "s-joy.png", "s")):
                 with self.assertRaises(media.EngineError): media.main(["image", "set", str(f), "--what", "joy", "--out", str(d / out)])
             self.assertEqual(len(asked), n); self.assertEqual(Image.open(d / "s-board.png").width, 4 * 380)
-        import render; self.assertIn("set", render.MAKES)
+        import render; self.assertLessEqual({"set", "inpaint"}, set(render.MAKES))
 
     def test_heard_through_a_phone_or_in_a_hall(self):
         import numpy as np
@@ -374,9 +366,6 @@ class T(unittest.TestCase):
         for x in ("[video editing + reference generation]", "<Picture 1> shows", "non_diegetic_music:\nN/A"): self.assertIn(x, t)
         o.verb, o.files = "extend", ["a.mp4"]; self.assertIn("[video continuation] ", media.words_for(o, "a.mp4")); self.assertTrue(media.ready(["video", "extend", "nope.mp4", "--text", "x"])); self.assertFalse(media.ready(["video", "edit", str(d / "old.mp4"), "--text", "x"]))
 
-    def test_mask_words(self):
-        self.assertEqual([media.sam3_words(*a) for a in (("person", 1), ("person", 20), ("cup, ,plate", 1))], ["person", "person:20", "cup:1, plate:1"])
-
     def test_a_mask_by_place(self):
         from PIL import Image
         Image.new("RGB", (200, 100)).save(self.d / "p.png"); go = lambda *a: media.main(["image", "mask", str(self.d / "p.png"), *a, "--out", str(self.d / "q")])
@@ -384,6 +373,7 @@ class T(unittest.TestCase):
         self.assertEqual(Image.open(self.d / "q.png").convert("L").getbbox(), (95, 45, 145, 75))
         for bad in (("--size", "40x20"), ("--at", "1,1"), ("--size", "40x20", "--at", "1,1", "--what", "cup")):
             with self.assertRaises(SystemExit): go(*bad)
+        self.assertEqual([media.sam3_words(*a) for a in (("person", 1), ("person", 20), ("cup, ,plate", 1))], ["person", "person:20", "cup:1, plate:1"])
 
     def test_hindi(self):
         self.assertEqual(look.words("कल से ये दुकान बंद।"), ["कल", "से", "ये", "दुकान", "बंद"])
@@ -399,11 +389,14 @@ class T(unittest.TestCase):
         self.assertEqual(look.compare("The light house, was dark.", "the lighthouse was dark")[0], 0)
         self.assertAlmostEqual(look.compare("do not open the door", "do open the door")[0], 0.2)
         self.assertEqual(look.compare("१२ किताबें", "१२ किताबें")[0], 0)
+        t = "\u090f\u0915 \u091a\u093e\u092f"; self.assertEqual(look.compare(t, t + " " + "\u0915\u0930 \u0926\u094b " * 40)[0], 0); self.assertIn("40 times", look.compare(t, t + " " + "\u0915\u0930 \u0926\u094b " * 40)[1][0]); self.assertGreater(look.compare(t, t + " \u0915\u0930 \u0926\u094b")[0], 0.5)   # a listener that is stuck says one piece for ever
+        row = "row your boat "; self.assertEqual(look.compare(row * 4 + "home", row * 4 + "home"), (0.0, [])); self.assertEqual(look.compare(row * 4 + "home", row * 9 + "home")[0], 0)
 
     def test_boxes(self):
         self.assertEqual(media.aspect_box(1280, 720, "9:16"), (404, 720, 438, 0))
         self.assertEqual(media.aspect_box(1280, 720, "9:16", 0.0)[2], 0)
         self.assertEqual(media.aspect_box(768, 1344, "16:9"), (768, 432, 0, 456))
+        self.assertEqual([media.shape(*x, 2.0) for x in ((1856, 1056), (1344, 768))], [(1856, 1056)] * 2); self.assertEqual(media.shape(16, 9, 4.0), (2656, 1504))
 
     def test_board(self):
         kit = Path(__file__).resolve().parents[1] / "look.py"

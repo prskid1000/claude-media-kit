@@ -6,7 +6,7 @@ steps: storyboard, edit
 when: Pictures are cut to a whole song: music video, opening, song scene, dance
 gist: Learn the song, cut once by feel in real time, make three versions, then repair only two faults: wrong moment or wrong view.
 words: music video, song video, cut to music, beat, dance, performance, lip sync, singing, opening, picturization, snap to beat
-see: cutty/montage, cutty/rhythm, reels/pace-and-cuts, tuney/openings, tuney/size-and-sync, tuney/indian-film-songs
+see: camy/dance, cutty/speed-change, cutty/montage, cutty/rhythm, reels/pace-and-cuts, tuney/openings, tuney/size-and-sync, tuney/indian-film-songs
 ---
 ## Why
 A song has its own rise and fall. Cuts on every beat repeat what the ear has: soon a clock. A cut that lies on the first beat of a new part, on a breath, or on a movement that hits the beat, is felt.

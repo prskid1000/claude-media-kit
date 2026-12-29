@@ -18,6 +18,8 @@ Viewers set their volume by voices. One loudness number says nothing about balan
 5. Find a place for each sound: pull it all the way down, then bring it up slowly while you attend to the others, until it is there and nothing else has suffered. Take away before you add.
 6. Balance without moves first; then the few level moves that the story needs.
 7. Loudness last: one steady gain for the whole. A limiter only for stray peaks. Better on another day: the ear, and the reader of numbers, gets used to a fault.
+8. Width: voices in the middle; bed, breath of the room, steps and doors wide. Real scene: sides 12 to 21 dB under the middle, ours 52, one channel [ours]. `media.py audio width`, `pan`.
+9. The key line is never the quietest of its scene, and the sound that turns the story stands clear of the bed.
 ## Decide
 ### Balance
 - Whole programme minus speech, both in LUFS: at most 5 LU. More: lower music and effects, do not lift all (EBU 9.4; found on 44 feature films adapted for TV).
@@ -43,7 +45,7 @@ Targets by platform, short pieces and peaks: loudness-by-platform.
 - Turning the listening level during the mix. All of it crowded into 2 to 5 kHz, where the ear is sharpest.
 - A starved bed: in our tea film rain, flame and drip lie 20 dB or more below the voices, and nobody moves in sound.
 ## With our tools
-- `db` in each `sounds` entry; `duck` (0.35 s down, 0.6 s up). For music under a whole talk lay it lower or cut it in two overlapping parts, and give `duck` -3 to -4, not -10. `media.py audio eq --mid -6` on the music. `film.py cut` sets the loudness (`loud.film`); `media.py audio loudness F --lufs N`.
+- `db` in each `sounds` entry; `duck` (0.35 s down, 0.6 s up), on music only, a room never ducks. For music under a whole talk lay it lower or cut it in two overlapping parts, and give `duck` -3 to -4, not -10. `media.py audio eq --mid -6` on the music. `film.py cut` sets the loudness (`loud.film`); `media.py audio loudness F --lufs N`.
 - The tracks from `film.py deliver` allow the speech measure. MISSING: a command that does it, and refuses over 5 LU.
 ## Checks
 - Is the whole at most 5 LU above its speech?
