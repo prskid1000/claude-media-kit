@@ -18,7 +18,7 @@ skills: crew
 - All main people in ONE picture first, then single sheets. `righty` sees the first good picture, before sheets and stills are made from it.
 - A new design: first the black shape, then all faces in one row, each attractive by other proportions (`arty/distinct-faces`). India: `arty/indian-dress`, and prove it by photos.
 - Before handing over: `look.py zoom` on eyes, hands, ears, teeth; head and act clear, outline lost somewhere else.
-- Up to 4 seeds (`--seed`), then up to 2 edits. Other angle of the same place: check that roof, counter and street are the same, else it is not that place. The same fault twice: change the method.
+- One try, one new seed at most; then mend text or reference, up to 2 edits. Other angle of the same place: check that roof, counter and street are the same, else it is not that place.
 - Text in pictures is set by code, never drawn by the model.
 - Drafts go in with `lib.py put`; you never approve.
 **Graded:** each character, place, prop, style by itself, before `lib.py approve` and before the next one is drawn. Send picky the board with a real photo or page beside it.

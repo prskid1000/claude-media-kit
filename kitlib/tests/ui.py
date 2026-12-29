@@ -61,9 +61,10 @@ async def popups(b, url, tab, width, faults):
     await g.evaluate("t => document.querySelectorAll('#tab-' + t + ' details').forEach(d => { if (!d.querySelector(':scope>.tw')) d.open = true })", tab)
     await still(g, tab)
     r = await g.evaluate(js("dash_pops.js"), [tab, 3])
+    none = await g.locator(f"#tab-{tab} [data-k=none]").count()   # before the first job there is nothing to point at
     await g.close()
     print(f"popups {width} {tab}: {r['n']} opened", flush=True)
-    return [f"popups {width} {tab}: {k}, {n} times, first: {x}" for k, (n, x) in r["bad"].items()] + ([] if r["n"] else [f"popups {width} {tab}: no cell found"])
+    return [f"popups {width} {tab}: {k}, {n} times, first: {x}" for k, (n, x) in r["bad"].items()] + ([] if r["n"] or none else [f"popups {width} {tab}: no cell found"])
 
 
 async def measure(url, what):

@@ -171,6 +171,18 @@ class T(unittest.TestCase):
         (care.WIP / "last").unlink(missing_ok=True); self.assertGreater(care.snapshot(), 0); f.write_text('{"a": 2}'); self.assertEqual(care.snapshot(), 0)
         self.assertEqual(care.old(f)[0].read_text(), '{"a": 1}')
 
+    def test_a_copied_folder_keeps_its_own_states(self):
+        import care, shutil
+        P, now = care.PROJECTS, lambda: ((care.WIP / "last").unlink(missing_ok=True), care.snapshot())
+        a = P / "Reed"; a.mkdir(parents=True); (a / "project.json").write_text('{"name": "reed"}'); f = a / "script.md"; f.write_text("first"); now()
+        b = Path(P) / "A copy"; shutil.copytree(a, b); g = b / "script.md"; g.write_text("of the copy"); f.write_text("second"); now()
+        try:
+            self.assertEqual([x.read_text() for x in care.old(f)], ["second", "first"]); self.assertEqual([x.read_text() for x in care.old(g)], ["of the copy", "first"])
+            self.assertTrue([t for t in care.tree() if "projects/A copy and projects/Reed" in t])
+        finally:
+            shutil.rmtree(b)
+        P.homes(); self.assertEqual([x.read_text() for x in care.old(f)], ["second", "first"])
+
     def test_slow_and_checkers(self):
         import tune
         self.jobs(*[(T0 - 100 + i, 100, True) for i in range(6)]); self.assertAlmostEqual(learn.slow("v", "s"), 180); self.assertIsNone(learn.slow("v", "other"))
@@ -186,8 +198,11 @@ class T(unittest.TestCase):
     def test_second_try_needs_a_reason(self):
         a = ["render.py", "add", "--project", "p", "--shot", "s1"]; m = ["--", "media.py", "image", "make", "--text", "a red kite over the sea", "--out", "o1"]
         self.go(*a, *m); self.assertIn("makes this already", self.go(*a, *m, code=1)); m = [*m[:-1], "o2"]; self.assertIn("--why", self.go(*a, *m, code=1))
-        self.go(*a, "--why", "the kite was cut off -> wider view asked for", *m)
-        t = self.go("render.py", "tries"); self.assertIn("0 of 1 right at the first try", t); self.assertIn("kite was cut off", t)
+        w = ("--why", "the kite was cut off -> wider view asked for"); self.assertIn("nothing is different", self.go(*a, *w, *m, code=1)); self.go(*a, *w, *[x.replace("a red kite", "a small red kite far off") for x in m])
+        m = ["--", "media.py", "image", "make", "--text", "a dog", "--out"]; a[-1] = "s2"; w = ("--why", "one odd hair, nothing else -> new seed"); self.go(*a, *m, "d1"); self.go(*a, *w, *m, "d2"); self.assertIn("same order twice", self.go(*a, *w, *m, "d3", code=1))
+        import render; f = Path(TMP.name) / "ref.png"; o = lambda *x: render.order(["media.py", "image", "make", str(f), *x], TMP.name)   # a reference repaired in its place is another order
+        f.write_bytes(b"1"); x = o("--seed", "1", "--out", "a"); self.assertEqual(x, o("--seed", "2", "--out", "b")); f.write_bytes(b"2"); self.assertNotEqual(x, o("--seed", "1", "--out", "a")); y = o("--also", f"3.0={f}"); f.write_bytes(b"3"); self.assertNotEqual(y, o("--also", f"3.0={f}")); self.assertTrue(o("--text", "long " * 9000))
+        t = self.go("render.py", "tries"); self.assertIn("0 of 2 right at the first try", t); self.assertIn("kite was cut off", t)
         self.assertIn("retry", {r["kind"] for r in learn.rows(learn.SIGNALS)})
         self.go("render.py", "add", "--project", "q", "--shot", "s1", "--", "media.py", "image", "make", "--text", "a red kite over the sea", "--out", "o9")
         self.assertIn("nothing judged, 1 jobs; 1 not judged and not counted", self.go("render.py", "tries", "q"))

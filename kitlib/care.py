@@ -11,7 +11,7 @@ Usage: python -X utf8 care.py disk            free space and what takes it
        python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when revy found this exact state clean, lint passes and so do the tests of the areas it touches (kitlib/tests/pick.py). Uploads nothing
 Files: reads the whole kit; writes .state/wip (snapshots), .state/reviews.jsonl, .runtime/work (desks, INDEX.md, kit/kit-change.diff), the kit's git.
 Exit codes: 0 ok, 1 problems, 2 usage.
-Sections: L31-68 disk · L69-99 snapshots · L100-225 lint · L226-252 spoil · L253-315 save · L316-361 desks · L362-406 command line"""
+Sections: L31-68 disk · L69-105 snapshots · L106-231 lint · L232-258 spoil · L259-321 save · L322-367 desks · L368-412 command line"""
 import ast, builtins, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
@@ -77,14 +77,14 @@ def snapshot(every=600, keep=30):
         WIP.mkdir(parents=True, exist_ok=True)
         mark.touch()
         n = 0
-        for p in [d for d in PROJECTS.glob("*") if d.is_dir()]:
+        for p in [*(d for d in PROJECTS.glob("*") if d.is_dir()), *(d for _, d in PROJECTS.twins)]:
             fs = [f for g in ("*", "shots/*", "pages/*", "sound/*") for f in p.glob(g) if f.suffix in (".json", ".jsonl", ".md", ".txt", ".abc", ".srt") and f.stat().st_mtime >= last - 5 and f.stat().st_size < 2e6]
-            to = WIP / code(p) / time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
+            to = slot(p) / time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
             for f in fs:
                 (to / f.relative_to(p)).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, to / f.relative_to(p))
                 n += 1
-            for d in sorted((WIP / code(p)).glob("*-*"))[:-keep]:
+            for d in sorted(slot(p).glob("*-*"))[:-keep]:
                 if now - d.stat().st_mtime > 30 * DAY:
                     shutil.rmtree(d, ignore_errors=True)
         return n
@@ -92,9 +92,15 @@ def snapshot(every=600, keep=30):
         return 0   # a copy that fails never stops the work
 
 
+def slot(p, alone=None):
+    """Where the earlier states of a production lie: under its short name; while two folders have that name, each under its own folder too, so a copy never passes for the first."""
+    n = code(p)
+    return WIP / (n if not (n in (t for t, _ in PROJECTS.twins) if alone is None else alone) else f"{n}@{'~'.join(Path(p).relative_to(PROJECTS).parts)}")
+
+
 def old(f):
     x = owned(f)
-    return [y for d in sorted((WIP / code(x[0])).glob("*-*"), reverse=True) if (y := d / x[1]).is_file()] if x and x[1] else []
+    return [y for d in sorted((d for a in (False, True) for d in slot(x[0], a).glob("*-*")), key=lambda d: (d.name, "@" in d.parent.name), reverse=True) if (y := d / x[1]).is_file()] if x and x[1] else []
 
 
 # ---- lint: the kit's own files
@@ -352,7 +358,7 @@ def tree():
     ps = sorted(d for d in PROJECTS.glob("*") if d.is_dir())
     for p in ps:
         out += [f"{x.relative_to(ROOT).as_posix()}: " + ("no folder of a production: " + ", ".join(sorted(ROOMS)) if x.is_dir() else "loose file: pictures, sounds and scripts go into their folder") for x in sorted(p.iterdir()) if x.name != ".name" and (x.name not in ROOMS and not any(x == q or x in q.parents for q in ps) if x.is_dir() else x.suffix not in SHELF)]
-    out += [f"{d.relative_to(ROOT).as_posix()}: a second production with the short name {n}, no command finds it: give its project.json another \"name\"" for n, d in getattr(PROJECTS, "twins", [])]
+    out += [f"two folders have the short name {n}: {' and '.join(sorted(x.relative_to(ROOT).as_posix() for x in (PROJECTS.seen[n], d)))}. No command works on either: give the project.json of the copy another \"name\", or take the copy out of projects/" for n, d in PROJECTS.twins]
     if WORK.is_dir():
         out += [f".runtime/work/{x.name}: loose, care.py desk gives it a place" for x in sorted(WORK.iterdir()) if x.is_file() and x.name != "INDEX.md"]
         out += [f"{d.relative_to(ROOT).as_posix()}: nobody said what for (ABOUT.json)" for d, w, _, _ in desks() if w.startswith("NOBODY") and d.parent.name != "study" and d.name not in ("boards", "image", "video", "audio", "voice", "sfx", "song")]

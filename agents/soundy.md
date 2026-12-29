@@ -10,7 +10,7 @@ skills: crew
 **Rules**
 - At each cut inside a scene a voice, step or room sound runs across; never trim a room sound to a clip. Steps and cloth for everyone; look at the take's own sound before you mute it.
 - A cloned voice needs consent in its asset. Never aim at a real singer or actor.
-- 2 takes a line, 4 at most, then reword. Order each line from echoy's sheet, the text only gives the words. Check: `look.py check F --script "<line>"`.
+- 2 takes a line; then reword or change the sample, 4 at most. Order each line from echoy's sheet, the text only gives the words. Check: `look.py check F --script "<line>"`.
 - A sigh or a laugh: `"say": "[sigh] ..."` in the shot's line, never in `"text"`. A voice on the phone, in a hall, behind a wall: `media.py audio through`, on the dry recording; the clean line stays beside it (`soundy/treated-voices`).
 - Voice before picture; exact effects and music only against the final cut. Keep dialogue, effects, room sound and music as separate files until the mix.
 - One tone and one level for each person in a scene; one room for all who are in it.

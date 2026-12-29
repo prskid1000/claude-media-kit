@@ -7,8 +7,8 @@ Usage: python -X utf8 render.py add [--project P] [--shot S] [--first] [--after 
 States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
 Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L26-100 queue · L101-187 add · L188-293 recover · L294-330 power · L331-456 work · L457-564 command line"""
-import json, os, re, subprocess, sys, time
+Sections: L26-100 queue · L101-207 add · L208-313 recover · L314-350 power · L351-476 work · L477-584 command line"""
+import contextlib, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -99,6 +99,20 @@ MAKES = ("make", "edit", "extend", "set", "inpaint", "clone", "design")   # what
 
 
 # ---- add: checked, no double, tries limited
+def order(cmd, cwd):
+    """What a job asks for without its seed and its file name: two tries with the same order differ by luck only."""
+    out, skip = [], False
+    for x in cmd:
+        if skip or x in ("--seed", "--out", "--wait"):
+            skip = not skip
+            continue
+        out.append(x)
+        for f in {x.removeprefix("@"), x.partition("=")[2]} - {""}:   # what lies in a text, picture or sound counts, not only its name: one repaired in its place is another order. --also 3.0=<file>
+            with contextlib.suppress(OSError, ValueError), Path(cwd, f).open("rb") as h:   # no file: a word of the command
+                out[-1] = x[:len(x) - len(f)].rstrip("@") + hashlib.file_digest(h, "sha256").hexdigest()
+    return hashlib.sha256(json.dumps(out).encode()).hexdigest()[:16]
+
+
 def add(argv, project="", shot="", first=False, extra=False, why="", step="", after=0):
     """step: a final after a good draft is a new step, no second try."""
     s = (HERE / argv[0]).resolve() if argv else HERE
@@ -141,8 +155,14 @@ def add(argv, project="", shot="", first=False, extra=False, why="", step="", af
                 raise No(f"{project} {shot}: {n} {kind} tries already. {LADDER} (more tries: --extra, only on the owner's word)")
         if again and len(why.split()) < 4:
             raise No(f"{project} {shot}: try {len(again) + 1}. The same again gives the same: --why \"<what was wrong -> what is different now>\"")
+        want = order(cmd, os.getcwd()) if project and shot and kind else ""
+        if again and not extra and want == again[-1].get("order") and not why.startswith("trial of the pass rate"):   # film.py trial: several seeds on purpose
+            if len(again) > 1 and want == again[-2].get("order"):
+                raise No(f"{project} {shot}: the same order twice already, a third seed mends nothing. Find the cause and change it where it comes from: text, reference, sheet or shot file. Then look through the pieces still to come for the same cause")
+            if not re.search(r"\b(seed|luck)", why, re.I):
+                raise No(f"{project} {shot}: nothing is different from the last try but the seed. Change what caused it where it comes from: text, reference, sheet or shot file. Only an accident that no word caused: say \"new seed\" in --why, it counts once")
         n = max([0, *(int(i) for p in Q.glob("[0-9]*") if (i := p.name.split(".")[0]).isdigit())]) + 1   # every file counts, also of dropped and damaged jobs: no number is given twice
-        put({"id": n, "state": "waiting", "first": first, "project": project, "shot": shot, "cmd": cmd, "cwd": os.getcwd(), "tries": 0, "step": step, **({"after": after} if after else {}), "session": os.environ.get("CLAUDE_CODE_SESSION_ID", ""), "cause": why, "added": time.strftime("%Y-%m-%dT%H:%M:%S")})
+        put({"id": n, "state": "waiting", "first": first, "project": project, "shot": shot, "cmd": cmd, "cwd": os.getcwd(), "tries": 0, "step": step, **({"order": want} if want else {}), **({"after": after} if after else {}), "session": os.environ.get("CLAUDE_CODE_SESSION_ID", ""), "cause": why, "added": time.strftime("%Y-%m-%dT%H:%M:%S")})
     if again:
         learn.signal("retry", why, f"{s.name} {kind} {argv[2]}", run=project)
         o = [c for c in again[-1]["cmd"]]

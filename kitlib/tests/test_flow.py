@@ -189,7 +189,7 @@ class T(unittest.TestCase):
         c("set", "approval.mode", "final"); self.go("studio.py", "new", "film", "sea", "x"); self.assertIn("yes: final |", self.go("studio.py", "status"))
         c("set", "limits.video", "2")
         add = lambda shot, *o, **k: self.go("render.py", "add", "--project", "sea", "--shot", shot, *o, "--", "media.py", "video", "make", "--text", "a red kite", **k)
-        add("s1"); add("s1", code=1); add("s1", "--why", W := "hand open -> end picture given"); self.assertIn("2 video tries already", add("s1", code=1)); add("s2"); add("s1", "--extra", "--owner-said", "more", "--why", W)
+        add("s1"); add("s1", code=1); add("s1", "--why", W := "one odd frame, nothing else -> new seed"); self.assertIn("2 video tries already", add("s1", code=1)); add("s2"); add("s1", "--extra", "--owner-said", "more", "--why", W)
         c("set", "learn.owner", "off", code=1); c("set", "learn.owner", "false")
         self.go("studio.py", "hook", "owner", stdin='{"prompt":"hello","session_id":"s"}'); self.assertFalse((self.s / "owner.jsonl").exists())
         c("set", "disk.warn", "500"); c("reset", "limits.video"); self.assertIn("limits.video = 3:", c("list"))

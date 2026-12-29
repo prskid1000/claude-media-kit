@@ -10,7 +10,7 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage.
-Sections: L26-129 productions · L130-276 basics · L277-410 assets · L411-491 approval · L492-523 overview · L524-600 command line"""
+Sections: L26-131 productions · L132-278 basics · L279-412 assets · L413-493 approval · L494-525 overview · L526-602 command line"""
 import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
@@ -56,6 +56,8 @@ holds = lambda names: "project.json" in names or "series.json" in names
 class Shelf(type(Path())):
     """projects/. PROJECTS / "tide-s01-e03" is the folder that holds this production, for instance projects/Tide/Season 1/Episode 3 - Arrival: people read the folder, commands use the short name."""
     strict = True   # the page only reads and shows the first of two; a command must never guess
+
+    twins, seen = (), {}
 
     def with_segments(self, *a):
         return Path(*a)

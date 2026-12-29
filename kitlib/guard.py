@@ -144,7 +144,7 @@ def place(w, cwd=""):
 # ---- places: what is protected, what is free
 def free(p):
     """Throwaway places: the work/ folder inside a production, the kit's .runtime and the temp folders. Copies of the kit there may be cleared."""
-    return bool(re.search(r"^[A-Za-z]:/Media/((work|\.claude/\.runtime)/.|projects/+[^/*]+(NEST){0,7}/+work(/|$))|^/tmp/|/Temp/|/tmp/".replace("NEST", NEST), p, re.I)) and ".." not in p
+    return bool(re.search(r"^[A-Za-z]:/Media/(\.claude/\.runtime/.|projects/+[^/*]+(NEST){0,7}/+work(/|$))|^/tmp/|/Temp/|/tmp/".replace("NEST", NEST), p, re.I)) and ".." not in p
 
 
 def stray(p):

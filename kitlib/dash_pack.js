@@ -65,7 +65,7 @@ else again_.pack = 1
     const rows = c => [...c.querySelectorAll(ROW)].filter(x => x.offsetHeight && !x.closest('.gh,.mh,.tv,details:not([open])')).length
     const cap = cs.map(c => grown.get(name(c)) ? 0 : rows(c) * (TALL - BASE - 3) + [...c.querySelectorAll(LONG)].reduce((a, x) => a + (!shut(x) && !x.closest('[data-over]') ? x.scrollHeight - x.clientHeight : 0), 0))
     const measure = (n) => { g.style.setProperty('--n', n); const span = cs.map(c => spanOf(c, n)); cs.forEach((c, i) => { c.style.gridColumn = 'span ' + span[i] }); return { span, hs: cs.map(height) } }
-    const keys = cs.map(name), again = s.keys && s.w === w && why !== 'size' && s.n
+    const keys = cs.map(name), again = s.keys && s.w === w && why !== 'size' && s.n && Date.now() - s.born > 4000   // the answers of the first seconds may still change the number of columns
     let m, col
     if (again) {
       n = s.n; m = measure(n); const old = keys.map(k => s.by[k]), whole = old.every(k => k !== undefined)

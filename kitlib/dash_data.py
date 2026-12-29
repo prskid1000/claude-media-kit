@@ -3,9 +3,9 @@ Usage: python -X utf8 dash_data.py <part>     its figures as JSON; parts: flags 
 In code: the same names as functions. What the machine says this moment (graphics card, memory, ComfyUI) lies in LIVE; dash.py fills it.
 A record that is damaged is left out, a figure that nobody recorded is None and the page says so. Exit codes: 0 ok, 2 usage.
 Files: reads .state, projects, library; writes only .state/flags-told.json (flags bossy was told).
-Sections: L26-139 reading · L140-254 records · L255-344 answers · L345-409 time · L410-555 now · L556-806 productions · L807-1242 shelf · L1243-1302 grades ·
-L1303-1355 work · L1356-1489 machine · L1490-1577 speed · L1578-1599 library · L1600-1731 crew · L1732-1763 engine · L1764-1771 settings · L1772-1873 flags ·
-L1874-1917 live"""
+Sections: L26-139 reading · L140-254 records · L255-344 answers · L345-409 time · L410-555 now · L556-806 productions · L807-1242 shelf · L1243-1309 grades ·
+L1310-1362 work · L1363-1496 machine · L1497-1584 speed · L1585-1606 library · L1607-1738 crew · L1739-1770 engine · L1771-1778 settings · L1779-1880 flags ·
+L1881-1924 live"""
 import ctypes, json, os, re, shutil, statistics, subprocess, sys, threading, time
 from collections import Counter
 from datetime import datetime
@@ -1274,6 +1274,13 @@ def grades_of(t):
 def pilot(n):
     r = next((r for r in reversed(rows(str(PROJECTS / n / "grades.jsonl"))) if r.get("item") == "pilot"), {})
     return f"{base_of(n)}{r['file']}" if isinstance(r.get("file"), str) else None
+
+
+def can():
+    """What the crew can make, from place.py: [(kind, what it is, its length, its finer types, [(step, what, who)])], the finer types after their kinds with no types of their own."""
+    of = lambda t: next((k for k in place.KINDS if k not in place.TYPES and k == place.TYPES[t][0]), "")
+    name = lambda s: s.replace("_", " ")
+    return [(k.replace("-", " "), v["say"], place.TYPES[k][2] if k in place.TYPES else "", None if k in place.TYPES else [t.replace("-", " ") for t in place.TYPES if of(t) == k], [(name(s), *place.STEPS[s][:2]) for s in v["steps"]]) for k, v in place.KINDS.items()]
 
 
 def grade_map(node, all_):

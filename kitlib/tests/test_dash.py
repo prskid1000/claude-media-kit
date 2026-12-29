@@ -291,6 +291,10 @@ class Small(unittest.TestCase):
         with mock.patch.object(V, "READY", lambda f, make: "w7" not in f): self.assertEqual(shown(), ["w6", "w5", "w4", "w3", "w2", "w1"])
         self.assertEqual(shown()[0], "w7")
 
+    def test_before_the_first_work_the_page_shows_what_can_be_made(self):
+        clear(); h = V.work({}); self.assertIn("Who does what", h); self.assertIn("Picture book", h); self.assertIn("• panels:", h); self.assertIn("Yonkoma", V.now({})); self.assertIn("what each piece will have to pass", V.quality({}))
+        sea(); self.assertIn("wtree", V.work({})); self.assertNotIn("Yonkoma", V.now({})); self.assertNotIn("will have to pass", V.quality({}))
+
     def test_empty_rows_and_columns_fold(self):
         h = V.grid_of([("A", ""), ("B", ""), ("C", "")], [("x", "x", ["<i>1</i>", "<i></i>", "<i>2</i>"], ""), ("y", "y", ["<i></i>"] * 3, "")]); self.assertIn("+2 quiet", h); self.assertIn("B, y", h); self.assertNotIn("data-k='y'", h); self.assertIn("repeat(2,", h)
 

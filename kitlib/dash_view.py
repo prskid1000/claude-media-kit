@@ -2,8 +2,8 @@
 Usage: python -X utf8 dash_view.py <section>     prints one section; sections: flags now productions work quality machine kit library settings
 In code: part(name, query) -> HTML or None; frame(key, version, theme, note, full) -> the page around them.
 Colours stand for one thing each: green = amount, five colours = kind of work, blue, red and yellow with a sign = passed, refused, out of date. Exit codes: 0 ok, 2 usage.
-Sections: L23-136 words · L137-158 flags · L159-228 now · L229-338 productions · L339-556 work · L557-584 large view · L585-682 machine · L683-758 quality ·
-L759-826 kit · L827-845 library · L846-888 settings"""
+Sections: L23-136 words · L137-158 flags · L159-194 now · L195-256 before the first work · L257-366 productions · L367-586 work · L587-614 large view · L615-712
+machine · L713-790 quality · L791-858 kit · L859-877 library · L878-920 settings"""
 import html, json, sys, time
 from collections import Counter
 from pathlib import Path
@@ -192,6 +192,34 @@ def timeline(n):
                f"{say}{end}{f' · <b class=off>{why}</b>' if why else ''}{f' · held by your word: {e(', '.join(n['held']))}' if n['held'] else ''}", "<span class=lg>" + "".join(f"<span>{dot(k)}<small>{D.KINDS[k]}</small></span>" for k in kinds) + "</span>", f"{say}{end}", tab, tools=tools)
 
 
+# ---- before the first work: what the crew can make, and what counts
+def kinds_now():
+    """Every kind of work as a cell: the darker, the more steps."""
+    xs = [x for x in D.can() if not x[3]]
+    top = max(len(x[4]) for x in xs)
+    cs = "".join(cell(len(s), top, f"{e(k.capitalize())} <small>{len(s)}</small>", f"{k.capitalize()}: {say}{f'{chr(10)}{runs}' if runs else ''}{chr(10)}{len(s)} steps: {', '.join(a for a, _, _ in s)}", "ls") for k, say, runs, _, s in xs)
+    return fig("can", "What the crew can make", f"<div class='hm lsn grow'>{cs}</div>", "Every kind of work the kit has steps for; the number says how many. Point at one for its length and its steps", f"{len(xs)} kinds", ramp("few steps", "many"))
+
+
+def ways():
+    """Kinds of work across, roles down the head: how many steps each of the crew has in it."""
+    xs = [x for x in D.can() if x[3] is not None]
+    n = Counter(w for x in xs for _, _, who in x[4] for w in who.split(", "))
+    roles, top = [r for r, _ in n.most_common()], 0
+    has = lambda s, r: [a for a in s if r in a[2].split(", ")]
+    top = max(len(has(x[4], r)) for x in xs for r in roles)
+    rows = [(k, f"<span{tip(f'{say}{chr(10)}Also as: {', '.join(ts)}' if ts else say)}>{e(k.capitalize())}</span>{f'<small> {many(len(ts), 'type')}</small>' if ts else ''}",
+             [cell(len(h), top, str(len(h)), f"{k.capitalize()}, {r}:" + "".join(f"{chr(10)}• {a}: {w}" for a, w, _ in h)) if (h := has(s, r)) else "<i></i>" for r in roles], str(len(s))) for k, say, _, ts, s in xs]
+    return fig("ways", "Who does what in each kind of work", grid_of([(r, "") for r in roles], rows, "Steps", wide="190px", end=True), "Rows: what can be made. Columns: the crew. Cells: how many steps each of them has in it, point at one to read them. This stands here until there is a production",
+               "nothing made yet: tell bossy your idea", ramp("1 step", str(top)))
+
+
+def bars():
+    """What each piece has to pass, as grade.py asks it."""
+    import grade
+    return "".join(fig(f"bar-{k}", D.STEPS.get(k, k.capitalize()), f"<ul class=asks>{''.join(f'<li><i class={chr(39)}sg s-open{chr(39)}>○</i><span>{e(q[:1].upper() + q[1:])}</span></li>' for q in qs)}</ul>", cnt=f"{len(qs)} questions") for k, qs in grade.ASK.items())
+
+
 READY = lambda f, make=True: True   # dash.py: is the small picture of a file there?
 
 
@@ -209,7 +237,7 @@ def now(q):
     last.sort(key=lambda i: -i["at"])
     wall = f"<div class=last data-list>{''.join(tile(i, '', '', '', True) for i in last)}</div>" if last else empty("Nothing made yet")
     lost = f"<p class=calm>{chip('cut off', 'bad')} The program that works through the queue is gone; the job is not finished</p>" if n["run"] and not n["on"] else ""
-    return f"<div class=side1>{lost}{nxt}{fig('last', 'Just finished', wall)}</div>" + timeline(n)
+    return f"<div class=side1>{lost}{nxt}{fig('last', 'Just finished', wall) if last or nxt else kinds_now()}</div>" + timeline(n)
 
 
 def stage():
@@ -498,6 +526,8 @@ def about(t):
 def work(q):
     """Section 2: filters over all, the tree at the left, the chosen node at the right. p: the node, "newest" the stream of files, nothing = the production that is worked on."""
     k, p, v = q.get("k", ""), q.get("p", ""), q.get("v", "")
+    if not D.projects() and not D.library_things() and not D.work(n=1)["items"]:
+        return ways()
     try:
         n = min(1200, max(24, int(q.get("n") or 48)))
     except ValueError:
@@ -715,8 +745,10 @@ def quality(q):
     rows = [(r["tag"], f"<span{tip(r['tag'])}>{dot(r['kind'])}{e(OPS.get(r['tag'], r['tag']))}</span>{f'<small> 1 s of film</small>' if r['unit'] != 'each' else ''}", [pace(r, c) for c in s["cols"]], dur(r["total"])) for r in s["rows"]]
     tab = table("pace", [("Work", ""), ("Size or day", ""), ("#Usual", "Half were faster; for clips: for one second of film"), ("#Nine of ten under", ""), ("#Jobs", ""), ("#Failed", ""), ("#Memory", ""), ("#Sum", "")], [((e(OPS.get(r["tag"], r["tag"])), r["tag"]), e(c), (dur(z["usual"]), z["usual"] or 0), (dur(z["slow"]), z["slow"] or 0), (z["jobs"], z["jobs"]), (z["failed"], z["failed"]), (f"{z['vram']:.1f} GB", z["vram"]), (dur(z["total"]), z["total"])) for r in s["rows"] for c, z in r["cells"].items()])
     sizes = {n: t for n, _, t in D.SIZES}
+    if not (s["rows"] or x["first"] or x["where"] or x["best"] or x["bench"] or x["misses"]):
+        return f"<div class=pack data-min=400><p class=empty data-full data-k=none>Nothing measured yet: times, first tries and reasons of refusals stand here after the first jobs. This is what each piece will have to pass</p>{bars()}</div>"
     a = fig("pace", "How long the work takes", grid_of([(c, sizes.get(c, "")) for c in s["cols"]], rows, wide="215px", end=True) if rows else empty("No job yet"), "The usual time: half of the jobs were faster. Clips: time for one second of film; all else: for one piece. ✕: jobs that failed. ▲: one in ten takes much longer than usual. Right: all time together",
-            "", ramp("1 s", "5 min"), rows=tab, tools=choice("quality", "by", [("size", "By size", None), ("day", "By day", None)], by, "Columns") + choice("quality", "all", [("", "Making", None), ("1", "All work", None)], "1" if all_ else "", "Work"))
+            "", ramp("1 s", "5 min") if rows else "", rows=tab if rows else None, tools=choice("quality", "by", [("size", "By size", None), ("day", "By day", None)], by, "Columns") + choice("quality", "all", [("", "Making", None), ("1", "All work", None)], "1" if all_ else "", "Work"))
     kinds = {"image": "Pictures", "video": "Clips", "voice": "Voices", "sfx": "Sounds", "song": "Songs"}
     g = {}
     for r in x["first"]:
@@ -733,7 +765,7 @@ def quality(q):
         return f"<i class='hi0' {tip(t)}{to}>{dt}</i>" if not seen else cell(max(.001, (ok - op) / seen), 1, f"{ok - op}/{seen}{dt}", t, to=to)
     order = sorted(g, key=lambda p: -sum(r["jobs"] for r in g[p].values()))
     tab = table("first", [("Production", ""), ("Work", ""), ("#Right", ""), ("#Judged", ""), ("#Not judged", ""), ("#Jobs", "")], [(e(D.say(p)), kinds.get(k, e(k)), (r["share"][0] - r["share"][2],) * 2, (r["share"][1] - r["share"][2],) * 2, (r["share"][2],) * 2, (r["jobs"],) * 2) for p in order for k, r in g[p].items()])
-    b = fig("first", "Right at the first try", grid_of([(kinds[k], "") for k in cols], [(p, e(D.say(p)), [one(p, k) for k in cols], "") for p in order], wide="130px") if order else empty("No job of the queue yet"), "Shots, lines and panels that needed only one try, of all that picky judged. A dot: some are not judged yet and are left out", "", ramp("none", "all") + "<span class=lg><span><i class=dt1></i><small>not judged</small></span></span>", rows=tab)
+    b = fig("first", "Right at the first try", grid_of([(kinds[k], "") for k in cols], [(p, e(D.say(p)), [one(p, k) for k in cols], "") for p in order], wide="130px") if order else empty("No job of the queue yet"), "Shots, lines and panels that needed only one try, of all that picky judged. A dot: some are not judged yet and are left out", "", ramp("none", "all") + "<span class=lg><span><i class=dt1></i><small>not judged</small></span></span>" if order else "", rows=tab if order else None)
     ws = [w for w in WHYS if any(w in v for v in x["where"].values())]
     top = max((len(z) for v in x["where"].values() for z in v.values()), default=1)
     def no(p, w):
@@ -744,7 +776,7 @@ def quality(q):
     sum_ = [("sum", "All", [cell(k := sum(len(x["where"][p].get(w, [])) for p in ps), max(sum(len(x["where"][p].get(w_, [])) for p in ps) for w_ in ws), str(k), w, to=pop("why", r=w)) for w in ws], "")] if len(ps) > 1 else []
     lost = sum(x["lost"].values())
     c = fig("whys", "Why takes were refused", grid_of([(WHYS[w], w) for w in ws], sum_ + [(p or "?", e(D.say(p)) if p else "<span data-tip='The same file name lies in several productions'>not sure</span>", [no(p, w) for w in ws], "") for p in ps], wide="130px") if ps else empty("No refusal with a reason recorded"),
-            "Sorted by the words of picky's answer. Point at a cell for the newest answers; all of them stand in the table", f"{dur(lost)} of work refused, {percent(int(lost), int(x['all']))}" if lost else "", ramp("1", str(top)), rows=tab)
+            "Sorted by the words of picky's answer. Point at a cell for the newest answers; all of them stand in the table", f"{dur(lost)} of work refused, {percent(int(lost), int(x['all']))}" if lost else "", ramp("1", str(top)) if ps else "", rows=tab if ps else None)
     def set_(tag, r, i):
         return (f"<li class='op{' xr' if i else ''}'{' hidden' if i else ''} data-fk data-k='{e(tag)}{i}'><b>{e(OPS.get(tag, tag))}</b>{f'<small class=m>{i + 1}.</small>' if i else ''}<span class=bar{tip(f'{r[1]} of {r[2]} good with this setting')}><i style='width:{100 * r[1] // max(1, r[2])}%'></i></span><span class=m>{r[1]}/{r[2]}</span>"
                 f"<span class='m clip1'{tip(', '.join(f'{k} {v}' for k, v in r[0].items()))}>{'' if x['tune'] and r[2] >= x['enough'] else 'too few answers · '}{e(', '.join(f'{v}'.removesuffix('.safetensors') for v in r[0].values()))}</span></li>")
@@ -772,7 +804,7 @@ def kit(q):
     step = lambda r: f"<div class=op><i class='sg s-{'run' if r[2] == 'working' else 'old'}'{tip('at work' if r[2] == 'working' else 'silent: it stopped without a report')}>{SIGN['run' if r[2] == 'working' else 'old']}</i><b class=clip1>{e(r[1] or r[0])}</b><span class='m clip1'{tip(r[4])}>{e(r[4])}</span><span class=m>{dur(r[3] * 60)}</span></div>"
     done = [r for r in a or [] if r not in on and r not in quiet][:14]
     old = "".join(f"<li class='op xr' hidden data-fk{pop('agent', r=r[0], t=r[1])}><i class='sg s-good'>✓</i><span class=clip1>{e(r[1] or r[0])}</span><span class='m clip1'>{e(r[0])}</span><span class=m>{dur(r[3] * 60)}</span></li>" for r in done if r[2] not in ("working", "stopped"))
-    ag = fig("agents", "Agents at work", (f"<ul class=pl>{''.join(map(li, on + quiet))}{old}</ul>" if on or quiet else empty("Nobody works now" if a is not None else "Reading the logs")), "Task, last step and how long ago that was. !: it fell silent without a report. ✓: finished, shown when there is room", f"{len(on)}{f' · {len(quiet)} silent' if quiet else ''}")
+    ag = fig("agents", "Agents at work", (f"<ul class=pl>{''.join(map(li, on + quiet))}{old}</ul>" if on or quiet else (empty("Nobody works now") + (f"<ul class=pl>{old}</ul>" if old else "")) if a is not None else empty("Reading the logs")), "Task, last step and how long ago that was. !: it fell silent without a report. ✓: finished, shown when there is room", f"{len(on)}{f' · {len(quiet)} silent' if quiet else ''}")
     tk = x["tokens"] or []
     top, h0 = max([max(r[1]) for r in tk] + [1]), int(D.NOW() // 3600) - 23
     es = [(h0 + i) * 3600 for i in range(25)]
@@ -828,7 +860,7 @@ def log(q):
 def library(q):
     xs = D.library()
     if not xs:
-        return count("empty") + empty("No character, place, prop, voice or look yet")
+        return count("empty") + "<p class=empty data-full>No character, place, prop, voice or look yet</p>"
     ps = list(dict.fromkeys(p for x in xs for p, _, _ in x["use"]))
     top = max([len(s) for x in xs for _, _, s in x["use"]] + [1])
     n = f"grid-template-columns:repeat({len(ps) or 1},minmax(0,1fr))"

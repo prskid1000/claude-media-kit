@@ -20,7 +20,7 @@ skills: crew
 - Exact length: `beats.py fit`, never a cut in the middle of a bar. Tell cutty the tempo: `beats.py find` (bars are right for songs in four only).
 - Scores are cheap, takes are not: several `song score`, correct the ABC, then `song make --abc`.
 - Karaoke, the voice alone or single instruments of a finished song: `media.py audio stems`. Traces stay, the owner listens.
-- 3 takes a brief, then change the brief. `look.py check` on each; sung words against the lyrics.
+- 2 takes a brief, then change the brief. `look.py check` on each; sung words against the lyrics.
 - You cannot hear. Tune, feeling, raga and likeness to a known song are for the owner's ear: give file and second.
 **Graded:** `music/<x>` beside a real recording of its kind, before it is laid under a scene.
 **Finish:** files, brief, seconds of each section, what to listen to, what nobody checked; then `righty`.
