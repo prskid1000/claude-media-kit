@@ -15,16 +15,18 @@ One test page took 16 drawings for 4 panels. With the points below, a new seed g
 1. **Sheets before panels.** One whole-figure drawing of each person **in the clothes of the scene**, with what he carries. Without them cap, collar and coat changed from panel to panel; with them they held.
 2. **References:** the sheet of each person in the panel, then one picture for the pen (`manner` in book.json). Each has its purpose in the text. A crop of the target picture itself is never a reference.
 3. **Frame in shares:** what the upper frame cuts off, how far down the chin reaches, how wide the face is, which corner stays empty for the words.
-4. **Action as contact:** which hand holds what, how many fingers close round it, what touches what, "the whole brush clearly seen". "He scrubs his hands" gave a brush nobody held.
-5. **Sides:** what is carried has the same shoulder or hand in every panel, named as seen in this picture.
-6. **Things with few parts:** "one short pipe with one round handle", "a row of six bottles". Vague fittings melt.
-7. **Face as marks:** where the lids touch the iris, which brow is high, where the mouth line ends and how. Mood words alone gave a poster smile; "pulled up into the cheek" gave a blot at the corner, "gets thinner and fades into the bare cheek" cured it.
-8. **Greys as screentone lies:** middle on dark cloth, light for cast shadows, one that fades out where a form turns to the light. Name the side of the light and that all shadows fall to the other side. "Perfectly even greys" looked machine made to four judges. Hatching and solid blacks only in places you name.
-9. **Size:** 4 megapixels, as `manga.py draw` does; it took no longer than 2, and small things hold.
-10. **Colour:** `manga.py colour`, last, from the picked ink. Its order names only who is in the panel: a list of the whole cast put a mask on a bare face.
+4. **Action as contact:** which hand holds what, how many fingers close round it, what touches what, "the whole brush clearly seen". Fingers "side by side, clearly apart, each seen whole". "He scrubs his hands" gave a brush nobody held.
+5. **Turn of the head by what is seen:** "his nose points to the left edge; at the left a narrow strip of the far cheek, at the right the near cheek and his one visible ear". "Turned to the left" came out mirrored once in three seeds; so worded it held in three of three.
+6. **Sides:** what is carried has the same shoulder or hand in every panel, named as seen in this picture.
+7. **Things with few parts:** "one short pipe with one round handle", "a row of six bottles". Vague fittings melt.
+8. **Face as marks:** where the lids touch the iris, which brow is high, where the mouth line ends and how. Mood words alone gave a poster smile; "pulled up into the cheek" gave a blot at the corner, "gets thinner and fades into the bare cheek" cured it.
+9. **Greys as screentone lies:** middle on dark cloth, light for cast shadows, one that fades out where a form turns to the light. Name the side of the light and that all shadows fall to the other side. "Perfectly even greys" looked machine made to four judges. Hatching only in places you name. **Solid black by place** gives the page weight: the gap under the basin, the depth of a locker. Never for what is partly covered: "solid black: his hair" put hair over the cap.
+10. **Size:** 4 megapixels, as `manga.py draw` does; it took no longer than 2, and small things hold.
+11. **Colour:** `manga.py colour`, last, from the picked ink. Its order names only who is in the panel: a list of the whole cast put a mask on a bare face.
 
 ## Avoid
 - "Radial lines" or "very large" for eyes: staring. "Hundreds of strokes" for all hair: noise. "Heavy outer contour": sticker look.
+- Effects the scene does not ask for: speed lines behind a quiet face.
 - Drawing again with the same words. First find the sentence that caused it.
 
 ## Decide
@@ -42,4 +44,4 @@ One test page took 16 drawings for 4 panels. With the points below, a new seed g
 - After a retry: which sentence here or in the sheet was changed?
 
 ## Sources
-- [ours] page 7 of the study book, 29 Dec 2026: 16 drawings, then twice 4 at one try each; blind judges named the faults.
+- [ours] page 7 of the study book, 29 Dec 2026: 16 drawings, then twice 4 at one try each, then 3 of 4 (the head was mirrored) and 2 of 3 (hair over the cap); blind judges named the faults.

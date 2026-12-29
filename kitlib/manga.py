@@ -32,7 +32,7 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Files: projects/<name>/: reads book.json, pages/*.json; writes panels, out/ (png, html, pdf, cbz, faults.json).
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L70-211 pages · L212-267 heads · L268-293 panels · L294-401 lint · L402-568 draw · L569-662 words · L663-850 page · L851-972 out · L973-1039 command
+Sections: L73-214 pages · L215-270 heads · L271-296 panels · L297-406 lint · L407-573 draw · L574-667 words · L668-855 page · L856-977 out · L978-1044 command
 line"""
 import base64, json, math, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
@@ -62,6 +62,9 @@ BUBBLES = ("jagged", "wavy", "double", "square")   # other outlines than the kin
 SHAPES = ("ellipse", "cloud")
 FOLD = 40   # pixels beside the middle of a spread that the binding eats
 EFFECTS = ("focus", "speed", "dark", "light", "sweat", "anger", "spark", "heart", "shock", "gloom", "sigh")
+_SIDE = r"(?:(?:slightly|half|a little|three[ -]quarters?|far) )*(?:to (?:the|his|her|their) )?(?:left|right)(?= *(?:[,.;:]|$|and\b))"
+TURNED = re.compile(rf"\b(?:head|face)(?: is)? turned {_SIDE}|\bturns? (?:his|her|their|the) (?:head|face) {_SIDE}|\bthree[ -]quarter view,? (?:facing|turned) {_SIDE}", re.I)
+SEEN_SIDE = re.compile(r"\bnose (?:points|to)\b|\b(?:his|her|their|one|near|far|visible|left|right) (?:visible )?(?:ear|cheek)\b|\bprofile\b|\bfrom behind\b|\bback of (?:his|her|their|the) head\b", re.I)
 PANEL = {"id", "w", "h", "under", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "heads_art", "words", "questions", "seen", "seen_by", "effects", "border", "front", "box", "faces", "note", "shape", "colours", "coloured", "coloured_by", "coloured_seen"}
 WORDS = {"who", "text", "kind", "at", "size", "turn", "join", "off", "behind", "white", "dark", "shape", "tail"}
 TALLEST = 16000   # pixels: more the browser cannot draw in one picture
@@ -362,6 +365,8 @@ def lint(p):
                 out.append(f"{i}: no picture text")
             elif m := film.WORD.search(q["picture"]):
                 out.append(f"{i}: '{m[0]}' in picture: the model draws what it reads, say what is there")
+            if not q.get("art") and TURNED.search(q.get("picture") or "") and not SEEN_SIDE.search(q["picture"]):
+                out.append(f"{i}: 'turned to the left' can come out mirrored: say what is seen (his nose points to the left edge, his one ear is at the right)")
             if not 1 / 3 <= w / h <= 3:
                 out.append(f"{i}: shape {w}x{h} is too long for one drawing")
             if sum(a.startswith("character/") for a in q.get("assets", [])) > 3:

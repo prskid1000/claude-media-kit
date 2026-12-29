@@ -169,6 +169,14 @@ class T(unittest.TestCase):
         b = np.asarray(Image.open(manga.screened(self.p / "g.png", self.p / "t.png", 600, 400, [.5, .5], {"dot": 4}, 2))); self.assertGreater(b[380:412, 580:620].mean(), 150)
         self.assertEqual(a[:, 600].max(), 0); self.assertEqual(a[:, :586].min(), 255); self.assertEqual(a[:, 614:].min(), 255)
 
+    def test_a_turned_head_says_what_is_seen(self):
+        sys.path.insert(0, str(KIT)); import manga
+        hit = lambda t: bool(manga.TURNED.search(t) and not manga.SEEN_SIDE.search(t))
+        for t in ("his head turned to the left", "her face is turned three quarters to the right, smiling", "he turns his head to the left.", "three-quarter view, facing left", "head turned slightly right and bowed", "head turned to the left, an ear-shaped handle in his hand"): self.assertTrue(hit(t), t)
+        for t in ("he has turned the page with his right hand", "a key turned to the right", "she turned left into the street", "he has turned off the light, the left wall is dark", "his head turned to the left, his nose points to the left edge", "head turned to the right, only one ear is seen", "face turned to the left wall", "his face turned to the left, in profile"): self.assertFalse(hit(t), t)
+        q = lambda **k: self.js("pages/001.json", {"rows": [{"panels": [{"id": "a", "picture": "his head turned to the left", **k}]}]})
+        q(); self.assertIn("mirrored", self.run_("lint", "m", code=1)); q(art="panels/001-a-v1.png"); self.assertNotIn("mirrored", self.run_("lint", "m"))
+
     def test_small_marks_stay_and_a_fading_line_ends_whole(self):
         import numpy as np
         sys.path.insert(0, str(KIT)); import manga

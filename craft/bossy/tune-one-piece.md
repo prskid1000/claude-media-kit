@@ -17,7 +17,7 @@ The first page of the study manga took 16 drawings for 4 panels. After its cause
 3. **Fix what must stay the same first:** sheets of each person in these clothes, the place, the voice, the palette, the beat. Grade them.
 4. **Make it once,** all parts, by the kit's own command. Count the tries.
 5. **Finish it fully** (tone, lettering, mix, cut), set it beside the real one at the same size, and look at full size too.
-6. **Fresh judges, blind.** Pair in both orders (`real.py --blind`), then a line-up: ours among three real ones, "from none to all may be machine made", names mixed, key kept elsewhere. Ask for place, what is seen, cure. A judge who knew the work: note it. A blind judge judges once; an open recheck goes to the same agent.
+6. **Fresh judges, blind.** Pair in both orders (`real.py --blind`), then a line-up: ours among three real ones, "from none to all may be machine made", names mixed, key kept elsewhere, all on one canvas, size and file quality (ours stood out by its shape four times). Ask for place, what is seen, cure. A judge who knew the work: note it. A blind judge judges once; an open recheck goes to the same agent.
 7. **Sort each fault by where it began:**
    | Seen | Look first at | Mend in |
    |---|---|---|
@@ -28,7 +28,7 @@ The first page of the study manga took 16 drawings for 4 panels. After its cause
    | looks typed, even, stiff | code makes it too regular | the script |
    | one judge only, or judges disagree | the real work decides | nothing yet |
 8. **Mend the cause, never the piece.** What several judges name comes first. What holds for all goes into the command (nobody can forget it), then a card, then an agent's text. Three patches on one step that fail: take them out and build that step anew. A rule of ours can be the fault: "perfectly even greys" was.
-9. **Prove it:** the same piece in ONE pass, new seed. Then a NEW piece of the same kind in one pass. Only the second proves the rule.
+9. **Prove it:** the same piece in ONE pass, new seed; a mended order with two seeds, or luck looks like a cure. Then a NEW piece of the same kind in one pass. Only the second proves the rule.
 10. **Record:** tries before and after, minutes, what the judges said, what nobody checked. `studio.py learn`, `count`; the card's Sources.
 11. Not passed: back to 7, same piece. Passed: the next piece, a little harder. Three rounds without gain: another method or model (`rechy`, `reversy`), and say so to the owner.
 
@@ -48,7 +48,8 @@ State on 29 Dec 2026: manga and colour manga begun, not passed (panels come at o
 
 ## Avoid
 - A new seed as a cure. Repairing only the piece in hand. Praise from the maker.
-- Many changes at once without knowing which one helped; in one round change only things of different causes.
+- Taking out words that had worked, while mending something else.
+- Many changes for one fault at once: nobody knows which one helped.
 - Telling the judge which is ours, or what was mended.
 
 ## Decide
