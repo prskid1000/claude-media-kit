@@ -24,6 +24,7 @@ see: arty/drawing-director, toony/between-check, toony/ekonte, toony/layout, too
 11. Raw composite, then light and air. Card satsuei.
 12. Put each cut into the film at once, watch it with its neighbours, trim. The cut decides the length; then correct the sheet.
 13. One screening, one list: cut, fault, who repairs. Slowest work goes first. Cards retakes, faults. Repaired cuts are in the film before the final sounds are laid.
+By need: `toony/action-cut` (one movement runs over a cut and the join shows) · `toony/comedy` (the joke is written and must be drawn and timed) · `toony/crying-shame` (somebody cries) · `toony/dance` (somebody dances) · `toony/gesture` (hands) · `toony/tells` (you check whether a viewer could tell that this anime was made by an AI)
 ## Why
 One studio plan: layout and rough poses 3 weeks, clean keys 3, then in-betweens, paint, background, compositing, retakes 1 each; 13 in all with reserve. As long on the rough as on the clean drawings. We made ten finished clips first and met the scene only at the end.
 ## Decide

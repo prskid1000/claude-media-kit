@@ -1,5 +1,5 @@
 """grade: every piece is graded as soon as it is made, beside a real work; the next step stays shut until it passes. So a fault is mended where it began, not five steps later.
-Usage: python -X utf8 grade.py ask <item>                what is asked about it
+Usage: python -X utf8 grade.py ask <item> [<project>]    what is asked about it; a project with "study_of": "<work, author, pages>" (a work that exists, retold for practice, never released as ours) has its own questions for the script
        python -X utf8 grade.py give <project> <item> "<yes @place what; no @place fault -> cure; bad @place .. -> ..>" --beside <real work> --by picky-2|matchy [--blind "won,tie"] | --by owner --owner-said "<words>" [--file <ours>]
        python -X utf8 grade.py open <project>            what waits for a grade, in the order of the work; exit 1 while something does
        python -X utf8 grade.py table <project>           all grades, with those that no longer count
@@ -12,7 +12,7 @@ What stays shut: approving an asset by the crew until it is graded; every pictur
    the next scene or page until the one before passed. A grade is for exactly this content: a change makes it void. Single stills, takes and panels are judged by film.py pick and manga.py pick.
 Files: writes projects/<name>/grades.jsonl, library/grades.jsonl. The board for it: real.py.
 Exit codes: 0 ok, 1 refused or something open, 2 usage.
-Sections: L61-189 content · L190-261 gates · L262-382 grades"""
+Sections: L67-195 content · L196-274 gates · L275-401 grades"""
 import hashlib, json, os, re, sys, tempfile, time
 from pathlib import Path
 
@@ -44,10 +44,16 @@ ASK = {
 }
 OTHER = [BLIND, "a cold viewer says what it is, whose and when?", "the same in all views?", "what the script does with it works by its size, weight and make?"]
 EAR = ("voice", "music", "sound", "radio")   # figures carry words, waits, levels, clipping; age, accent, feeling, belief need an ear
+STUDY = [   # the script of a work that already exists, retold for practice: project.json "study_of". Its story and words are not ours to better
+    "five panels or shots picked by you, beside the source: the same people, the same doing, from the same side, the same size in the picture?",
+    "every word of the source is there, exactly, in its order, said by the same mouth?",
+    "what comes back (clothes, tie, clock, wound, tool) is described once so that it can be drawn, and named the same at each place?",
+    "somebody who never saw the source could draw each picture: nobody and nothing seen is left without a name, a place and a look?",
+    "the hardest pictures (hands at work, touching bodies, crowds, machines) are named, each with how it will be made?"]
 TWO = ("script", "character", "pilot")   # what everything after it stands on
 PASS = "AB"
 PAINTED = {"colours", "coloured", "coloured_by", "coloured_seen"}   # the colour version comes after the page
-LOOSE = PAINTED | {"art", "guessed", "with", "mend", "seen", "of", "heads_art", "seen_by", "heads", "focus", "passed", "front", "effects"}   # of a page: what comes after its sketch
+LOOSE = PAINTED | {"art", "guessed", "with", "mend", "seen", "of", "heads_art", "seen_by", "heads", "focus", "passed", "front", "effects", "proves"}   # of a page: what comes after its sketch
 book = lambda p, i: (LIB if "/" in i else PROJECTS / p) / "grades.jsonl"
 sha = lambda b: hashlib.sha256(b).hexdigest()[:16]
 kind = lambda i: i.split("/")[0] if "/" in i else i.split(":")[0]
@@ -60,7 +66,7 @@ def on(where):
 
 # ---- content: what exactly was graded, by its fingerprint
 def inked(d):
-    return {k: inked(v) for k, v in d.items() if k not in PAINTED | {"guessed"}} if isinstance(d, dict) else [inked(x) for x in d] if isinstance(d, list) else d
+    return {k: inked(v) for k, v in d.items() if k not in PAINTED | {"guessed", "proves"}} if isinstance(d, dict) else [inked(x) for x in d] if isinstance(d, list) else d
 
 
 def bare(x):
@@ -101,7 +107,7 @@ def pieces(p, n):
             shape = {}
         for q in manga.panels(d):
             def sent(q=q):
-                text, fs = (q["mend"]["text"], [h / q["mend"]["of"]]) if q.get("mend") else manga.prompt(p, n, q)
+                text, fs = manga.sent(p, n, q)
                 return [text, seen(fs), shape.get(q["id"]), [w.get("text") for w in q.get("words") or []]]
             one(q["id"], sent, {**{k: v for k, v in bare(q).items() if k not in ("words", "note", "questions")}, "said": [w.get("text") for w in q.get("words") or []]})
         return out
@@ -111,7 +117,7 @@ def pieces(p, n):
             def sent(x=asked(s)):
                 text, fs = film.prompt(p, x)
                 ways = film.first(p, x) if x.get("first") else ("", "", [])
-                return [text, seen(fs), ways[1], seen(ways[2]), seen(h / l["file"] for l in film.talk(x) if l.get("file")), x.get("then"), x.get("seconds"), x.get("from")]
+                return [text, seen(fs), ways[1], seen(ways[2]), [seen([h / l["voice"]]) if l.get("voice") else seen([h / l["file"]]) for l in film.talk(x) if l.get("voice") or l.get("file")], [t_ := film.last_order(p, x, ""), seen(t_[1][1:])][1:] + [t_[0]] if x.get("then") else None, x.get("seconds"), x.get("from")]
             one(s["id"], sent, asked(s))
     return out
 
@@ -225,16 +231,23 @@ def first_shot(p):
     return m[1].lower() if m else ""
 
 
+def asked_for(p, s):
+    """The step's name when this kind of work has it and nobody left it out, else nothing: no grade is asked for a step that is not there."""
+    import place   # late: it needs this one
+    d = load(PROJECTS / p / "project.json")
+    return () if d.get("form") and (s not in place.steps(d) or s in d.get("skipped", {})) else (s,)
+
+
 def before_shot(h, x):
     """Before anything is drawn or filmed for a shot. h: the folder of the work."""
     if not on(h):
         return
     p = code(h)
     ss = shots(p)
-    for i in ("script", *(x.get("assets") or []), *([f"radio:{scene(x)}"] if lib.talk(x) else [])):
+    for i in (*asked_for(p, "script"), *(x.get("assets") or []), *([f"radio:{scene(x)}"] if lib.talk(x) and asked_for(p, "radio") else [])):
         shut(p, lacks(p, i, used=True))
     ordered(p, scene(x), [x["id"]])
-    if (w := lacks(p, "pilot")) and x["id"].lower() != first_shot(p):   # the refused first shot itself is the one to mend
+    if asked_for(p, "pilot") and (w := lacks(p, "pilot")) and x["id"].lower() != first_shot(p):   # the refused first shot itself is the one to mend
         if other := [s["id"] for s in ss if s["id"] != x["id"] and (s.get("still") or s.get("take") or any((h / "stills").glob(f"{s['id']}-*.png")) or any((h / "takes").glob(f"{s['id']}-v*.mp4")))]:
             raise No(f"shut: {w}. {other[0]} is the first shot: finish it, final and sound too, and have it graded beside a real scene before a second one is begun")
     for n in dict.fromkeys(scene(s) for s in ss):
@@ -249,7 +262,7 @@ def before_panel(h, n, assets=(), only=()):
         return
     p = code(h)
     import manga   # late: it needs this one
-    for i in ("script", *assets, f"name:{n}"):
+    for i in (*asked_for(p, "script"), *assets, *([f"name:{n}"] if asked_for(p, "names_pass") else [])):
         shut(p, lacks(p, i, used=True))
     ordered(p, n, only)
     for q in manga.pages(p):
@@ -260,11 +273,15 @@ def before_panel(h, n, assets=(), only=()):
 
 
 # ---- grades: giving, listing
+def asks(p, k):
+    return STUDY if k == "script" and p and load(PROJECTS / p / "project.json").get("study_of") else ASK.get(k)
+
+
 def give(p, i, text, beside, by, file=None, said=None, blind=""):
     if not (PROJECTS / p / "project.json").is_file():
         raise No(f"no project {p}")
     k = kind(i)
-    q = ASK.get(k) or (OTHER if "/" in i else None)
+    q = asks(p, k) or (OTHER if "/" in i else None)
     if not q or (k in ("radio", "name", "page", "scene", "order")) != (":" in i):
         raise No(f"no item '{i}': see grade.py")
     if by == "owner":
@@ -308,7 +325,7 @@ def give(p, i, text, beside, by, file=None, said=None, blind=""):
         f = book(p, i)
         f.parent.mkdir(parents=True, exist_ok=True)
         with f.open("a", encoding="utf-8", newline="\n") as h:
-            h.write(json.dumps(row, ensure_ascii=False) + "\n")
+            h.write(lib.broken(f) + json.dumps(row, ensure_ascii=False) + "\n")
     if g not in PASS:
         import learn
         learn.signal("defect", f"{k} graded {g}: {why[:300]}", "grade.py give", who=by[:12], run=p)
@@ -319,16 +336,16 @@ def items(p):
     """What this work has by now, in the order of making."""
     h, d = PROJECTS / p, load(PROJECTS / p / "project.json")
     ss = shots(p)
-    out = [*(["script"] if (h / "script.md").is_file() else []), *sorted(d.get("assets") or {})]
-    out += [f"radio:{n}" for n in dict.fromkeys(scene(s) for s in ss if lib.talk(s))]
+    out = [*(["script"] if (h / "script.md").is_file() and asked_for(p, "script") else []), *sorted(d.get("assets") or {})]
+    out += [f"radio:{n}" for n in dict.fromkeys(scene(s) for s in ss if lib.talk(s))] if asked_for(p, "radio") else []
     out += [f"order:{n}" for n in dict.fromkeys(scene(s) for s in ss if not s.get("take"))]
-    if ss:
+    if ss and asked_for(p, "pilot"):
         out.append("pilot")
     out += [f"scene:{n}" for n in dict.fromkeys(map(scene, ss)) if now(p, f"scene:{n}")]
     for f in sorted((h / "pages").glob("*.json")):
         import manga
         ps = manga.panels({"rows": [], **load(f)})
-        out += [f"name:{f.stem}", *([f"order:{f.stem}"] if any(not x.get("art") for x in ps) else []), *([f"page:{f.stem}"] if ps and all(x.get("seen_by") for x in ps) else [])]
+        out += [*([f"name:{f.stem}"] if asked_for(p, "names_pass") else []), *([f"order:{f.stem}"] if any(not x.get("art") for x in ps) else []), *([f"page:{f.stem}"] if ps and all(x.get("seen_by") for x in ps) else [])]
     return out
 
 
@@ -353,8 +370,10 @@ def main(a):
             j = a.index(k)
             o[k] = a[j + 1]
             del a[j:j + 2]
-    if len(a) == 2 and a[0] == "ask":
-        print("\n".join(f"{n}. {x}" for n, x in enumerate(ASK.get(kind(a[1]), OTHER), 1)))
+    if len(a) in (2, 3) and a[0] == "ask":
+        if a[2:] and not (PROJECTS / a[2] / "project.json").is_file():
+            raise No(f"no project {a[2]}")
+        print("\n".join(f"{n}. {x}" for n, x in enumerate(asks(a[2] if a[2:] else "", kind(a[1])) or OTHER, 1)))
     elif len(a) == 4 and a[0] == "give":
         g, why = give(a[1], a[2], a[3], o.get("--beside", ""), o.get("--by", ""), o.get("--file"), o.get("--owner-said"), o.get("--blind", ""))
         print(f"{a[2]}: {g}. " + (lacks(a[1], a[2]) or "the next step is open"))

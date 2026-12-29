@@ -39,7 +39,7 @@ Set, costume and graphic designers in all books we read go the same way: text, r
 - Little time: skip versions and finish, never 1, 6 and 15. One strong idea in type alone.
 - Song or reel: 6 to 13 in an hour is possible; still three ideas.
 ## With our tools
-SVG by code, `words.py try|cover`, `look.py board` for proposals, `lib.py put` for signs, clothes states and logos that return.
+SVG by code, `words.py try|cover`, `look.py board` for proposals, `lib.py put graphic/..` for logos; signs and clothes states that return go to arty for the library.
 ## Checks
 - Is there a table with kinds and states, compared with the storyboard?
 - Do proposals differ in idea, sayable in one sentence each?

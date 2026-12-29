@@ -4,9 +4,9 @@ Points are "x,y" in pixels from the top left, boxes "x,y,w,h", several points st
 Phone photos are turned upright, colour profiles become sRGB, 16 bit stays 16 bit, clear parts stay clear.
 Files: writes <out>.<suffix>, nothing else. No model, no graphics card, unless the line says so.
 Exit codes: those of media.py.
-Sections: L33-275 basics · L276-526 layers · L527-968 words · L969-1247 shape · L1248-1664 grade · L1665-1818 detail · L1819-2034 light · L2035-2138 repair ·
-L2139-2332 masks · L2333-2633 lines · L2634-2804 tones · L2805-3064 sheets · L3065-3440 formats · L3441-3707 checks · L3708-3847 windows · L3848-4108 shape and
-depth · L4109-4317 with the models · L4318-4538 eyes · L4539-4770 parts"""
+Sections: L33-275 basics · L276-526 layers · L527-968 words · L969-1247 shape · L1248-1661 grade · L1662-1815 detail · L1816-2031 light · L2032-2135 repair ·
+L2136-2329 masks · L2330-2630 lines · L2631-2801 tones · L2802-3061 sheets · L3062-3437 formats · L3438-3704 checks · L3705-3844 windows · L3845-4105 shape and
+depth · L4106-4314 with the models · L4315-4535 eyes · L4536-4767 parts"""
 import contextlib, io, json, math, re, shutil, struct, subprocess, sys, tempfile, zipfile, zlib
 from pathlib import Path
 
@@ -1551,9 +1551,6 @@ def nearest(x, c):
     return np.concatenate(out)
 
 
-BAYER = np.array([[0, 32, 8, 40, 2, 34, 10, 42], [48, 16, 56, 24, 50, 18, 58, 26], [12, 44, 4, 36, 14, 46, 6, 38], [60, 28, 52, 20, 62, 30, 54, 22], [3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25], [15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21]], np.float32) / 64 - 0.5
-
-
 @verb("few-colours", "F [--count 6] [--palette #aa0000,#00aa00,...] [--dither] [--by 1]" + MASKED, "only a few colours (posterize), or only those of the project's palette; --by 0.5: half way", {"--count": WHOLE(6), "--palette": {}, "--dither": YES, "--by": NUM(1.0), **MASK})
 def few_colours(o):
     from PIL import Image
@@ -2763,7 +2760,7 @@ def moire(o):
     return {"files": [], "say": [("FLAG: waves will be seen" if bad else "OK") + f": {wave:.1f} steps at {o.width} wide (over 4 is seen), dots every {dot:.1f} pixels" + (f"; tones with a dot of {4 / s:.0f} or more, or image untone before making it smaller" if bad else "")]}
 
 
-@verb("hatch", "F [--dot 6] [--angle 45] [--weight 1]" + MASKED, "shadows as hatching, darker ones crossed two and three times", {"--dot": NUM(6.0), "--angle": NUM(45.0), **MASK})
+@verb("hatch", "F [--dot 6] [--angle 45]" + MASKED, "shadows as hatching, darker ones crossed two and three times", {"--dot": NUM(6.0), "--angle": NUM(45.0), **MASK})
 def hatch(o):
     p, k, n = one(o), cv(), 2
     if not 3 <= o.dot <= 100:
@@ -4425,11 +4422,11 @@ def follow(o):
     elif o.way == "depth" and np.ptp(a, -1).mean() > 0.03:
         a = take(step(o, "guide", "edit", o.files[0], "--mp", o.mp, "--text", DEPTH, "--seed", o.seed)).a
     image(a).save(g)
-    asked = {"pose": f"{o.text}\nExactly the pose of the person in Picture 1: the same arms, hands, legs, head and lean, at the same place and size in the frame. Only the pose comes from Picture 1, not the person, the clothes, the style or the room.",
-             "line": f"Finish the line drawing in Picture 1 as this picture: {o.text}\nEvery line stays exactly where it is, nothing is moved, added or left out.",
-             "depth": f"{o.text}\nPicture 1 is the depth map of this picture: white is near, black is far. Everything stands exactly where it stands there, in the same size and shape."}[o.way]
+    asked = {"pose": f"{o.text}\nExactly the pose of the person in <Picture 1>: the same arms, hands, legs, head and lean, at the same place and size in the frame. Only the pose comes from <Picture 1>, not the person, the clothes, the style or the room.",
+             "line": f"Finish the line drawing in <Picture 1> as this picture: {o.text}\nEvery line stays exactly where it is, nothing is moved, added or left out.",
+             "depth": f"{o.text}\n<Picture 1> is the depth map of this picture: white is near, black is far. Everything stands exactly where it stands there, in the same size and shape."}[o.way]
     if len(o.files) > 1:
-        asked += " The look of the people comes from " + " and ".join(f"Picture {i}" for i in range(2, len(o.files) + 1)) + "."
+        asked += " The look of the people comes from " + " and ".join(f"<Picture {i}>" for i in range(2, len(o.files) + 1)) + "."
     best, say = None, []
     for i in range(o.tries):
         f = step(o, f"try{i + 1}", "make", g, *o.files[1:], "--text", asked, "--aspect", f"{p.w}:{p.h}", "--mp", o.mp, "--seed", o.seed + i)

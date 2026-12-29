@@ -84,6 +84,11 @@ class T(unittest.TestCase):
         two("the tie", "the tie", ["Striped tie"], guessed=["striped tie"]); self.shuts("striped tie is in 001 p1 and 001 p2 without a sheet", lambda: self.give("order:001")); two("the tie", "a door", None or []); self.give("order:001")
         self.put("pages/002.json", {"rows": [{"panels": [{"id": "p1", "picture": "x"}]}]}); self.shuts('"guessed" lists who', lambda: self.give("order:002"))
 
+    def test_a_sheet_says_its_facts(self):
+        self.assertEqual(set(lib.FACTS), set(lib.KINDS)); self.assertIn("materials", " ".join(lib.bare_facts("prop", {"size": "as a hand", "parts": "grip, blade", "held": "never held"}))); self.assertEqual(lib.bare_facts("prop", dict.fromkeys(lib.FACTS["prop"], "steel")), [])
+        d = lib.LIB / "props" / "tie" / "draft"; d.mkdir(parents=True); (d.parent / "asset.json").write_text('{"id": "prop/tie", "kind": "prop", "current": 0, "tags": [], "versions": {}}'); (d / "data.json").write_text('{"id": "prop/tie", "text": "a tie", "files": {"main": "main.png"}}')
+        self.assertRaisesRegex(lib.No, "does not say size", lib.approve, "prop/tie", "yes, take it")
+
     def test_who_may_grade_and_beside_what(self):
         self.put("script.md", "she waits"); no = lambda why, *a, **k: self.assertRaisesRegex(lib.No, why, self.give, "script", *a, **k)
         no("nobody grades their own", by="scripty"); no("not one of ours", beside=self.h / "script.md"); no("not one of ours", beside="a film")
@@ -92,6 +97,10 @@ class T(unittest.TestCase):
         self.assertRaises(lib.No, say, "yes @s1 she waits", "owner", said="no, bad")
         self.assertEqual(say("no @s1 it is dull -> cut it"), "C"); bad("a fresh judge passes", "yes @s1 she waits"); lacks = lambda: grade.lacks("sea", "script")
         self.assertEqual(say("yes @s1 she waits", "picky-2"), "B"); self.assertIn("needs a second judge", lacks()); self.assertEqual(say("yes @s1 she waits", "matchy", blind="won, tie"), "A"); self.assertEqual(lacks(), "")
+
+    def test_the_script_of_a_study_has_its_own_questions(self):
+        self.assertEqual(grade.asks("sea", "script"), grade.ASK["script"]); self.put("project.json", {"name": "sea", "assets": {}, "study_of": "a manga, its author, pages 9 to 20"})
+        self.assertEqual(grade.asks("sea", "script"), grade.STUDY); self.assertEqual(grade.asks("sea", "pilot"), grade.ASK["pilot"]); self.put("script.md", "# Study"); self.assertEqual(self.give("script"), "B")
 
     def test_ours_beside_a_real_one(self):
         r = Path(self.t.name); clip = lambda f, *v: subprocess.run(["ffmpeg", "-v", "error", "-y", *v, "-t", "3", "-pix_fmt", "yuv420p", str(r / f)], check=True)

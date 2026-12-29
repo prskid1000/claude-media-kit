@@ -8,6 +8,7 @@ gist: Plan in the script, voices before pictures, sounds against the final cut i
 words: sound order, workflow, where to start, sound plan, sound pass, steps, spotting, sound list, checklist, deliver, stems
 see: soundy/grading, soundy/voice-session, soundy/threat-scene, soundy/creature-sounds, soundy/flow, soundy/faults, soundy/listening-sheet, tuney/spotting
 ---
+By need: `soundy/clean-joins` (you cut) · `soundy/creature-sounds` (a creature) · `soundy/hearing` (you need to know what the ear will notice) · `soundy/indian-sound` (the story is set in India or is spoken in an Indian language) · `soundy/threat-scene` (a scene of danger)
 ## Why
 Sound added to a finished cut can only follow it. A scene gives sound a part when the script leaves someone time to listen, a source is shown once in close-up, and the talk is not wall to wall (Thom). In the mix the order matters too: what comes first sets the measure for the rest.
 ## Do
@@ -19,6 +20,7 @@ Sound added to a finished cut can only follow it. A scene gives sound a part whe
 ### Against the final cut
 5. **Picture is fixed.** Retakes are swapped in first; later changes move every hit. Then one list: second, sound, who or what makes it, why, on which track. Lay each effect half a second longer than needed.
 6. **Speech.** Place, build, smooth, fill (dialogue-editing); one tone for each person (voice-tone). It must hold alone.
+   A flawed recording: `media.py audio de-hum`, `de-click`, `de-clip`, `de-pop`, `de-breath`, `de-room`, `de-wind`; one wrong word: `voice fix-word`; stumbles: `voice drop-fillers`.
 7. **Place.** One bed for each place, longer than the scene, 20 to 25 dB under the voice, heard on a phone too, never ducked.
 8. **Body.** From echoy's spotting list: each step, cloth, handle, chair, or a written "no" (foley). Muted takes are silent until you do it.
 9. **Story sounds.** The few to be noticed, exact in time.
@@ -34,7 +36,7 @@ Sound added to a finished cut can only follow it. A scene gives sound a part whe
 - Short reel: steps 1, 3, 6, 9, 11, 13, 15. Action without talk: story sounds before place.
 - No time: leave out sounds, not steps 6, 13 and 15.
 ## With our tools
-Joins `look.py seams`. Voices `media.py voice`, effects `media.py sfx make`, room `media.py audio through`, placing in `sounds` of edit.json, `cutting.py check`, build `film.py cut`, tracks `film.py deliver`, words `look.py check --script`.
+Joins `look.py seams`. Voices `media.py voice`, effects `media.py sfx make`, room `media.py audio through`, placing in `sounds` of edit.json, `cutting.py check`, cutty builds (`film.py cut`) and gives the tracks out (`film.py deliver`), words `look.py check --script`.
 ## Checks
 - Does every scene have its four sound lines before clips are ordered?
 - Was the picture final before the exact sounds were laid?

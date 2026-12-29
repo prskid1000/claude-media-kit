@@ -82,7 +82,7 @@ General retry rule for every generated item [mine, based on S14 and S15]:
 | 5 | Stills (one per shot) | Shots, master pictures | `stills/<shot>.png` | H3-Image with references | Right people, count, sides, props, looking direction; face score | Best of 2, then edit | No |
 | 6 | Timed rough cut from stills (animatic) | Stills, voice lines | `cuts/animatic.mp4`, `edit.json` | ffmpeg | Total length; no line cut off; pacing report | Change durations | **Gate 3: the film as stills with voices.** The most important gate |
 | 7 | Draft video | Shots, stills, pictures, voices | `takes/<id>/vNN.mp4` + `.json` | FastH3 Omni, 8 steps, 0.4 MP | Section 2.2 | General rule | Optional: scene contact sheet |
-| 8 | Final video | Shots that passed as draft | Same folder | H3 Ref2VA, 20-25 steps, 1344x768 | All draft checks again, because a new size is a new performance [S7, S21] | General rule; may keep a good draft and upscale it | No |
+| 8 | Final video | Shots that passed as draft | Same folder | FastH3 Omni, 8 steps (fixed), 1344x768 | All draft checks again, because a new size is a new performance [S7, S21] | General rule; may keep a good draft and upscale it | No |
 | 9 | Picture edit | Takes | `edit.json`, `cuts/rough.mp4` | ffmpeg | No black, frozen or doubled frames; join frames trimmed; no jump cuts | Move the cut points before remaking a shot | **Gate 4: rough cut** |
 | 10 | Colour match and upscale | Locked edit | `finish/<take>.mp4` | ffmpeg; SeedVR2 3B | Brightness and colour jump inside a scene; before/after face score | Lower strength; keep the original if worse | No |
 | 11 | Sound | Locked edit | `audio/` stems, `mix.wav` | Clean voice lines, Stable Audio 3 small, YuE2, ffmpeg | Loudness, true peak, speech readable by Whisper with music on | Lower the music first | Music choice |
@@ -170,8 +170,7 @@ Fewer is better. References cost time at every step.
 | Use | Model | Size | Steps | Notes |
 |---|---|---|---|---|
 | Draft | FastH3 Omni NVFP4 | 864x480 | 8, fixed | Shifts 12/3, `vsa` 10%. Do not add the turbo LoRA |
-| Final | H3 Ref2VA | 1344x768 | 20-25 | Shifts 12/3; turbo off when references or speech matter |
-| Quick idea | H3 Ref2VA + 4-step turbo | 864x480 | 4-8 | Weak references and weaker voice |
+| Final | the same FastH3 Omni, the only one installed | 1344x768 | 8, fixed | the seed of the passed draft; `media.py` sets steps and shifts |
 
 New seed for each take, recorded. One seed reused across all takes made face and voice drift [S11].
 
@@ -330,7 +329,7 @@ Licence note: H3 has its own community licence. ComfyUI's page says commercial u
 | Place rearranges itself | Every view invented separately | Picture per camera side; reuse an earlier approved view [S15] |
 | Weak first shot becomes the reference | Shots made in story order | Render the clearest shot of each person and place first [S17] |
 | Faces turn waxy or over-sharp in chains | Errors add up | Hard cuts, about 4 joins at most, references every take [S4, S11] |
-| Reference ignored | Reference node not wired to the sampler, or too few steps | Use the reference workflow; 20-25 steps for finals [S4, S5] |
+| Reference ignored | Reference not named in the text, or more than one thing for one picture | Say what each `<Picture n>` is for; `film.py prompt` shows what is sent |
 | Reference background copied too | Prompt did not say what to keep | Clean cut-outs and a "keep" line per picture [S10] |
 | Two actions, one dropped or rushed | Too much in one clip | One action per shot [S10] |
 | Shot repeats the previous one | Nearly the same action text | Each shot leaves something physically changed [S11] |
@@ -340,7 +339,7 @@ Licence note: H3 has its own community licence. ComfyUI's page says commercial u
 | Stray talking or gibberish | Empty sound fields, or long silence in the voice file | Fill both sound fields; trim silence; Whisper check [S7, S21, S22] |
 | Wrong person speaks | Loose speaker links | IDs, one voice file each, line tied to an action, or one speaker per take [S7] |
 | Voice changes | No voice reference | Method A or B on every speaking take [S12] |
-| Metallic or mushy voice | Too few steps | 12 or more steps; replace with the clean line [S4] |
+| Metallic or mushy voice | Speech made by the model itself | give the recording with `--say`; replace with the clean line [S4] |
 | Final differs from the approved draft | A new size gives a new performance | Check finals from scratch, or upscale the approved draft [S7, S21] |
 | Cuts melt into dissolves | Turbo model | Cut check; render as separate takes [S24] |
 | Black, drifting or broken video | Wrong shift, or poor 4-bit file | Fixed settings per model file; the file test above [S10] |

@@ -18,12 +18,12 @@ captions: file (beside the film), burn or plain (whole sentences), pop, one, sin
 silent: true: this film is meant to have no sound.   open, close: seconds of fade from and to black.   match_to: "s01": every clip gets the colours of this one
 look: a name (film, warm, cool, night, faded, soft, noir) or {"light","contrast","color","warmth","black","grain","vignette","glow"}  film: colour, black and grain between our raw takes and real films; black: how far the deepest black is lifted, 0 to 0.1; light, warmth -1 to 1; contrast, color around 1; grain, vignette, glow 0 to 1
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L45-98 basics · L99-243 faults · L244-297 picture · L298-337 shape · L338-543 build · L544-620 joins · L621-650 command line"""
+Sections: L45-98 basics · L99-243 faults · L244-297 picture · L298-337 shape · L338-543 build · L544-619 joins · L620-649 command line"""
 import re, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import conf, media, words   # noqa: E402
+import media, words   # noqa: E402
 from lib import No, load, talk, views   # noqa: E402
 
 R = 24   # pictures a second, as the video model makes them
@@ -203,11 +203,11 @@ def faults(h, e):
             out.append(f"{n}: has no picture")
             continue
         if not is_still(c):
-            s = c.get("speed", 1)
-            if q["seconds"] + 0.05 < c["to"]:
-                out.append(f"{c['file']} is {q['seconds']:.2f} s, the cut wants {c['to']}")
-            elif q["seconds"] + 0.05 < c["to"] + after * s:
-                out.append(f"{n}: the change after it needs {after * s:.2f} s beyond {c['to']:g}, the take ends at {q['seconds']:.2f}: earlier \"to\" or smaller into_s")
+            s, has = c.get("speed", 1), media.seen(q)   # the picture's own length: the sound may be longer
+            if has + 0.05 < c["to"]:
+                out.append(f"{c['file']} has {has:.2f} s of picture, the cut wants {c['to']}")
+            elif has + 0.05 < c["to"] + after * s:
+                out.append(f"{n}: the change after it needs {after * s:.2f} s beyond {c['to']:g}, the take ends at {has:.2f}: earlier \"to\" or smaller into_s")
             if c["from"] < before * s - 1e-6:
                 out.append(f"{n}: the change before it needs {before * s:.2f} s before {c['from']:g}: later \"from\" or smaller into_s")
         if not {"center", "fit"} & set(c) and not isinstance(c.get("move"), dict) and v["width"] / v["height"] > w / hh * 1.1:
@@ -397,7 +397,7 @@ def build(h, e, said, texts=None):
             early, late = max(float(c.get("early", 0)), pre), max(float(c.get("late", 0)), post)
             early, late = min(early, c["from"] / s, at[i]), min(late, max(media.probe(src)["seconds"] - c["to"], 0) / s, max(total - at[i] - n, 0))
             span, soft = early + n + late, lambda d: max(d, 0.04)
-            snd.append(f"[{wide}:a]atrim={c['from'] - early * s:.4f}:{c['to'] + late * s:.4f},asetpts=PTS-STARTPTS," + (media.tempo(s) + "," if s != 1 else "") + "aresample=48000,aformat=channel_layouts=stereo,"
+            snd.append(f"[{wide}:a]atrim={c['from'] - early * s:.4f}:{c['to'] + late * s:.4f},asetpts=PTS-STARTPTS," + (media.tempo(s) + "," if s != 1 else "") + media.both(media.probe(src)) + ","
                        f"volume={c.get('db', 0)}dB,afade=t=in:d={soft(2 * pre):.3f},afade=t=out:st={max(span - soft(2 * post), 0):.3f}:d={soft(2 * post):.3f},adelay={round((at[i] - early) * 48000)}S:all=1[c{i}]")
         wide += 1
     # one after the other; a change lies over the cut, so nothing moves in time
@@ -449,7 +449,7 @@ def build(h, e, said, texts=None):
         dur = loop - a if loop else min(s.get("seconds") or 1e6, media.probe(h / s["file"])["seconds"] - s.get("from", 0))
         dur = min(dur, total - a)
         out = s.get("out", 1.0 if loop else 0)
-        f = [f"atrim={s.get('from', 0)}:{s.get('from', 0) + dur:.4f}", "asetpts=PTS-STARTPTS", "aresample=48000", "aformat=channel_layouts=stereo", f"volume={s.get('db', 0)}dB"]
+        f = [f"atrim={s.get('from', 0)}:{s.get('from', 0) + dur:.4f}", "asetpts=PTS-STARTPTS", media.both(media.probe(h / s["file"])), f"volume={s.get('db', 0)}dB"]
         if s.get("in"):
             f.append(f"afade=t=in:d={s['in']}")
         if out:
@@ -544,7 +544,6 @@ def timed(said):
 # ---- joins: seams between shots
 def follow(f, what, shape="9:16", every=1.0):
     """[[second, center]]: where the middle of a person or thing is. Small moves are left out: a frame that trembles is worse than one that stands."""
-    import argparse
     import tempfile
     import numpy as np
     from PIL import Image

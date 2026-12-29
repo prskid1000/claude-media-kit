@@ -115,6 +115,13 @@ class T(unittest.TestCase):
         with mock.patch.object(studio, "agents", lambda *a: [self.sub / "agent-z.jsonl"]):
             t = keep.spend("arty"); self.assertIn("1 agents: start 1k, fullest 3k", t); self.assertRegex(t, r"\d+% +1k +1  pictures opened"); self.assertEqual(keep.spend("nobody"), "")
 
+    def test_a_long_print_shows_its_first_part(self):
+        f = self.r / "long.txt"; f.write_text("a line of words\n" * 3000, "utf-8"); p = f.as_posix()
+        x = keep.shell({"command": f"cat {p}", "description": "d"}); self.assertEqual(x["description"], "d")
+        for c in ("cat short.txt", f"cat {p} > x", f"sed -i s/a/b/ {p}", f"python x.py; cat {p}", f"find {p} -delete; cat {p}"): self.assertIsNone(keep.shell({"command": c}), c)
+        r = subprocess.run([sys.executable, "-X", "utf8", str(K / "keep.py"), "cut"], input=f.read_bytes(), capture_output=True, env=self.env); t = r.stdout.decode(); self.assertLess(len(t), 13000); self.assertIn("of 3000 lines", t)
+        self.assertEqual(len(next((self.r / "state" / "long").glob("*.txt")).read_text("utf-8")), 48000)
+
 
 if __name__ == "__main__":
     unittest.main()

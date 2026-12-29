@@ -66,6 +66,17 @@ class T(unittest.TestCase):
         self.js("edit.json", {"size": "10x10", "clips": [{"shot": "s01"}]}); self.assertIn("not cut", self.go("table", "sea"))
         (self.h / "out" / "sea-v1.mp4").write_bytes(b"1"); self.js("out/sea-v1.mp4.cut.json", {"plan": {"size": "10x10", "clips": [{"shot": "s02"}]}}); self.assertIn("v1 OUT OF DATE, not judged", self.go("table", "sea"))
 
+    def test_facts_of_one_work(self):
+        self.assertIn("F1 noted", self.go("fact", "sea", "clothes", "mira", "s02", "her sleeve is torn")); self.assertIn("F2", self.go("fact", "sea", "knows", "mira", "s01", "the lamp is broken"))
+        t = self.go("facts", "sea"); self.assertLess(t.index("lamp"), t.index("sleeve")); self.assertNotIn("lamp", self.go("facts", "sea", "nobody")); self.go("fact", "sea", "clothes", "mira", "s99", "her sleeve is torn", code=1)
+        with (self.h / "facts.jsonl").open("a", encoding="utf-8") as f: f.write('{"id": "F3", "type": "mood"}\n')
+        self.assertIn("WRONG F3", self.go("facts", "sea", code=1))
+
+    def test_fields_by_command(self):
+        self.assertIn("s01: action=she waits", self.go("fields", "sea", "--fields", "action")); self.assertNotIn("s02", self.go("fields", "sea", "s01"))
+        self.go("set", "sea", "s01", "action=she stands up", 'line.text=Go.', "seconds=6", "--by", "camy", code=1); x = self.get("shots/s01.json"); self.assertEqual((x["action"], x["line"]["text"], x["seconds"]), ("she stands up", "Go.", 6))
+        for a in (("take=1", "--by", "camy"), ("action=x", "--by", "picky")): self.assertIn("NO", self.go("set", "sea", "s01", *a, code=1))
+
 
 if __name__ == "__main__":
     unittest.main()

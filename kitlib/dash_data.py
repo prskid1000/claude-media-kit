@@ -3,16 +3,16 @@ Usage: python -X utf8 dash_data.py <part>     its figures as JSON; parts: flags 
 In code: the same names as functions. What the machine says this moment (graphics card, memory, ComfyUI) lies in LIVE; dash.py fills it.
 A record that is damaged is left out, a figure that nobody recorded is None and the page says so. Exit codes: 0 ok, 2 usage.
 Files: reads .state, projects, library; writes only .state/flags-told.json (flags bossy was told).
-Sections: L26-139 reading · L140-254 records · L255-344 answers · L345-409 time · L410-555 now · L556-806 productions · L807-1242 shelf · L1243-1309 grades ·
-L1310-1362 work · L1363-1496 machine · L1497-1584 speed · L1585-1606 library · L1607-1738 crew · L1739-1770 engine · L1771-1778 settings · L1779-1880 flags ·
-L1881-1924 live"""
+Sections: L26-139 reading · L140-254 records · L255-344 answers · L345-409 time · L410-555 now · L556-806 productions · L807-1242 shelf · L1243-1321 grades ·
+L1322-1374 work · L1375-1508 machine · L1509-1596 speed · L1597-1618 library · L1619-1750 crew · L1751-1782 engine · L1783-1790 settings · L1791-1892 flags ·
+L1893-1936 live"""
 import ctypes, json, os, re, shutil, statistics, subprocess, sys, threading, time
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import care, conf, gate, grade, learn, mail, place, render, story, studio   # noqa: E402
+import care, conf, gate, grade, learn, place, render, story, studio   # noqa: E402
 from lib import INSIDE, LIB, No, PROJECTS, ROOT, code, who as called   # noqa: E402
 
 HERE, STATE, HOUR, DAY = Path(__file__).resolve().parent, render.STATE, 3600, 86400
@@ -632,7 +632,7 @@ def tried():
         if j["project"] and j["shot"] and c[0] == "media.py" and len(c) > 2 and c[2] in render.MAKES:
             g.setdefault((j["project"], c[1]), {}).setdefault((j["shot"], j.get("step", "")), []).append(j)
     ans = lambda j: said.get(os.path.normpath(Path(j["cwd"], j["cmd"][j["cmd"].index("--out") + 1])).lower()) if "--out" in j["cmd"][:-1] else None
-    return {k: {s: [len(x) == 1 and ans(x[0]) is True, ans(x[-1]) is None, len(x)] for s, x in q.items()} for k, q in g.items()}
+    return {k: {s: [len(x) == 1 and ans(x[0]) is True, len(x) == 1 and ans(x[0]) is None, len(x)] for s, x in q.items()} for k, q in g.items()}
 
 
 def share(qs):
@@ -1305,6 +1305,18 @@ def grade_map(node, all_):
             if not rest or v and v[0] == node:
                 out.append((v[0] if v else n, v[1] if v else label, {k: row[k] for k in [*STEPS, *row] if k in row}))
     return out
+
+
+def pieces(n, all_):
+    """What a production is made of, step by step: [(step, [(thing, its tries, its grade or None)])]. Helper files and the pack stay out."""
+    out = {}
+    for t in all_.get(n, []):
+        if t["what"] not in ("asset", "voice", "shot", "panel", "page", "cut") or t["part"] in ("release", "other"):
+            continue
+        k = {"panel": "Panels", "shot": "Shots"}.get(t["what"]) or PARTS.get(t["part"], t["part"])
+        tries = t.get("tries") or sum(x != "finish" and not f.lower().endswith(BOOKS) for f, x in t["kinds"].items())
+        out.setdefault(k, []).append((t, tries, next(iter(grades_of(t) or ()), None)))
+    return list(out.items())
 
 
 # ---- work: the newest files, one file

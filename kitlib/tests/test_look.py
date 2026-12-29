@@ -295,7 +295,7 @@ class T(unittest.TestCase):
         def run(g, **k): asked.append(g); f = d / "o.mp4"; f.write_bytes(b"x"); return {"job": "j", "files": [f], "texts": [], "seconds": 1, "peak_mb": 1}
         with mock.patch.object(media.engine, "run", run), mock.patch.object(media.engine, "put", lambda f: Path(f).name), mock.patch.object(media.engine, "seal"), contextlib.redirect_stdout(io.StringIO()) as t:
             for k in ("pose", "line", "ready"): media.main(["video", "make", "--text", "a man walks", "--guide", str(d / "g.mp4"), "--guide-as", k, "--out", str(d / "o")])
-            with self.assertRaisesRegex(media.EngineError, "belongs to video make"): media.main(["video", "edit", str(d / "g.mp4"), "--text", "red", "--guide", str(d / "g.mp4"), "--out", str(d / "o")])
+            with self.assertRaisesRegex(media.EngineError, "video edit does not use --guide"): media.main(["video", "edit", str(d / "g.mp4"), "--text", "red", "--guide", str(d / "g.mp4"), "--out", str(d / "o")])
             for name, out in (("g", "g"), ("t-guide", "t")):   # the guide is never written over
                 (d / f"{name}.mp4").write_bytes(was := (d / "g.mp4").read_bytes()); n = len(asked)
                 with self.assertRaisesRegex(media.EngineError, "overwrite"): media.main(["video", "make", "--text", "a man walks", "--guide", str(d / f"{name}.mp4"), "--out", str(d / out)])

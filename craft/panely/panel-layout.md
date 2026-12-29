@@ -40,7 +40,7 @@ A boy steals back his kite. Row 1 narrow, three squares: foot on wall, hand on s
 ## With our tools
 `h` and `w` are shares; `slant`, `tilt`, `bleed`, `insets`. Kit gaps 34 between rows, 18 inside at 1600 wide, about 1.9 to 1, near the 2.8 to 1.5 mm counted in books; on original paper Shogakukan gives 8 to 10 mm and 4 to 6 mm.
 Lead panel share: h x w of the row by hand; for a lead of half the page use h 2 against 1 and 1.
-MISSING: a tall panel beside a stack of two or three (all kit layouts are plain rows, though a third of published panels are tall). An inset box can imitate it, but lies on top and is read last. MISSING: gaps set per row.
+A tall panel beside a stack: `"under": true` for the panels below each other. MISSING: gaps set per row.
 
 ## Checks
 - Does a stranger number the panels in the right order at once?

@@ -33,7 +33,7 @@ see: posty/lettering, posty/indian-scripts, posty/ideas, posty/type-readability,
 "Second Floor", a story about a neighbour who is never seen. Plain heavy letters on a line. The two "o" of "Floor" are windows: one filled, one open. At small size it is only a word with one black round; large, one starts to look into it.
 ## With our tools
 SVG paths by code from an open font, points moved; or the drawing traced. `look.py` at 120 px width. Model pictures of letters serve as mood only, never as the logo; spelled wrong and rights unclear.
-MISSING: turning a hand drawing into clean SVG lines.
+A hand drawing into clean SVG lines: `media.py image trace` (inky).
 ## Checks
 - Read in one second at 120 px?
 - In flat black: still special?

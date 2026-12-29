@@ -137,6 +137,17 @@ class Data(unittest.TestCase):
                 q = D.tried()[m[1], m[2]]; self.assertEqual((*D.share(list(q.values())), sum(x[2] for x in q.values())), (int(m[3]), int(m[4]), int(m[6] or 0), int(m[5])))
         self.assertEqual(len(D.tried()), 2)
 
+    def test_the_page_says_the_same_first_try_and_every_piece_has_a_cell(self):
+        sea(); r = D.quality()["first"][0]; ok, n, op = r["share"]; h = V.quality({})
+        self.assertIn(f"{ok} of {n - op} judged were right at the first try" if n > op else "judged were right", h); self.assertNotIn(">-", h)
+        ps = dict(D.pieces("sea", D.shelves())); self.assertTrue(ps["Shots"]); self.assertIn("data-k='pieces'", h)
+        w = V.work({"p": "sea"}); self.assertIn("data-k='steps'", w); self.assertEqual(w.count("data-k='others'"), w.count("data-fit"))
+
+    def test_what_is_not_begun_stands_in_one_card(self):
+        sea(); one = D.shelf_view("sea")["things"][0]; none = [{**one, "id": f"x{i}", "name": f"x{i}", "main": "", "files": [], "busy": None, "text": ""} for i in range(4)]
+        with unittest.mock.patch.object(D, "shelf_view", return_value={"things": [{**one, "main": one["main"] or "projects/sea/a.png"}, *none], "kinds": {}, "states": {}, "names": [("sea", "sea")], "one": None, "node": "sea", "other": 0}):
+            h = V.work({"p": "sea"}); self.assertIn("Not begun", h); self.assertEqual(h.count("nothing made yet</span>"), 0)
+
     def test_reasons_only_when_sure(self):
         sea(); f = "projects/sea/takes/s01-v1.mp4"
         self.assertEqual(D.judged(f), ("refused", "no @1.0 two hands are dry")); self.assertEqual(D.quality()["why"][0][0], "Hands, faces or bodies not as asked"); self.assertEqual(D.quality()["lost"], {"clip": 1200})

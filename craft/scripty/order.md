@@ -23,8 +23,9 @@ see: scripty/premise, scripty/want-need, scripty/character, scripty/flow, script
 11. **Cut.** Remove the first and last line of each scene; put back only what is missed. Then `scripty/subtext`.
 12. **Scene pages**, whole scenes with running action, not a list of shots: `scripty/scene-for-takes`, with its list of what our tools cannot show. Then every sound the scene needs, named.
 13. **Tells**: `scripty/ai-tells`. Then hand to a picky who has not heard your intentions.
+   A series: `series.py new`, `manner`, `arc`, `fact`.
 14. **Other languages** when the cut stands: `scripty/dub-lines`.
-
+By need: `scripty/echoes` (a story has good scenes but they do not add up) · `scripty/page-beats` (you divide a chapter into pages and decide what stands at each turn)
 ## Decide
 - Stuck on a scene: write the one that excites you most, or ask why once more. You know where it must end.
 - Holes: walk through each room as each person: what would he hear, see, know by now?

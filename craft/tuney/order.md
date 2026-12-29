@@ -8,6 +8,7 @@ gist: Ask first what the scenes lack without music, then fix home, theme, size a
 words: music order, workflow, score steps, where to start, cue list, brief, plan, song steps, checklist, takes, deliver
 see: tuney/scene-recipes, tuney/melody, tuney/instrument-colours, tuney/spotting, tuney/flow, tuney/faults, tuney/song-writing, tuney/song-form, tuney/harmony, tuney/orchestration, soundy/order
 ---
+By need: `tuney/orchestration` (you name the instruments of a cue or song) · `tuney/second-voice` (one tune with chords under it is not enough)
 ## Why
 The common mistake is to generate a nice piece and lay it under a scene. A score is a set of decisions about when, for whom and until where; notes come after. Each step below ends in something written that the next one needs.
 ## Do
@@ -42,7 +43,8 @@ Instead of cue by cue, build a small stock with variants: anime-score.
 ### Reel
 One idea. Steps 1, 2, 5 and 8 of the score table; often a sound with a beat is enough.
 ## With our tools
-`media.py song make|score`, `audio stems`, `beats.py find|snap|fit`, `sounds` entries with `"part": "music"`, `duck`. How the model behaves: research/music.md 2 and 6.
+A finished song changed in one point: `media.py song add`, `clean-word`, `rebalance`, `sung-by`, `match`. What is it close to: `song resembles` (righty decides).
+`media.py song make|score`, `song score-check` before minutes of GPU, `beats.py find|fit`; soundy takes a song apart (`audio stems`), cutty puts cuts on the beat (`beats.py snap`); `sounds` entries with `"part": "music"`, `duck`. How the model behaves: research/music.md 2 and 6.
 ## Checks
 - Was the film first judged without music?
 - Does each cue have a written reason, entry, exit?

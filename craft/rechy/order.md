@@ -23,7 +23,7 @@ see: rechy/world, rechy/question, rechy/source-check, rechy/timeline, rechy/inte
 | 10 | Red pencil on the script, two or three rounds; then design sheets, then the animatic | no open red mark | `rechy/faults` |
 
 Steps 4 to 8 go round: a hole in the table sends you back to 3. Step 6 comes after reading, so that nobody is asked what a book tells.
-Stay reachable in making: a new question gets an answer at once, or a time. Lasting facts go into the right `research/*.md`.
+Stay reachable in making: a new question gets an answer at once, or a time. Lasting facts: into your answer, marked LASTING; bossy enters them (`studio.py learn`).
 ## Avoid
 - Coming after the design: then truth is a repair.
 - A lecture. The crew wants "she would sit on the floor, here is why, here is a picture".
@@ -32,8 +32,8 @@ Stay reachable in making: a new question gets an answer at once, or a time. Last
 ## Decide
 How much? A reel: steps 1, 3, 9. A song: three true things from the place. A film: all. A series: all once, then 4 and 9 grow by episode. A model or tool: `rechy/tools` instead.
 ## With our tools
-Agent `rechy` with web search and `WebFetch`; `series.py fact` for facts of the story itself.
-/makey calls rechy in step 2, before the script.
+Agent `rechy` with web search and `WebFetch`; facts of the story itself go to scripty, who enters them (`series.py fact`).
+/makey calls rechy in step 1, before the script.
 ## Checks
 - Did research start before the script was fixed?
 - Has the finished script been read by rechy?

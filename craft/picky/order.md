@@ -28,6 +28,8 @@ Picky answered yes/no questions about hands and sweaters, all yes, and passed a 
 7. `picky/verdict`, `picky/refusal-notes`.
 **Before release**: `picky/blind-test`; with people at hand `picky/test-audience`.
 
+Through sheets and strips: `picky/looking`.
+Measured in seconds, no card needed: `video bad-frames`, `flashes`, `drift`, `in-step`, `words-safe`, `versus`; `image cutout-check`, `twins`; `audio drift`.
 ## Avoid
 - Beginning with faults: you will repair a film nobody wants.
 - Reading script or intentions before the first viewing of a cut.
@@ -39,7 +41,8 @@ Picky answered yes/no questions about hands and sweaters, all yes, and passed a 
 - Pull holds, a fault breaks it: name at most three.
 
 ## With our tools
-- `film.py animatic`, `look.py check`, `sheet`, `close`, `seams` for every cut.
+- Cutty's animatic; `look.py check`, `sheet`, `close`, `seams` for every cut.
+- What look.py missed and you or the owner saw: `tune.py miss <clip> <second> "<what>"`; `tune.py misses` tries them all again. A planted-fault copy where you named something else: a second look, then `tune.py real` or `unreal`.
 - `film.py pick` stores the answers for one shot, `film.py verdict` the judgement of the whole cut; `film.py deliver` refuses without it.
 
 ## Checks

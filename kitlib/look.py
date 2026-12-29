@@ -14,7 +14,7 @@ Usage: python -X utf8 look.py check F [--script "words that must be said"] [--si
 Lines: HARD = reject or repair, FLAG = look there. Every check that did not run is listed: silence is no pass.
 Files: writes beside the file it looks at: <file>.look.json, sheets and marked pictures.
 Exit codes: 0 no HARD fault, 1 HARD fault, 2 usage.
-Sections: L28-91 basics · L92-256 checks · L257-379 sheets · L380-573 compare · L574-720 answers · L721-780 command line"""
+Sections: L28-104 basics · L105-268 checks · L269-391 sheets · L392-585 compare · L586-732 answers · L733-792 command line"""
 import argparse, difflib, itertools, json, os, re, subprocess, sys, unicodedata
 from pathlib import Path
 
@@ -63,10 +63,23 @@ def unstuck(a, b):
     return out, said
 
 
+def parted(ws):
+    """Japanese and Chinese write no spaces: there each sign counts as a word."""
+    return [x for w in ws for x in (re.findall(r"[\u3040-\u30ff\u3400-\u9fff]|[^\u3040-\u30ff\u3400-\u9fff]+", w) if re.search(r"[\u3040-\u30ff\u3400-\u9fff]", w) else [w])]
+
+
+def turned(script, heard):
+    """Japanese says no with an ending, Chinese with one sign: as many of them must be heard as are written."""
+    cjk = lambda t: re.search(r"[\u3040-\u30ff\u3400-\u9fff]", t or "")
+    kana = re.search(r"[\u3040-\u30ff]", script or "")
+    no = r"ません|ない|なかった|(?<=[らかさたまわばじく])なく|じゃな|[らかさたまわがば]ん(?=[。！？!?、」\s]|$)|(?<=[らかさたまわがばせ])[ずぬ](?=[に、。！？\s]|$)|(?<=[うくぐすつぬぶむる])な(?=[。！？!?、」\s]|よ|$)" if kana else r"[不没沒别別未无無]"
+    return bool(cjk(script)) and len(re.findall(no, script)) != len(re.findall(no, heard or ""))
+
+
 def compare(script, heard):
     """(share of wrong words, [differences])"""
-    a, b = words(script), []
-    for w, g in itertools.groupby(words(heard)):   # stuck on one word: the transcriber, not the voice
+    a, b = parted(words(script)), []
+    for w, g in itertools.groupby(parted(words(heard))):   # stuck on one word: the transcriber, not the voice
         g = list(g)
         b += g if len(g) < 6 else [w]
     b, stuck = unstuck(a, b)
@@ -203,8 +216,7 @@ def sound_checks(f, p, o, say, num, skipped):
             say("HARD", f"someone speaks in a silent shot: '{heard['text'][:80]}'")
         if o.script is not None:
             wer, diff = compare(o.script, heard["text"])
-            num["wrong_words"] = round(wer, 3)
-            lost = any(re.search(r"\d|\b(not|no|never)\b|n't|नहीं|मत\b", d) for d in diff if not d.startswith(("spelled", "heard")))
+            lost = any(re.search(r"\d|\b(not|no|never)\b|n't|नहीं|मत\b", d) for d in diff if not d.startswith(("spelled", "heard"))) or turned(o.script, heard["text"])
             if wer > 0.05 or lost or diff:
                 say("HARD" if wer > 0.2 or lost else "FLAG", f"words {wer:.0%} off: {'; '.join(diff[:4])}")
     else:

@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import craft, learn   # noqa: E402
-from lib import No, WORK, lines, load, save, who as called   # noqa: E402
+from lib import No, WORK, broken, lines, load, save, who as called   # noqa: E402
 
 DESK = WORK / "study"
 OLD, RUN = 120, 9   # days without a study; so many words in a row are a copy, not our own words
@@ -67,7 +67,7 @@ Question: {q}
 {why}
 You are the student of ONE role. Goal: after this the role does it right at the first try. You write ONLY in this folder: `cards/` is a copy of `craft/{role}/`.
 
-1. Read `D:/Media/.claude/agents/{role}.md`, then in `cards/`: order, faults, and the cards nearest to the question ({near}). Say in one line what they lack. Do they answer it already? Then stop and report: "KNOWN, not followed: <card, section>". That needs a check in a script, not a book.
+1. Read {guide}, then in `cards/`: order, faults, and the cards nearest to the question ({near}). Say in one line what they lack. Do they answer it already? Then stop and report: "KNOWN, not followed: <card, section>". That needs a check in a script, not a book.
 2. `cards/_sources.md` and `craft/_library.md`: what was read before. Its unread chapters count first; a source that did not help once is not read again for the same question.
 3. Find 3 to 6 sources that teach HOW it is done, best first: {named}a whole course or textbook of a film, art or music school; a book or article by someone who does the work; a talk with notes; a paper with measurements; in Japanese for manga and anime, in Hindi or Bengali for our Indian films. Not: lists of tips, sales pages, texts made by AI.
    Only what is offered free and legally by its maker, school, library or publisher. No login, no payment, no pirate copies. A paid course that would be the best: name it with its price in the report, the owner decides.
@@ -98,7 +98,7 @@ def start(role, q, issue="", named=""):
     before = [r for r in lines(LOG()) if called(r["role"]) == role and (issue and r.get("issue") == issue)]
     why = (f"Why: fault {issue}: " + next(g["text"] for g in learn.groups() if g["id"] == issue) if issue else "Why: a gap, or the owner's wish.") + (f"\nStudied before for this fault, and it came back: {', '.join(before[-1]['sources'])}. Take other sources." if before else "")
     save(d / "study.json", {"role": role, "question": q, "issue": issue, "t": time.time(), "base": sums(craft.home() / role)})
-    (d / "ORDER.md").write_text(ORDER.format(role=role, q=q, why=why, near=near(q, 4), run=RUN, folder=d.as_posix(), named=f"first what the owner named: {named}; then " if named else ""), "utf-8", newline="\n")
+    (d / "ORDER.md").write_text(ORDER.format(role=role, guide=f"`D:/Media/.claude/agents/{role}.md`" if role not in ("bossy", "reels") else "`D:/Media/.claude/skills/makey/SKILL.md`", q=q, why=why, near=near(q, 4), run=RUN, folder=d.as_posix(), named=f"first what the owner named: {named}; then " if named else ""), "utf-8", newline="\n")
     return d
 
 
@@ -186,7 +186,7 @@ def merge(d):
         shutil.copy2(d / "cards" / n, home / n)
     links = [m[0] for f in sorted((d / "sources").glob("*.txt")) if (m := re.search(r"https?://[^\s|)>\"]+", f.read_text("utf-8", "replace")[:3000]))]
     with LOG().open("a", encoding="utf-8", newline="\n") as h:
-        h.write(json.dumps({"t": time.time(), "on": time.strftime("%Y-%m-%d"), "role": called(s["role"]), "question": s["question"], "issue": s["issue"], "sources": links, "cards": todo}, ensure_ascii=False) + "\n")
+        h.write(broken(LOG()) + json.dumps({"t": time.time(), "on": time.strftime("%Y-%m-%d"), "role": called(s["role"]), "question": s["question"], "issue": s["issue"], "sources": links, "cards": todo}, ensure_ascii=False) + "\n")
     save(d / "study.json", {**s, "merged": time.time()})
     if s["issue"] and any(g["id"] == s["issue"] for g in learn.groups()):   # it opens by itself when the fault comes back
         learn.decide(s["issue"], "fixed", "study", "studied: " + ", ".join(todo))

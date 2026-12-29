@@ -4,16 +4,16 @@ Usage: python -X utf8 render.py add [--as <role>] [--project P] [--shot S] [--fi
        render.py tries [project]     how many shots were right at the first try, and why the others were not
        render.py wait <id> [<id> ...] [--minutes 9]     ends when none of them waits or runs any more: for an agent, instead of sleep and looking again
        render.py list [--all] · retry <id>|failed · drop <id> · log <id>
-States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others.
+States: waiting, running, done, failed. Tries per shot are limited (conf limits.*); --extra only with --owner-said "<their words>". A second try needs --why: what was wrong and what is different now. Commands are checked before they wait. One worker; a failed job never holds up the others, but three that fail alike do. What passes by itself (ComfyUI did not answer) is tried once more without anybody.
 Files: .state/queue/: one .json and .log for each job, worker.json, STOP; .state/stops.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L26-100 queue · L101-207 add · L208-315 recover · L316-352 power · L353-478 work · L479-591 command line"""
-import contextlib, hashlib, json, os, re, subprocess, sys, time
+Sections: L26-100 queue · L101-207 add · L208-309 recover · L310-346 power · L347-400 failures · L401-537 work · L538-650 command line"""
+import glob, contextlib, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import care, conf, learn, mail   # noqa: E402
-from lib import No, PROJECTS, ROOT, Watch, load, locked, patient, save   # noqa: E402
+from lib import No, PROJECTS, ROOT, Watch, kept, load, locked, patient, save   # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
@@ -85,7 +85,7 @@ def get(i):
 
 
 def worker():
-    return load(WORKER) if WORKER.exists() else None
+    return kept(WORKER, None)
 
 
 LADDER = ("Bad luck (one odd frame, texture): new seed. Wrong content (count, place, shape): change one thing in the text, or edit; a new seed repeats it. "
@@ -262,6 +262,11 @@ def cut():
     return not alive(worker()) and any(j["state"] == "running" and not alive(j.get("child")) for j in jobs())
 
 
+def busy():
+    """Something still waits or runs in the queue."""
+    return any(j["state"] in ("waiting", "running") for j in jobs())
+
+
 def gone():
     """The worker ended without its goodbye and work is left; "" when all is well."""
     if WORKER.exists() and not alive(worker()) and not STOP.exists() and any(j["state"] in ("waiting", "running") for j in jobs()):
@@ -277,17 +282,6 @@ def orphans():
             j.update(state="failed", why=f"job {j['after']} before it failed", ended=time.time())
             put(j)
             mail.event(f"job {j['id']} ({j['shot'] or ' '.join(j['cmd'][:3])}) was not started: job {j['after']} before it failed", j["project"])
-
-
-def crowd():
-    """MB of graphics memory in the hands of other programs, None when nobody can say."""
-    try:
-        import urllib.request
-        with urllib.request.urlopen("http://127.0.0.1:8199/system_stats", timeout=3) as r:
-            d = json.load(r)["devices"][0]
-        return round((d["vram_total"] - d["vram_free"] - d["torch_vram_total"]) / 1e6)
-    except (OSError, ValueError, KeyError, IndexError):
-        return None
 
 
 def next_job():
@@ -350,6 +344,60 @@ def rest():
         learn.signal("failure", f"models not released in the battery pause: {type(e).__name__}: {e}"[:200], "render.py work", who="queue")
 
 
+# ---- failures: once more, or a wall
+PASSING = re.compile(r"timed out|did not start|does not answer|connection (was |is )?(refused|reset|aborted|closed)|actively refused|closed connection without response|WinError (32|10053|10054|10060|10061)\b|being used by another process|out of memory|Allocation on device", re.I)   # not the content's fault: the same job can come right. "stopped after N s" is not here: that costs hours twice
+PAUSE, SAME = 20, 3
+
+
+def wrote(j):
+    """A file under its --out since it began, whole or not: a second run would write over it."""
+    c = j["cmd"]
+    o = Path(j["cwd"], c[c.index("--out") + 1]) if "--out" in c[:-1] else None
+    began = j.get("ended", time.time()) - j.get("seconds", 0) - 2
+    return bool(o and any(f.is_file() and f.stat().st_mtime >= began for f in o.parent.glob(glob.escape(o.name) + "*")))
+
+
+def again(j, why):
+    """Once, and only for a cause that passes by itself. Its number of tries for the shot does not grow: nothing was drawn."""
+    if j.get("again") or not PASSING.search(why) or Path(j["cmd"][0]).name == "look.py" or wrote(j):
+        return False
+    with locked("queue"):
+        j = get(j["id"])
+        if j["state"] != "failed":
+            return False
+        j.pop("ended", None)
+        j.update(state="waiting", tries=max(0, j["tries"] - 1), again=why[:200])
+        put(j)
+    mail.event(f"job {j['id']} runs again by itself, once: {why[:160]}", j["project"])
+    return True
+
+
+def alike(j, why):
+    """(what to tell bossy, must the queue stop), or None. The last three jobs failed with the same words: the next one would too. A "NO:" is a fault of one order and costs no graphics time; a check that says no has worked: neither counts."""
+    with locked("queue"):
+        j = get(j["id"])
+        j.pop("wall", None)
+        j["said"] = why[:300]
+        put(j)
+        js = jobs()
+        ran = sorted((x for x in js if x["state"] in ("done", "failed") and x.get("ended") and Path(x["cmd"][0]).name != "look.py" and (x["state"] == "done" or x.get("said"))), key=lambda x: x["ended"])[-SAME:]
+        bare = lambda t: re.sub(r"\S*[\\/]\S+|\d+", "#", t).lower()
+        if len(ran) < SAME or any(x["state"] == "done" or x.get("wall") or x["said"].startswith("NO:") for x in ran) or len({bare(x["said"]) for x in ran}) > 1:
+            return None
+        for x in ran:   # these three count once: after a repair the queue starts afresh
+            x["wall"] = True
+            put(x)
+        ids, wait = ", ".join(str(x["id"]) for x in ran), [x for x in js if x["state"] == "waiting"]
+        if len({tuple(x["cmd"][:3]) for x in ran}) > 1:
+            return f"jobs {ids} failed alike though they are of different kinds: {why[:200]}. The queue stopped with {len(wait)} waiting. Mend the cause, then render.py retry failed and render.py start", True
+        held = [x for x in wait if x["cmd"][:3] == ran[-1]["cmd"][:3]]
+        for x in held:
+            x.update(state="failed", ended=time.time(), why=f"held: jobs {ids} of this kind failed alike")
+            put(x)
+    kind = " ".join(ran[-1]["cmd"][:3])
+    return f"jobs {ids} ({kind}) failed alike: {why[:200]}. " + (f"The {len(held)} others of this kind are held, all other jobs go on. " if held else "") + "Mend the cause, then render.py retry failed", False
+
+
 # ---- work: one worker
 def work():
     with locked("queue"):
@@ -390,14 +438,18 @@ def work():
                 j.update(state="running", tries=j["tries"] + 1, started=time.time())
                 put(j)
             with (Q / f"{j['id']:05d}.log").open("ab") as h:
-                p = subprocess.Popen([sys.executable, "-X", "utf8", str(HERE / j["cmd"][0]), *j["cmd"][1:]], cwd=j["cwd"], stdout=h, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=HIDE, env={**os.environ, "MEDIA_PROJECT": j["project"], "MEDIA_JOB": str(j["id"])})
-                with locked("queue"):
-                    if get(j["id"])["state"] == "running":
-                        j["child"] = {"pid": p.pid, "born": born(p.pid)}
-                        put(j)
-                    else:   # stopped in the moment between the start and this note
-                        p.kill()
-                code = p.wait()
+                try:   # a folder that is gone, a file nobody may start: this job failed, the others go on
+                    p = subprocess.Popen([sys.executable, "-X", "utf8", str(HERE / j["cmd"][0]), *j["cmd"][1:]], cwd=j["cwd"], stdout=h, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=HIDE, env={**os.environ, "MEDIA_PROJECT": j["project"], "MEDIA_JOB": str(j["id"])})
+                    with locked("queue"):
+                        if get(j["id"])["state"] == "running":
+                            j["child"] = {"pid": p.pid, "born": born(p.pid)}
+                            put(j)
+                        else:   # stopped in the moment between the start and this note
+                            p.kill()
+                    code = p.wait()
+                except (OSError, ValueError) as e:
+                    h.write(f"FAILED: the job could not start: {e}\n".encode())
+                    code = 1
             with locked("queue"):
                 j = get(j["id"])
                 j["ended"] = time.time()
@@ -414,7 +466,14 @@ def work():
                 t = [x for x in (Q / f"{j['id']:05d}.log").read_text("utf-8", "replace").splitlines() if x.startswith("HARD")][:1] or t if look else t
                 if not t[0].startswith(("NO:", "FAILED:")) and not (look and not t[0].startswith("HARD")):   # those were noted by the script itself
                     learn.signal("failure", t[0], learn.verb(j["cmd"]), who="queue", run=j["project"])
+                if again(j, t[0]):
+                    time.sleep(PAUSE)
+                    continue
                 mail.event(f"job {j['id']} failed ({j['shot'] or ' '.join(j['cmd'][:3])}): {t[0][:250]} | render.py log {j['id']}", j["project"])
+                if wall := alike(j, t[0]):
+                    mail.event(wall[0])
+                    if wall[1]:
+                        return
             if code == 3:
                 time.sleep(5)
     finally:
@@ -477,14 +536,14 @@ def stop(now=False, owner=False):
 
 
 # ---- command line: lists and verbs
-def show(everything=False):
-    js = jobs()
+def show(everything=False, project=""):
+    js = [j for j in jobs() if not project or j["project"] == project]
     n = {s: sum(j["state"] == s for j in js) for s in ("waiting", "running", "done", "failed")}
     out = [" ".join(f"{v} {k}" for k, v in n.items()) + (" | worker on" if alive(worker()) else " | worker off") + (" (stopped)" if STOP.exists() else "")]
     for j in js:
         if everything or j["state"] in ("running", "failed", "waiting"):
             out.append(f"{j['id']} {j['state']} {j['project']} {j['shot']} {' '.join(j['cmd'])[:90]}" + (f" [{j['seconds']} s]" if "seconds" in j else "") + (f" ({j['why']})" if j.get("why") else ""))
-    return "\n".join(out[:1 + (999 if everything else 15)])
+    return "\n".join(out[:1] + (out[-30:] if everything else out[1:16]))
 
 
 def brief():
@@ -493,7 +552,7 @@ def brief():
     if not js:
         return ""
     left = not alive(worker()) and not STOP.exists() and any(j["state"] in ("running", "waiting") for j in js)
-    return "Render queue: " + show().splitlines()[0] + ("\n  the worker is gone with work left: ask the owner, then render.py start --owner-said" if left else "")
+    return "Render queue: " + show().splitlines()[0] + ("\n  the worker is gone with work left: " + ("a job was cut in the middle: ask the owner once, then render.py start --owner-said \"<their words>\"" if cut() else "render.py start") if left else "")
 
 
 def main(a):
@@ -521,7 +580,7 @@ def main(a):
     elif v == "tries":
         print(tries(r[0] if r else "") or "nothing made yet")
     elif v == "list":
-        print(show("--all" in r))
+        print(show("--all" in r, next((x for x in r if not x.startswith("--")), "")))
     elif v == "retry" and r:
         with locked("queue"):
             for j in jobs() if r[0] == "failed" else [get(r[0])]:

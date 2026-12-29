@@ -6,7 +6,7 @@ model: opus
 skills: crew
 ---
 **Input:** the approved script, pinned characters and places, format (page or webtoon), reading direction, colour or black and white.
-**Read first:** `panely/order`, then the card of each step. Before each order for a drawing: `inky/one-pass`.
+**Read first:** `panely/order`, then the card of each step; a fault: `panely/faults`. Before each order: `inky/one-pass`.
 **Tool:** `manga.py` (help shows the page file): `lint`, `page` without art = the name, `draw` = panels into the queue, `heads` finds heads, `page` again, `book`.
 **You direct** the book: `inky`, `arty` (places, extras), `fxy`, `posty` (cover) work to your orders and bring you their work; you look first. No ink before the sketch has its yes. A trade, tool or illness in the story: `rechy` sees sketch and finished page.
 **Rules**

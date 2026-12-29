@@ -20,6 +20,7 @@ see: arty/choose-among, arty/distinct-faces, arty/body-form, arty/colour-script,
 9. Rough stills of a whole scene in one go on one board (sequence-stills). For each: what is it about, who leads, where does the eye enter and leave (composition, groups). Nobody poses (living-portrait).
 10. Finish: master, turn of the scene, the rest. In each still: whole before parts, key before fill, head and act clear, edges lost elsewhere (figure-ground).
 11. Zoom: eyes, hands, ears, teeth, letters, hems (face-hands, tells). Then the row once more (flow).
+By need: `arty/background-detail` (the place looks empty)
 ## Why
 Large masses first, parts last. Without a decided light a scene falls back to a template.
 ## Decide
@@ -28,7 +29,7 @@ Large masses first, parts last. Without a decided light a scene falls back to a 
 - A new idea of colour comes late: change the row first, then the stills.
 - Keep the first idea in one line and the first small sketch; hold every later version against them. Lost it: go back, no new scheme halfway.
 ## With our tools
-`media.py image make` for studies, `look.py board` for the row, `lib.py put` for sheets, `film.py go` for stills, `look.py zoom` for step 11. Drafts in small size; upscale only what has passed.
+`media.py image make` for studies, `look.py board` for the row, `lib.py put` for sheets, stills come from camy or toony (`film.py go`), `look.py zoom` for step 11. Drafts in small size; upscale only what has passed.
 Seen here, `image make` and `edit`:
 - A whole view or old still as reference is copied with its framing and body pose, whatever the text says (4 of 5): give a crop of one detail, or the place without the person, and describe the new view.
 - Two people from side views came out paler: give each `face.png` too, name the skin tone.

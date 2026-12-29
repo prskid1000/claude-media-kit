@@ -4,16 +4,17 @@ The hooks (studio.py hook ...) use the rest:
   before    what the summary must hold: for everyone, and for this role
   after     the order and every later message to this agent, word for word with its sender: a summary forgets the third correction
   dropped   at the first call after: exact files, jobs, takes, assets and states that were in use and are not in the summary
+  shell     a print of long files in the shell (cat, sed -n, head, tail, awk, grep) shows its first 12,000 characters; all of it lies in .state/long, the last line says where
   read      a whole Read of a very long file shows its first part and says how to go on; a large picture opens as a copy of 1280 pixels, except for those who judge
-Files: reads Claude Code's own logs; writes .state/small (smaller pictures).
+Files: reads Claude Code's own logs; writes .state/small (smaller pictures), .state/long (what a print would have shown, 60 files).
 Exit codes: 0 ok, 1 nothing found, 2 usage.
-Sections: L58-118 log · L119-208 compaction · L209-268 reading · L269-332 spend · L333-346 command line"""
+Sections: L59-119 log · L120-209 compaction · L210-269 reading · L270-325 shell · L326-403 spend · L404-420 command line"""
 import ast, hashlib, json, os, re, sys, time
 from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import ROOT, lines, mask, who as called   # noqa: E402
+from lib import ROOT, mask, who as called   # noqa: E402
 
 COMMON = """The summary must hold, word for word where it is short:
 - your order and every later message still in force, each "do not", "only", "until";
@@ -266,11 +267,67 @@ def read(i, role=""):
     return {**i, "limit": n}, f"Lines {at} to {at + n - 1} of {len(rows)} shown ({f.stat().st_size // 1000} kB). " + (f"The rest: {o}. Read only the lines you need." if o else f"Search it with Grep, or go on with offset {at + n}.")
 
 
+# ---- shell: long prints
+PRINTS = {"cat", "sed", "head", "tail", "awk", "grep", "rg", "ls", "echo", "wc", "cut", "sort", "uniq", "tr", "find", "nl", "column", "printf", "date", "true"}
+SHOWN = 12000   # characters of one print: 58 % of all that agents took in came this way
+
+
+def shell(i, cwd="."):
+    """New input for a command that only prints files and would print much, else None. Its first lines, its exit code and its folder stay what they were."""
+    import guard   # late
+    c = str(i.get("command") or "")
+    if len(c) > 4000 or "keep.py cut" in c or re.search(r"<<|[^2&]>(?!&|\s*/dev/null)|\$\(|`", c) or i.get("run_in_background"):
+        return None
+    ws = [w for w, _ in guard.statements(c) if w]
+    lead = re.match(r"\s*cd\s+(\"[^\"]+\"|'[^']+'|[^\s;&|]+)\s*(?:&&|;)\s*", c)
+    ws = ws[1:] if lead else ws
+    words_ = [w[0] for w in ws]
+    if not ws or not all(x in PRINTS or x in ("for", "do", "done", "in") for x in words_) or not {"cat", "sed", "head", "tail", "awk", "nl"} & set(words_) or any("-i" in w or "--in-place" in w for w in ws if w[0] == "sed") or any(x in w for w in ws if w[0] == "find" for x in ("-delete", "-exec", "-execdir")):
+        return None
+    at = Path(cwd)
+    if lead:
+        d = lead[1].strip("\"'")
+        at = Path(re.sub(r"^/([a-zA-Z])/", r"\1:/", d)) if re.match(r"/[a-zA-Z]/|\w:", d) else at / d
+    size = 0
+    for x in (y for w in ws for y in w[1:]):
+        if "$" in x or "*" in x:
+            size = SHOWN + 1   # nobody knows: the cut itself lets short ones through
+        elif not x.startswith("-"):
+            try:
+                f = Path(re.sub(r"^/([a-zA-Z])/", r"\1:/", x))
+                size += (f if f.is_absolute() else at / f).stat().st_size if len(x) < 250 else 0
+            except (OSError, ValueError):
+                pass
+    if size <= SHOWN:
+        return None
+    a = lead[0] if lead else ""
+    return {**i, "command": f"{a}{{ {c[len(a):].rstrip().rstrip(';')}\n}} 2>&1 | python -X utf8 {Path(__file__).resolve().as_posix()} cut; ( exit ${{PIPESTATUS[0]}} )"}
+
+
+def cut():
+    """The end of such a pipe."""
+    t = sys.stdin.buffer.read().decode("utf-8", "replace").replace("\r\n", "\n")
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if len(t) <= SHOWN * 1.1:
+        sys.stdout.write(t)
+        return
+    d = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state")) / "long"
+    d.mkdir(parents=True, exist_ok=True)
+    for old in sorted(d.glob("*.txt"), key=lambda x: x.stat().st_mtime)[:-60]:
+        old.unlink(missing_ok=True)
+    f = d / f"{hashlib.sha256(t.encode()).hexdigest()[:10]}.txt"
+    f.write_text(t, "utf-8")
+    end = t[-1200:]   # errors stand at the end
+    end = end[end.find("\n") + 1:]
+    n = t.rfind("\n", 0, SHOWN - len(end)) + 1 or SHOWN - len(end)
+    sys.stdout.write(f"{t[:n]}[{n} of {len(t)} characters, {t[:n].count(chr(10))} of {t.count(chr(10))} lines; its last lines stand below. The whole: {f.as_posix()}. By name instead of whole: heads.py show <script or text> \"<function, section or heading>\"; heads.py json <file> --get <path>; who uses it: links.py reach <name>]\n{end}")
+
+
 # ---- spend: what filled the context
 def spend(who="", hours=48.0, home=None):
     """What fills the context: each token counts once for every call it is sent with."""
     import studio   # late: studio needs this file
-    carried, added, calls, peaks, starts, big, packed = Counter(), Counter(), Counter(), [], [], [], 0
+    carried, added, calls, peaks, starts, big, packed, typed = Counter(), Counter(), Counter(), [], [], [], 0, Counter()
     for f in studio.agents(home, hours):
         if time.time() - f.stat().st_mtime > hours * 3600:
             continue
@@ -298,6 +355,7 @@ def spend(who="", hours=48.0, home=None):
                     i = b.get("input") or {}
                     what = str(i.get("command") or i.get("file_path") or i.get("pattern") or "")
                     names[b["id"]] = (kind(b["name"], what), what)
+                    typed.update(shape(what) if b["name"] in ("Bash", "PowerShell") else ())
                     name, s = "what the agent wrote", len(json.dumps(i, ensure_ascii=False)) / 4
                 elif k == "tool_result":
                     name, what = names.get(b.get("tool_use_id"), ("other", ""))
@@ -318,7 +376,20 @@ def spend(who="", hours=48.0, home=None):
         return ""
     mid, total = lambda a: sorted(a)[len(a) // 2] // 1000, sum(carried.values()) or 1
     return "\n".join([f"{len(peaks)} agents: start {mid(starts)}k, fullest {mid(peaks)}k tokens (middle one), {packed} compactions", "share  added  calls  what (share of all tokens sent; pictures about 1.6k each; estimated from text length)",
-                      *(f"{v / total:5.0%} {added[k] / 1000:5.0f}k {calls[k] or '':>6}  {k}" for k, v in carried.most_common(12)), "largest results:", *(f"  {s / 1000:.1f}k {n}: {w}" for s, n, w in sorted(set(big), reverse=True)[:6])])
+                      *(f"{v / total:5.0%} {added[k] / 1000:5.0f}k {calls[k] or '':>6}  {k}" for k, v in carried.most_common(12)), *again(typed), "largest results:", *(f"  {s / 1000:.1f}k {n}: {w}" for s, n, w in sorted(set(big), reverse=True)[:6])])
+
+
+def shape(c):
+    """What a home-made snippet is made of: the calls and commands in it, so that two of the same kind meet."""
+    if not re.search(r"python[^\n|;]* (-c|-|<<)|\bfor \w+ in\b|\bwhile\b", c) or re.search(r"kitlib[\\/]\w+\.py", c):
+        return ()
+    w = sorted({x for x in re.findall(r"\b(json\.loads?|json\.dumps?|Image\.open|\.crop|\.resize|\.paste|\.replace|\.write_text|re\.sub|ast\.parse|np\.mean|np\.abs|subprocess\.run|ffmpeg|ffprobe|curl|sleep|cat|sed|grep|git)\b", c)})
+    return (" + ".join(w[:5]),) if w else ()
+
+
+def again(typed):
+    xs = [(k, n) for k, n in typed.most_common(6) if n >= 5]
+    return ["home-made snippets that come back (each a command the kit could have):", *(f"  {n} times: {k}" for k, n in xs)] if xs else []
 
 
 def kind(name, what):
@@ -332,6 +403,9 @@ def kind(name, what):
 
 # ---- command line: verbs
 def main(a):
+    if a == ["cut"]:
+        cut()
+        return 0
     if a[:1] != ["spend"]:
         print(__doc__)
         return 2

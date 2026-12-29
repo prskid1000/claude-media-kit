@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf   # noqa: E402
-from lib import No, ROOT, lines, load, locked, WORK   # noqa: E402
+from lib import No, ROOT, broken, lines, load, locked, WORK   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 ENOUGH = 5
@@ -38,7 +38,7 @@ def verdict(job, ok, by="", why=""):
     if not j:
         raise No(f"no job {job}")
     with locked("verdicts"), (STATE / "verdicts.jsonl").open("a", encoding="utf-8") as h:
-        h.write(json.dumps({"job": j["id"], "pass": ok, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), **({"by": by} if by else {}), **({"why": why[:600]} if why else {})}, ensure_ascii=False) + "\n")
+        h.write(broken(STATE / "verdicts.jsonl") + json.dumps({"job": j["id"], "pass": ok, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), **({"by": by} if by else {}), **({"why": why[:600]} if why else {})}, ensure_ascii=False) + "\n")
     return j["id"]
 
 
@@ -96,7 +96,7 @@ PLANTS = {"double": "a part of the picture is there twice", "smear": "a part of 
 def note(r):
     STATE.mkdir(parents=True, exist_ok=True)
     with locked("controls"), (STATE / "controls.jsonl").open("a", encoding="utf-8") as h:
-        h.write(json.dumps(r) + "\n")
+        h.write(broken(STATE / "controls.jsonl") + json.dumps(r) + "\n")
 
 
 def busiest(f, at):

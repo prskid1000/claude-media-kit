@@ -4,6 +4,8 @@ Usage: python -X utf8 care.py disk            free space and what takes it
        python -X utf8 care.py desk <production|kit> <role> "<what for>"     the one place for trials, crops, masks, notes and scripts of a piece of work; prints the folder
        python -X utf8 care.py tree [--index]     what lies where it does not belong; --index: every desk with purpose, size and age (also written to .runtime/work/INDEX.md)
        python -X utf8 care.py old <file in projects>    earlier states of a shot, page, script or cut, kept by themselves
+       python -X utf8 care.py health          is the whole setup well: state files, plans, settings, hooks (do they arrive?), programs, models, queue, disk; each problem with its cure
+       python -X utf8 care.py grew [days]     what the last days put on the disk, by production, and when it is full at this pace
        python -X utf8 care.py lint            the kit's files: scripts compile, JSON reads, named files and commands exist, sizes, secrets
        python -X utf8 care.py spoil <script> <test> [<n>]      on copies: switches off each refusal of a script, one at a time, n at most (24), and runs that test file; what nobody notices has no test
        python -X utf8 care.py change          what is new in the kit since the last saved state: files, and the whole change as one file for revy
@@ -11,21 +13,22 @@ Usage: python -X utf8 care.py disk            free space and what takes it
        python -X utf8 care.py save "<title>" ["<more>"]     keeps the change in the kit's git: only when revy found this exact state clean, lint passes and so do the tests of the areas it touches (kitlib/tests/pick.py). Uploads nothing
 Files: reads the whole kit; writes .state/wip (snapshots), .state/reviews.jsonl, .runtime/work (desks, INDEX.md, kit/kit-change.diff), the kit's git.
 Exit codes: 0 ok, 1 problems, 2 usage.
-Sections: L31-68 disk · L69-105 snapshots · L106-239 lint · L240-266 spoil · L267-329 save · L330-375 desks · L376-420 command line"""
+Sections: L34-71 disk · L72-108 snapshots · L109-248 lint · L249-275 spoil · L276-346 save · L347-425 health · L426-462 grew · L463-508 desks · L509-559 command
+line"""
 import ast, builtins, json, os, re, shutil, subprocess, symtable, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf   # noqa: E402
 import craft   # noqa: E402
-from lib import No, PROJECTS, ROOMS, ROOT, WORK, code, lines, owned, load, locked, who as called, crew_args   # noqa: E402
+from lib import No, PROJECTS, ROOMS, ROOT, WORK, broken, code, lines, owned, load, locked, who as called, crew_args   # noqa: E402
 
 KIT = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude" if "MEDIA_ROOT" in os.environ else Path(__file__).resolve().parents[1]))   # the kit this file belongs to, also in a working copy
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 STOP = 25   # GB free: start nothing big; the first warning: conf disk.warn
 DAY = 86400
 LEFT = [(ROOT / ".comfyui" / "temp", 1), (ROOT / ".comfyui" / "output", 7), (ROOT / ".comfyui" / "input" / "kit", 14)]   # folder, days kept
-CAPS = {"CLAUDE.md": 3300, "ROUTER.md": 3400, "MAP.md": 5000, "agents": 3000, "skills": 3600}   # characters: what every session or agent carries
+CAPS = {"CLAUDE.md": 3300, "ROUTER.md": 3400, "MAP.md": 5000, "agents": 3000, "skills": 3900}   # characters: what every session or agent carries
 
 
 # ---- disk: free space, leftovers
@@ -78,7 +81,7 @@ def snapshot(every=600, keep=30):
         mark.touch()
         n = 0
         for p in [*(d for d in PROJECTS.glob("*") if d.is_dir()), *(d for _, d in PROJECTS.twins)]:
-            fs = [f for g in ("*", "shots/*", "pages/*", "sound/*") for f in p.glob(g) if f.suffix in (".json", ".jsonl", ".md", ".txt", ".abc", ".srt") and f.stat().st_mtime >= last - 5 and f.stat().st_size < 2e6]
+            fs = [f for g in ("*", "shots/*", "pages/*", "sound/*", "notes/*", "work/*/*") for f in p.glob(g) if f.suffix in (".json", ".jsonl", ".md", ".txt", ".abc", ".srt", ".py") and f.stat().st_mtime >= last - 5 and f.stat().st_size < 2e6]
             to = slot(p) / time.strftime("%Y%m%d-%H%M%S", time.localtime(now))
             for f in fs:
                 (to / f.relative_to(p)).parent.mkdir(parents=True, exist_ok=True)
@@ -130,13 +133,18 @@ def unmapped():
 
 
 PARTS = {"agents", "assets", "comfy_nodes", "craft", "kitlib", "operations", "research", "setup", "skills", "CLAUDE.md", "FEATURES.md", "MAP.md", "README.md", "ROUTER.md", "LICENSE", "settings.json"}   # what the kit is made of
-STUFF = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".mov", ".mkv", ".wav", ".flac", ".mp3", ".m4a", ".psd", ".pdf", ".zip", ".safetensors"}
+OURS = {".md", ".py", ".json", ".jsonl", ".txt", ".js", ".svg", ".sh", ".lock", ".html", ".css"}   # the kinds of file a kit consists of
+PICTURES = {"claude-media-crew-mark.png", "claude-media-crew-mark.svg", "claude-media-crew.svg", "dashboard-dark.png"}
+KEY = re.compile(r"\b(hf_|sk-|ghp_|gho_|github_pat_|glpat-|xox[a-z]-|AIza)(?=[\w-]*\d)[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY")
 
 
 def stray():
     """Files somebody's work left in the kit's own folder: it is published, and they would go out with it."""
-    top = [p for p in KIT.iterdir() if p.name not in PARTS | {"kit.json", "settings.local.json", "projects", "__pycache__"} and not p.name.startswith(".") and not (p.is_dir() and not any(p.iterdir()))]
-    in_ = [p for d in PARTS - {"assets", "comfy_nodes"} if (KIT / d).is_dir() for p in (KIT / d).rglob("*") if p.suffix.lower() in STUFF]
+    top = [p for p in KIT.iterdir() if p.name not in PARTS | {"kit.json", "settings.local.json", "projects", "__pycache__"} and p.name not in (".git", ".gitattributes", ".gitignore", ".github", ".state", ".runtime", ".claude") and not (p.is_dir() and not any(p.iterdir()))]
+    all_ = [p for d in PARTS if (KIT / d).is_dir() for p in (KIT / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts]
+    in_ = [p for p in all_ if (p.name not in PICTURES if p.parent == KIT / "assets" else p.suffix.lower() not in OURS)]
+    if key := [p for p in [*all_, *KIT.glob("*.md")] if p.suffix.lower() in OURS and KEY.search(p.read_text("utf-8", "replace"))]:
+        return [f"{p.relative_to(KIT).as_posix()}: a key or login stands in it, and the kit is published" for p in key]
     return [f"{p.relative_to(KIT).as_posix()}: no part of the kit. It belongs into the production's work/ folder: its maker moves it" for p in (*top, *in_)]
 
 
@@ -193,9 +201,10 @@ def lint():
         bad += [f"comfy_nodes: {x}" for n in plugin.names() for x in plugin.lint(n)]
     import heads, ops   # late: they need nothing of care
     bad += [f"operations: {x}" for x in ops.lint()]
-    bad += heads.lint()
+    import links   # late
+    bad += heads.lint() + (links.loose() if (KIT / "agents").is_dir() else [])
     bad += [f"craft: {x}" for x in craft.lint()]
-    key = re.compile(r"(hf_[A-Za-z0-9]{30,}|(?:(?<![A-Za-z0-9])|(?<=\\[nrt]))sk-[A-Za-z0-9-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)")
+    key = re.compile(r"(hf_[A-Za-z0-9]{30,}|(?:(?<![A-Za-z0-9])|(?<=\\[nrt]))sk-[A-Za-z0-9-]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[\w-]{20,}\.eyJ[\w-]{20,}|(?i:password|passwd|api_?key|secret)['\"]?\s*[:=]\s*['\"](?=[^'\"\s]*\d)[^'\"\s{}<>$]{8,}['\"])")
     for p in KIT.rglob("*"):
         if p.suffix in (".py", ".md", ".json") and not {".state", ".git", ".runtime"} & set(p.parts) and key.search(p.read_text("utf-8", "replace")):
             bad.append(f"{p.relative_to(KIT)}: holds a key or password")
@@ -284,7 +293,12 @@ def change():
         return "nothing changed since the last saved state"
     f = WORK / "kit" / "kit-change.diff"
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(git("diff", "--cached") + "\n", "utf-8")
+    import links   # late
+    try:
+        out = links.radius(git("diff", "--cached", "-U0", "--", "*.py"))
+    except SyntaxError as x:   # lint names the script; the reader still gets the change
+        out = [f"not known: a script cannot be read ({x})"]
+    f.write_text("WHAT IT REACHES (changed function <- who uses it):\n" + ("\n".join(out) or "no function of the kit") + "\n\n" + git("diff", "--cached") + "\n", "utf-8")
     return f"{s}\nthe whole change: {f}\nstate {now[:12]}: " + verdict(now)
 
 
@@ -299,11 +313,13 @@ def reviewed(words, seen):
         raise RuntimeError(f"the kit is no longer what you read ({seen}): care.py change again, read what is new")
     STATE.mkdir(parents=True, exist_ok=True)
     with locked("reviews"), (STATE / "reviews.jsonl").open("a", encoding="utf-8") as h:
-        h.write(json.dumps({"state": now, "words": words, "at": time.strftime("%Y-%m-%dT%H:%M:%S")}, ensure_ascii=False) + "\n")
+        h.write(broken(STATE / "reviews.jsonl") + json.dumps({"state": now, "words": words, "at": time.strftime("%Y-%m-%dT%H:%M:%S")}, ensure_ascii=False) + "\n")
     return f"state {now[:12]}: {verdict(now)}"
 
 
 def keep(*text):
+    if not (KIT / ".git").exists() and (t := git("rev-parse", "--show-toplevel")) and Path(t).resolve() != KIT.resolve():
+        raise RuntimeError(f"this is a working copy: save there, in {t}, after the sync")
     now = state()
     if not git("diff", "--cached", "--name-only"):
         return "nothing changed since the last saved state"
@@ -311,6 +327,7 @@ def keep(*text):
         raise RuntimeError(f"{v}. A `revy` agent who did not write it reads care.py change first; every edit after that needs a new look")
     if bad := lint():
         raise RuntimeError("lint: " + "; ".join(bad))
+    import learn   # late
     told = []
     if (t := KIT / "kitlib" / "tests" / "all.sh").is_file():   # without names: the areas of this change
         r = subprocess.run(["sh", t.as_posix()], capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -320,11 +337,127 @@ def keep(*text):
     if state() != now:
         raise RuntimeError("the kit changed while the tests ran")
     git("commit", "-q", *(x for t in text for x in ("-m", t)))
-    return "\n".join(["saved " + git("log", "-1", "--format=%h %s"), *told])
+    return "\n".join(["saved " + git("log", "-1", "--format=%h %s"), *told, *filter(None, [learn.left()])])
 
 
 TOP = {".claude": "the kit; .state = its records, .runtime = everything temporary", ".comfyui": "engine, plugins, models", "library": "characters, places, props, voices for all productions", "projects": "one folder for each production", "reference": "real works to hold ours against: for study only"}
 SHELF = {".md", ".json", ".jsonl", ".txt", ".srt", ".abc"}   # loose files of a production: words and plans, never pictures or programs
+
+
+# ---- health: is the whole setup well
+def unread(fs):
+    """Files that cannot be read as what they are: a .json as a whole, of a .jsonl each row."""
+    out = []
+    for f in fs:
+        try:
+            t = f.read_text("utf-8")
+            if f.suffix == ".json":
+                json.loads(t)
+            elif n := sum(1 for l in t.splitlines() if l.strip() and not reads(l)):
+                out.append((f, f"{n} rows cannot be read, the kit leaves them out"))
+        except FileNotFoundError:   # gone in the meantime
+            pass
+        except (OSError, ValueError) as e:
+            out.append((f, f"cannot be read ({type(e).__name__})"))
+    return out
+
+
+def reads(line):
+    try:
+        json.loads(line)
+        return True
+    except ValueError:
+        return False
+
+
+def deaf(home=None):
+    """Sessions of the last day that work with the kit while none of its hooks arrives there: the owner typed, and the hook that keeps their words kept none. In December 2026 a whole night ran so: Claude Code was open in D:/ and not in D:/Media."""
+    import studio   # late: it imports care
+    if not conf.get("learn.owner"):
+        return []
+    kept_, out = {r.get("session") for r in lines(STATE / "owner.jsonl")}, []
+    for f in studio.sessions(home, 24):
+        if time.time() - f.stat().st_mtime > DAY or f.stem in kept_:
+            continue
+        said = [r["message"]["content"] for r in lines(f) if r.get("type") == "user" and not r.get("isMeta") and isinstance((r.get("message") or {}).get("content"), str)]
+        if any(t.strip() and not t.lstrip().startswith(("<", "[SYSTEM")) for t in said):
+            out.append(f.stem[:8])
+    return out
+
+
+def health(home=None):
+    """(problems, each with its cure, one line that says what was looked at)"""
+    import fetch, render   # late: render imports care
+    bad = []
+    state = [f for g in ("*.json", "*.jsonl", "queue/*.json", "context/*.json") for f in STATE.glob(g)]
+    bad += [f"{f.name}: {why}" + ("" if "rows" in why else ". Put it aside (rename it), the kit begins a new one; what it knew is lost") for f, why in unread(state)]
+    homes, plans = [d for d in PROJECTS.homes().values()], []
+    for d in homes:
+        plans += [f for g in ("*.json", "shots/*.json", "pages/*.json") for f in d.glob(g)]
+    bad += [f"{code(owned(f)[0])}: {owned(f)[1]} {why}: " + (f"studio.py mend {code(owned(f)[0])}" if f.name == "project.json" else f'care.py old "{f.as_posix()}" names earlier states') for f, why in unread(plans)]
+    bad += [f"two folders have the short name {n}: care.py tree" for n, _ in PROJECTS.twins]
+    for k, v in conf.stored().items():   # conf.get takes the default then and says nothing
+        if k not in conf.ALL:
+            bad.append(f"kit.json: no setting is called {k}, it does nothing")
+        elif not conf.valid(k, v):
+            bad.append(f"kit.json: {k} = {v} is not allowed, {conf.get(k)} counts instead: conf.py set {k}")
+    try:
+        hooks = {k: [h.get("command", "") for g in v for h in g["hooks"]] for k, v in load(KIT / "settings.json")["hooks"].items()}
+    except (OSError, ValueError, KeyError, TypeError):
+        hooks = {}
+    want = {"SessionStart": "start", "PreToolUse": "guard", "UserPromptSubmit": "owner", "PostToolUse": "tool", "PreCompact": "before", "Stop": "stop", "SubagentStop": "agent-end"}
+    if lost := [k for k, w in want.items() if not any(c.endswith((f"hook {w}", "door.py") if w == "guard" else f"hook {w}") for c in hooks.get(k, []))]:
+        bad.append(f"settings.json has no hook of the kit for {', '.join(lost)}: " + ("no guard, " if "PreToolUse" in lost else "") + "put the file back from the kit's git")
+    if s := deaf(home):
+        bad.append(f"no hook of the kit arrives in session {', '.join(s)}: no guard, no lessons, no roles there. Open Claude Code in {ROOT.as_posix()}, not in a folder above it")
+    bad += [f"{t} is missing: setup.py questions" for t in ("ffmpeg", "ffprobe") if not shutil.which(t)]
+    if gone := [fetch.dest(i).name for i in fetch.ITEMS if not fetch.dest(i).is_file() or not fetch.dest(i).stat().st_size]:
+        bad.append(f"{len(gone)} of {len(fetch.ITEMS)} model files are missing: {', '.join(gone[:3])}{' ...' if len(gone) > 3 else ''}: fetch.py")
+    if not any("queue" in str(f) for f, _ in unread(state)):
+        if g := render.gone():
+            bad.append(f"{g}: render.py start")
+        if n := sum(j["state"] == "failed" for j in render.jobs()):
+            bad.append(f"{n} failed jobs lie in the queue: render.py list, then retry or drop each")
+    if w := warning():
+        bad.append(w)
+    return bad, f"looked at {len(state)} state files, {len(plans)} plan files of {len(homes)} productions, {len(conf.ALL)} settings, {len(hooks)} kinds of hooks, {len(fetch.ITEMS)} model files" + ("" if bad else ": all well")
+
+
+# ---- grew: what the last days put on the disk
+def grew(days=7):
+    """Only what still lies there counts. It deletes nothing: every take is kept until the owner says otherwise."""
+    import tune   # late
+    since, v = time.time() - days * DAY, tune.verdicts()
+    last = {}
+    for r in tune.rows("jobs.jsonl"):
+        for m in r.get("made") or []:
+            last[str(Path(m).resolve()).lower()] = v.get(r.get("id"))   # the job that made it last counts
+    rows, all_ = [], 0
+    from lib import own
+    for n, d in PROJECTS.homes().items():
+        x = {"all": 0, "new": 0, "refused": 0, "work": 0}
+        for f in own(d):
+            try:
+                s = f.stat()
+            except OSError:
+                continue
+            x["all"] += s.st_size
+            x["new"] += s.st_size * (s.st_mtime > since)
+            x["refused"] += s.st_size * (last.get(str(f.resolve()).lower()) is False)
+            x["work"] += s.st_size * (f.relative_to(d).parts[0] == "work")
+        rows.append((n, x))
+        all_ += x["new"]
+    for n, d in (("library", ROOT / "library"), ("models", ROOT / ".comfyui" / "models"), ("ComfyUI's own output", ROOT / ".comfyui" / "output"), ("trials of the kit", WORK)):
+        fs = [f.stat() for f in d.rglob("*") if f.is_file()] if d.is_dir() else []
+        new = sum(s.st_size for s in fs if s.st_mtime > since)
+        all_ += new
+        if new:
+            rows.append((n, {"all": sum(s.st_size for s in fs), "new": new, "refused": 0, "work": 0}))
+    gb = lambda b: f"{b / 1e9:.1f} GB" if b >= 1e8 else f"{b / 1e6:.1f} MB"
+    out = [f"{n}: {gb(x['new'])} new, {gb(x['all'])} in all" + (f", refused takes {gb(x['refused'])}" if x["refused"] else "") + (f", trials (work/) {gb(x['work'])}" if x["work"] else "") for n, x in sorted(rows, key=lambda r: -r[1]["new"]) if x["new"] or x["refused"]]
+    room, pace = free() - STOP, all_ / 1e9 / days
+    end = f"{gb(all_)} new in {days} days" + (f"; at this pace the queue stops for lack of room in {room / pace:.0f} days" if pace > 0.05 and 0 < room / pace < 366 else "")
+    return "\n".join([*out, end, "Refused takes and trials go only when the owner says so."])
 
 
 # ---- desks: a place for every file
@@ -406,6 +539,12 @@ def main(a):
             return 1
         print(f"{n} refusals switched off, {n - len(missed)} noticed", *(f"NOBODY NOTICED {m}" for m in missed), sep="\n")
         return 1 if missed else 0
+    elif a == ["health"]:
+        bad, seen = health()
+        print(*(f"PROBLEM {b}" for b in bad), seen, sep="\n")
+        return 1 if bad else 0
+    elif a[:1] == ["grew"] and (len(a) == 1 or len(a) == 2 and a[1].isdigit() and int(a[1])):
+        print(grew(int(a[1]) if len(a) == 2 else 7))
     elif a == ["lint"]:
         bad = lint()
         print("\n".join(f"PROBLEM {b}" for b in bad) or "kit files OK")

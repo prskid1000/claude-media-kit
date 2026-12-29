@@ -4,13 +4,13 @@ In code: from engine import run; r = run(graph, out="folder/name", tag="image.ma
 Graph = ComfyUI API format {id: {class_type, inputs}}. Local files: use put(path) for the name a Load node wants.
 Files: writes .state/jobs.jsonl, made.jsonl (sums of what the kit made), engine.pid, preview.jpg and .json (the picture as it forms, for the page); the results go to the caller's folder.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU busy.
-Sections: L25-56 door · L57-160 server · L161-424 run · L425-449 record · L450-501 command line"""
+Sections: L25-56 door · L57-160 server · L161-424 run · L425-451 record · L452-503 command line"""
 import base64, contextlib, hashlib, json, os, re, shutil, socket, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request, uuid, zlib
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parents[1]
 BASE = Path(os.environ.get("MEDIA_COMFY", KIT.parent / ".comfyui"))
-STATE = KIT / ".state"
+STATE = Path(os.environ.get("MEDIA_STATE") or KIT / ".state")
 LINE = s if os.environ.get("MEDIA_COMFY") and not os.environ.get("MEDIA_PORT") and (s := BASE.parent / ".claude" / ".state").is_dir() else STATE   # a working copy of the kit stands in the same line for the graphics card
 OFF = STATE / "engine.off"   # stopped by hand: serve.py leaves it off until the next session or job
 PORT = int(os.environ.get("MEDIA_PORT", 8199))
@@ -378,7 +378,7 @@ def run(graph, out=None, tag="job", size="", wait=0, limit=None, final=None, **f
                     break
                 if late and time.time() - t > late:
                     import mail
-                    mail.event(f"{tag} {size} runs {(time.time() - t) / 60:.0f} min, nine of ten needed {late / 1.8 / 60:.0f}: another program on the graphics card, or a hang")
+                    mail.event(f"{tag} {size} runs {(time.time() - t) / 60:.0f} min, nine of ten needed {late / 1.8 / 60:.0f}: another program on the graphics card, or a hang: engine.py status; no movement: render.py stop <id>, then again")
                     late = None
                 if time.time() - t > limit:
                     cancel(pid)
@@ -427,8 +427,9 @@ def record(tag, size, sec, peak, ok, **more):
     """One line per job: what later estimates and lessons are learned from."""
     STATE.mkdir(parents=True, exist_ok=True)
     row = {"id": uuid.uuid4().hex[:8], "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "tag": tag, "size": size, "seconds": round(sec, 1), "peak_mb": peak, "ok": ok, **more}
-    with (STATE / "jobs.jsonl").open("a", encoding="utf-8") as h:
-        h.write(json.dumps(row, ensure_ascii=False) + "\n")
+    from lib import broken, locked   # late
+    with locked("jobs"), (STATE / "jobs.jsonl").open("a", encoding="utf-8") as h:
+        h.write(broken(STATE / "jobs.jsonl") + json.dumps(row, ensure_ascii=False) + "\n")
     return row["id"]
 
 
@@ -443,8 +444,9 @@ def seal(job, files, tag, given):
         return
     state = Path(os.environ.get("MEDIA_STATE", STATE))   # where lib.proven reads
     state.mkdir(parents=True, exist_ok=True)
-    with (state / "made.jsonl").open("a", encoding="utf-8") as h:
-        h.write(json.dumps({"job": job, "tag": tag, "sha": made, "from": given}) + "\n")
+    from lib import broken, locked   # late
+    with locked("made"), (state / "made.jsonl").open("a", encoding="utf-8") as h:
+        h.write(broken(state / "made.jsonl") + json.dumps({"job": job, "tag": tag, "sha": made, "from": given}) + "\n")
 
 
 # ---- command line: verbs

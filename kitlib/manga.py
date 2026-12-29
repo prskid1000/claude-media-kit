@@ -11,9 +11,9 @@ Usage: python -X utf8 manga.py lint <project>                    faults in the p
        python -X utf8 manga.py words <project> <language>        the book in another language, same drawings: writes lines/book-<language>.json with every text; fill in "to" (a bubble may get its own "size" and "at"); again after a change in the pages, nothing filled in is lost ("was", "unused"). Then page, book and slices with --lang <language>
        python -X utf8 manga.py slices <project>                  a scroll in pictures 800 wide for upload by the owner, cut between panels, never through a bubble: out/scroll/
        python -X utf8 manga.py reel <project>                    every panel with its words as a moving vertical reel: writes reel.json, then film.py cut <project> reel
-book.json: {"title","direction":"ltr"|"rtl","format":"page"|"scroll","language":"hi","width":1600,"height":2263,"colour":false,"style":"...","font":"Nirmala UI","fonts":{"shout":"Impact"},
+book.json: {"margins":{"top":60,"side":60,"bottom":60,"row":34,"gap":18} white of the page and between panels, also for one page,"title","direction":"ltr"|"rtl","format":"page"|"scroll","language":"hi","width":1600,"height":2263,"colour":false,"style":"...","font":"Nirmala UI","fonts":{"shout":"Impact"},
    "look": {"hand": true, "border": 2.5, "bubble": 2.5, "weight": 400, "lead": 1.0, "slant": false}: hand = bubbles close to the words, uneven as from a pen, cut off by the frame they touch ("over": true in the words: this one lies over it); widths of the lines in pixels of the page; weight of the letters, lead = height of a line, slant = leaning letters. Fonts lying in the project's fonts/ are known by their name,
-   "scale": 2 for print (twice the pixels, same page), "inches": 7.17 (page width in the pdf), "paper":"#ffffff", "numbers": true for page numbers (or the first number), "tone": {"dot":7,"angle":45,"steps":5} greys become printed dots (steps: only for art without flat greys),"drawn":{"character/x":["refs/x.png"]},"describe":{"character/x":"the look without colour words"}}
+   "scale": 3 for print (three times the pixels, same page; 2 at least), "inches": 7.17 (page width in the pdf), "paper":"#ffffff", "numbers": true for page numbers (or the first number), "tone": {"dot":3.7,"angle":45,"steps":10} greys become printed dots (steps: only for art without flat greys),"drawn":{"character/x":["refs/x.png"]},"describe":{"character/x":"the look without colour words"}}
    drawn: ink versions of the assets, made once with image edit. Without them photo references leave photo backgrounds in the panels. describe: colour words in an asset's text make a black and white panel coloured.
    "manner": "refs/pen.png" = a drawing whose pen the book follows, goes with every panel. "style" empty = the kit's fine pen, the best found.
    "colours": {"all": "...", "character/x": "hair ..., eyes ..., shirt ..."} for manga.py colour; "colours" of a page = its place, of a panel = its background. A person not drawn in a panel is never named in its order.
@@ -24,11 +24,12 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    assets are pinned in the project; clothes: {"x": "..."} by short name; describe: {"character/x": "other text"}, pictures: {"character/x": ["face"]} as in film.py. Say what is there: lint refuses no, not, without.
    panel "guessed": ["the old porter"] = who and what is seen here and has no sheet; [] when all have one. The same one in two panels: no order passes until arty has drawn its sheet.
    panel "with": {"refs/telephone.png": "the telephone on the desk"} = more pictures for this panel, each with what it is there for. "mend": {"of": "panels/001-p1-v2.png", "text": "Change only the necktie: ..."} = the next version is that drawing with one thing changed, the rest stays.
-   row: "slant": 0.2 the walls between its panels lean; "tilt": 0.05 its lower edge leans; "bleed": true to the edge of the paper. scroll: "tall": 1.2 height as a share of the width, "gap": 0.25 white after it (long = time passes); no "h".
+   row: "slant": 0.2 the walls between its panels lean; "tilt": 0.05 its lower edge leans; "bleed": true to the edge of the paper, or only there: "right", "left top". scroll: "tall": 1.2 height as a share of the width, "gap": 0.25 white after it (long = time passes); no "h".
    panel: "under": true = stands below the panel before it in the same column, "h" its share of the height there: one tall panel beside two or three. Read down the column, then the next.
    page: "insets":[{panel, "box":[x,y,w,h] in shares of the page}] lies on top. panel: "border": false; "front": the art's cut-out (media.py image cutout), its figure stands out over the frame.
    panel "effects":[{"kind":"focus","at":[0.5,0.4],"clear":0.42,"amount":0.5},{"kind":"speed","angle":20,"clear":0.5},{"kind":"dark"|"light","from":"top"},{"kind":"sweat"|"anger"|"spark"|"heart"|"shock"|"gloom"|"sigh","at":[0.6,0.2],"size":0.12}], "white": true for white lines
    panel "shape": "ellipse" | "cloud" | [[0,0.2],[1,0],[1,1],[0,0.8]] corners in shares of its box: memories, dreams, a splinter of glass.
+   page "light": "from the window on the left, low and hard" = one light for all its panels, also in the colour version.
    page "spread": true = one picture over two pages of an open book, drawn at double width and cut in the middle by manga.py book; faces and words keep off the fold.
    narration "open": true = printed on the picture with a white edge, no box: leave that corner of the picture light.
    words "shape": "jagged" (phone, radio) | "wavy" (fear, ghosts) | "double" (power, monsters) | "square" (robots); "tail": {"bend": 0.4} bends the tail, minus to the other side.
@@ -36,16 +37,16 @@ pages/001.json: {"rows":[{"h":3,"panels":[{"id":"p1","w":2,"assets":["character/
    h and w are shares. heads: left, top, right, bottom as shares of the art file, measured after drawing by manga.py heads. at: middle of the bubble as a share of the panel; leave it out and a free place is searched. art: null takes the newest.
 Files: projects/<name>/: reads book.json, pages/*.json; writes panels, out/ (png, html, pdf, cbz, faults.json).
 Exit codes: 0 ok, 1 refused or a fault, 2 usage.
-Sections: L80-221 pages · L222-277 heads · L278-303 panels · L304-422 lint · L423-600 draw · L601-694 words · L695-887 page · L888-1009 out · L1010-1086 command
+Sections: L85-232 pages · L233-288 heads · L289-315 panels · L316-439 lint · L440-632 draw · L633-726 words · L727-919 page · L920-1041 out · L1042-1118 command
 line"""
 import base64, json, math, re, shutil, subprocess, sys, tempfile, zipfile
 from html import unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import film, gate, grade, render   # noqa: E402
+import film, gate, grade, render, words   # noqa: E402
 from engine import EngineError   # noqa: E402
-from lib import No, load, patient, save, version, crew_args   # noqa: E402
+from lib import No, load, patient, save, crew_args   # noqa: E402
 
 LAYOUTS = {   # name: (use, rows as [height, [widths], more]); in the order they are read
     "steady-3": ("three even rows: a quiet page, a walk, time that passes", [[1, [1]], [1, [1]], [1, [1]]]),
@@ -65,13 +66,17 @@ KINDS = ("speech", "shout", "whisper", "thought", "narration", "sfx", "title")
 BUBBLES = ("jagged", "wavy", "double", "square")   # other outlines than the kind's own
 SHAPES = ("ellipse", "cloud")
 FOLD = 40   # pixels beside the middle of a spread that the binding eats
+EFFECT = {"kind", "at", "clear", "amount", "angle", "from", "size", "white"}
 EFFECTS = ("focus", "speed", "dark", "light", "sweat", "anger", "spark", "heart", "shock", "gloom", "sigh")
 NO_HEAD = re.compile(r"(?:^|[,.:;]|\bof|\bpanel|\bshot) *(?:only|just|nothing but) (?:one |his |her |their |the |a |two |both )*(?:\w+ )?(?:hands?|feet|foot|arms?|legs?|fingers?|shoes?)\b|\bno (?:head|face|hair|person)\b", re.I)
 A_HEAD = re.compile(r"\b(?<!no )(?:face|head|eyes?|hair|smiles?|looks? up)\b", re.I)
 _SIDE = r"(?:(?:slightly|half|a little|three[ -]quarters?|far) )*(?:to (?:the|his|her|their) )?(?:left|right)(?= *(?:[,.;:]|$|and\b))"
 TURNED = re.compile(rf"\b(?:head|face)(?: is)? turned {_SIDE}|\bturns? (?:his|her|their|the) (?:head|face) {_SIDE}|\bthree[ -]quarter view,? (?:facing|turned) {_SIDE}", re.I)
 SEEN_SIDE = re.compile(r"\bnose (?:points|to)\b|\b(?:his|her|their|one|near|far|visible|left|right) (?:visible )?(?:ear|cheek)\b|\bprofile\b|\bfrom behind\b|\bback of (?:his|her|their|the) head\b", re.I)
-PANEL = {"id", "w", "h", "under", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "heads_art", "words", "questions", "seen", "seen_by", "of", "effects", "border", "front", "box", "faces", "note", "shape", "colours", "guessed", "with", "mend", "coloured", "coloured_by", "coloured_seen"}
+BOOK = {"title", "direction", "format", "language", "width", "height", "colour", "style", "font", "fonts", "look", "scale", "inches", "paper", "numbers", "tone", "drawn", "describe", "manner", "colours", "volume", "chapter", "margins", "note"}
+PAGE = {"margins", "rows", "insets", "light", "spread", "colours", "number", "volume", "chapter", "note", "title", "proves"}
+ROW = {"panels", "h", "slant", "tilt", "bleed", "tall", "gap", "note"}
+PANEL = {"proves", "id", "w", "h", "under", "assets", "clothes", "describe", "pictures", "picture", "shot", "art", "focus", "heads", "heads_art", "words", "questions", "seen", "seen_by", "of", "effects", "border", "front", "box", "faces", "note", "shape", "colours", "guessed", "with", "mend", "coloured", "coloured_by", "coloured_seen"}
 WORDS = {"who", "text", "kind", "at", "size", "turn", "join", "off", "behind", "white", "dark", "shape", "tail", "open", "over"}
 QUOTED = r"[\"\u201c\u300c].+?[\"\u201d\u300d]"   # letters that are to be drawn: a sign, a book
 TALLEST = 16000   # pixels: more the browser cannot draw in one picture
@@ -147,7 +152,10 @@ def cross(v, h):
 def shapes(b, d):
     """[(panel, box, four corners)] in reading order, insets last. The box holds all of a leaning panel."""
     out, rows, W, H, scroll = [], d["rows"], across(b, d), tall(b, d), b["format"] == "scroll"
-    free, y = H - 2 * MARGIN - ROW_GAP * (len(rows) - 1), MARGIN
+    m = {"top": MARGIN, "side": MARGIN, "bottom": MARGIN, "row": ROW_GAP, "gap": GAP, **b.get("margins", {}), **d.get("margins", {})}
+    if set(m) != {"top", "side", "bottom", "row", "gap"} or not all(isinstance(v, (int, float)) and 0 <= v < W / 3 for v in m.values()):
+        raise No('margins: {"top", "side", "bottom", "row", "gap"} in pixels of the page')
+    free, y = H - m["top"] - m["bottom"] - m["row"] * (len(rows) - 1), m["top"]
     lean = 0.0
     if not rows or any(not r.get("panels") or not all(isinstance(z.get(k, 1), (int, float)) and z.get(k, 1) > 0 for k, zs in (("h", [r, *r["panels"]]), ("w", r["panels"])) for z in zs) for r in rows):
         raise No("every row needs panels, and h and w above 0")
@@ -158,10 +166,13 @@ def shapes(b, d):
         for q in r["panels"]:   # columns: a panel, and those under it
             ps[-1].append(q) if q.get("under") else ps.append([q])
         bleed, t = bool(r.get("bleed")), r.get("tilt", 0.0) if i < len(rows) - 1 or scroll else 0.0
-        side = 0 if bleed else MARGIN
-        top = 0 if bleed and i == 0 and not scroll else y
-        low = H if bleed and i == len(rows) - 1 and not scroll else y + h
-        wide, x = W - 2 * side - GAP * (len(ps) - 1), side
+        off = set(str(r["bleed"]).split()) if isinstance(r.get("bleed"), str) else {"left", "right", "top", "bottom"} if bleed else set()
+        if not off <= {"left", "right", "top", "bottom"}:
+            raise No('bleed: true, or some of "left right top bottom"')
+        near, far = (0 if s in off else m["side"] for s in (("right", "left") if b["direction"] == "rtl" else ("left", "right")))   # near: where the row begins to be read
+        top = 0 if "top" in off and i == 0 and not scroll else y
+        low = H if "bottom" in off and i == len(rows) - 1 and not scroll else y + h
+        wide, x = W - near - far - m["gap"] * (len(ps) - 1), near
         up, down = (top, 0.0 if scroll else lean, W / 2), (low, t, W / 2)
         for k, col in enumerate(ps):
             w = wide * col[0].get("w", 1) / sum(z[0].get("w", 1) for z in ps)
@@ -169,16 +180,16 @@ def shapes(b, d):
             wall = lambda x0, edge: (x0, 0.0 if edge else -r.get("slant", 0.0), (top + low) / 2)
             first, last = (k == len(ps) - 1, k == 0) if b["direction"] == "rtl" else (k == 0, k == len(ps) - 1)
             le, ri = wall(a, first), wall(a + w, last)
-            space, at = low - top - ROW_GAP * (len(col) - 1), top
+            space, at = low - top - m["row"] * (len(col) - 1), top
             for j, q in enumerate(col):
                 end = at + space * q.get("h", 1) / sum(z.get("h", 1) for z in col)
                 hi, lo = up if j == 0 else (at, 0.0, W / 2), down if j == len(col) - 1 else (end, 0.0, W / 2)
                 poly = [cross(le, hi), cross(ri, hi), cross(ri, lo), cross(le, lo)]
                 xs, ys = [c[0] for c in poly], [c[1] for c in poly]
                 out.append((q, [round(min(xs)), round(min(ys)), round(max(xs) - min(xs)), round(max(ys) - min(ys))], poly))
-                at = end + ROW_GAP
-            x += w + GAP
-        y += h + (W * r.get("gap", 0.25) if scroll else ROW_GAP)
+                at = end + m["row"]
+            x += w + m["gap"]
+        y += h + (W * r.get("gap", 0.25) if scroll else m["row"])
         lean = t
     for q in d.get("insets", []):
         x, y, w, h = (round(v * k) for v, k in zip(q["box"], (W, H, W, H)))
@@ -281,7 +292,8 @@ def panels(d):
 
 
 def arts(p, n, q):
-    return sorted((film.home(p) / "panels").glob(f"{n}-{q}-v*.png"), key=lambda f: int(re.search(r"-v(\d+)", f.name)[1]))
+    return sorted((f for f in (film.home(p) / "panels").glob(f"{n}-{q}-v*.png") if not f.name.endswith(".raw.png")),   # .raw: the whole edit before it was laid into its panel
+                  key=lambda f: int(re.search(r"-v(\d+)", f.name)[1]))
 
 
 def art(p, n, q):
@@ -295,7 +307,7 @@ def art(p, n, q):
 
 def refs(p, n, q):
     """A panel's "words" are its bubbles; a shot's "words" are other texts for an asset, here called "describe"."""
-    out, drawn = film.pictures(p, {**q, "id": f"{n} {q.get('id')}", "words": {**(book(p).get("describe") or {}), **(q.get("describe") or {})}}), book(p).get("drawn") or {}
+    out, drawn = film.pictures(p, {**q, "id": f"{n} {q.get('id')}", "words": {**(book(p).get("describe") or {}), **(q.get("describe") or {})}, "whole": q.get("describe") or {}}, None if book(p)["colour"] else COLOUR), book(p).get("drawn") or {}
     if gone := [f for a, _, _ in out for f in drawn.get(a, []) if not (film.home(p) / f).is_file()]:
         raise No(f"{n} {q.get('id')}: no drawn picture {', '.join(gone)}")
     return [(a, t, [film.home(p) / f for f in drawn[a]] if drawn.get(a) else fs) for a, t, fs in out]
@@ -318,8 +330,10 @@ def lint(p):
         out.append("book.json: tone is for black and white, dot 2 to 30, steps 2 to 12")
     if not fs:
         return out + ["no pages/*.json"]
+    out += [f"book.json: unknown word {k}" for k in sorted(set(b) - BOOK)]
     for f in fs:
         n, d = f.stem, load(f)
+        out += [f"{n}: unknown word {k}" for k in sorted(set(d) - PAGE)] + [f"{n}: row {k + 1} unknown word {x}" for k, r in enumerate(d.get("rows") or []) for x in sorted(set(r) - ROW)]
         if bad := [f"{n}: row {k + 1} {v} {r[v]}: {a} to {z}" for k, r in enumerate(d.get("rows") or []) for v, a, z in (("slant", -0.6, 0.6), ("tilt", -0.15, 0.15), ("tall", 0.2, 6), ("gap", 0, 6)) if v in r and not a <= r[v] <= z] + \
                 [f"{n} {q.get('id')}: box is [x, y, w, h] in shares of the page" for q in d.get("insets", []) if len(q.get("box") or []) != 4 or min(q["box"]) < 0 or q["box"][0] + q["box"][2] > 1 or q["box"][1] + q["box"][3] > 1]:
             out += bad
@@ -358,6 +372,7 @@ def lint(p):
             i = f"{n} {q.get('id')}"
             out += [f"{i}: unknown word {k}" for k in sorted(set(q) - PANEL)] + [f"{i}: unknown word {k} in words" for t in q.get("words", []) for k in sorted(set(t) - WORDS)]
             out += [f"{i}: effect {e.get('kind')}: {', '.join(EFFECTS)}" for e in q.get("effects", []) if e.get("kind") not in EFFECTS]
+            out += [f"{i}: unknown word {k} in effects" for e in q.get("effects", []) for k in sorted(set(e) - EFFECT)]
             out += [f"{i}: effect {e['kind']}: from is top, bottom, left or right" for e in q.get("effects", []) if e.get("from", "top") not in ("top", "bottom", "left", "right")]
             if q.get("front") and not (film.home(p) / q["front"]).is_file():
                 out.append(f"{i}: no cut-out {q['front']}: media.py image cutout <the art>")
@@ -383,6 +398,8 @@ def lint(p):
                 out.append(f"{i}: 'turned to the left' can come out mirrored: say what is seen (his nose points to the left edge, his one ear is at the right)")
             if not 1 / 5 <= w / h <= 5:   # 1414 x 304 was drawn and passed
                 out.append(f"{i}: shape {w}x{h} is too long for one drawing")
+            if heard_ := [a for a in q.get("assets", []) if a.split("/")[0] in ("voice", "music", "sound")]:
+                out.append(f"{i}: {', '.join(heard_)}: heard, not seen, no sheet for a panel")
             if sum(a.startswith("character/") for a in q.get("assets", [])) > 3:
                 out.append(f"{i}: more than 3 people, the model mixes them up")
             for t in q.get("words", []):
@@ -436,7 +453,13 @@ HAIR = " Dark hair is solid black at the crown and the neck, breaking into many 
 
 def prompt(p, n, q):
     b, defs, files, names, k = book(p), [], [], {}, 0
+    lit = False
     for a, text, fs in refs(p, n, q):
+        if a.startswith("style/"):
+            continue
+        if page(p, n).get("light") and a.startswith("place/"):   # the page says where its light comes from: not two answers
+            text = re.sub(r"light: [^;]*(; |$)", "", text)
+        lit = lit or a.startswith("place/") and "light: " in text
         tags = []
         for f in fs:
             k += 1
@@ -445,26 +468,35 @@ def prompt(p, n, q):
         nick = a.split("/")[1]
         names[nick] = names[a] = f"the {a.split('/')[0]} from {' and '.join(tags)}"
         wear = (q.get("clothes") or {}).get(nick)
-        defs.append(f"{' and '.join(tags)}: {text.rstrip('.')}." + (f" Wears {wear}." if wear else ""))
+        defs.append(f"{film.tagged(k - len(fs), fs)}: {text.rstrip('.')}." + (f" Wears {re.sub(r'[{}]', '', wear)}." if wear else "") + (f" Worn by the {c.split('/')[0]} {c.split('/')[1].replace('-', ' ')}." if a.startswith("costume/") and (c := film.wearer(q, a)) else ""))
     for f, what in (q.get("with") or {}).items():
         k += 1
         files.append(film.home(p) / f)
         defs.append(f"<Picture {k}>: only {what.rstrip('.')}.")
     style = film.style_for(q, b["style"], q["picture"])
-    light = page(p, n).get("light") or ("" if re.search(r"\b(light|lit|lamp|sun|moon|window|candle|fire|shadow|dark|night)", q["picture"], re.I) else "from the upper left")   # one side for a whole page
+    light = page(p, n).get("light") or ("" if lit or re.search(r"\b(light|lit|lamp|sun|moon|window|candle|fire|shadow|dark|night)", q["picture"], re.I) else "from the upper left")   # one side for a whole page
     if m := manner(b):   # a picture for the hand, not for what is seen: last, so that the sheets keep their numbers
         k += 1
         files.append(film.home(p) / m)
         if not files[-1].is_file():
             raise No(f"book.json: no picture {m} for the manner")
         defs.append(f"<Picture {k}>: only the manner of drawing, its pen and its strokes; the drawing is done exactly in this manner.")
+    elif (own := film.styled(p, q))[1]:
+        k += 1
+        files += own[1]
+        defs.append(f"<Picture {k}>: only the style, its line, tones and light: {own[0]}. Nothing that is seen on it appears.")
     look = style or ("Full-colour comic drawing, clean ink outlines, flat cel colours with one shadow tone." if b["colour"] else PEN + (HAIR if any(a.startswith("character/") for a in q.get("assets") or []) and headed(q) else ""))
     seen = re.sub(r"\{([^}]+)\}", lambda m: names.get(m[1], m[1]), q["picture"]).rstrip(".")
-    return f"{look.rstrip('. ')}. One single full-frame drawing, {q.get('shot') or 'medium shot'}. {seen}. {f'The light comes {light}; every shadow falls to the other side. ' if light else ''}{'Redraw the people, things and place of the reference pictures in this drawn style, with the same faces, hair and clothes. ' if names else ''}The upper part of the background is calm and simple.{'' if re.search(QUOTED, q["picture"]) else ' All surfaces are plain and unmarked.'}\n" + "\n".join(defs), files
+    return f"{look.rstrip('. ')}. One single full-frame drawing, {q.get('shot') or 'medium shot'}. {seen}.{film.manner(p, {})} {f'The light comes {light}; every shadow falls to the other side. ' if light else ''}{'Redraw the people, things and place of the reference pictures in this drawn style, with the same faces, hair and clothes. ' if names else ''}The upper part of the background is calm and simple.{'' if re.search(QUOTED, q["picture"]) else ' All surfaces are plain and unmarked.'}\n" + "\n".join(defs), files
 
 
 PAINT = ("<Picture 1> is a finished ink drawing. Colour it as a page of a printed colour manga: keep every line, every hatching stroke, every shape and every position of <Picture 1> exactly, the same people and things and nobody else, add only colour under the lines. "
          "Clean flat colours with one crisp shadow tone each and a few soft highlights, natural skin with a little pink on cheeks, ears and finger tips, muted harmonious colours.")
+
+
+def sent(p, n, q):
+    """(text, files) as the model gets them: a new drawing, or a change of a drawn one, with the sheet of everything the change names {in braces}."""
+    return film.changed(q["mend"]["text"], refs(p, n, q), film.home(p) / q["mend"]["of"]) if q.get("mend") else prompt(p, n, q)
 
 
 def headed(q):
@@ -712,7 +744,7 @@ def draw(p, n, only=None, seed=None, extra=False, rest=False, why=""):
     for q, (_, _, w, h) in todo:
         name = f"{n}-{q['id']}"
         film.asked(p, name)
-        text, files = (q["mend"]["text"], [film.home(p) / q["mend"]["of"]]) if q.get("mend") else prompt(p, n, q)
+        text, files = sent(p, n, q)
         used = [int(m[1]) for j in render.jobs() if j["project"] == p for c in j["cmd"] if (m := re.search(rf"[\\/]{re.escape(name)}-v(\d+)$", str(c)))]
         v = max([0, *used, *(int(re.search(r"-v(\d+)", f.name)[1]) for f in arts(p, n, q["id"]))]) + 1
         t = d / f"{name}-v{v}.txt"
@@ -974,7 +1006,7 @@ def reel(p):
         for i, (px, py, w, hh) in place["panels"]:
             o = h / "out" / "reel" / f"{f.stem}-{i}.png"
             im.crop([max(0, round(v * k)) for v in (px, py, px + w, py + hh)]).save(o)
-            clips.append({"shot": f"{f.stem}-{i}", "file": f"out/reel/{o.name}", "seconds": round(min(9.0, 1.6 + 0.38 * len(said[i].split())), 2), "fit": "blur", "move": {"from": [0.5, 0.5, 1], "to": [0.5, 0.5, 1.05]}})
+            clips.append({"shot": f"{f.stem}-{i}", "file": f"out/reel/{o.name}", "seconds": round(max(min(9.0, 1.6 + 0.38 * len(said[i].split())), min(14.0, 1.0 + words.need(said[i]))), 2), "fit": "blur", "move": {"from": [0.5, 0.5, 1], "to": [0.5, 0.5, 1.05]}})
     save(h / "reel.json", {"size": "768x1344", "clips": clips, "sounds": [], "captions": "none", "open": 0.3, "close": 0.5})
     return h / "reel.json", sum(c["seconds"] for c in clips)
 
@@ -997,7 +1029,7 @@ def bind(p, lang=None, colour=False):
         else:
             ims.append(im)
     pdf, cbz = h / "out" / f"{tag}.pdf", h / "out" / f"{tag}.cbz"
-    ims[0].save(pdf, save_all=True, append_images=ims[1:], resolution=b["width"] * b["scale"] / b.get("inches", 7.17))   # B5 is 7.17 inches wide
+    ims[0].save(pdf, save_all=True, append_images=ims[1:], quality=95, subsampling=0, resolution=b["width"] * b["scale"] / b.get("inches", 7.17))   # B5 is 7.17 inches wide
     from xml.sax.saxutils import escape
     with zipfile.ZipFile(cbz, "w") as z:
         for i, im in enumerate(ims, 1):
@@ -1032,7 +1064,7 @@ def main(a):
         for q, (_, _, w, h) in boxes(book(r[1]), page(r[1], r[2])):
             if len(r) == 3 or q["id"] == r[3]:
                 try:
-                    t, fs = (q["mend"]["text"], [film.home(r[1]) / q["mend"]["of"]]) if q.get("mend") else prompt(r[1], r[2], q)
+                    t, fs = sent(r[1], r[2], q)
                 except No as e:   # the others can be read all the same
                     print(f"== {q['id']}: NOT COMPLETE: {e}")
                     continue

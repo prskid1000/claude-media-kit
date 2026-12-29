@@ -10,7 +10,7 @@ command: {picture} {picture2} {face} {face_open} {face_shut} {cutout} {mask} {cl
 measure: a line of Python over measure.py; out = the first file that came out, outs = all, made("*.pdf") = the first with such a name, text = what was printed, s = the samples by name.
 Files: reads operations/*.json; writes .state/ops.json (when each was tried, with what result); samples and results into a temporary folder.
 Exit codes: 0 ok, 1 something failed, 2 usage, 3 GPU busy.
-Sections: L65-163 samples · L164-364 try"""
+Sections: L65-163 samples · L164-403 try"""
 import concurrent.futures, contextlib, fnmatch, hashlib, importlib, io, json, os, re, shlex, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
@@ -281,15 +281,47 @@ def goes(r):
     return " | ".join(f"--goes <project>/{x}/<item> -> {place.THINGS[x][0]}" if x in place.THINGS else place.WAYS[x] for x in r.get("goes", []))
 
 
+def descriptions():
+    """{"image hatch": the words its own help uses}"""
+    import importlib, media   # late
+    out = {}
+    for m in set(media.MORE.values()):
+        for (k, v), (_, _, what, _) in importlib.import_module(m).VERBS.items():
+            out[f"{k} {v}"] = set(re.findall(r"\w+", f"{v} {what}".lower()))
+    for k in KINDS:   # the verbs of media.py itself: what its help says
+        for r in rows(k):
+            c = (r.get("command") or "").split(" ; ")[-1].split()
+            if c[:1] == ["media.py"] and len(c) > 2 and (x := " ".join(c[1:3])) not in out and (t := media.helps(*c[1:3])):
+                out[x] = set(re.findall(r"\w+", f"{c[2]} {t}".lower()))
+    return out
+
+
+ALIKE = {"remove": "off out away take", "delete": "off out away remove", "without": "off out remove", "erase": "out remove", "metronome": "click", "noise": "denoise hiss", "noisy": "denoise noise", "greenscreen": "green chroma", "bluescreen": "blue chroma",
+         "subtitle": "captions", "subtitles": "captions", "blurry": "sharper", "photo": "picture", "vocals": "voice", "instrumental": "karaoke", "shorten": "trim", "enlarge": "upscale", "bigger": "upscale", "slower": "speed", "faster": "speed", "louder": "loudness"}   # what people say: what we call it
+
+
+def stem(w):
+    """breathing, breaths, breath: one word."""
+    return re.sub(r"(ing|al|ed|es|s)$", "", w) if len(w) > 5 else w
+
+
 def find(q, kind=None, n=8):
-    want = [w for w in re.findall(r"\w+", q.lower()) if len(w) > 2]
-    def score(r):
-        name, rest = f"{r['id']} {r['name']}".lower(), f"{r['group']} {r.get('command', '')} {r.get('who', '')}".lower()
-        return sum(3 * (w in name) + (w in rest) + 2 * (w[:-1] in name and len(w) > 4) for w in want)
-    rs = [(score(r), r) for r in rows(kind)]
+    want = [w for w in re.findall(r"\w+", q.lower()) if len(w) > 1 and w not in ("a", "an", "the", "to", "of", "in", "on", "it", "is", "and", "or", "my", "me", "from", "for", "with", "by", "at", "make", "into", "this", "that", "some", "how", "do", "can")] or re.findall(r"\w+", q.lower())
+    said = descriptions()
+    own = lambda r: said.get(" ".join((r.get("command") or "").split(" ; ")[-1].split()[1:3]), set())
+    text = lambda r: (f"{r['id']} {r['name']}".lower(), f"{r['group']} {r.get('command', '')} {r.get('who', '')}".lower())
+    all_ = [(r, name, {stem(x) for x in re.findall(r"[a-z0-9]+", name)}, {stem(x) for x in re.findall(r"[a-z0-9]+", rest)}, {stem(x) for x in own(r)}) for r in rows(kind) for name, rest in [text(r)]]
+    rare = {w: 1 / (1 + sum(w in h | t | o for _, _, h, t, o in all_)) ** 0.6 for q_ in want for w in map(stem, (q_, *ALIKE.get(q_, "").split()))}   # "hum" says more than "recording"
+
+    def point(w, name, heads, rest, mine):
+        return rare[w] * (5 * (w in heads) + (w in name and len(w) > 4) + (w in rest) + 3 * (w in mine))
+
+    def score(r, *x):
+        return sum(max(point(stem(w), *x), *(0.9 * point(stem(k), *x) for k in ALIKE.get(w, "").split()), 0) for w in want)
+    rs = [(score(*x), x[0]) for x in all_]
     best = max((x for x, _ in rs), default=0)
     hits = [r for x, r in sorted((y for y in rs if y[0] and y[0] * 2 >= best), key=lambda y: (y[1]["status"] != "have", -y[0]))][:n]   # what we can do first
-    return [f"{r['id']}: {r['name']}\n   " + (r["command"] if r["status"] in ("have", "part") else f"NOT POSSIBLE YET{': ' + r['why_no'] if r.get('why_no') else ''}") + (" (only in part)" if r["status"] == "part" else "") + ("" if r["status"] == "no" else f"\n   goes to: {goes(r)} · done by: {by(r)}") for r in hits]
+    return [f"{r['id']}: {r['name']}\n   " + (r["command"] if r["status"] in ("have", "part") else f"NOT POSSIBLE YET{': ' + r['why_no'] if r.get('why_no') else ''}") + (" (only in part)" if r["status"] == "part" else "") + ("" if r["status"] == "no" else f"\n   goes to: {goes(r)} · done by: {by(r)}{first(r)}") for r in hits]
 
 
 def table():
@@ -310,6 +342,13 @@ def table():
 
 
 # ---- command line
+def first(r):
+    """What must be there before it, inside a production."""
+    import ready   # late
+    x = dict.fromkeys(s for t in r.get("goes") or [] for s in ready.THINGS.get(t, ()))
+    return f"\n   first: {', '.join(x)}, as far as the kind of work has them" if x else ""
+
+
 def by(r):
     """Whose work a row is: its last command decides."""
     import owner   # late

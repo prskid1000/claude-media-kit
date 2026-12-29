@@ -95,8 +95,26 @@ def known(name):
     return next((s for s in SECTIONS if re.match(re.escape(s) + r"\b", name, re.I)), None)
 
 
+def unled():
+    """Cards no step leads to: named by no agent, skill, page of the kit, script or order card, nor by a card that is. "See" lists and the search do not count."""
+    cs = {c["key"]: c for c in cards()}
+    full = lambda t: {k for k in re.findall(r"\b[a-z]+/[a-z0-9-]+\b", t) if k in cs}
+    texts = [p for p in (KIT / "CLAUDE.md", KIT / "ROUTER.md", KIT / "MAP.md", *KIT.glob("agents/*.md"), *KIT.glob("skills/*/SKILL.md"), *KIT.glob("kitlib/*.py")) if p.is_file()]
+    if not (KIT / "agents").is_dir() or "MEDIA_CRAFT" in os.environ:   # cards of a test
+        return []
+    led, todo = set(), [(p.stem if p.parent.name == "agents" else "", p.read_text("utf-8")) for p in texts] + [(k.split("/")[0], c["body"]) for k, c in cs.items() if k.endswith("/order") and k.split("/")[0] != "reels"]
+    led |= {k for k in cs if k.endswith("/order") and k.split("/")[0] not in ("reels", "bossy")}
+    while todo:
+        role, t = todo.pop()
+        t = re.split(r"(?m)^## Sources", t)[0]
+        new = full(t) | {k for k in cs if role and k.startswith(role + "/") and re.search(rf"(?<![\w/-]){re.escape(k.split('/')[1])}(?![\w/-])", t)}
+        todo += [(k.split("/")[0] if k.endswith("/order") else "", cs[k]["body"]) for k in new - led]
+        led |= new
+    return sorted(set(cs) - led)
+
+
 def lint():
-    cs, bad = cards(), []
+    cs, bad = cards(), [f"{k}: no step leads to it: name it in {k.split('/')[0]}/order or in the agent's file" for k in unled()]
     keys, crew = {c["key"] for c in cs}, {p.stem for p in (KIT / "agents").glob("*.md")} | {"bossy"}
     for c in cs:
         say = lambda t: bad.append(f"{c['key']}: {t}")

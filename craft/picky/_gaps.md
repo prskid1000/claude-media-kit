@@ -13,8 +13,8 @@
 | Manga editor | four panel questions | manga-editor | |
 | Festival jury | nothing | short-jury | programmers and one jury host read; no professional jury member |
 | Episode, reel, anime | nothing | episode-judge, reel-judge, anime-judge | anime-judge rests on our own list, but for fights |
-| Tells | rights.md blind look, review.md checks | ai-tells-film, ai-tells-still, ai-tells-voice, ai-tells-drawn | order of importance is ours: test it with blind-test |
-| Own limits and errors | not_checked in review.md | blind-spots, faults | |
+| Tells | rights.md blind look | ai-tells-film, ai-tells-still, ai-tells-voice, ai-tells-drawn | order of importance is ours: test it with blind-test |
+| Own limits and errors | nothing | blind-spots, faults | |
 | Songs | music.md 2D | tuney/tells, soundy/tells (other roles) | agent does not hear |
 | Real audiences | nothing | test-audience | questions are ours; no open book on test screenings |
 | Grading a step so that two judges agree | letters in grade.py | grading, judge-check | no shelf of known good and bad pieces yet; no judge of ours was ever tested on scripts, pages or voices; cases for a second judge are ours |

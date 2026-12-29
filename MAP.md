@@ -36,7 +36,7 @@ One model per job. Pick the row, run the command; its help has the options. No r
 | Trim, join, mix, gain, eq, denoise, loudness, pitch ... | `media.py audio trim` ... | none | core, FFmpeg | |
 | Speech to text | `look.py check` | whisper-large-v3-turbo | none, own script `kitlib/hear.py` | |
 | Letters, pages, book | `manga.py` | none | none | the model never draws letters |
-| Dots, speed lines, mood marks, leaning panels | page file and book.json | none | own script | tones: black and white only; print: `scale` 2 |
+| Dots, speed lines, mood marks, leaning panels | page file and book.json | none | own script | tones: black and white only; print: `scale` 3 |
 | A long film as a table | `scan.py` | whisper-large-v3-turbo | none | study only |
 | Reel from finished manga pages | `manga.py reel`, then `film.py cut` | none | none | |
 

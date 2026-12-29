@@ -25,10 +25,12 @@ CUT
 9. Each view is its own shot: one take from its own still, action running at both ends; `cuts` inside a take only in a draft (`one-action`).
 10. `film.py lint`, `covered`, `animatic`. Watch once at full speed, as a stranger. Repair the plan, not the pictures.
 MAKE
-11. STILL GATE, all stills of the scene side by side, five questions: lips closed? feeling one step below its peak? the action not yet begun? irises and hands right at full size? same light as the neighbour? One no: repair the still, no take.
+11. STILL GATE, after the pilot (before it rough pictures in `design/`), all stills of the scene side by side, five questions: lips closed? feeling one step below its peak? the action not yet begun? irises and hands right at full size? same light as the neighbour? One no: repair the still, no take.
     First the view that shows all positions, then the turn, then the rest. A talk in story order, so that state and feeling follow; action in the order that is easiest.
+    A shot kind not yet passed: `film.py trial` (three seeds). Longer than one take: `media.py video long`.
 12. Order 8 to 12 s where the shot needs 4, so that it can begin after the movement has begun and end before it rests. Each take: what is good, ONE thing to change. Keep a better accident.
 13. Join drafts early; judge the joined scene, then single takes (`faults`, `tells`).
+By need: `camy/dance` (somebody dances) · `camy/series` (you direct an episode of a series)
 ## Avoid
 Shot files straight from script sentences: one picture per sentence, nothing between them.
 ## Decide

@@ -19,7 +19,7 @@ see: echoy/order, echoy/radio-cut, soundy/flow, tuney/flow, bossy/flow, camy/ser
 | mix | five changes at most, then the verdict | soundy mixes |
 | after | sheet of eight questions | the owner listens |
 ## Do
-- Keep the same echoy from plan to mix. If a fresh one has to take over: `sound/plan.md`, the line sheet and the open changes, nothing else.
+- Keep the same echoy from plan to mix. If a fresh one has to take over: `notes/sound.md`, the line sheet and the open changes, nothing else.
 - Give a job by its purpose ("we must believe that he is behind the door") and leave the way to the maker.
 - Two makers want the same second: say who leads there and what the other does meanwhile.
 - One change goes to one person, with second and track.

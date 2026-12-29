@@ -29,7 +29,7 @@ see: posty/print-file, posty/manga-cover, posty/colour, posty/poster, inky/black
 ## Example
 Volume cover with neon violet sky. Proof: grey-blue. Instead of pushing saturation, the ground around it was made warmer and darker; the same ink now looked violet.
 ## With our tools
-SVG to PDF keeps letters as forms. MISSING: a print file with bleed, spine and four-colour preview; our picture tools save RGB. A printer or a layout program does the last step.
+SVG to PDF keeps letters as forms. Bleed: `media.py image print --bleed`. MISSING: spine, four-colour preview; our picture tools save RGB. A printer or a layout program does the last step.
 ## Checks
 - Do we have the printer's sheet in writing?
 - Is anything important within the trim, fold or glue zone?

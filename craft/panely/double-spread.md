@@ -33,8 +33,7 @@ The reader holds two pages open and judges both at once. Natsume shows tension g
 Chapter on a flood. Four pages in narrow strips: gauge, sandbags, radio, bucket. Turn. Both pages: the village as an island seen from the hill, tiny on the exit side the sister's yellow (in ink: only white) boat. One line of text at the entry corner. Next page: her brother's wet shoes.
 
 ## With our tools
-Draw the art once, wide (3 to 2.1 for our page shape), cut it in half with `media.py image crop`, and give each page a `splash` layout with `bleed` and its half as `art`. Same tone settings, and check the seam in a joined view.
-MISSING: a real spread type in the page file (one art, two pages, fold zone in which lint refuses bubbles and heads; one tone screen running through the fold).
+`"spread": true` in the page file: one page twice as wide, one art, cut into two at the binding by `manga.py book`. Look at the fold yourself: MISSING is a fold zone in which lint refuses bubbles and heads.
 
 ## Checks
 - Side by side, do the two pages read as one design with one biggest moment?

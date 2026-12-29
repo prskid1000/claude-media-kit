@@ -15,7 +15,7 @@ import hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, PROJECTS, lines, load, patient, save, who as called, crew_args   # noqa: E402
+from lib import No, PROJECTS, load, patient, save, who as called, crew_args   # noqa: E402
 
 JUDGED = ("action", "camera", "look", "sound", "line", "cuts", "clothes", "words", "pictures", "assets", "questions", "sides")   # what a take is judged against; not: where the cut begins, notes
 STILL = ("first", "assets", "clothes", "look", "sides", "questions")   # a first picture; the last one also "then"

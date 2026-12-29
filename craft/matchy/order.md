@@ -33,7 +33,7 @@ Little time: 2, 7, 9 and 11. A mismatch that is meant is no fault; ask once, not
 ## By format
 Anime: check the layout and rough keys BEFORE anything is cleaned up or coloured, since background and drawing are both built on them. Then colours against the scene table, then all finished shots together, with one retake list. Look in three rounds: movement and timing only; then everything; then only the retakes, against their list. Put retakes in before the sound mix.
 ## With our tools
-`film.py covered` and `lint` first; `film.py animatic` for the length; `series.py check` for episodes; `look.py board` with last and first frame before a cut exists, `look.py seams` after.
+`film.py covered`, `story.py covered` (promises of the script) and `film.py lint` first; the animatic cutty made, for the length; `series.py check` for episodes; `look.py board` with last and first frame before a cut exists, `look.py seams` after.
 ## Checks
 - Has each scene a story day, an hour and a measured length?
 - Was the anchor's real state written down after it passed?

@@ -39,7 +39,7 @@ see: revy/look-for, revy/bad-inputs, revy/order, revy/repair-review, kitty/repai
 Trial on a copy, December 2026: `lint` in `craft.py`, 33 lines spoiled, 23 noticed. Nobody noticed when the checks for length, id, missing head field and empty section were switched off: these four want a test. `save` in `care.py`: 18 spoiled, 16 noticed; the two left do no harm with a second look (a folder made in advance, "nothing to save"). Earlier it could ignore red tests unnoticed; a test written after that trial closed it.
 ## With our tools
 `sh kitlib/tests/all.sh` (touched areas), `all.sh full` (final state); a single bug gets at most a missing case in its feature's test; copy `kitlib` and `agents` to a temporary folder first.
-MISSING: a command that spoils the changed lines by itself and lists what no test noticed.
+`care.py spoil` takes refusals out one by one and lists those no test noticed; other changed lines you spoil by hand.
 ## Checks
 - Was the test seen failing?
 - Was each new refusal switched off once?

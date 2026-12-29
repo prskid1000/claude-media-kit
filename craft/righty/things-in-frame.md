@@ -36,7 +36,7 @@ Tea stall: the model drew a cola crate. Answer: our own drink "Bijoli Soda", red
 Manga: the same for sound words and shop lettering; print makes small signs readable. Drawn brands are still brands.
 ## With our tools
 `look.py`, zoomed crops; `media.py` inpainting for a single sign; library kind `graphic` for own brands.
-MISSING: reading all text in a picture and listing it for righty.
+All text in a picture: `media.py image read`.
 ## Checks
 - Can you name every readable word in the frame?
 - Do our invented brands appear at least twice?

@@ -32,7 +32,7 @@ Song of 60 s, 92 beats a minute (one bar 2.6 s). Verse: 4 shots of two bars, she
 - Song in `sounds` with `"beat": true`, `"part": "music"`; takes' own sound down by `db`. `beats.py find <song> --bpm N` gives beats and first beats of bars.
 - `beats.py snap <project> <name>` moves hard cuts at most 0.35 s to a beat and keeps `<name>.before-beat.json`; it refuses an unsteady beat. Then move some cuts off the beat again.
 - Snap moves clip ENDS and all later clips with them; `from` stays. A take that sings then slips: set it by hand, `from` = film second of its start - second of the song where the take's sound begins (song at 0, speed 1). Check with `look.py close`.
-- Length exact: `beats.py fit`. Captions `sing`.
+- Length exact: tuney, `beats.py fit`. Captions `sing`.
 MISSING: several running pictures of one song side by side to choose from; a clip that is tied to song time.
 ## Checks
 - Sound off: does something change from first to last picture?

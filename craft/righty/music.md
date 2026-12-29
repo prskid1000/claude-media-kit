@@ -36,7 +36,7 @@ Not legal advice. State: 28 December 2026.
 | sound recording of anybody, also an old one | its own right: `righty/old-works` |
 | temp music in a rough cut | out before anyone outside sees it |
 ## With our tools
-`righty/models` for the music models. MISSING: comparing a melody with known songs; nobody here hears, so a likeness can pass. The cue list of a cut: `film.py cues <project>` writes it as a table.
+`righty/models` for the music models. `media.py song resembles A B` compares a melody with a song you give it; it knows no songs by itself and nobody here hears, so a likeness can pass. The cue list of a cut: `film.py cues <project>` writes it as a table.
 Cue line: `1:12-1:58 | "Title" | words | tune | singer or model | recording from | licence and date | credit`.
 ## Checks
 - Are words, tune, singer and recording answered for each older piece?

@@ -4,10 +4,10 @@ Usage: python -X utf8 media.py <kind> <verb> <file...> [--out <path without suff
 Places and sizes are shares of the picture, 0 to 1 from the left top. Points in time: "0=0.2,0.5;2=0.8,0.5" (second=values), straight lines between them.
 Files: writes <out>.<suffix>, nothing else. No model, no graphics card, unless the line says so.
 Exit codes: those of media.py.
-Sections: L34-181 basics · L182-285 pictures · L286-532 sound · L533-742 time · L743-861 form · L862-986 follow · L987-1178 colour · L1179-1348 effects ·
-L1349-1423 changes · L1424-1686 layers · L1687-1824 masks · L1825-2248 repair · L2249-2513 subtitles · L2514-2815 delivery · L2816-3107 checks · L3108-3542 by
-itself · L3543-3767 models · L3768-4039 models, sound and depth"""
-import collections, copy, difflib, json, math, os, re, shutil, subprocess, sys, tempfile
+Sections: L34-181 basics · L182-285 pictures · L286-532 sound · L533-742 time · L743-861 form · L862-986 follow · L987-1178 colour · L1179-1343 effects ·
+L1344-1418 changes · L1419-1681 layers · L1682-1819 masks · L1820-2243 repair · L2244-2508 subtitles · L2509-2810 delivery · L2811-3102 checks · L3103-3537 by
+itself · L3538-3762 models · L3763-4036 models, sound and depth"""
+import collections, copy, difflib, json, math, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1177,11 +1177,6 @@ TAGS = ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt70
 
 
 # ---- effects: one door, with a time range and a strength
-def noise_field(shape, seed):
-    import numpy as np
-    return np.random.default_rng(seed).random(shape, np.float32)
-
-
 def effects(o, w, h, r, n):
     """name -> fn(picture, number, second since the start of the effect, strength 0 to 1 of the ramp) -> picture."""
     import cv2, numpy as np
@@ -1351,7 +1346,7 @@ HOW = {"circle": "circleopen", "circle-close": "circleclose", "clock": "radial",
 OWN = ("whip", "flow", "light", "matte")
 
 
-@verb("change", "A B --how " + "|".join([*HOW, *OWN]) + " [--seconds 0.5] [--matte PICTURE] [--at s]", "a soft change from one clip into the next; flow hides a jump cut; matte: dark parts of the picture change first", how={"choices": [*HOW, *OWN], "required": True}, seconds=NUM(0.5), matte={})
+@verb("change", "A B --how " + "|".join([*HOW, *OWN]) + " [--seconds 0.5] [--matte PICTURE]", "a soft change from one clip into the next; flow hides a jump cut; matte: dark parts of the picture change first", how={"choices": [*HOW, *OWN], "required": True}, seconds=NUM(0.5), matte={})
 def change(o):
     import cv2, numpy as np
     if len(o.files) != 2:
@@ -4015,11 +4010,13 @@ def plant(fault, f, new, *more):
         Path(new).write_text(json.dumps([[a, round(a + 0.25, 2), w] for a, w in zip(t, "The um lamp is is still burning uh bright.".split())]), "utf-8")
     elif fault == "retakes":   # the line begun twice
         Path(new).write_text(json.dumps([[round(0.3 + 0.4 * k, 2), round(0.6 + 0.4 * k, 2), w] for k, w in enumerate("The lamp is... The lamp is still burning.".split())]), "utf-8")
+    elif fault == "over":   # a sound driven over full scale
+        ff("-i", f, "-vn", "-af", f"volume={(more or ('24',))[0]}dB", "-c:a", "pcm_s16le", new)
     elif fault in PLANTS:
         vf, enc = PLANTS[fault]
         ff("-i", f, "-vf", vf, *X264[:4], *X264[6:], *enc, new)
     else:
-        raise EngineError(f"no fault {fault}: {', '.join([*PLANTS, 'changing-rate', 'hdr', 'beeps', 'late', 'event', 'own-clock', 'hiss', 'short-sound', 'broken', 'bad-srt', 'words', 'retakes', 'turn-a', 'turn-b', 'dull', 'twice', 'figure', 'test-verdict', 'talker', 'small-talker', 'low-talker', 'talker-still', 'face-a', 'face-b', 'key-a', 'key-b'])}")
+        raise EngineError(f"no fault {fault}: {', '.join([*PLANTS, 'changing-rate', 'hdr', 'beeps', 'over', 'late', 'event', 'own-clock', 'hiss', 'short-sound', 'broken', 'bad-srt', 'words', 'retakes', 'turn-a', 'turn-b', 'dull', 'twice', 'figure', 'test-verdict', 'talker', 'small-talker', 'low-talker', 'talker-still', 'face-a', 'face-b', 'key-a', 'key-b'])}")
 
 
 # ---- command line

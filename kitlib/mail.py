@@ -14,7 +14,7 @@ import json, os, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, PROJECTS, ROOT, Watch, lines, load, locked, save, who as called, crew_args   # noqa: E402
+from lib import broken, kept, No, PROJECTS, ROOT, Watch, lines, load, locked, save, swap, who as called, crew_args   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 WAIT = STATE / "wait.json"
@@ -39,7 +39,7 @@ def waiting():
     """Questions without an answer, not older than KEEP."""
     rs = rows()
     said = {r.get("re") for r in rs}
-    return [r for r in rs if r["kind"] == "question" and r["n"] not in said and time.time() - r["at"] < KEEP]
+    return [r for r in rs if r["kind"] in ("question", "blocked") and r["n"] not in said and time.time() - r["at"] < KEEP]
 
 
 def answer(n, text, me):
@@ -68,9 +68,9 @@ def send(to, text, who, project="", kind="note", re_=0):
         r = {"n": all_[-1]["n"] + 1 if all_ else 1, "at": time.time(), "to": to, "from": who, "project": project, "kind": kind, "text": text.strip()[:1500], **({"re": re_} if re_ else {})}
         BOX.parent.mkdir(parents=True, exist_ok=True)
         if BOX.exists() and BOX.stat().st_size > 1e6:   # every tool call reads this file
-            BOX.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in all_[-300:]), "utf-8")
+            swap(BOX, "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in all_[-300:]))
         with BOX.open("a", encoding="utf-8") as h:
-            h.write(json.dumps(r, ensure_ascii=False) + "\n")
+            h.write(broken(BOX) + json.dumps(r, ensure_ascii=False) + "\n")
     return r["n"]
 
 
@@ -82,17 +82,17 @@ def event(text, project="", to="bossy"):
         pass
 
 
-def unread(role, reader=None, take=True):
+def unread(role, reader=None, take=True, upto=None):
     """New messages for the role. Each reader (an agent's own id) has its own mark; bossy has one for all sessions."""
     if not BOX.exists() or role not in ROLES:
         return []
     reader = reader or role
     with locked("mail"):
-        seen = {called(k): v for k, v in load(SEEN).items()} if SEEN.exists() else {}
+        seen = {called(k): v for k, v in kept(SEEN, {}).items()}
         last = seen.get(reader, seen.get(role, [0]) if role == "bossy" else [0])[0]   # a side session starts where bossy is and takes nothing away
         on = works(reader)
         mine = lambda r: r["to"] == role or r["to"] == "crew" and role != "bossy" and (not r["project"] or not on or r["project"] in on)
-        out = [r for r in rows() if r["n"] > last and mine(r) and (role == "bossy" or time.time() - r["at"] < KEEP)]
+        out = [r for r in rows() if r["n"] > last and (upto is None or r["n"] <= upto) and mine(r) and (role == "bossy" or time.time() - r["at"] < KEEP)]
         if out and take:
             seen[reader] = [out[-1]["n"], time.time()]
             save(SEEN, {k: v for k, v in seen.items() if k in ROLES or time.time() - v[1] < 7 * 86400})
@@ -107,15 +107,16 @@ def quiet():
         w.unlink(missing_ok=True)
     elif not w.exists():
         w.write_text(g)
-        event(g + ": ask the owner once, then render.py start --owner-said")
+        event(g + (": a job was cut in the middle, ask the owner once, then render.py start --owner-said" if render.cut() else ": render.py start"))
     for q in waiting():   # asked, and no word for 20 minutes
         if q["to"] not in ("bossy", "crew") and time.time() - q["at"] > 1200 and not any(r["kind"] == "event" and r["text"].startswith(f"question {q['n']} ") for r in rows()):
             event(f"question {q['n']} of {q['from']} to {q['to']} has no answer for 20 min: start a {q['to']} or answer it (mail.py answer {q['n']}): {q['text'][:200]}", q["project"])
     f = STATE / "quiet.json"
-    told = [[called(r), t] for r, t in load(f)] if f.exists() else []
+    told = [[called(x[0]), *x[1:]] for x in kept(f, [])]
     for role, task, state, minutes, last in studio.crew():
-        if (state == "cut" or state == "stopped" and minutes >= 20) and [role, task] not in told:
-            told.append([role, task])
+        at = time.time() - minutes * 60   # of its last step: the same agent can die twice
+        if (state == "cut" or state == "stopped" and minutes >= 20 or state == "waits" and minutes >= 45 and not render.busy()) and not any(x[:2] == [role, task] and (len(x) < 3 or abs(x[2] - at) < 90) for x in told):
+            told.append([role, task, at])
             save(f, told[-50:])
             event(f"{role} was CUT OFF in '{task}': {last}. It gave no report: go on later or with another model, from studio.py handover {role}" if state == "cut" else f"{role} has been silent for {minutes:.0f} min in '{task}', last step: {last}. ROUTER Events: agent stopped")
 
@@ -174,7 +175,7 @@ def main(a):
                     time.sleep(15)
                     rs = unread("bossy", take=False)
                 print(text(rs), flush=True)
-                unread("bossy")   # counted as read only after it was told
+                unread("bossy", upto=rs[-1]["n"])   # counted as read only after it was told
                 return 0
             if time.time() - asked > 60:
                 asked = time.time()

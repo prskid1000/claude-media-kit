@@ -42,6 +42,13 @@ class T(unittest.TestCase):
             r = subprocess.run([sys.executable, "-X", "utf8", str(k / "kitlib/care.py"), "lint"], capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, MEDIA_KIT=str(k), PYTHONIOENCODING="utf-8"))
             self.assertIn("no card picky/made-up", r.stdout); self.assertIn("no option --nonsense", r.stdout)
 
+    def test_one_part_of_a_file(self):
+        with tempfile.TemporaryDirectory() as t:
+            f, m, j = Path(t) / "tool.py", Path(t) / "a.md", Path(t) / "a.json"; f.write_text(GOOD, "utf-8"); m.write_text("# A\nx\n## B one\nthe words\n## C\ny\n", "utf-8"); j.write_text('{"a": [{"b": 5}, {"b": 6}]}', "utf-8")
+            go = lambda *a: subprocess.run([sys.executable, "-X", "utf8", str(K / "heads.py"), *map(str, a)], capture_output=True, text=True, encoding="utf-8")
+            r = go("show", f, "a"); self.assertIn("return 1", r.stdout); self.assertEqual(r.returncode, 0); r = go("show", m, "b one"); self.assertIn("the words", r.stdout); self.assertNotIn("## C", r.stdout)
+            self.assertEqual(go("show", m, "nix").returncode, 1); self.assertIn("a: [2 x", go("json", j).stdout); self.assertEqual(go("json", j, "--get", "a.1.b").stdout.strip(), "6")
+
 
 if __name__ == "__main__":
     unittest.main()

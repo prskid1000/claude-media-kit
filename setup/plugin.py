@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import setup   # noqa: E402
-from setup import BASE, KIT, PY, Problem, sh   # noqa: E402
+from setup import BASE, KIT, PY, Problem   # noqa: E402
 
 HOME = Path(os.environ.get("MEDIA_PLUGINS", KIT / "comfy_nodes"))
 LIVE = BASE / "custom_nodes"

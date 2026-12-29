@@ -39,9 +39,9 @@ Not legal advice. State: 28 December 2026.
 Drawn film on YouTube: field not required; our maker's licence still asks for a notice. Photo-like film: field, notice in the picture, data.
 ## With our tools
 Small line in the picture, in edit.json: `"titles":[{"kind":"top","scale":0.4,"text":"Made with AI","at":0,"to":<length of the film>}]`; end card: a `credits` title. `look.py sheet`: does it cover a face?
-`film.py deliver` refuses files that still hold a prompt; it writes no notice into the file data, and `master.mkv` has no letters, so no notice at all: say it to whoever gets the master.
+`film.py deliver` refuses files that still hold a prompt and writes the notice into the file data; `master.mkv` has no letters on the picture: say it to whoever gets the master.
 Stills, songs and reels that never went through deliver: search them for `class_type` before they leave.
-MISSING: a label step that writes the notice into the file data and a spoken notice in front of songs.
+Notice in the file data: `film.py deliver` and `gate.py release` write it. MISSING: a spoken notice in front of songs.
 ## Checks
 - Is there a notice in the work itself, not only in the post?
 - Was today's rule page opened, or only this card?

@@ -1,6 +1,6 @@
 ---
 id: arty/place-sheet
-roles: arty, camy, matchy, toony, fxy
+roles: arty, camy, matchy, panely, toony, fxy
 formats: film, series, anime, manga, webtoon, reel
 steps: design, storyboard, make
 when: A place appears in more than one shot, or it changes when the camera turns.

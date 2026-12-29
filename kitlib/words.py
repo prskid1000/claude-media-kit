@@ -7,7 +7,7 @@ Styles for captions: plain (whole sentence), pop (a few words, the spoken one co
 film.py cut uses this for "captions" and "titles" in edit.json: python -X utf8 cutting.py.
 Files: writes <recording>.words.json, pictures and .srt under the given name.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L23-77 basics · L78-251 times · L252-365 set · L366-412 cover · L413-459 command line"""
+Sections: L23-77 basics · L78-251 times · L252-367 set · L368-414 cover · L415-461 command line"""
 import difflib, json, os, re, sys, tempfile
 from pathlib import Path
 
@@ -252,6 +252,8 @@ def lyrics(p, song, text, pics=(), size="1344x768", title=None):
 # ---- set: captions, titles, credits
 def groups(ws, most, letters):
     """A few words that are read at one glance; a new group after a pause or a full stop."""
+    if sum(len(CJK.findall(w[2])) for w in ws) > 0.3 * sum(len(w[2]) for w in ws) and not any("\u200b" in w[2] for w in ws):   # no spaces: parted as subtitles are, into short pieces
+        return [[[a, b, t.replace("\n", "")]] for a, b, t in signs(ws, 3 if most == 1 else 5)]
     out, sung = [], any("\u200b" in w[2] for w in ws)   # a song's own lines stay whole, over a held breath too
     for w in ws:
         g = out[-1] if out else None

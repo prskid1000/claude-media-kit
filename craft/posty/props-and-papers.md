@@ -34,7 +34,7 @@ see: posty/period-type, posty/ageing, posty/production-design, posty/type-readab
 Lost dog notice by a child: photo taped a bit crooked and too dark to know the dog; "BROWN" written twice as large as the number; the number has a digit repaired; under it, in adult hand, "ring after six". Seven strips to tear, two are gone. Two people and a week of hope.
 ## With our tools
 SVG to PNG, then `media.py image` edit or blend onto the still in the angle; `fxy` places it in motion. For a held paper: put it into the first and last picture, keep the clip short, check letters in the middle frame. Indian scripts: look at joined letters in the picture.
-MISSING: tracking of a flat picture onto a moving surface (four corners, with the hand in front).
+A flat picture on a moving surface, a hand in front: fxy, `media.py video pin --track --front`.
 ## Checks
 - Is the needed line understood in the time it is seen?
 - Would this maker have had this font, paper, skill?

@@ -39,7 +39,7 @@ see: posty/type-choice, posty/indian-scripts, posty/film-titles, posty/logo, pos
 A name over a sunny sea does not hold. Not a black outline: wait 20 frames till the boat's dark side fills the left half, set the name there, and let it go when the boat has passed. It is readable because the time was chosen.
 ## With our tools
 `words.py try 1344x768 title "..."` shows place and size on a plain blue-grey ground, not on your picture; so check the cut film or a `cover` at 360 px width and in grey. Captions: cutty. Letters come from code, never from the picture model.
-MISSING: a contrast number for words against the ground on every frame, brightest frame shown.
+Words against the ground, one picture: `media.py image contrast`. MISSING: the same for every frame of a clip.
 ## Checks
 - Read by a person who does not know the text, once, at normal speed, on phone size?
 - In grey: clear?

@@ -2,6 +2,7 @@
 Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tags a,b]     kinds: character costume place prop voice music sound style graphic
        lib.py put <id> <role>=<file> ...        add files to the draft (needed: character face front side back; costume front back; place wide; prop main; voice sample; more roles are free, a place also reverse)
        lib.py drop <id> <role> ...              take files out of the draft
+       lib.py facts <kind>                      what a sheet of this kind must say in words before it can be approved
        lib.py set <id> <field>=<value> ...      change the draft (value may be JSON)
        lib.py rights <id> clear|look|change --closest "<work or none>" --why "<text>"      righty's answer, needed before approve
        lib.py approve <id> --owner-said "<the owner's words>"      locks the draft as the next version; --test: only for a test production, recorded as not judged
@@ -10,7 +11,7 @@ Usage: python -X utf8 lib.py new <kind>/<name> "<look or sound in words>" [--tag
 Files: D:/Media/library/<kind>s/<name>/{asset.json, draft/, v001/ ...}. A project pins versions in its project.json "assets": {"character/mira": 2}.
 Files: library/<kind>s/<name>/: asset.json, v001 ..., draft/. Reads .state/owner.jsonl to confirm a yes.
 Exit codes: 0 ok, 1 refused or a problem, 2 usage.
-Sections: L26-131 productions · L132-302 basics · L303-436 assets · L437-517 approval · L518-549 overview · L550-629 command line"""
+Sections: L38-143 productions · L144-381 basics · L382-530 assets · L531-620 approval · L621-652 overview · L653-734 command line"""
 import contextlib, hashlib, json, os, random, re, shutil, stat, sys, tempfile, time
 from pathlib import Path
 
@@ -18,6 +19,17 @@ ROOT = Path(os.environ.get("MEDIA_ROOT", Path(__file__).resolve().parents[2]))
 WORK = ROOT / ".claude" / ".runtime" / "work"   # temporary and of no production: the kit's own. A production has projects/<name>/work: bench(), care.py desk
 LIB = ROOT / "library"
 ROOMS = {"design", "refs", "characters", "places", "props", "shots", "pages", "panels", "stills", "takes", "lines", "sound", "scores", "parts", "footage", "notes", "fonts", "faults", "measure", "out", "release", "work", "tools"}   # a production's own folders
+FACTS = {   # what a finished sheet says in words, beside its pictures: what is not written here comes out different in every shot
+    "character": {"height": "in cm, or beside the others", "build": "", "hair": "shape, colour, how it falls", "skin": "", "wears": "each piece with colour or tone; which costume/ is the main one"},
+    "costume": {"pieces": "each with colour or tone, pattern and its size, shoes too", "materials": "cloth, leather: how it folds and shines", "state": "new, worn, wet"},
+    "place": {"when": "country, years, hour", "light": "from where, how strong, colour; what stays dark", "materials": "walls, floor, sky: surface and age", "things": "what always stands there and where"},
+    "prop": {"size": "beside a hand or a person", "materials": "each part: metal, wood; dull or shining", "parts": "from end to end", "held": "how a hand holds it, or: never held"},
+    "voice": {"age": "", "tone": "height, colour, speed", "accent": "", "says": "names and words with how they are spoken, or: none special"},
+    "music": {"tempo": "beats a minute", "key": "", "mood": "", "instruments": "", "used": "for whom or what it plays"},
+    "sound": {"source": "what makes it, on what", "room": "near or far, dry or in which room", "used": "where it is heard"},
+    "style": {"line": "or lens and grain, when filmed", "colours": "the few that carry the work, as values; or black, greys, white", "light": "", "never": "what this style never shows"},
+    "graphic": {"font": "", "colours": "as values", "smallest": "size at which it can still be read"},
+}
 INSIDE = ROOMS | {"tmp", "cast", "songs"}   # no production lies in a folder of such a name
 KINDS = {"character": ["face", "front", "side", "back"], "costume": ["front", "back"], "place": ["wide"], "prop": ["main"],
          "voice": ["sample"], "music": ["song"], "sound": ["sound"], "style": ["plate"], "graphic": ["main"]}   # files an approval needs
@@ -138,6 +150,22 @@ def trial():
 
 class No(Exception):
     pass
+
+
+class Damaged(ValueError):
+    """A file of the kit's own that cannot be read: half written, or changed by hand. Uncaught it ends a command with this one sentence."""
+
+
+def last_word(kind, e, trace, old=sys.excepthook):
+    if issubclass(kind, Damaged):
+        print(f"NO: {e}", file=sys.stderr)
+    else:
+        old(kind, e, trace)
+
+
+sys.excepthook = last_word
+
+
 OLD = {"producer": "bossy", "writer": "scripty", "director": "camy", "artist": "arty", "inker": "inky", "mangaka": "panely", "designer": "posty", "animator": "toony", "sound": "soundy",   # old names
        "music": "tuney", "editor": "cutty", "effects": "fxy", "critic": "picky", "continuity": "matchy", "rights": "righty", "researcher": "rechy", "keeper": "kitty", "reader": "revy"}   # old names
 
@@ -150,8 +178,21 @@ def who(x):
 
 
 def crew_args(a):
-    """The words of a command, with the present name after --by, --from and --role."""
+    """The words of a command, with the present name after --by, --from and --role. <verb> --help: only the lines about that verb."""
+    if a[1:2] and a[1] in ("--help", "-h") and (t := about(sys.modules["__main__"].__doc__ or "", a[0])):
+        print(t)
+        sys.exit(2)
     return [who(x) if i and a[i - 1] in ("--by", "--from", "--role") else x for i, x in enumerate(a)]
+
+
+def about(doc, verb):
+    """The lines of a help text that show this verb, each with the lines that go on after it."""
+    out, on = [], False
+    for l in doc.splitlines():
+        new = re.match(r"(Usage:)?\s+python -X utf8|\S", l)
+        on = bool(re.search(rf"(\.py (?:[a-z-]+ ?\| ?)*|· |\| ){re.escape(verb)}(?![\w-])", l)) if new else on or bool(re.match(rf"\s+{re.escape(verb)}(?![\w-])", l))
+        out += [l.strip()] if on else []
+    return "\n".join(out)
 
 
 def patient(fn):
@@ -175,14 +216,42 @@ def bench(sub, *files):
 
 
 def load(p):
-    return json.loads(patient(lambda: p.read_text("utf-8")))
+    t = patient(p.read_bytes)
+    try:
+        return json.loads(t.decode("utf-8"))   # wrong bytes are a ValueError too
+    except ValueError as e:
+        raise Damaged(f"{p} is damaged ({e}). A shot, page or script: care.py old \"{p}\" lists good copies; project.json: studio.py mend") from None
+
+
+def kept(p, empty):
+    """A state file of the kit; a damaged one goes aside and the work goes on with an empty one."""
+    p = Path(p)
+    if not p.exists():
+        return empty
+    try:
+        return load(p)
+    except Damaged:
+        aside = p.with_name(f"{p.stem}.damaged-{time.strftime('%Y%m%d-%H%M%S')}{p.suffix}")
+        try:
+            patient(lambda: p.replace(aside))
+        except OSError:
+            return empty
+        import mail   # late
+        if p.name not in ("mail.jsonl", "mail-seen.json"):
+            mail.event(f"{p.name} was damaged and is put aside as {aside.name}: look what of it can be saved")
+        return empty
 
 
 def save(p, d):
+    swap(p, json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+
+
+def swap(p, text):
+    """The whole new text or the whole old one, whatever happens."""
     p.parent.mkdir(parents=True, exist_ok=True)
     t = p.with_name(f"{p.name}.{os.getpid()}.tmp")
     with t.open("w", encoding="utf-8", newline="\n") as h:
-        h.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+        h.write(text)
         h.flush()
         os.fsync(h.fileno())   # a power cut leaves the old file or the new one, never half
     patient(lambda: t.replace(p))
@@ -207,6 +276,16 @@ def lines(p):
         except ValueError:
             pass
     return out
+
+
+def broken(p):
+    """What must stand before a new row: a line end, when a power cut left half a line. Called inside the lock of that file."""
+    try:
+        with open(p, "rb") as h:
+            h.seek(-1, 2)
+            return "" if h.read(1) == b"\n" else "\n"
+    except OSError:   # new or empty
+        return ""
 
 
 class Watch:
@@ -337,7 +416,17 @@ def fingerprint(draft):
     return hashlib.sha256(json.dumps([d, h], sort_keys=True).encode()).hexdigest()
 
 
+def heal(i):
+    """A power cut between locking a version and noting it left a folder nobody knows: it is the draft again."""
+    d = home(i) / "draft"
+    if not d.exists() and (home(i) / "asset.json").exists():
+        lost = [v for v in sorted(home(i).glob("v[0-9][0-9][0-9]")) if str(int(v.name[1:])) not in load(home(i) / "asset.json")["versions"]]
+        if lost:
+            lost[-1].rename(d)
+
+
 def draft(i):
+    heal(i)
     d = home(i) / "draft"
     if not d.exists():   # a change starts from the approved version
         _, v, _ = version(i.split("@")[0])
@@ -368,11 +457,14 @@ def put(i, pairs):
         if (ROOT / "reference").resolve() in src.resolve().parents:
             raise No(f"{src.name} comes from reference/: other people's work is for study and tests only, never an asset")
         t = d / f"{role}{src.suffix.lower()}"
+        new = d / f".{t.name}.part"
+        shutil.copyfile(src, new)   # first the new one: it may be made from the very file it replaces
+        by = maker(src)
         if role in data["files"]:
             (d / data["files"][role]).unlink(missing_ok=True)
-        shutil.copyfile(src, t)
+        new.replace(t)
         data["files"][role] = t.name
-        data.setdefault("made_by", {})[role] = maker(src)
+        data.setdefault("made_by", {})[role] = by
     save(d / "data.json", data)
 
 
@@ -419,6 +511,8 @@ def change(i, pairs):
             v = json.loads(v)
         except ValueError:
             pass
+        if k not in (*FACTS[split(i)[0]], *data, "text", "never_change", "consent", "licence", "source", "tags", "note"):
+            print(f"{k} is no field anybody reads: {', '.join(FACTS[split(i)[0]])}, text, never_change")
         data[k] = v
     save(d / "data.json", data)
 
@@ -457,6 +551,7 @@ def heard(said, whole=False):
 def rights(i, level, closest, why):
     if level not in ("clear", "look", "change") or not closest or not why:
         raise No("rights <id> clear|look|change --closest <work or none> --why <text>")
+    heal(i)
     d = home(i) / "draft"
     if not d.exists():
         raise No(f"{i} has no draft")
@@ -465,8 +560,14 @@ def rights(i, level, closest, why):
     save(d / "data.json", data)
 
 
+def bare_facts(k, data):
+    """The facts of its kind that a sheet leaves open."""
+    return [f"{f}{f' ({w})' if w else ''}" for f, w in FACTS[k].items() if len(str(data.get(f) or "").strip()) < 2]
+
+
 def approve(i, said, test=False, by=None):
     k, n, _ = split(i)
+    heal(i)
     e, d = entry(i), home(i) / "draft"
     if by is not None:
         import conf   # late: conf needs lib
@@ -486,6 +587,9 @@ def approve(i, said, test=False, by=None):
     gone = [r for r in KINDS[k] if r not in data["files"]]
     if gone:
         raise No(f"{i} still needs: {', '.join(gone)}")
+    import grade   # late: it needs this one
+    if grade.on(home(i)) and (gone := bare_facts(k, data)):
+        raise No(f"{i}: its sheet does not say {'; '.join(gone)}. lib.py set {i} <field>=\"...\"")
     r = data.get("rights") or {}
     if r.get("of") != fingerprint(d):
         raise No(f"{i} has no rights answer for this exact draft: righty looks first")
@@ -501,7 +605,6 @@ def approve(i, said, test=False, by=None):
         if odd or (k == "voice" and str(data["consent"]).strip().lower() != "designed"):
             raise No(f"{i}: {', '.join(odd) or 'its consent is not designed'}: not made here from words alone as far as the job log shows, maybe a real person: only the owner approves it")
     if by is not None:
-        import grade   # late: it needs this one
         if grade.on(home(i)):
             grade.shut("<project>", grade.lacks("", i))
     v = max([0, *map(int, e["versions"])]) + 1
@@ -596,6 +699,8 @@ def do(v, r, opt):
     elif v == "show" and len(r) == 1:
         n, d, data = version(r[0]) if entry(r[0])["current"] or "@" in r[0] else ("draft", home(r[0]) / "draft", load(home(r[0]) / "draft" / "data.json"))
         print(f"{r[0].split('@')[0]}@{n} {d}\n{json.dumps(data, ensure_ascii=False)}")
+    elif v == "facts" and len(r) == 1 and r[0] in FACTS:
+        print("\n".join(f"{f}: {w}" if w else f for f, w in FACTS[r[0]].items()))
     elif v == "list":
         for i in assets():
             e = entry(i)

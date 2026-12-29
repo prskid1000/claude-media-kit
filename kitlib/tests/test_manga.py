@@ -295,6 +295,13 @@ class T(unittest.TestCase):
         d["rows"][1]["slant"] = 3; d["insets"][0]["box"] = [.9, 0, .2, .1]; self.js("pages/001.json", d); t = self.run_("lint", "m", code=1); self.assertIn("slant 3", t); self.assertIn("box is", t)
         self.page([], border=False, art=None); self.assertNotIn("FAULT", self.run_("page", "m", "001"))
 
+    def test_margins_and_an_edge_on_one_side(self):
+        sys.path.insert(0, str(KIT)); import manga
+        b = {"direction": "rtl", "format": "page", "width": 1414, "height": 2000, "colour": False, "margins": {"side": 160, "top": 100}}
+        box = lambda bleed: [x[1] for x in manga.shapes(b, {"rows": [{"bleed": bleed, "panels": [{"id": "p1"}, {"id": "p2"}]}, {"panels": [{"id": "p3"}]}]})]
+        a, r, t = box(False), box("right"), box("right top"); self.assertEqual((a[0][0] + a[0][2], a[1][0], a[0][1]), (1254, 160, 100)); self.assertEqual((r[0][0] + r[0][2], r[1][0], r[0][1]), (1414, 160, 100)); self.assertEqual(t[0][1], 0); self.assertEqual(a[2][:1], r[2][:1])
+        self.assertRaises(manga.No, box, "right up")
+
     def test_joined_readings_and_figures_over_the_frame(self):
         self.js("book.json", {"title": "t", "direction": "ltr"})
         self.page([{"who": "character/x", "text": "one two three"}, {"who": "character/x", "text": "four five", "join": True}, {"kind": "sfx", "text": "BAM", "behind": True, "at": [.5, .8]}, {"who": "character/y", "text": "{漢字/かんじ}", "off": True}])

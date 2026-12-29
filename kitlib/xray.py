@@ -24,7 +24,7 @@ CALLS = {"eval": "foreign code", "exec": "foreign code", "__import__": "foreign 
          "startfile": "programs", "execv": "programs", "execve": "programs", "execl": "programs", "spawnv": "programs", "spawnl": "programs", "Popen": "programs", "check_output": "programs", "check_call": "programs", "download_url_to_file": "downloads",
          "compile": "foreign code", "load_library": "foreign code", "LoadLibrary": "foreign code", "CDLL": "foreign code", "savetxt": "writes files", "write_text": "writes files", "write_bytes": "writes files", "imwrite": "writes files", "rename": "moves files", "replace": "moves files", "move": "moves files", "execlp": "programs", "execvp": "programs", "execlpe": "programs", "execvpe": "programs", "spawnlp": "programs", "spawnvp": "programs", "__builtins__": "foreign code", "copyfile": "writes files", "VideoCapture": "opens files or addresses"}
 ONLY = {"eval": ("", "builtins"), "exec": ("", "builtins"), "__import__": ("", "builtins"), "remove": ("os",), "compile": ("", "builtins"), "rename": ("os",), "replace": ("os",), "move": ("shutil",), "system": ("os", "")}   # these words are harmless on other things
-SAFE, MOST = {"F64": 8, "I64": 8, "U64": 8, "F32": 4, "I32": 4, "U32": 4, "F16": 2, "BF16": 2, "I16": 2, "U16": 2}, 100 << 20
+MOST = 100 << 20
 GGML = {0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 6: "Q5_0", 7: "Q5_1", 8: "Q8_0", 10: "Q2_K", 11: "Q3_K_S", 12: "Q4_K", 13: "Q5_K_S", 14: "Q6_K", 15: "Q8_K", 30: "BF16"}
 
 

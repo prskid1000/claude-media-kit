@@ -136,13 +136,13 @@ For a talk cut, a still head with a separate mouth layer is the traditional alte
 
 | Need | Mode |
 |---|---|
-| Must begin or end exactly on my drawing | **FL2VA** [S49] |
-| Same character in a new angle or cut | **Ref2VA** with face crop, body view, costume, plate |
-| Exact voice timing | Add Guide audio at frame 0. S39 tested this with FL2VA; Ref2VA is **UNVERIFIED** |
-| Cheap movement test | FastH3 OmniRef or turbo LoRA |
-| Final with clean lines | Normal steps: about 20, about 25 with strict references [S1] |
+| Must begin or end exactly on my drawing | `--first`, `--last` with FastH3 OmniRef, the only model here (8 fixed steps) |
+| Same character in a new angle or cut | the same model with face crop, body view, costume, plate as `<Picture n>` |
+| Exact voice timing | Add Guide audio at frame 0. `--say` does it |
+| Cheap movement test | 864x480 |
+| Final with clean lines | 1344x768 with the seed of the passed draft; no other steps, no LoRA |
 
-- H3 was trained on about 5-15 s, but anime cuts often last 2-3 s [S33]. Either generate 124 frames and trim, or put 2-3 related cuts in one clip with timed `[Shot N]` lines.
+- H3 was trained on about 5-15 s, but anime cuts often last 2-3 s [S33]. Generate 124 frames and trim; several cuts in one clip only in a draft (`toony/order`).
 - Plan the useful action before the last 1.5 s, because the end tends to degrade [S37].
 - Valid frame counts are 124, 141, 158, 175 and so on. Pad voice with silence to the chosen length.
 

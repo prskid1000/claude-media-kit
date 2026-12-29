@@ -9,17 +9,22 @@ Usage: python -X utf8 learn.py signal <kind> "<what happened>" [--about <script 
        learn.py habits                     what the owner had to say on two days or more: ask, at most 5 a day
        learn.py habit <id> yes|no --owner-said "<their words>"       yes = a rule from now on
        learn.py prior "<words>"            before new work: lessons, assets, productions and passed or failed prompts like it
+       learn.py todo                       what a review found in the kit and is still open or not yet proved; todo all, todo <n>
+       learn.py todo add "<what is wrong -> smallest repair>" --where <file or place> --from <role> [--must]
+       learn.py todo fixed <n> "<what was changed>" --by <role>     then somebody else: todo proved <n> "<how it was tried>" --by <role> · todo again <n> "<what still fails>" --by <role> · todo drop <n> "<why nothing is done>" --by <role>
+       learn.py find "<words>" [n]         everything ever written down: lessons, verdicts, decisions, the owner's words, refusals, faults, notes, mail
+       learn.py effect                     does each repair hold: how often before, how often since, per working day
        learn.py limits                     learned time limits and how each one moved
 Lessons themselves: studio.py learn, count, lessons.
-Files: .state/: signals.jsonl, issues.json, lessons.json, habits.json, limits.json, retro.json, context/seen-*.json.
+Files: .state/: signals.jsonl, issues.json, lessons.json, habits.json, limits.json, retro.json, todo.json, context/seen-*.json.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L42-79 signals · L80-161 issues · L162-321 lessons · L322-385 habits · L386-500 limits · L501-549 command line"""
+Sections: L47-84 signals · L85-166 issues · L167-326 lessons · L327-390 habits · L391-505 limits · L506-555 to do · L556-654 memory · L655-722 command line"""
 import hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conf   # noqa: E402
-from lib import mask, No, ROOT, lines, load, locked, save   # noqa: E402
+from lib import broken, kept, mask, No, ROOT, lines, load, locked, save   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 SIGNALS, ISSUES, LESSONS, HABITS, LIMITS = (STATE / n for n in ("signals.jsonl", "issues.json", "lessons.json", "habits.json", "limits.json"))
@@ -36,7 +41,7 @@ def rows(p):
 
 
 def read(p, empty):
-    return load(p) if p.exists() else empty
+    return kept(p, empty)
 
 
 # ---- signals: what went wrong, once each
@@ -49,7 +54,7 @@ def signal(kind, text, about="general", who="", run=""):
         r = {"id": hashlib.sha256(f"{NOW()}{os.getpid()}{text}".encode()).hexdigest()[:8], "t": NOW(), "kind": kind, "about": about, "text": mask(" ".join(str(text).split()))[:400],
              "who": who or os.environ.get("CLAUDE_CODE_SESSION_ID", "")[:8] or "owner", "run": run or os.environ.get("MEDIA_PROJECT", "")}
         with locked("signals"), SIGNALS.open("a", encoding="utf-8") as h:
-            h.write(json.dumps(r, ensure_ascii=False) + "\n")
+            h.write(broken(SIGNALS) + json.dumps(r, ensure_ascii=False) + "\n")
         return r["id"]
     except Exception:   # noqa: BLE001
         return None
@@ -104,7 +109,7 @@ def groups(rs=None):
 
 def standing(g, led):
     """open, again (a fix that did not hold, or a rejected issue that doubled), or closed."""
-    x = led.get(g["id"])
+    x = known(g, led)
     if not x:
         return "closed" if g["kind"] == "win" and len(g["rows"]) == 1 else "open"
     new = sum(r["t"] > x["t"] for r in g["rows"])
@@ -117,7 +122,7 @@ def standing(g, led):
 
 def issues():
     led = read(ISSUES, {})
-    out = [(standing(g, led), g, led.get(g["id"])) for g in groups()]
+    out = [(standing(g, led), g, known(g, led)) for g in groups()]
     return sorted((x for x in out if x[0] != "closed"), key=lambda x: (x[0] != "again", -x[1]["weight"], -x[1]["last"]))
 
 
@@ -130,7 +135,7 @@ def decide(i, state, verdict, what):
     with locked("issues"):
         led = read(ISSUES, {})
         old = led.get(i)
-        led[i] = {"state": state, "verdict": verdict, "what": what, "t": NOW(), "hits": len(g["rows"]), "before": ((old or {}).get("before") or []) + ([old["what"]] if old else [])}
+        led[i] = {"state": state, "verdict": verdict, "what": what, "text": g["text"], "about": g["about"], "t": NOW(), "hits": len(g["rows"]), "before": ((old or {}).get("before") or []) + ([old["what"]] if old else [])}
         save(ISSUES, led)
     if verdict == "lesson" and state == "judged":
         return teach(what, g["about"])
@@ -498,12 +503,176 @@ def slow(tag, size=""):
     return quantile(calm(since_drift(good)), 0.9) * 1.8 if len(good) >= 5 else None
 
 
+# ---- to do: what a review found in the kit
+TODO = STATE / "todo.json"
+
+
+def todos():
+    return read(TODO, [])
+
+
+def add_todo(what, where, by, must=False):
+    """A finding of a review. The same words at the same place stand there once; a proved one that is found again is open again."""
+    if len(what.split()) < 4 or not where or not by:
+        raise No('todo add "<what is wrong -> smallest repair>" --where <file or place> --from <role>')
+    with locked("todo"):
+        xs = todos()
+        x = next((x for x in xs if x["what"] == what and x["where"] == where), None)
+        if x and x["state"] in ("proved", "dropped"):
+            x.update(state="open", by="")
+            x["log"].append(f"{time.strftime('%Y-%m-%d %H:%M')} {by}: found again")
+        elif not x:
+            xs.append(x := {"n": max((x["n"] for x in xs), default=0) + 1, "state": "open", "must": must, "where": where, "what": what, "from": by, "by": "", "log": [f"{time.strftime('%Y-%m-%d %H:%M')} {by}: found"]})
+        save(TODO, xs)
+    return x["n"]
+
+
+def turn(n, state, text, by):
+    """open -> fixed -> proved. Who repaired it does not prove it."""
+    if not by or len(text.split()) < 2:
+        raise No(f'todo {state} <n> "<what was done or seen>" --by <role>')
+    with locked("todo"):
+        xs = todos()
+        x = next((x for x in xs if str(x["n"]) == str(n)), None)
+        if not x:
+            raise No(f"no point {n}: learn.py todo all")
+        if state == "proved" and (x["state"] != "fixed" or x["by"] == by):
+            raise No(f"{n} is {x['state']}: first todo fixed" if x["state"] != "fixed" else f"{by} repaired it: somebody else tries it and proves it")
+        x["state"] = {"again": "open"}.get(state, state)
+        if state == "fixed":
+            x["by"] = by
+        x["log"].append(f"{time.strftime('%Y-%m-%d %H:%M')} {by}: {state}: {text}")
+        save(TODO, xs)
+    return x
+
+
+def left(xs=None):
+    """How much is still to do, in one line; "" when nothing."""
+    xs = todos() if xs is None else xs
+    a, b = [x for x in xs if x["state"] == "open"], [x for x in xs if x["state"] == "fixed"]
+    return f"kit to do: {len(a)} open ({sum(bool(x['must']) for x in a)} must), {len(b)} fixed and not yet proved: learn.py todo" if a or b else ""
+
+
+# ---- memory: search in all records, and what a repair changed
+def known(g, led):
+    """The verdict about this issue: by its number, else, when its old signals are gone, by its words, as groups() joins them."""
+    if g["id"] in led:
+        return led[g["id"]]
+    s, x = max(((like(g["words"], words(x["text"])) / (0.3 if x["about"] == g["about"] else 0.6), x) for x in led.values() if x.get("text")), key=lambda y: y[0], default=(0, None))
+    return x if s >= 1 else None
+
+
+def written():
+    """[(time, where, text)] of everything somebody wrote down. A damaged file is left out: care.py health names it."""
+    import gate, lib
+    from story import stamp   # late: they import nearly everything
+    out = []
+    add = lambda t, where, *text: out.append((stamp(t), where, " ".join(" ".join(str(x) for x in text if x).split())))
+    def safe(f, empty):
+        try:
+            return read(f, empty)
+        except ValueError:
+            return empty
+    for x in safe(LESSONS, []):
+        add(x.get("on"), f"lesson {x['id']}" + (" (the owner's)" if x.get("owner") else "") + (" retired" if x.get("retired") else ""), x["text"])
+    text = {g["id"]: g["text"] for g in groups()}
+    for i, x in safe(ISSUES, {}).items():
+        add(x["t"], f"issue {i} {x['verdict']}", x.get("text") or text.get(i, ""), "->", x["what"])
+    for x in safe(TODO, []):
+        add(x["log"][-1][:16] if x.get("log") else 0, f"review {x['n']} {x['state']}", x["where"], x["what"])
+    for x in rows(STATE / "owner.jsonl"):
+        if x.get("by", "owner") == "owner":
+            add(x["at"], "the owner wrote", x["text"])
+    for x in rows(STATE / "mail.jsonl"):
+        add(x["at"], f"mail {x['n']} {x['from']} to {x['to']}", x["text"])
+    made = {r["id"]: Path((r.get("made") or ["?"])[0]).name for r in rows(STATE / "jobs.jsonl") if r.get("id")}
+    for x in rows(STATE / "verdicts.jsonl"):
+        if x.get("why"):
+            add(x.get("at", 0), f"{made.get(x['job'], x['job'])} {'passed' if x['pass'] else 'refused'}", x["why"])
+    for h in lib.PROJECTS.homes().values():
+        n, d = lib.code(h), safe(h / "project.json", {})
+        for x in d.get("decisions", []):
+            add(x["on"], f"{n}: decided by {x['by']}", x["what"], "because", x["why"])
+        for x in gate.rules(d):
+            add(0, f"{n}: the owner's rule", x)
+        for x in d.get("asks", []):
+            add(x.get("answered") or x.get("at"), f"{n}: question {x['n']}", x["q"], f"[{x.get('options', '')}]", "->", x.get("answer") or "not answered yet")
+        for x in d.get("faults", []):
+            add(x.get("on") or x.get("at"), f"{n}: fault {x['n']}" + ("" if x.get("fixed") else " OPEN"), x["text"], x.get("proof") and f"-> {x['proof']}")
+        for f in h.glob("notes/*.md"):
+            for part in re.split(r"\n\s*\n|\n(?=[-*#])", f.read_text("utf-8", "replace")):
+                if part.strip():
+                    add(f.stat().st_mtime, f"{n}: notes/{f.name}", part)
+    return out
+
+
+def find(q, n=12):
+    """At least half of the asked words must be there; the same words said twice stand there once."""
+    w, hits = words(q), {}
+    if not w:
+        raise No("name two or three words that matter: learn.py find \"rain on glass\"")
+    for t, where, text in written():
+        k = len(w & words(f"{where} {text}")) / len(w)
+        if k >= 0.5 and (k, t) > hits.get(text, (0, 0))[:2]:
+            hits[text] = (k, t, where)
+    out = []
+    for text, (_, t, where) in sorted(hits.items(), key=lambda x: (-x[1][0], -x[1][1]))[:n]:
+        at = max(0, min((i for x in w if (i := text.lower().find(x)) >= 0), default=0) - 60)
+        cut = text if len(text) <= 260 else ("..." if at else "") + text[at:at + 260] + ("..." if len(text) > at + 260 else "")
+        out.append(f"{time.strftime('%d %b %Y', time.localtime(t)) if t else 'no date'}  {where}: {cut}")
+    return "\n".join(out)
+
+
+def effect():
+    """One line for each issue with a repair or a lesson. HOLDS: so many working days without it that chance would hardly do that (three times the usual distance)."""
+    from story import stamp   # late
+    day = lambda t: time.strftime("%Y-%m-%d", time.localtime(t))
+    busy = {day(stamp(r["at"])) for r in rows(STATE / "jobs.jsonl")} | {day(r["t"]) for r in rows(SIGNALS)}
+    led, out, met = read(ISSUES, {}), [], 0
+    for g in groups():
+        x = known(g, led)
+        if not x or x["state"] != "fixed" and x["verdict"] != "lesson":
+            continue
+        met += 1
+        old, new = [r["t"] for r in g["rows"] if r["t"] <= x["t"]], [r["t"] for r in g["rows"] if r["t"] > x["t"]]
+        if not old:
+            out.append(("DOES", f"DOES NOT HOLD: {g['id']} [{g['about']}] {g['text'][:90]} | came {len(new)} times since; how often before is lost with the old signals | {x['what'][:90]}"))
+            continue
+        was = len(old) / max(1, sum(day(old[0]) <= d <= day(x["t"]) for d in busy))
+        since = sum(d > day(x["t"]) for d in busy)
+        need = math.ceil(3 / was)
+        if new:
+            now = len(new) / max(1, since)
+            word = "LESS OFTEN" if now < was / 2 else "DOES NOT HOLD"
+        else:
+            word = "HOLDS" if since >= need else f"TOO EARLY ({need - since} more working days)"
+        out.append((word, f"{word}: {g['id']} [{g['about']}] {g['text'][:90]} | before {was:.1f} a working day, since then {len(new)} in {since} | {x['what'][:90]}"))
+    order = ("DOES", "LESS", "TOO", "HOLDS")
+    lost = sum(x["state"] == "fixed" or x["verdict"] == "lesson" for x in led.values()) - met
+    return [t for _, t in sorted(out, key=lambda x: order.index(re.match(r"[A-Z]+", x[0])[0]))] + ([f"{lost} more repairs and lessons cannot be measured: the signals they answer are gone"] if lost > 0 else [])
+
+
 # ---- command line: verbs
 def main(a):
     val = lambda k: a[a.index(k) + 1] if k in a[:-1] else None
     about, said, rest = val("--about"), val("--owner-said"), val("--rest")
     v, r = (a[0] if a else ""), [x for i, x in enumerate(a) if i and not x.startswith("--") and a[i - 1] not in ("--about", "--owner-said")]
-    if v == "signal" and len(r) == 2:
+    if v == "todo":
+        w = [x for i, x in enumerate(a) if i and not x.startswith("--") and a[i - 1] not in ("--where", "--from", "--by")]
+        if w[:1] == ["add"] and len(w) == 2:
+            print(f"point {add_todo(w[1], val('--where'), val('--from'), '--must' in a)}")
+        elif len(w) == 3 and w[0] in ("fixed", "proved", "again", "drop"):
+            x = turn(w[1], {"drop": "dropped"}.get(w[0], w[0]), w[2], val("--by"))
+            print(f"point {x['n']} is {x['state']}")
+        elif not w or w == ["all"]:
+            xs = [x for x in todos() if w or x["state"] in ("open", "fixed")]
+            print("\n".join(f"{x['n']} {x['state']}{' MUST' if x['must'] else ''} · {x['where']} · {x['what'][:200]}" for x in sorted(xs, key=lambda x: (x["state"] != "open", not x["must"], x["n"]))) or "nothing to do")
+            print(left(xs))
+        elif len(w) == 1 and w[0].isdigit() and (x := next((x for x in todos() if str(x["n"]) == w[0]), None)):
+            print(f"{x['n']} {x['state']} · {x['where']}\n{x['what']}", *x["log"], sep="\n")
+        else:
+            raise No("todo | todo all | todo <n> | todo add|fixed|proved|again|drop ..: learn.py without arguments")
+    elif v == "signal" and len(r) == 2:
         if SAME.get(r[0], r[0]) not in KINDS:
             raise No(f"kinds: {' '.join(KINDS)}")
         print(signal(r[0], r[1], about or "general") or "signals are off (conf.py learn.signals)")
@@ -533,6 +702,10 @@ def main(a):
         print(habit(r[0], r[1] == "yes", said))
     elif v == "prior" and len(r) == 1:
         print(prior(r[0]) or "nothing like it yet")
+    elif v == "find" and len(r) in (1, 2) and (len(r) == 1 or r[1].isdigit()):
+        print(find(r[0], int(r[1]) if len(r) == 2 else 12) or "nobody wrote anything down about it")
+    elif v == "effect" and not r:
+        print("\n".join(effect()) or "no repair and no lesson from an issue yet")
     elif v == "limits" and not r:
         print("\n".join(f"{k}: {x['value']:.0f} s{' (frozen)' if x['frozen'] else ''}\n  " + "\n  ".join(x["log"]) for k, x in sorted(read(LIMITS, {}).items())) or "nothing learned yet")
     else:

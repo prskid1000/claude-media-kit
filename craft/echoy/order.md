@@ -8,6 +8,7 @@ gist: One head decides from plan to mix what carries each moment; others make it
 words: sound director, sound plan, order, steps, who decides, spotting list, sound list, music list, cast voices, silence, supervising sound editor, director of audiography, onkyo kantoku
 see: echoy/radio-cut, echoy/flow, echoy/faults, camy/casting, soundy/order, soundy/voice-performance, soundy/line-reading, soundy/silence, soundy/effects-choice, tuney/spotting, tuney/when-no-music, soundy/listening-sheet
 ---
+By need: `echoy/flow` (you do not know who acts next in the sound of a work)
 ## Why
 Mima calls the sound director the interpreter: he turns the world in the director's head into jobs for actors, composer and effects. With us nobody held that seat. In our film the script asked for a wall speaker, a desk speaker, a low note, a car and a door handle; none of them was in the cut, and no one had crossed them out.
 ## Do
@@ -31,7 +32,7 @@ Mima calls the sound director the interpreter: he turns the world in the directo
 ## Example
 Night kitchen, two sisters. She listens: the younger. Leads: silence, then one line. Place: fridge, a scooter far off. Quiet on purpose: after "he called". Music: none, because the fridge that clicks off already says it.
 ## With our tools
-`sound/plan.md` in the project; `film.py covered` for lines; `media.py audio clear SPEECH BED`; `film.py cues` for the music that is in the cut.
+`notes/sound.md` in the project; `film.py covered` for lines; `media.py audio clear SPEECH BED`; cutty's `film.py cues` for the music that is in the cut.
 MISSING: a check that compares the sound words of the script with the cut list.
 ## Checks
 - Does each scene name one leader and one listener?

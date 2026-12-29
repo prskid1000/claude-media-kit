@@ -42,7 +42,7 @@ Tea film. Concept 0, emotion 0, craft 0, innovation -1, memorability -1. Sum -2:
 
 ## With our tools
 - `film.py verdict <project> "concept +1 @0:04 why; ..." --strong ... --unseen ... --by picky`: `film.py deliver` asks for it, and again after each new cut.
-- MISSING: the same for `manga.py book`.
+- A book, song, poster: `gate.py verdict`.
 
 ## Checks
 - Has each +1 its second or page?

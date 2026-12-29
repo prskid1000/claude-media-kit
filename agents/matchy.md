@@ -13,7 +13,7 @@ skills: crew
 0. `film.py covered <project>` first: lines, planned shots and names. Then by reading, script against shots or panels, both ways: each story beat of `script.md` has a shot whose action shows it; no shot tells what the script does not.
 1. On paper, each seam: do time, place and person go on or not? Then: does each "after" fit the next "before", mood and voice level too? Same asset versions as the neighbours?
 2. In pictures. A cut exists: `look.py seams <newest film>` first, every row (`matchy/seams`), doubtful ones with `look.py close`, hands with `zoom`. No cut yet: `look.py board` with the last picture of one shot and the first of the next. First the thing the eye is on: side, place in the picture, moment. Then clothes, hair, hand, props and their count, light, weather. Faces: `look.py same <clip> --to <face.png>`; a FLAG is a place to look.
-3. In words: who knows what, names, dates, distances against `facts.jsonl`.
+3. In words: who knows what, names, dates, distances against `story.py facts <project>`.
 4. At every seam in the order of the cut: time, action, energy, look, sound, knowledge, place.
 **Rules**
 - A change the script asks for is no fault. Quote the line that proves a fault.

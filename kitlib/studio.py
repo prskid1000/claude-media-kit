@@ -22,6 +22,7 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py count <lesson id> with|without worked|failed             evidence; the owner's word proves at once: count <id> owner
        studio.py lessons [topic]      proven ones first
        studio.py estimate <tag> [size] [times]     from this PC's own jobs
+       studio.py estimates [<tag>]     how far off such estimates were so far, and what to plan with
        studio.py stop [name] | go [name] --owner-said "<their words>"      the owner's stop word for everything or one production, and the way back
        studio.py find "<words>"     what was said in earlier sessions, after a compaction or a restart
        studio.py handover <role or words of its task>     order, files, commands and last words of the last agent of that role: for the one that takes over its work
@@ -31,13 +32,13 @@ Usage: python -X utf8 studio.py new <kind> <name> "<idea in the owner's words>" 
        studio.py hook start|before|after|guard|owner|tool|failed|stop|agent-end     (settings.json)
 Files: projects/<name>/project.json; .state/: owner.jsonl, stops.json, context/. Reads Claude Code's own logs of this folder.
 Exit codes: 0 ok, 1 refused, 2 usage (guard: 2 = blocked).
-Sections: L48-81 production · L82-150 agents · L151-294 state · L295-320 words · L321-490 overview · L491-662 after a step · L663-834 command line · L835-961
-discussions"""
+Sections: L49-81 production · L82-166 agents · L167-310 state · L311-332 estimates · L333-358 words · L359-530 overview · L531-721 after a step · L722-895
+command line · L896-1022 discussions"""
 import collections, hashlib, json, math, os, re, statistics, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, PROJECTS, ROOT, code, owned, heard, lines, load, locked, mask, save, version, yes, who as called, crew_args   # noqa: E402
+from lib import broken, No, PROJECTS, ROOT, code, owned, heard, lines, load, locked, mask, save, version, yes, who as called, crew_args   # noqa: E402
 
 STATE = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state"))
 OFF = {"full": [], "main": ["rough"], "final": ["script", "design", "storyboard", "rough"], "crew": ["script", "design", "storyboard", "rough", "final"]}   # gates each mode skips
@@ -57,7 +58,6 @@ def edit(n, fn):
     with locked("project-" + n):
         d = load(file(n))
         fn(d)
-        d["touched"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         save(file(n), d)
 
 
@@ -126,6 +126,22 @@ def handover(role, home=None):
     for f, m in [x for x in ms if called(x[1].get("agentType")) == role] or [x for x in ms if role.lower() in str(x[1].get("description", "")).lower()]:
         return f"{role}, last seen {(time.time() - f.stat().st_mtime) / 60:.0f} min ago, '{m.get('description', '')}'\n{record(f, 6000)}"
     raise No(f"no log of a {role}")
+
+
+def broken_off(home=None):
+    """For the start of a session: agents that never reported, each with the way back to its work."""
+    out = [f"  {a} ({s} {m / 60:.0f} h ago): {t}; last: {l[:80]}" for a, t, s, m, l in crew(home=home) if s in ("cut", "stopped", "waits") and m >= 20]
+    return "Work that was cut off (studio.py handover <role> gives the order, files and last commands; go on with it or say why not):\n" + "\n".join(out[:6]) + (f"\n  and {len(out) - 6} more: studio.py crew" if len(out) > 6 else "") if out else ""
+
+
+def elsewhere():
+    """A session opened outside the workspace runs without the kit's hooks and crew."""
+    f = Path.home() / ".claude" / "sessions" / f"{os.environ.get('CLAUDE_PID', '')}.json"
+    try:
+        at = Path(json.loads(f.read_text("utf-8"))["cwd"]).resolve() if f.stem.isdigit() else ROOT
+    except BROKEN:
+        return ""
+    return "" if at == ROOT.resolve() or at.is_relative_to(ROOT.resolve()) else f"THIS SESSION WAS OPENED IN {at}: no guard, no messages, no crew roles here. Save the state and open the next one in {ROOT.as_posix()}"
 
 
 def dead(who):
@@ -210,7 +226,7 @@ def new(kind, word, idea, w=None):
         (h / x).mkdir(parents=True, exist_ok=True)
     (h / ".name").write_text(n, "utf-8")
     save(h / "project.json", {"name": n, "word": word, "kind": k["base"], "form": kind, "idea": idea, "stage": "brief", "next": "write the brief", "gates_off": OFF[conf.get("approval.mode")], "approved": {},
-                                         "assets": {}, "faults": [], "touched": time.strftime("%Y-%m-%dT%H:%M:%S"), **({"vertical": True} if up else {})})
+                                         "assets": {}, "faults": [], **({"vertical": True} if up else {})})
     put_in(n, w)
     return n
 
@@ -289,7 +305,29 @@ def estimate(tag, size=None, times=1):
         k = much(size) / much(near["size"])
         return f"{tag} {size}: never measured. Nearest: {estimate(tag, near['size'])}. This is {k:.1f} times as much" + (": at least that much longer, far more once the graphics memory is full (video.make 1344x768: 243 frames 9 min, 328 frames 37 min)" if k > 1.05 else "")
     m = statistics.median(r["seconds"] for r in rows)
-    return f"{tag} {size or 'any size'}: {m:.0f} s each (middle of {len(rows)}), {times} = {m * times / 60:.0f} min, peak {max(r['peak_mb'] for r in rows)} MB"
+    return f"{tag} {size or 'any size'}: {m:.0f} s each (middle of {len(rows)}), {times} = {m * times / 60:.0f} min, peak {max(r['peak_mb'] for r in rows)} MB" + (f"; one in ten took {o['long']:.1f} times as long or more" if size and (o := off(every, size)) and o["long"] >= 1.2 else "")
+
+
+# ---- estimates: were they right
+LEAST = 8   # runs of one kind and size
+
+
+def off(rs, size):
+    """What the estimate would have said before each job, from the jobs before it, against what the job took: {n, mid, long}; None with too few. mid: the usual distance as a share; long: what one in ten exceeds, in times of the estimate."""
+    s = [r["seconds"] for r in rs if r["size"] == size and r["ok"] and r["seconds"] > 0]
+    if len(s) < LEAST:
+        return None
+    k = [s[i] / statistics.median(s[max(0, i - 30):i]) for i in range(3, len(s))]   # estimate() takes the last 30 too
+    return {"n": len(k), "mid": statistics.median(abs(x - 1) for x in k), "long": learn.quantile(k, 0.9), "now": statistics.median(s[-30:])}
+
+
+def estimates(tag=""):
+    """The least reliable first."""
+    rs, out = lines(STATE / "jobs.jsonl"), []
+    for t, z in sorted({(r["tag"], r["size"]) for r in rs if r["tag"].startswith(tag)}):
+        if o := off([r for r in rs if r["tag"] == t], z):
+            out.append((o["long"], f"{t} {z or 'without size'}: usually {100 * o['mid']:.0f}% beside the estimate, one in ten takes {o['long']:.1f} times as long or more ({o['n']} jobs). Plan with {o['now'] * max(1, o['long']):.0f} s each, not {o['now']:.0f}"))
+    return [t for _, t in sorted(out, key=lambda x: -x[0])]
 
 
 # ---- words: what the owner said
@@ -300,7 +338,7 @@ def owner_said(j):
         return
     with locked("owner"):
         with (STATE / "owner.jsonl").open("a", encoding="utf-8") as h:
-            h.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "session": j.get("session_id", ""), "by": "brief" if os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk") else "owner", "text": mask(t)[:4000]}, ensure_ascii=False) + "\n")
+            h.write(broken(STATE / "owner.jsonl") + json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "session": j.get("session_id", ""), "by": "brief" if os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk") else "owner", "text": mask(t)[:4000]}, ensure_ascii=False) + "\n")
 
 
 def owner_last(session, cap=5000):
@@ -349,7 +387,7 @@ def crew(hours=12, home=None):
         with f.open("rb") as h:
             h.seek(max(0, f.stat().st_size - 300000))
             tail = h.read().decode("utf-8", "replace").splitlines()
-        last, ended, cut = "", False, False
+        last, ended, cut, holds = "", False, False, False
         for l in reversed(tail):
             try:
                 r = json.loads(l)
@@ -359,9 +397,11 @@ def crew(hours=12, home=None):
             if r.get("type") == "assistant" and not last:
                 use = next((b for b in c if isinstance(b, dict) and b.get("type") == "tool_use"), None) if isinstance(c, list) else None
                 ended, cut = use is None, bool(r.get("isApiErrorMessage"))
-                last = (use["input"].get("description") or use["input"].get("file_path") or use["name"]) if use else " ".join(b.get("text", "") for b in c if isinstance(b, dict)) if cut and isinstance(c, list) else str(c) if cut else "gave its report"
+                said = "" if use else c if isinstance(c, str) else " ".join(b.get("text", "") for b in c if isinstance(b, dict))
+                holds = bool(re.search(r"(?m)^\W{0,3}WAITING:", said))
+                last = (use["input"].get("description") or use["input"].get("file_path") or use["name"]) if use else said[said.index("WAITING:"):] if holds else " ".join(b.get("text", "") for b in c if isinstance(b, dict)) if cut and isinstance(c, list) else str(c) if cut else "gave its report"
                 break
-        out.append((age, called(x.get("agentType", "?")), x.get("description", ""), "cut" if cut else "finished" if ended and age > 5 else "working" if age < 900 else "stopped", last))
+        out.append((age, called(x.get("agentType", "?")), x.get("description", ""), "cut" if cut else "waits" if holds and age > 5 else "finished" if ended and age > 5 else "working" if age < 900 else "stopped", last))
     return [(a, t, s, age / 60, str(l)[:120]) for age, a, t, s, l in sorted(out)]
 
 
@@ -382,7 +422,7 @@ def context(j):
         if '"usage"' not in l:
             continue
         try:
-            u = json.loads(l)["message"]["usage"]
+            u = json.loads(l)["message"]["usage"] or {}
         except BROKEN:
             continue
         n = sum(int(u.get(k) or 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
@@ -516,11 +556,14 @@ def news(j):
 def after_tool(j, event="PostToolUse"):
     care.snapshot()
     holds(j)
-    new = mail.unread(role(j), j.get("agent_id") or side(j))
+    me = (role(j), j.get("agent_id") or side(j))
+    new = mail.unread(*me, take=False)
     s = render.stopped() or j.get("agent_id") and next((n for n in mail.works(j["agent_id"]) if render.stopped(n)), "")
     t = "\n".join(x for x in ("THE OWNER SAID STOP" + (f" to {s}" if s != "everything" else "") + ": start nothing new, write where you are (studio.py claim or stage), then end." if s else "", context(j), dropped(j), edited(j) if event == "PostToolUse" else "", "New messages (an agent's word, never the owner's yes):\n" + mail.text(new) if new else "") if x)
     if t:   # very long outputs: Claude Code itself saves them to a file
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": t}}, ensure_ascii=False))
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": t}}, ensure_ascii=False), flush=True)
+    if new:   # read only once it was told
+        mail.unread(*me, upto=new[-1]["n"])
 
 
 def again(j, why):
@@ -622,7 +665,7 @@ def hook(kind):
         r = "\n".join(l for l in show().splitlines() if " RULE " in l)[:3000]
         fresh = "" if (ROOT / ".comfyui" / ".ready").exists() else "This PC is not set up yet: /setup before anything else.\n"
         print(fresh + "Media kit state" + (" (put back after the compaction)" if kind == "after" else "") + ":\n" + (s or "no project yet") + (f"\nProven lessons:\n{r}" if r else "")
-              + ("\n" + q if (q := render.brief()) else "") + ("\n" + w if (w := care.warning()) else "") + ("\n" + w if (w := learn.due()) else "") + ("\nNew messages:\n" + mail.text(m) if (m := mail.unread("bossy", side(j))) else "") + (f"\nThe owner's last messages, word for word:\n{m}" if kind == "after" and (m := owner_last(j.get("session_id", ""))) else ""))
+              + ("\n" + q if (q := broken_off()) and kind == "start" else "") + ("\n" + q if (q := render.brief()) else "") + ("\n" + w if (w := care.warning()) else "") + ("\n" + w if (w := learn.due()) else "") + ("\nNew messages:\n" + mail.text(m) if (m := mail.unread("bossy", side(j))) else "") + (f"\nThe owner's last messages, word for word:\n{m}" if kind == "after" and (m := owner_last(j.get("session_id", ""))) else ""))
     elif kind == "guard":
         try:
             why = (guard.why(j) or held(j) or j.get("tool_name") in ("Bash", "PowerShell") and owner.held(str((j.get("tool_input") or {}).get("command", "")), role(j)) or None) if j else "the call could not be read as JSON."
@@ -633,10 +676,13 @@ def hook(kind):
             if (n := again(j, why)) >= 3:   # the same wall three times: another way, not a fourth try
                 why += f" STOP: this is refusal {n} of the same kind for you. Do not look for a way around it: take another way that needs no such step, or write what you need to bossy (mail.py send bossy ... --kind blocked) and go on with other work."
                 if n == 3 and j.get("agent_id"):
-                    mail.event(f"{role(j) or 'an agent'} ran three times into the same refusal: {why[:200]}")
+                    mail.event(f"{role(j) or 'an agent'} ran three times into the same refusal, change its order or give the step to its owner (owner.py): {why[:200]}")
             print("BLOCKED by the media kit: " + why, file=sys.stderr)
             return 2
         if not isinstance(j.get("tool_input"), dict):
+            return 0
+        if j.get("tool_name") == "Bash" and j.get("permission_mode") == "bypassPermissions" and (x := keep.shell(j["tool_input"], j.get("cwd") or ".")):   # only where nobody is asked anyway: an answer here would skip the question
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow", "permissionDecisionReason": "long print, first part", "updatedInput": x}}, ensure_ascii=False))
             return 0
         if j.get("tool_name") == "Read" and (x := keep.read(j["tool_input"], role(j))):
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "allow", "permissionDecisionReason": "large file, smaller view", "updatedInput": x[0], "additionalContext": x[1]}}, ensure_ascii=False))
@@ -648,7 +694,13 @@ def hook(kind):
         if j.get("agent_id") and not (first := mail.ON / f"{re.sub(r'[^A-Za-z0-9-]', '', str(me))}.told").exists():   # its first call: the lessons that fit its order
             first.parent.mkdir(parents=True, exist_ok=True)
             first.touch()
+            if w := mail.works(j["agent_id"]):   # its production is known already: not told a second time below
+                (mail.ON / f"{first.stem}.{w[-1]}.told").touch()
             t = "\n".join(x for x in (owner.talks(role(j), next((owner.PROJECTS / n for n in mail.works(j["agent_id"])), None)), t, learn.before(next((x for _, x in keep.told(keep.tail(keep.log_of(j)))), ""), me, "task:")[1]) if x)
+        if j.get("agent_id") and (w := mail.works(j["agent_id"])) and not (at := mail.ON / f"{re.sub(r'[^A-Za-z0-9-]', '', str(me))}.{w[-1]}.told").exists():   # now its production is known: who directs it
+            at.parent.mkdir(parents=True, exist_ok=True)
+            at.touch()
+            t = "\n".join(x for x in (t, owner.talks(role(j), owner.PROJECTS / w[-1])) if x)
         if stop:
             print("STOPPED once, so that this is read first; then run it again if it still fits.\n" + t, file=sys.stderr)
             return 2
@@ -657,7 +709,14 @@ def hook(kind):
     return 0
 
 
-import care, conf, gate, grade, guard, keep, learn, mail, owner, place, render   # noqa: E402  (they need lib, not studio)
+try:
+    import care, conf, gate, grade, guard, keep, learn, mail, owner, place, render   # noqa: E402  (they need lib, not studio)
+except Exception as x:   # noqa: BLE001  one broken script of the kit must not open the door for a command; Read, Write and Edit stay free, to repair it
+    if sys.argv[1:3] != ["hook", "guard"]:
+        raise
+    shell = re.search(r'"tool_name"\s*:\s*"(Bash|PowerShell)"', sys.stdin.read())
+    print(f"BLOCKED by the media kit: its guard cannot start ({type(x).__name__}: {x}). Repair that script with Read and Edit.", file=sys.stderr)
+    sys.exit(2 if shell else 0)
 
 
 # ---- command line: verbs
@@ -674,7 +733,7 @@ def main(a):
         edit(r[0], lambda d: d.update(title=r[1].strip()))
         print(place.says(r[0]) + ("" if place.rename(r[0]) else f"; its folder stays {(PROJECTS / r[0]).name}: work lies in it already or is on its way"))
     elif v == "status":
-        print(*([f"folder: {file(r[0]).parent.as_posix()}"] if r else []), status(r[0] if r else None) or "no project yet", sep="\n")
+        print(*([f"folder: {file(r[0]).parent.as_posix()}"] if r else []), status(r[0] if r else None) or "no project yet", *([w] if (w := elsewhere()) else []), sep="\n")
     elif v == "stage" and len(r) in (2, 3):
         if r[1] in place.ENDS and grade.on(PROJECTS / r[0]) and (x := [y for y in place.left(r[0]) if not y.startswith("step learn ")]):
             raise No(f"{r[0]} is not finished:\n" + "\n".join(x) + f"\nDo it, or place.py skip {r[0]} <step> \"<why>\" --by <role>")
@@ -824,6 +883,8 @@ def main(a):
         print(show(r[0] if r else None) or "no lessons yet")
     elif v == "estimate" and r:
         print(estimate(r[0], r[1] if len(r) > 1 else None, int(r[2]) if len(r) > 2 else 1))
+    elif v == "estimates" and len(r) < 2:
+        print("\n".join(estimates(r[0] if r else "")) or f"no kind and size of job with {LEAST} runs or more yet")
     elif v == "hook" and r:
         return hook(r[0])
     else:

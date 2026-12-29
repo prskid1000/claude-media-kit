@@ -59,7 +59,7 @@ class T(unittest.TestCase):
                 for p in (*o.files, o.mask):
                     with Image.open(p) as y: seen.append((y.size, y.getexif().get(0x112, 1), y.convert("RGB").getpixel((y.width // 2, 5)), Path(p).name))
                 return {"files": [], "job": ""}
-            with mock.patch.object(media, "image", image), contextlib.redirect_stdout(io.StringIO()): media.main(["image", "inpaint", f, f"{t}/b.png", "--mask", f, "--text", "a cup", "--out", f"{t}/o"])
+            with mock.patch.object(media, "image", image), contextlib.redirect_stdout(io.StringIO()): media.main(["image", "inpaint", f, f"{t}/b.png", "--mask", f, "--text", "a cup as in <Picture 2>", "--out", f"{t}/o"])
             self.assertEqual([s[:2] for s in seen], [((60, 80), 1), ((80, 60), 1), ((60, 80), 1)]); self.assertGreater(seen[0][2][2], 200); self.assertEqual(seen[1][3], "b.png"); self.assertEqual(Path(f).read_bytes(), before)
 
     def test_a_source_is_never_hit_by_a_side_file(self):

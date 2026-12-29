@@ -4,7 +4,7 @@ Usage: python -X utf8 beats.py find <music> [--bpm 92]                 tempo, be
        python -X utf8 beats.py fit <music> --seconds N [--out F.flac]  that length exactly: whole bars are taken out or repeated where the music sounds alike, start and end stay
 Files: reads music, <name>.json of a cut; writes <music>.beats.json, the changed cut (the old one stays as <name>.before-beat.json), music of a new length.
 Exit codes: 0 ok, 1 refused, 2 usage.
-Sections: L18-91 listen · L92-247 use · L248-279 command line"""
+Sections: L18-93 listen · L94-249 use · L250-281 command line"""
 import json, re, sys
 from pathlib import Path
 
@@ -19,7 +19,9 @@ SR, HOP = 22050, 256   # one step is 11.6 ms
 def wave(f, sr=SR, ch=1):
     import subprocess
     import numpy as np
-    r = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", str(f), "-vn", "-ac", str(ch), "-ar", str(sr), "-f", "f32le", "-"], capture_output=True).stdout
+    import media
+    own = ["-af", media.both(p)] if ch == 2 and (p := media.probe(f)).get("audio") else []   # one channel at its own level, not 3 dB softer
+    r = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", str(f), "-vn", *own, "-ac", str(ch), "-ar", str(sr), "-f", "f32le", "-"], capture_output=True).stdout
     x = np.frombuffer(r, np.float32)
     if len(x) < sr * ch * 3:
         raise No(f"{Path(f).name}: at least 3 seconds of music")

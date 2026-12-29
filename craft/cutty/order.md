@@ -8,6 +8,7 @@ gist: Whole story first, sound before pictures, strangers before fine cutting; c
 words: order, steps, workflow, editing process, rough cut, assembly, fine cut, lock, where to begin, first cut, checklist, stringout
 see: reels/trailer-structure, cutty/trailer-cut, cutty/takes, cutty/choose-or-stop, cutty/dialogue, cutty/flow, cutty/rhythm, cutty/sound-over-cut, cutty/colour-match, cutty/colour-look, cutty/tells, cutty/faults, cutty/crosscut
 ---
+By need: `cutty/suspense-and-action` (you cut a chase) · `cutty/vertical` (you cut a reel)
 ## Why
 A rule of thumb for short films: four fifths of the work stand after one fifth of the time; trims, sound and titles eat the rest. So settle what is large before you touch frames: a scene that goes takes its polish with it.
 ## Do
@@ -20,8 +21,8 @@ A rule of thumb for short films: four fifths of the work stand after one fifth o
 7. STRANGERS see it now, before fine cutting. Their questions, even small ones, show the holes.
 8. FINE CUT, frame by frame, only when nobody asks about the story: `cutty/flow`. After one trim look at the neighbour cut. A large fault still there? Be bold now, even back to step 6. Then `look.py seams <film>`: watch and hear each doubtful cut.
 9. LOCK. From here no lengths change; sound, music and colour work to the same times.
-10. COLOUR: `cutty/colour-match`, one grade a place, then `cutty/colour-look` with the figures there. Beside it sound: voices, effects, music, mix.
-11. Titles; `look.py seams` again on the finished file (LISTEN lines, light that jumps); whole film on phone and large screen; `cutty/tells`.
+10. COLOUR: `cutty/colour-match`, one grade a place, then `cutty/colour-look` with the figures there. Before it: speech, rooms, effects, music; after it the mix.
+11. Subtitles: `video subs-shift`, `subs-two`, `languages`; too long for its place: `fit-size`, `fit-length`. Titles; `look.py seams` again on the finished file (LISTEN lines, light that jumps); whole film on phone and large screen; `cutty/tells`.
 12. VERDICT by a fresh `picky`, never by who cut it: `film.py verdict <project>` with five marks, three strengths with their seconds, and what could not be judged. Sum +2 without a -1 passes. Refused: back to the step the reason names; a new cut needs a new verdict. Then `film.py deliver`.
 Trailer: only from the passed film.
 ## Avoid
@@ -36,6 +37,8 @@ Trailer: only from the passed film.
 - `film.py animatic`, then `film.py start`: a first list, not a cut; every clip has full length and straight sound.
 - `cutting.py check` before each `film.py cut`. Before a large change copy `edit.json` to a new name; write in `note` why.
 - A look goes in last: our clips are finished pictures with little room.
+- A talk cut by its words: `media.py video cut-words` (named words, fillers, all but the last try); captions word by word on any finished clip: `video captions-heard`.
+- A long film, ours or a study: `scan.py make` once, then `scan.py read` (shots, lengths, words), `scan.py find "<words>"`, `scan.py sheet`; a public one: `scan.py get`.
 MISSING: a quick low-size preview of ONE scene; a full build for each trim is slow.
 ## Checks
 - Did someone who does not know the script see it before the fine cut?

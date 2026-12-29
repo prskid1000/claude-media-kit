@@ -3,7 +3,7 @@ Usage: python -X utf8 guard.py "<command>" [folder it runs in]     says BLOCKED 
 It helps against slips; it is no wall against someone who wants around it.
 Files: reads .state/*.pid and worker.json, writes nothing. In code: why(hook call).
 Exit codes: 0 fine, 1 blocked, 2 usage.
-Sections: L37-143 reading · L144-191 places · L192-285 python · L286-458 shell · L459-501 answer · L502-513 command line"""
+Sections: L37-143 reading · L144-195 places · L196-289 python · L290-483 shell · L484-526 answer · L527-538 command line"""
 import ast, fnmatch, os, re, sys
 from pathlib import Path
 
@@ -163,7 +163,11 @@ def harm(kind, p):
     if free(p):
         return None
     m = re.search(r"(?:^|/)\.state(?:/(.*))?$", p, re.I)
-    if m and (any(fnmatch.fnmatch(r, (m[1] or "").lower()) for r in RECORDS) or kind == "delete" and (m[1] or "").split("/")[0] in ("", "*", "**", "wip")):
+    if m and (any(fnmatch.fnmatch(r, (m[1] or "").lower()) for r in RECORDS) or kind == "delete" and (m[1] or "").split("/")[0] in ("", "*", "**", "wip", "queue", "lessons.json", "jobs.jsonl", "signals.jsonl", "mail.jsonl")):
+        return "record"
+    if m and kind == "write" and re.fullmatch(r"queue/.*|(lessons|issues)\.json|(jobs|signals|mail)\.jsonl", (m[1] or "").lower()):
+        return "record"
+    if re.search(r"(^|/)(projects/.+|library)/grades\.jsonl$", p, re.I):
         return "record"
     if re.search(r"\.verdict\.json$", p, re.I):
         return "record"
@@ -409,6 +413,8 @@ def shell(c, cwd="", depth=0):
             if h := python(rest[rest.index("-c") + 1], cwd):
                 return h
         elif name in DELETE or name in WRITE or name in COPY and args or name in ("sed", "perl") and any(re.match(r"-\w*i|--in-place", w) for w in rest):
+            if sent(name, args, rest, cwd):   # rsync to another machine
+                return "upload"
             kind = "delete" if name in DELETE or name == "rsync" and any(w.startswith("--delete") for w in rest) else "write"
             if name in ("sed", "perl"):   # the first word is what it does, not a file
                 at = [k + 1 for k, w in enumerate(rest[:-1]) if re.fullmatch(r"-\w*[ef]|--expression|--file", w)]
@@ -436,7 +442,8 @@ def shell(c, cwd="", depth=0):
             if does is not None and (rest[does] == "-delete" or any(re.sub(r"^.*/", "", w).lower() in DELETE | WRITE for w in rest[does:does + 2])):
                 tops = [w for w in rest[:next((k for k, w in enumerate(rest) if w.startswith("-")), len(rest))]] or ["."]
                 what = next((rest[k + 1] for k, w in enumerate(rest[:-1]) if w in ("-name", "-iname")), "*")
-                if h := next((h for t in tops if (h := harm("delete", place(t, cwd) + "/" + what))), None):
+                wide = "*" in what and not re.search(r"\.(tmp|bak|part|log|pyc)$", what)   # a pattern over a whole production, not one file by name
+                if h := next((h for t in tops if (h := harm("delete", place(t, cwd) + "/" + what) or wide and harm("delete", place(t, cwd)))), None):
                     return h
         elif name in ("ffmpeg", "magick", "convert") and rest and rest[0] not in ("identify", "compare") and "-n" not in rest:
             if h := next((h for w in [*outputs(rest), *(films(rest) if name == "ffmpeg" else [])] if (h := harm("write", place(w, cwd)))), None):
@@ -451,9 +458,27 @@ def shell(c, cwd="", depth=0):
             return "name"
         elif name in ("taskkill", "stop-process", "spps", "kill", "wmic") and set(re.findall(r"\d+", " ".join(rest))) & own():
             return "ours"
-        elif name in ("curl", "wget", "invoke-webrequest", "iwr", "irm", "invoke-restmethod") and any(re.match(r"-(F|T)|--form|--upload-file|-InFile", w) or w.startswith("@") for w in rest) and any(re.search(r"(projects|library|work)[\\/]", w) for w in rest) and not (to := [w for w in rest if re.match(r"https?://|(\d+\.){3}\d+|localhost", w)] ) == [w for w in to if re.match(r"(https?://)?(127\.0\.0\.1|localhost)(:\d+)?(/|$)", w)] != []:
+        elif sent(name, args, rest, cwd):
             return "upload"
     return None
+
+
+def sent(name, args, rest, cwd):
+    """Does this put a file of ours on another machine? Loopback is no other machine."""
+    ours = lambda w: bool(re.search(r"(^|/)(projects|library|work|reference)/|(^|/)Media(/|$)", place(w, cwd), re.I))
+    far = lambda ws: [w for w in ws if re.match(r"https?://|ftps?://|(\d+\.){3}\d+|[\w.-]+\.[a-z]{2,}(/|:|$)", w, re.I) and not re.match(r"(https?://)?(127\.0\.0\.1|localhost|\[::1\])([:/]|$)", w) and not Path(place(w, cwd)).exists()]
+    if name in ("curl", "wget", "invoke-webrequest", "iwr", "irm", "invoke-restmethod"):
+        files = [m[1] for w in rest for m in [re.search(r"(?:^|=|-d|--data[\w-]*=?|-F)[@<]([^;]+)", w)] if m] + [b for a, b in zip(rest, rest[1:]) if re.fullmatch(r"-T|--upload-file|-InFile|--post-file|--body-file", a, re.I)] + [w[2:] for w in rest if re.match(r"-T\S", w)] + [w.split("=", 1)[1] for w in rest if re.match(r"--(upload-file|post-file|body-file)=", w)]
+        return bool(far(rest)) and any(ours(f) for f in files)
+    if name in ("scp", "sftp", "rsync", "pscp"):
+        return any(re.match(r"([\w.-]+@)?[\w.-]{2,}:(?!/(dev/)?null)", w) or w.startswith("rsync://") for w in args[-1:]) and any(ours(w) for w in args[:-1])
+    if name == "rclone":
+        return args[:1] and args[0] in ("copy", "copyto", "sync", "move", "moveto") and any(re.match(r"[\w-]{2,}:", w) for w in args[2:]) and any(ours(w) for w in args[1:2])
+    if name == "gh":
+        told = {rest[k + 1] for k, w in enumerate(rest[:-1]) if w in ("--notes", "-n", "--title", "-t", "--target", "--repo", "-R", "--desc", "-d")}
+        args = [w for w in args if w not in told]
+        return args[:2] in (["release", "upload"], ["release", "create"], ["gist", "create"]) and any(ours(w) and (re.search(r"[\\/*]", w) or Path(place(w, cwd)).exists()) for w in args[2:])   # v1.2 and the notes are no files
+    return False
 
 
 # ---- answer: for the hook

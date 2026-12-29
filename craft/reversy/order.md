@@ -17,6 +17,7 @@ see: kitty/speed-tried, reversy/flow, reversy/faults, kitty/plugins, kitty/nodes
 6. Prove it: a small input with a known answer. A grey wall with noise, one white dot, two frames that are equal.
 7. Which steps matter? Leave one out in thought or in our own test graph. Much code only loads, resizes and shows.
 8. Plan, then handoff. You do not build.
+By need: `reversy/faults` (you want to know how findings about foreign code or models usually go wrong)
 ## Decide
 | What lies there | Look with |
 |---|---|

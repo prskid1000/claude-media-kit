@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -X utf8 D:/Media/.claude/kitlib/studio.py hook guard",
+            "command": "python -X utf8 D:/Media/.claude/kitlib/door.py",
             "timeout": 10
           }
         ]

@@ -2,8 +2,8 @@
 Usage: python -X utf8 dash_view.py <section>     prints one section; sections: flags now productions work quality machine kit library settings
 In code: part(name, query) -> HTML or None; frame(key, version, theme, note, full) -> the page around them.
 Colours stand for one thing each: green = amount, five colours = kind of work, blue, red and yellow with a sign = passed, refused, out of date. Exit codes: 0 ok, 2 usage.
-Sections: L23-136 words · L137-158 flags · L159-194 now · L195-256 before the first work · L257-366 productions · L367-586 work · L587-614 large view · L615-712
-machine · L713-797 quality · L798-865 kit · L866-884 library · L885-927 settings"""
+Sections: L23-136 words · L137-158 flags · L159-194 now · L195-256 before the first work · L257-366 productions · L367-627 work · L628-655 large view · L656-753
+machine · L754-864 quality · L865-932 kit · L933-951 library · L952-994 settings"""
 import html, json, sys, time
 from collections import Counter
 from pathlib import Path
@@ -266,7 +266,7 @@ def ends(r):
     """The sums of a production as small coloured chips."""
     ok, n, op = r["first"]
     ks = sorted(r["kinds"].items(), key=lambda x: -x[1])
-    return (f"<span class=ends>" + "".join(f"<i class='ec k-{k}'{tip(f'{D.KINDS[k]}: {dur(s)} since the record began')}>{dur(s)}</i>" for k, s in ks[:3]) + (f"<i class='ec first'{tip(f'{ok - op} of {n - op} judged shots, lines or panels were right at the first try')}>{percent(ok - op, n - op)} first try</i>" if n > op else "") + f"<i class='ec sum'{tip(many(r['jobs'], 'job') + ' since the record began')}>{r['hours']:.1f} h</i></span>") if r["jobs"] else "<span class=ends>–</span>"
+    return (f"<span class=ends>" + "".join(f"<i class='ec k-{k}'{tip(f'{D.KINDS[k]}: {dur(s)} since the record began')}>{dur(s)}</i>" for k, s in ks[:3]) + (f"<i class='ec first'{tip(f'{ok} of {n - op} judged shots, lines or panels were right at the first try')}>{percent(ok, n - op)} first try</i>" if n > op else "") + f"<i class='ec sum'{tip(many(r['jobs'], 'job') + ' since the record began')}>{r['hours']:.1f} h</i></span>") if r["jobs"] else "<span class=ends>–</span>"
 
 
 def way(r):
@@ -523,6 +523,40 @@ def about(t):
     return f"<section class='fig ab{'' if big else ' no'}{' up' if t['what'] == 'page' else ''}' data-k='ab-{e(t['id'])}'>{f'<div class=am>{big}</div>' if big else ''}<div class=af>{f'<p class=idea>{e(t["text"])}</p>' if t['text'] else ''}<dl>{''.join(f'<dt>{a}</dt><dd>{b}</dd>' for a, b in facts if b)}</dl>{f'<h4>What picky looks for</h4><ul class=asks>{asked}</ul>' if asked else ''}</div></section>"
 
 
+def beside(p, ts, all_):
+    """Under the tree: the steps of the chosen production as small heat rows, what comes next, and pictures that stand in no card."""
+    d, h = D.projects().get(p), ""
+    rows = D.pieces(p, all_) if d else []
+    if rows:
+        most = max([sum(n for _, n, _ in xs) / max(1, sum(n > 0 for _, n, _ in xs)) for _, xs in rows] + [1])
+        bad = max([sum(m == "refused" for t, _, _ in xs for m in t["marks"].values()) for _, xs in rows] + [1])
+        def row(k, xs):
+            n, made = len(xs), [(t, a) for t, a, _ in xs if a]
+            good, no = sum(t["state"] == "good" for t, _, _ in xs), sum(m == "refused" for t, _ in made for m in t["marks"].values())
+            each, let = sum(a for _, a in made) / (len(made) or 1), Counter(g[2] for _, _, g in xs if g)
+            return (f"<div class='gr gx' style='grid-template-columns:78px minmax(0,1fr)' data-k='{e(k)}'><span class=gn{tip(k)}>{e(k)}</span><div class='hm st3'>"
+                    + cell(max(.001, good / n), 1, f"{good}/{n}", f"{k}: {good} of {n} passed" + (f"{chr(10)}grades: {', '.join(f'{b} {a}' for a, b in sorted(let.items()))}" if let else ""))
+                    + cell(each, most, f"{each:.1f}", f"{k}: {each:.1f} tries for each piece that was begun")
+                    + cell(no, bad, str(no), f"{k}: {many(no, 'try' if no == 1 else 'trie')} refused") + "</div></div>")
+        h += fig("steps", "Its steps", "<div class=grid><div class='gr gx gh' style='grid-template-columns:78px minmax(0,1fr)'><span class=gn></span><div class='hrs st3'><b>Passed</b><b>Tries</b><b>Refused</b></div></div>" + "".join(row(*r) for r in rows) + "</div>", "Passed: chosen by picky, of all. Tries: how many a piece took so far, on average. Refused: tries that picky sent back")
+    if d:
+        one, whole = D.waits(p)
+        does = Counter(" ".join(w for w in t.split(" ") if "." not in w.rstrip(".,")) for t in one.values())
+        top = max(does.values(), default=1)
+        nx = (f"<p class='n clip4'{tip(d['next'])}>{e(d['next'])}</p>" if d["next"] else "") + "".join(f"<div class='hm nxt' data-k='{e(w)}'>{cell(c, top, f'{c} {e(w[:60])}', w + ':' + ''.join(chr(10) + i for i in [i for i, t in one.items() if ' '.join(z for z in t.split(' ') if '.' not in z.rstrip('.,')) == w][:14]))}</div>" for w, c in does.most_common(5))
+        h += fig("nexts", "Next", nx, " ".join(whole)[:400]) if nx else ""
+    there = {f for t in ts for f in t["files"]}
+    fs = [(t["at"], t["main"], t["state"], x) for x in ([p] if d else all_) for t in all_.get(x, []) if t["part"] == "other" and t["main"].lower().endswith(D.PICS + D.CLIPS)]
+    all_n, name = len(fs), "Other files"
+    if not fs:   # none of its own: what the others made last
+        fs, name = [(i["at"], i["file"], i["state"], i["project"]) for i in D.work(n=90)["items"] if i["project"] != p and i["file"] not in there], "Newest of the others"
+    fs = sorted(fs, reverse=True)[:90]
+    if fs:
+        title = f"<a href='{e(addr(p + '/other'))}'>{all_n}</a>" if d and all_n else str(all_n or len(fs))
+        h += fig("others", name, "<div class=fit data-fit>" + "".join(small(f, s) for _, f, s, _ in fs) + "</div>", "Pictures that belong to no shot, page or asset, the newest first. The number opens all of them" if all_n else "The newest of the other productions", title)
+    return h
+
+
 def work(q):
     """Section 2: filters over all, the tree at the left, the chosen node at the right. p: the node, "newest" the stream of files, nothing = the production that is worked on."""
     k, p, v = q.get("k", ""), q.get("p", ""), q.get("v", "")
@@ -533,6 +567,7 @@ def work(q):
     except ValueError:
         n = 48
     n = max(n, 72) if p == "newest" else n
+    bare = []
     ps, all_ = D.projects(), D.shelves(p.split("/")[0])
     if not p or p.split("/")[0] not in ps and p.split("/")[0] not in ("newest", "library") and not D.stack(p):
         busy = Counter(j["project"] for j in D.queue() if j["state"] in ("waiting", "running"))
@@ -553,7 +588,7 @@ def work(q):
     crumbs = [("newest", "Newest")] if p == "newest" else x["names"]
     h += f"<button type=button class=drw data-tree aria-controls=wtree aria-expanded=false>☰ <b>{e(' › '.join(l for _, l in crumbs))}</b></button>"
     d = ps.get(top)
-    say = "every file as it was made, the newest first" if p == "newest" else f"assets that all productions share" if top == "library" else f"{d['kind']} · {d['stage']}" + (f" · next: {d['next']}" if d["next"] else "") if d and p == top else ""
+    say = "every file as it was made, the newest first" if p == "newest" else f"assets that all productions share" if top == "library" else f"{d['kind']} · {d['stage']}" if d and p == top else ""
     head = "<div class=crumb>" + " <i>›</i> ".join(f"<a href='{e(addr(a))}'{' aria-current=page' if a == p else ''}>{e(l)}</a>" for a, l in crumbs) + (f"<span class='m clip1'{tip(say)}>{e(say)}</span>" if say else "") + "</div>"
     body, more = "", ""
     if p == "newest":
@@ -565,23 +600,29 @@ def work(q):
             body += about(one)
             ts = [t for t in ts if t["id"] != one["id"]]
             total = len(ts)
-        shown = ts[:n]
+        bare = [t for t in ts if not t["main"] and not t["busy"] and t["what"] != "production"] if not one else []
+        if len(bare) > len(ts) / 2:   # a young production: what has words shows them on a card of its own
+            bare = [t for t in bare if not t["text"]]
+        bare = bare if len(bare) > 2 else []   # what is not begun stands together in one small card
+        shown = [t for t in ts if t["main"] or t not in bare][:n]
         labels = {t["part"] for t in shown}
         where = lambda t: {"scenes": "shot", "cuts": "book" if t["main"].lower().endswith(D.BOOKS) else "film"}.get(t["part"], "") if len(labels) > 1 and not t["way"] else ""
         paper = " pgs" if shown and all(t["what"] == "page" for t in shown) else ""
         rtl = " dir=rtl" if paper and d and (D.kept(str(D.PROJECTS / top / "book.json")) or {}).get("direction") == "rtl" else ""
         if shown:
             body += f"<div class='wall ths{paper}'{rtl} data-list>{''.join(thing(t, where(t), t['part'] == 'cuts' and (i < 2 or p.endswith('/cuts'))) for i, t in enumerate(shown))}</div>"
-        elif not one:
+        if bare:
+            most = max(len(t.get("use") or ()) for t in bare)
+            cells = "".join(f"<a class='pz{' hi' if most and len(t.get('use') or ()) > .45 * most else ''}' style='--a:{18 + 82 * len(t.get('use') or ()) / most if most else 0:.0f}%' data-fk='{e(t['name'])}' href='{e(addr('/'.join([t['project'] or 'library', *D.key_of(t)])))}'{pop('thing', t='/'.join([t['project'] or 'library', *D.key_of(t)]))}>{e(t['name'])}</a>" for t in bare)
+            body += fig("bare", "Not begun", f"<div class=bare>{cells}</div>", "Nothing is made for these yet. The darker, the more pages or shots need it", str(len(bare)), ramp("", f"needed in {most}") if most else "")
+        elif not shown and not one:
             body += empty("Nothing fits this choice" if k or v else "Nothing there yet")
         if total <= n and (one or 0 < len(ts) <= 40):   # few things: every file behind them has room too
             tiles, m = files_of([one] if one else ts, max(60, n), () if one else {t["main"] for t in ts})
             if tiles:
                 more = f"<h4 class=ev>{'All its files' if one else 'Every version'} <span class=cnt>{m}</span></h4><div class='wall sml' data-list>{tiles}</div>"
-    foot = f"<button type=button data-set='work.n={n + 48}'>Show more</button> <span class=m>{min(n, total)} of {total:,}</span>" if total > n else ""
-    if p != "newest" and x["other"]:
-        foot += f"<a class='chip flat' href='{e(addr(top + '/other'))}'{tip('Files that belong to no shot, page or asset, by folder')}>Other files {x['other']}</a>"
-    return h + f"<div class=wkt>{tree(p, all_)}<div class=wm data-node='{e(p)}'>{head}{body}{f'<p class=under>{foot}</p>' if foot else ''}{more}</div></div>"
+    foot = f"<button type=button data-set='work.n={n + 48}'>Show more</button> <span class=m>{min(n, total - len(bare))} of {total - len(bare):,}</span>" if total - len(bare) > n else ""
+    return h + f"<div class=wkt><div class=wl>{tree(p, all_)}<div class=ws>{beside(top, x["items"] and [] if p == "newest" else x["things"], all_)}</div></div><div class=wm data-node='{e(p)}'>{head}{body}{f'<p class=under>{foot}</p>' if foot else ''}{more}</div></div>"
 
 
 # ---- large view: one file with all that is known
@@ -729,6 +770,30 @@ def grid_of(cols, rows, head="", wide="150px", end=False):
             + "".join(f"<div class='gr gx' style='{g}' data-k='{e(k)}' data-fk='{e(k)}'><span class=gn>{name}</span><div class=hm style='{n}'>{''.join(cs)}</div>{f'<b class=ge>{s}</b>' if end else ''}</div>" for k, name, cs, s in rows) + "</div>" + (f"<p class=quiet{tip('Nothing in it: ' + ', '.join(quiet))}>+{len(quiet)} quiet</p>" if quiet else ""))
 
 
+def piece_map():
+    """Every piece of every production, step by step: the darker, the more tries it took; the sign is its last answer, a letter its grade."""
+    all_ = D.shelves()
+    busy = {j["project"] for j in D.queue() if j["state"] in ("waiting", "running")}
+    rows = [(p, k, xs) for p in sorted((p for p, d in D.projects().items() if not D.rested(d, busy)), key=lambda p: -max((t["at"] for t in all_[p]), default=0)) for k, xs in D.pieces(p, all_) if any(n for _, n, _ in xs)]
+    if not rows:
+        return ""
+    top, many_ = max([n for _, _, xs in rows for _, n, _ in xs] + [1]), len({p for p, _, _ in rows}) > 1
+    def one(t, n, g):
+        mark = f"<u class='mk g-{g[2]}'>{g[2]}</u>" if g else f"<u class='mk s-{t['state']}'>{SIGN[t['state']]}</u>" if t["state"] != "open" and t["main"] else ""
+        to = pop("shot", p=t["project"], i=t["id"]) if t["what"] in ("shot", "panel") else pop("thing", t="/".join([t["project"], *D.key_of(t)]))
+        a = 0 if not n else 18 + 82 * min(1, n / top)
+        return f"<a class='pz{' hi' if a > 55 else ''}{' run' if t['busy'] else ''}' style='--a:{a:.0f}%' href='{e(addr('/'.join([t['project'], *D.key_of(t)])))}' aria-label='{e(t['name'])}, {many(n, 'file')}, {STATES[t['state']]}'{to}>{n or ''}{mark}</a>"
+    def row(i, p, k, xs):
+        yet = [t["name"] for t, a, _ in xs if not a]
+        made = [one(*x) for x in xs if x[1]] + ([f"<i{tip('Nothing made yet: ' + ', '.join(yet[:24]) + (f' and {len(yet) - 24} more' if len(yet) > 24 else ''))} class=yet>+{len(yet)}</i>"] if yet else [])
+        w = -(-len(made) // -(-len(made) // 45))   # more than 45: a second line
+        good = sum(t["state"] == "good" for t, _, _ in xs)
+        return (f"<div class='gr gx' style='grid-template-columns:150px minmax(0,1fr) 62px' data-k='{e(p + k)}' data-fk='{e(p + ' ' + k)}'><span class=gn>{e(k)}{f' <small>{e(D.say(p))}</small>' if many_ else ''}</span>"
+                f"<div class=hm style='grid-template-columns:repeat({w},minmax(0,1fr))'>{''.join(made)}</div><b class=ge{tip(f'{good} of {len(xs)} passed')}>{good}/{len(xs)}</b></div>")
+    body = "<div class=grid>" + "".join(row(i, *r) for i, r in enumerate(rows[:14])) + "</div>"
+    return fig("pieces", "Every piece and its tries", body, "One cell for each piece, one row for each step: the number of tries, the darker, the more. A sign: picky's last answer; a letter: its grade beside a real work. +3: so many are not begun. Right: passed of all. Point at a cell for its pictures, click to go there", many(sum(len(xs) for _, _, xs in rows), "piece"), ramp("1 try", str(top)) + signs("good", "refused"), span=9)
+
+
 def quality(q):
     import math
     by, all_ = "day" if called(q.get("by")) == "day" else "size", bool(q.get("all"))
@@ -760,11 +825,11 @@ def quality(q):
             return "<i></i>"
         ok, n, op = r["share"]
         seen = n - op
-        t = f"{p}, {kinds[k]}: {ok - op} of {seen} judged were right at the first try" + (f"{chr(10)}{op} more made once, nobody judged them yet" if op else "") + f"{chr(10)}{many(r['jobs'], 'job')} in all"
+        t = f"{p}, {kinds[k]}: {ok} of {seen} judged were right at the first try" + (f"{chr(10)}{op} more made once, nobody judged them yet" if op else "") + f"{chr(10)}{many(r['jobs'], 'job')} in all"
         dt, to = "<u class=md></u>" if op else "", pop("first", p=p, k=k)
-        return f"<i class='hi0' {tip(t)}{to}>{dt}</i>" if not seen else cell(max(.001, (ok - op) / seen), 1, f"{ok - op}/{seen}{dt}", t, to=to)
+        return f"<i class='hi0' {tip(t)}{to}>{dt}</i>" if not seen else cell(max(.001, ok / seen), 1, f"{ok}/{seen}{dt}", t, to=to)
     order = sorted(g, key=lambda p: -sum(r["jobs"] for r in g[p].values()))
-    tab = table("first", [("Production", ""), ("Work", ""), ("#Right", ""), ("#Judged", ""), ("#Not judged", ""), ("#Jobs", "")], [(e(D.say(p)), kinds.get(k, e(k)), (r["share"][0] - r["share"][2],) * 2, (r["share"][1] - r["share"][2],) * 2, (r["share"][2],) * 2, (r["jobs"],) * 2) for p in order for k, r in g[p].items()])
+    tab = table("first", [("Production", ""), ("Work", ""), ("#Right", ""), ("#Judged", ""), ("#Not judged", ""), ("#Jobs", "")], [(e(D.say(p)), kinds.get(k, e(k)), (r["share"][0],) * 2, (r["share"][1] - r["share"][2],) * 2, (r["share"][2],) * 2, (r["jobs"],) * 2) for p in order for k, r in g[p].items()])
     b = fig("first", "Right at the first try", grid_of([(kinds[k], "") for k in cols], [(p, e(D.say(p)), [one(p, k) for k in cols], "") for p in order], wide="130px") if order else empty("No job of the queue yet"), "Shots, lines and panels that needed only one try, of all that picky judged. A dot: some are not judged yet and are left out", "", ramp("none", "all") + "<span class=lg><span><i class=dt1></i><small>not judged</small></span></span>" if order else "", rows=tab if order else None)
     ws = [w for w in WHYS if any(w in v for v in x["where"].values())]
     top = max((len(z) for v in x["where"].values() for z in v.values()), default=1)
@@ -785,14 +850,16 @@ def quality(q):
     bn = "".join(f"<li class=op data-fk><b>{e(n)}</b>" + (f"<span class=m>{a_:.0f} s → {b_:.0f} s</span><span class='{'v-refused' if b_ > 1.1 * a_ else 'm'}'>{100 * (b_ / max(.1, a_) - 1):+.0f}%</span>{f'<span class={chr(34)}{'v-refused' if k < .95 else 'm'}{chr(34)}>likeness {k:.2f}</span>' if k else ''}" if a_ is not None and b_ is not None else f"<span class=m>{e(t)}</span>") + "</li>" for n, a_, b_, k, t in x["bench"])
     ms = "".join(f"<li class=op data-fk><i class='sg s-refused'>✕</i><span>{e(w)} <span class=m>at {at:.1f} s{', ' + e(on) if on else ''}</span></span></li>" for w, at, on in x["misses"])
     f = "" if not bn and not ms else fig("bench", "Did a change of the kit make it better?", (f"<ul class=pl>{bn}</ul>" if bn else "") + (f"<h4>Faults the machine check missed</h4><ul class=pl>{ms}</ul>" if ms else ""), "The same jobs before and after a change of the kit (tune.py bench). Below: faults that only an eye or ear found, kept to teach the check", cls="half")
-    new = D.work(n=24)["items"]
-    wall = fig("paced", "The newest work and its time", f"<div class='last wide' data-list>{''.join(tile(i, dur(i['s']) if i['s'] else '') for i in new)}</div>", "Each piece with the time it took and what was said about it. Click: all about it", cnt=f"{len(new)} newest", span=9) if new else ""
+    # the newest pictures by their answer; each wall takes the height that its column has left
+    walls = {k: D.work(v=k, n=60) for k in ("refused", "good", "open")}
+    says = {"refused": ("Refused, the newest", "Point at one for the reason"), "good": ("Passed, the newest", "What picky or the crew chose"), "open": ("Nobody judged these yet", "The newest work that waits for an answer")}
+    wall = "".join(fig(f"paced-{k}", says[k][0], f"<div class='last fit' data-fit data-list>{''.join(tile(i, dur(i['s']) if i['s'] else '') for i in w['items'])}</div>", says[k][1] + ". Under each: the time it took. Click: all about it", f"{w['all']:,}") for k, w in walls.items() if w["items"])
     none = [w for w, there in (("right at the first try", order), ("why takes were refused", ps), ("the best settings", tune)) if not there]
     b, c, d = b if order else "", c if ps else "", d if tune else ""
-    left = fig("asked", "What each piece has to pass", f"<div class=pack data-min=300>{bars()}</div>", "These questions decide whether the next step opens", cnt=f"Not recorded yet: {', '.join(none)}", say="They come from work that goes through the queue and is picked there", span="" if any((b, c, d)) else 9) if none else ""
-    if not any((b, c, d, f)):   # alone in its row: the whole width
+    left = fig("asked", "What each piece has to pass", f"<div class=pack data-min=300>{bars()}</div>", "These questions decide whether the next step opens", cnt=f"Not recorded yet: {', '.join(none)}", say="They come from work that goes through the queue and is picked there", span="" if any((b, c, d, wall)) else 9) if none else ""
+    if not any((b, c, d, f, wall)):   # alone in its row: the whole width
         a = a.replace("<section ", "<section data-span=9 ", 1)
-    return f"<div class=pack data-min=600>{a}{b}{c}{d}{f}{wall}{left}</div>"
+    return f"<div class=pack data-min=600>{piece_map()}{a}{b}{c}{d}{f}{wall}{left}</div>"
 
 
 # ---- kit: section 5, crew, learning, models and engine as one part

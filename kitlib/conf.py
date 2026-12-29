@@ -10,7 +10,7 @@ import json, os, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import No, ROOT, load, locked, save   # noqa: E402
+from lib import No, ROOT, broken, load, locked, save   # noqa: E402
 
 LOG = Path(os.environ.get("MEDIA_STATE", ROOT / ".claude" / ".state")) / "settings.jsonl"
 FILE = Path(os.environ.get("MEDIA_KIT", ROOT / ".claude")) / "kit.json"
@@ -28,7 +28,7 @@ ALL = {
     "server.free": ("Server", 15, (0, 600), "Minutes without a job until ComfyUI gives its memory back; 0 = never"),
     "power.pause": ("Queue", 15, (0, 90), "Laptop: the queue waits below this battery percent, and unplugged below 40"),
     "power.resume": ("Queue", 30, (5, 100), "Laptop: after such a wait the queue goes on by itself at this battery percent"),
-    "learn.tune": ("Learning", True, [True, False], "Use the settings that gave the best results so far"),
+    "learn.tune": ("Learning", True, [True, False], "image make without --mp: the picture size that passed most often so far"),
     "learn.signals": ("Learning", True, [True, False], "Note every failure, refusal and repeat, so /learny can stop the cause"),
     "learn.owner": ("Learning", True, [True, False], "Keep your messages for corrections and compactions"),
     "context.check": ("Context", True, [True, False], "Remind an agent to save its state when its memory fills up"),
@@ -84,7 +84,7 @@ def put(k, text, said="on the dashboard"):
     if get(k) != old:
         LOG.parent.mkdir(parents=True, exist_ok=True)
         with LOG.open("a", encoding="utf-8") as h:
-            h.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "key": k, "old": old, "new": get(k), "said": said}, ensure_ascii=False) + "\n")
+            h.write(broken(LOG) + json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "key": k, "old": old, "new": get(k), "said": said}, ensure_ascii=False) + "\n")
 
 
 def crew(said):

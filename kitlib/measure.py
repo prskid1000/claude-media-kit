@@ -4,7 +4,7 @@ In code: from measure import *; near(seconds(f), 3, 0.05); same(a, b, box) = lar
 Files: writes nothing.
 Exit codes: 0 ok, 2 usage.
 Sections: L62-144 pictures and frames · L145-199 pictures · L200-270 sound · L271-415 clips"""
-import contextlib, json, re, subprocess, sys
+import contextlib, json, subprocess, sys, re   # noqa: F401  re: the measures in operations/*.json use it
 from functools import lru_cache
 from pathlib import Path
 

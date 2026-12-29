@@ -5,7 +5,7 @@ from unittest import mock
 
 K = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(K))
-import lib, mail, owner   # noqa: E402
+import grade, lib, mail, owner, place, ready, studio   # noqa: E402
 
 
 class T(unittest.TestCase):
@@ -15,7 +15,7 @@ class T(unittest.TestCase):
         self.h = r / "projects" / "sea"
         for d in ("panels", "takes", "shots", "out", "sound"): (self.h / d).mkdir(parents=True)
         (self.h / "project.json").write_text('{"name": "sea", "kind": "short"}')
-        for p in [mock.patch.object(m, "PROJECTS", r / "projects") for m in (lib, owner)] + [mock.patch.object(m, "LIB", r / "library") for m in (lib, owner)] + [mock.patch.object(mail, k, r / v) for k, v in (("STATE", "state"), ("BOX", "state/mail.jsonl"), ("SEEN", "state/seen.json"))] + [mock.patch.dict(os.environ, MEDIA_OWNERS="1", CLAUDECODE="1")]:
+        for p in [mock.patch.object(m, "PROJECTS", r / "projects") for m in (lib, owner, grade, place, ready, studio, mail)] + [mock.patch.object(m, "LIB", r / "library") for m in (lib, owner, grade, ready)] + [mock.patch.object(mail, k, r / v) for k, v in (("STATE", "state"), ("BOX", "state/mail.jsonl"), ("SEEN", "state/seen.json"))] + [mock.patch.dict(os.environ, MEDIA_OWNERS="1", CLAUDECODE="1")]:
             p.start(); self.addCleanup(p.stop)
         os.environ.pop("MEDIA_JOB", None)
 
@@ -39,6 +39,21 @@ class T(unittest.TestCase):
         self.no("work of cutty", self.run_, "film.py --as camy cut --name x sea"); self.run_("lib.py --as bossy approve character/x --owner-said yes"); self.no("work of bossy", self.run_, "lib.py --as arty approve character/x --owner-said yes")
         self.no("its shot file", self.run_, "media.py --as camy video make --text x --out H/takes/s01-v9.mp4")
         with mock.patch.dict(os.environ, MEDIA_JOB="3"): self.run_("media.py video denoise H/takes/a.mp4")   # asked when it was queued
+
+    def test_nothing_runs_before_what_it_needs(self):
+        (self.h / "project.json").write_text('{"name": "sea", "kind": "film", "form": "short-film", "assets": {}, "skipped": {}}')
+        mix = "media.py --as soundy audio mix H/sound/a.flac H/sound/b.flac --goes sea/mix/all"
+        self.no(r"must be there first.*cutty, bossy.*notes/lock", self.run_, mix); self.no("no script.md", self.run_, "media.py --as soundy sfx make --text x --goes sea/effect/door")
+        self.run_("media.py --as soundy audio mix H/sound/a.flac H/sound/b.flac"); self.run_("media.py image quality H/panels/a.png")   # a try, and looking, need nothing
+        (self.h / "project.json").write_text(json.dumps({"name": "sea", "kind": "film", "form": "short-film", "assets": {}, "skipped": {s: {"why": "w", "by": "bossy"} for s in ("lock", "dialogue", "music")}})); self.run_(mix)   # left out with a reason
+        with mock.patch.object(place, "done", lambda *a: (True, "")):   # all steps done, but no sheet of the whole work's look
+            shot = ["media.py", "image", "make", "--goes", "sea/still/s01"]; self.assertIn("lib.py new style", ready.lacks(shot, self.h, "still")[0]); (self.h / "project.json").write_text('{"name": "sea", "kind": "film", "form": "short-film", "assets": {"style/night": 1, "character/mira": 1}}')
+            self.assertIn("style/night is the look", ready.lacks(shot, self.h, "still")[0]); fs = [lib.LIB / k / "v001" / "main.png" for k in ("styles/night", "characters/mira")]   # pinned, but not in the order: the model would invent them
+            for f in fs: f.parent.mkdir(parents=True); f.write_bytes(f.as_posix().encode())
+            told = [*shot, "--text", "Mira at the door"]; self.assertEqual(len(ready.lacks(told, self.h, "still")), 2); self.assertEqual(ready.lacks([*shot, *map(str, fs), "--text", "Mira at the door"], self.h, "still"), [])
+        (self.h / "design").mkdir(); (self.h / "design/tie-v1.png").write_bytes(b"tie"); one = ["media.py", "image", "tiles", str(self.h / "design/tie-v1.png")]
+        self.assertIn("nobody approved", ready.lacks(one, self.h, "plate")[-1]); v = lib.LIB / "props/tie/v001"; v.mkdir(parents=True); (v / "main.png").write_bytes(b"tie")
+        (self.h / "project.json").write_text('{"name": "sea", "assets": {"prop/tie": 1}}'); self.assertEqual(ready.lacks(one, self.h, "plate"), [])
 
     def test_the_hook_knows_who_calls(self):
         line = lambda r: f"python -X utf8 D:/k/media.py --as {r} video denoise {self.h.as_posix()}/takes/a.mp4"

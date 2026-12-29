@@ -40,7 +40,7 @@ see: panely/name, panely/name-review, panely/flow, panely/opening, inky/order
 
 ## With our tools
 `manga.py plan`, `lint`, `page` without art = steps 6 to 10, no GPU time. `draw`, `heads`, `pick`, `page` = 11 to 13. `book` last.
-MISSING: two facing pages in one picture; join the two PNG files with `media.py image stitch`.
+Two pages as one picture: `"spread": true` (`panely/double-spread`).
 
 ## Checks
 - Does a passed name with real words exist for every page before its first drawing?

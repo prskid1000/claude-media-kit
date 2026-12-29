@@ -2,8 +2,8 @@
 name: makey
 description: "Load when: the owner wants a film, episode, short, anime, manga, song or another work made start to finish. Not when: one operation on one file."
 ---
-0. `place.py kinds`: the kind. `studio.py new <kind> ..` makes name and folders. `place.py flow <p>` is the way: every step in order, who does it, which file proves it. None is passed over but by `place.py skip`. Why this order: `bossy/flows`.
-1. `learn.py prior "<idea>"`. Ask once: length, look, language, shape, public or not, festival. H3 is closed to EU, UK, USA, South Korea (`bossy/festival-places`).
+0. `place.py kinds`: the kind. `studio.py new <kind> ..` makes name and folders. `place.py flow <p>` is the way: every step in order, who does it, which file proves it. None is passed over but by `place.py skip`. Why this order: `bossy/flows`. Who directs: `owner.py talk`; that one gets the orders.
+1. `learn.py prior "<idea>"`. Ask once: length, look, language, shape, public or not, festival. H3 is closed to EU, UK, USA, South Korea (`bossy/festival-places`). A trade, place or time in it: `rechy` first (`rechy/order`).
 2. Words: `scripty`; a fresh `scripty` as `scripty/story-editor`; promises `S1: ...` in script.md; a fresh `picky` reads it cold: `grade.py give <p> script`. `bossy/breakdown`, `bossy/schedule`. Gate **script**.
 3. `camy/casting` (with `echoy`). `lib.py list`; missing ones, singly: `arty` or `soundy` drafts, `righty` answers, `picky` grades beside a real one, `lib.py approve`, `studio.py pin`. Gate **design**.
 4. Shots with questions, board, sound plan, radio scenes (grade `radio:<scene>`), `film.py animatic`. Drawn: `toony` in place of `camy`. Gate **storyboard**, with estimate and `bossy/green-light`.
@@ -18,4 +18,4 @@ description: "Load when: the owner wants a film, episode, short, anime, manga, s
 
 approval.mode crew: no gate waits; a fresh `picky` passes or refuses for the owner (`matchy` too before the final).
 
-`grade.py open`, `story.py next | decide | touches`. Manga: `panely`: all sketches, grade `name:<page>`, one sample page, panels, letters, grade `page:<page>`. Series: `bossy/series` first.
+`grade.py open`, `story.py next | decide | touches`. Short, ad, reel: `reels/order`. Manga: `panely` with `bossy/manga-editor`: all sketches, grade `name:<page>`, one sample page, panels, letters, grade `page:<page>`. Series: `bossy/series` first.

@@ -34,7 +34,7 @@ see: kitty/naming, kitty/integrity, righty/clearance-file, righty/labels, bossy/
 Five seconds of our test film: 8.6 MB as now, 50 MB as FFV1. Worth it for a film meant to be graded again, not for tries.
 ## With our tools
 `film.py deliver` makes web, phone, master without letters, voice, music, effects and captions. It refuses without a checked cut and a passed verdict, takes the recipe out of picture and master, and refuses a file that still names it.
-Sums by hand: `kitty/integrity`. MISSING: list of sums at delivery; lossless form; the AI notice written into the file; the same search for recipes in `manga.py book` and in songs.
+Sums by hand: `kitty/integrity`. The AI notice: `film.py deliver`, `gate.py release`. MISSING: list of sums at delivery; lossless form.
 The owner decided against further copies on other places: do not propose it.
 ## Checks
 - Does a search for `class_type` in each delivered file find nothing, and is the notice from `righty/labels` still there?

@@ -236,10 +236,10 @@ def note(words):
     save(STATE / "serve.json", {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "did": words, "fails": fails})
     for k, w in bad.items():
         if fails[k] == 1:
-            mail.event(f"start and stop by itself: {w}")
+            mail.event(f"start and stop by itself: {w}. engine.py status; it stays: kitty")
     if fails.get("ComfyUI started", 0) >= 3:
         save(OFF, {"sessions": sessions()})
-        mail.event("ComfyUI did not start three times: no more tries until the next session or job. Log: .state/logs/comfyui.log")
+        mail.event("ComfyUI did not start three times: no more tries until the next session or job. kitty reads .state/logs/comfyui.log")
     if not words[0].startswith(("all right", "no media session, ", "off by")):
         f = STATE / "logs" / "serve.log"
         f.parent.mkdir(parents=True, exist_ok=True)

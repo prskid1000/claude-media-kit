@@ -87,7 +87,7 @@ class T(unittest.TestCase):
     def test_hook(self):
         def g(tool, blocked, raw=None, **i):
             with tempfile.TemporaryDirectory() as t:
-                r = subprocess.run([sys.executable, "-X", "utf8", str(K / "studio.py"), "hook", "guard"], input=raw or json.dumps({"tool_name": tool, "tool_input": i}), capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, MEDIA_STATE=t, MEDIA_ROOT=t))
+                r = subprocess.run([sys.executable, "-X", "utf8", str(K / "door.py")], input=raw or json.dumps({"tool_name": tool, "tool_input": i}), capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, MEDIA_STATE=t, MEDIA_ROOT=t))
             self.assertEqual(r.returncode, 2 if blocked else 0, (i, r.stderr))
             return r.stderr
         g("Write", True, file_path="D:\\Media\\library\\characters\\mira\\v001\\data.json"); g("Write", False, file_path=f"{L}/draft/data.json"); g("Write", True, file_path=O); g("Edit", True, file_path=O.replace("owner", "reviews")); g("Read", False, file_path=O); g("Write", False, file_path="D:/x/my-owner.jsonl")

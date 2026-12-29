@@ -24,6 +24,7 @@ see: fxy/recipes, fxy/elements, fxy/invisible, fxy/tracking, fxy/edges, fxy/spli
 13. Edge colour and light over the edge → edges. Motion blur, softness, grain (measured, never by prompt) → grain-lens
 14. 20 to 30% less, compare. Then both neighbours in the cut → flow, tells
 15. Look of the whole film at the very end.
+A photo: `image heal`, `skin`, `red-eye`, `restore`, `remove`, `face-on`; then compare with the original.
 ## Why
 Each step stands on the one before. A sky chosen after the grade needs a new grade; grain laid before the edge is repaired gets smeared.
 ## Avoid

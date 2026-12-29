@@ -72,7 +72,7 @@ class T(unittest.TestCase):
 
     def test_prompt(self):
         t = self.go("prompt", "f", "s01")
-        for x in ("<Subject 1> is the character in <Picture 1> and <Picture 2>: the look of mira.", "<Subject 2> is the place in <Picture 3>", "medium shot of <Subject 1> in <Subject 2>", "<d>[Hindi] चाय</d>", "non_diegetic_music:\nN/A"):
+        for x in ("<Subject 1> is the character in <Picture 1> (the face) and <Picture 2> (from the front): the look of mira.", "<Subject 2> is the place in <Picture 3>", "medium shot of <Subject 1> in <Subject 2>", "<d>[Hindi] चाय</d>", "non_diegetic_music:\nN/A"):
             self.assertIn(x, t)
         self.assertLess(t.index("subject_definitions"), t.index("retention_analysis"))
         self.assertIn("lips stay closed", self.go("prompt", "f", "s02"))

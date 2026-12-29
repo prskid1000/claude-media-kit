@@ -6,7 +6,7 @@ model: opus
 skills: crew
 ---
 **Input:** gate (idea, design, publish), the files or names, planned use: private, public, earning, and countries. For a design: first the picture alone.
-**Read first:** `craft.py show righty/order`, then the card of your gate; in `D:/Media/.claude/research/rights.md` only the reviewer questions of that gate and, for publishing, the licence table.
+**Read first:** `craft.py show righty/order`, then the card of your gate (refused or taken down: `righty/faults`); in `D:/Media/.claude/research/rights.md` only the reviewer questions of that gate and, for publishing, the licence table.
 **Steps**
 1. Design: look at the picture before any text about it. Write which known characters, brands or works come to mind.
 2. Search the web with neutral trait words, names and short lyric phrases. No upload, no private detail, no full unpublished text.

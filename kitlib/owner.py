@@ -10,7 +10,7 @@ Messages (mail.py asks here): owner -> bossy -> the one who directs this kind of
 Files: none of its own; the operations are in operations/*.json, the things in place.py.
 Exit codes: 0 ok, 1 no owner, 2 usage.
 line
-Sections: L21-73 operations · L74-186 messages · L187-412 the door"""
+Sections: L21-73 operations · L74-197 messages · L198-431 the door"""
 import os, re, sys, tempfile
 from pathlib import Path
 
@@ -26,13 +26,13 @@ LOOK = {   # says something, changes nothing: free for all
     "voice": "language same who read",
     "song": "ended follows resembles score-check sections key",
     "film.py": "lint board covered prompt", "manga.py": "lint order", "anime.py": "", "words.py": "times try", "beats.py": "find", "cutting.py": "check", "series.py": "facts board check",
-    "lib.py": "show list check where impact", "gate.py": "open stale changes steps", "grade.py": "ask open table",
+    "lib.py": "facts show list check where impact", "gate.py": "open stale changes steps", "grade.py": "ask open table",
     "video": "bad-frames best-frame describe drift flashes footage in-step loss repeats scopes spec speakers subs-check transcribe versus words-safe",
 }
 CRAFT = {   # role: what only this role does, whatever it is done to
     "fxy": {"image": "adjust backdrop blend blur channels clean clone colours cut-by cutout deblur defringe depth-blur duotone fringe fuse glow grade grain grey hair hdr heal hide high-pass inpaint invert keep-light key lay-on light marked mask mask-colour mask-draw mask-edit mask-join mask-point mask-tone match "
                      "miniature motion outpaint part-mask pixels place red-eye remove replace restore sharpen skin smooth solarize split to-clear tonemap vignette weather bend reshape face-on",
-            "video": "apart behind cut-out deband deblock deflicker deinterlace denoise depth dust edit effect extend eyes face-repair focus fringe hide inpaint key lens lips mask mask-change mask-shape outpaint overlay pin remove-logo restyle sharpen upscale"},
+            "video": "calm apart behind cut-out deband deblock deflicker deinterlace denoise depth dust edit effect extend eyes face-repair focus fringe hide inpaint key lens lips mask mask-change mask-shape outpaint overlay pin remove-logo restyle sharpen upscale"},
     "inky": {"image": "black-white cel colour-in few-colours fill flats hatch ink line-colour line-weight lines moire pencil print recolour tone trace untone", "manga.py": "colour"},
     "arty": {"image": "asset-sheet cells palette panorama seamless tiles"},
     "posty": {"image": "card collage frame icons layers mirror qr reword svg write", "video": "bubble stickers title", "words.py": "cover"},
@@ -59,9 +59,9 @@ PLAIN = {   # belongs to whoever owns the thing that is made; without a thing: t
     "lib.py": (("arty", "soundy", "tuney", "posty", "scripty"), "new put set drop"),
 }
 THING = {"design": "arty", "still": "arty", "plate": "arty", "take": "camy", "panel": "panely", "book": "panely", "line": "soundy", "effect": "soundy", "room": "soundy", "radio": "soundy", "mix": "soundy", "stem": "soundy", "music": "tuney", "song": "tuney", "score": "tuney", "master": "tuney",
-         "mask": "fxy", "cutout": "fxy", "guide": "fxy", "title": "posty", "poster": "posty", "cover": "posty", "look": "cutty", "cut": "cutty", "sub": "cutty", "text": "scripty"}
+         "mask": "fxy", "cutout": "fxy", "guide": "fxy", "title": "posty", "poster": "posty", "picture": "arty", "cover": "posty", "look": "cutty", "cut": "cutty", "sub": "cutty", "text": "scripty"}
 ASSET = {"voice": "soundy", "music": "tuney", "sound": "soundy", "logo": "posty"}   # all others: arty
-JUDGE = {("film.py", "pick"), ("manga.py", "pick"), ("grade.py", "give"), ("gate.py", "verdict"), ("lib.py", "approve")}   # matchy judges too; both sign with --by, which is their --as
+JUDGE = {("film.py", "pick"), ("film.py", "verdict"), ("manga.py", "pick"), ("grade.py", "give"), ("gate.py", "verdict"), ("lib.py", "approve")}   # matchy judges too; both sign with --by, which is their --as
 DOOR = {("image", "make", "panel"): "a panel is drawn from its page file, whose order somebody else has read: manga.py draw", ("image", "edit", "panel"): "a drawn panel is changed from its page file (\"mend\"): manga.py draw",
         **{("video", v, "take"): "a take comes from its shot file, whose order somebody else has read: film.py go or shoot" for v in ("make", "long", "before")}}
 TOOLS = ("kitty", "reversy", "revy")   # build and try the tools: free outside productions, like everybody
@@ -85,12 +85,12 @@ HANDS = {   # finished work to the next hand, without a detour. Orders, changes 
     "scripty": {"arty": "who and what is in the story", "posty": "titles, the text of the pack", "echoy": "who speaks, to cast the voices; how it is played comes from the director", "cutty": "texts for captions, recap, cards", "rechy": "a claim to prove", "righty": "the script: names, claims, borrowed words", "matchy": "the script, its facts and days"},
     "rechy": {"scripty": "facts with their sources", "arty": "how a thing, place or time really looked", "posty": "how signs and print of the time looked", "echoy": "how people there speak", "soundy": "what was heard there", "tuney": "music of the place and time", "cutty": "archive with its dates", "righty": "source and licence", "matchy": "facts for the fact file"},
     "arty": {"inky": "a drawing to clean or colour", "posty": "faces and look for poster and signs", "fxy": "a sheet with a fault", "cutty": "the look of the film", "tuney": "look and colours of the world, for its theme", "righty": "each new design", "matchy": "the valid sheets"},
-    "posty": {"arty": "the list of things, scene by scene; a rough of the cover", "inky": "a cover to ink or colour", "cutty": "titles, cards, end credits", "echoy": "what is said on each board", "soundy": "the boards in time", "righty": "logo, title, poster"},
+    "posty": {"arty": "the list of things, scene by scene; a rough of the cover", "inky": "a cover to ink or colour", "fxy": "signs and papers to lay into a shot", "cutty": "titles, cards, end credits", "echoy": "what is said on each board", "soundy": "the boards in time", "righty": "logo, title, poster"},
     "inky": {"arty": "colour list, line rules of a sheet", "posty": "the coloured cover", "fxy": "what a pen cannot mend", "cutty": "the graded pictures", "matchy": "colours that now count"},
     "panely": {"inky": "panels to ink, tone, colour", "fxy": "a panel with one fault", "posty": "what the cover must show", "cutty": "panels for a reel", "arty": "where a sheet is used, and how"},
     "camy": {"arty": "which still a shot begins with", "fxy": "a take with one fault, a mask", "cutty": "passed takes, in order", "soundy": "seconds at which something is heard", "inky": "stills to colour"},
     "toony": {"inky": "key drawings to clean and colour", "fxy": "clips to put together", "cutty": "passed clips, in order", "soundy": "seconds of steps, hits, mouths", "arty": "key drawings, for likeness"},
-    "echoy": {"soundy": "the takes that are kept", "cutty": "the kept lines with their seconds", "righty": "a voice and its consent"},
+    "echoy": {"soundy": "the takes that are kept", "cutty": "the kept lines with their seconds", "tuney": "the music list, early", "righty": "a voice and its consent"},
     "soundy": {"echoy": "takes to hear", "tuney": "sketches early: who takes which moment", "cutty": "stems and the mix", "posty": "the recorded speech with its seconds", "fxy": "seconds of a hit to be seen", "righty": "a recording from outside"},
     "tuney": {"soundy": "cues and stems for the mix", "cutty": "music with tempo and bars", "echoy": "how a line is sung", "righty": "each song and what it is close to"},
     "fxy": {"arty": "the mended sheet", "inky": "the mended drawing; colours are asked first", "posty": "the mended print", "cutty": "the mended clip for the cut", "soundy": "an effect that must be heard"},
@@ -165,15 +165,26 @@ def talks(me, h=None):
     """What a new agent needs to know: whom it may write to."""
     if me not in HANDS or me == "bossy":
         return ""
-    d = director(h)
-    lead = "You direct this work: all makers take their orders from you (--kind order), you from bossy. Finished work comes to you, you look first, then a fresh picky." if d == (me,) else f"Orders come from {' or '.join(x for x in d if x != me) or 'bossy'}; finished work, wishes and faults go there."
+    d = ("bossy",) if me in TOOLS or not h else director(h)
+    lead = "Orders come from the one who directs your work: studio.py claim says who, as soon as you claim a piece of it." if not h and me not in TOOLS else "You direct this work: all makers take their orders from you (--kind order), you from bossy. Finished work comes to you, you look first, then a fresh picky." if d == (me,) else f"Orders come from {' or '.join(x for x in d if x != me) or 'bossy'}; finished work, wishes and faults go there."
     return f"You are {me} ({TEAM[me]}). Making commands need --as {me}. {lead} Straight from hand to hand: {', '.join(HANDS[me])}. Ask also: {', '.join(r for r in dict.fromkeys((*KNOWS[me], *ADVISE)) if r not in HANDS[me] and r != me)}. Blocked: bossy. A question to you: mail.py answer <number>."
 
 
 def gaps():
     """Steps one after the other in the flows whose people cannot reach each other, and operations of the list without an owner."""
     import ops, place   # late
-    bad = [f"{r['id']}: nobody owns: {c}" for r in ops.rows() if r["status"] in ("have", "part") for c in r["command"].split(" ; ") if c.split() and owners(c.split()) is None]
+    import ready   # late
+    bad = ready.gaps() + [f"{r['id']}: nobody owns: {c}" for r in ops.rows() if r["status"] in ("have", "part") for c in r["command"].split(" ; ") if c.split() and owners(c.split()) is None]
+    import media   # late
+    for kind in media.MORE:   # what media.py really has, not only what the list of operations names
+        for l in media.verbs(kind).splitlines():
+            for v in re.split(r"\s{3,}", l.removeprefix(kind).strip())[:9]:
+                if (m := re.match(r"([a-z][a-z-]+)(?= (?:[A-Z]\b(?!')|--))", v)) and m[1] not in ("an", "a", "lays") and owners(["media.py", kind, m[1]]) is None:
+                    bad.append(f"nobody owns: media.py {kind} {m[1]}")
+    for s, (_, who_, t) in place.STEPS.items():   # who has a step may also run what proves it
+        for k in place.THINGS:
+            if k in THING and k not in ("stem", "text", "cut", "title") and re.fullmatch(rf"(sound|parts|stills|takes|panels)/{k}-\.\*(-master.*)?|{k}", t) and THING[k] not in who_:
+                bad.append(f"step {s}: {THING[k]} makes a {k}, but the step names {who_}")
     of = lambda s: {x.strip() for x in place.STEPS[s][1].split(",")}
     flows = [(directs({"kind": place.TYPES[k][0] if k in place.TYPES else k, "form": k}), x["steps"]) for k, x in place.KINDS.items()] + [(directs({"kind": "episode", "form": k}), x) for k, x in place.EPISODES.items()]
     for d, ss in flows:
@@ -248,7 +259,11 @@ def owners(a, h=None, t=""):
         return ("toony" if h and drawn(h) else "camy",)
     if t in ("", "trial", "check", "note"):
         return rs   # a try of one's own
+    if t == "picture":   # whoever of the two made this one
+        return tuple(r for r in rs if r in ("arty", "posty")) or (rs[0],)
     r = THING.get(t)
+    if t in ("master", "song", "music") and r not in director(h) and (t == "master" or t == "song" and director(h)[0] in ("echoy", "soundy")):   # tuney's only where a song is the work: a film, a chapter, an episode is finished by soundy
+        r = "soundy"
     return (r,) if r in rs else ("toony" if drawn(h) else "camy",) if r == "camy" else (r or rs[0],)
 
 
@@ -315,6 +330,10 @@ def enter(script, a):
         return a
     if h and not asleep(h) and (w := say(c, me, h, t) or door(c, h, t)):
         raise No(w)
+    if h and not asleep(h):
+        import ready   # late
+        if w := ready.lacks(c, h, t):
+            raise No("not yet, this must be there first: " + " · ".join(w) + ". Ask for it, go on with other work; ready.py \"<command>\" shows it all")
     return a
 
 

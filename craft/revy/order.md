@@ -21,6 +21,7 @@ see: revy/look-for, revy/repair-review, revy/instructions, revy/python-traps, re
 10. Instructions: `revy/instructions`.
 11. Verdict, all faults at once, with what you tried and did not check: `revy/verdict`.
 12. After the repair read the new state whole: a repair is a change like any other and often brings its own fault. Hard changes here took 3 to 6 rounds. Does the description still fit?
+Each point you proved goes into the kit's own list: `learn.py todo add "<wrong -> smallest repair>" --where <file> --from revy [--must]`. Repaired by another: try it, then `todo proved <n>` or `todo again <n>`.
 ## Decide
 | Kind | Read above all |
 |---|---|
@@ -41,7 +42,7 @@ No emergency: somebody waits, the day ends, much work went into it, a wished dat
 - "I'll clean it up later" as an answer. Now, or an issue with a number.
 ## With our tools
 `care.py change`, `care.py lint`, `sh kitlib/tests/all.sh`, `care.py reviewed`.
-MISSING: the change file has no list of callers; you must search for them.
+Who calls a function: `craft/revy/_tools/revy_callers.py`.
 ## Checks
 - Can you say the aim without the writer's words?
 - Did you open the direct callers of what changed?

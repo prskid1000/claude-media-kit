@@ -8,6 +8,7 @@ gist: Spend the time where change is cheap: idea, script and moving storyboard; 
 words: order, steps, workflow, start, pipeline, plan, gates, what next, process, production, begin, checklist, stage
 see: bossy/tune-one-piece, bossy/flows, bossy/idea, bossy/script-gate, bossy/breakdown, bossy/schedule, bossy/animatic-gate, bossy/peak-first, bossy/green-light, bossy/dailies, bossy/retakes, bossy/test-screening, bossy/lock, bossy/release-pack
 ---
+By need: `bossy/faults` (a production is late) · `bossy/notes` (you must tell a maker what does not work)
 ## Why
 Money is given in stages, and after each stage a project may be dropped without shame. Finishing a weak idea is the dearest mistake.
 ## Do
@@ -23,8 +24,8 @@ Money is given in stages, and after each stage a project may be dropped without 
 10. Hardest scene first, as a whole joined scene in drafts. Look at it before anything else is made: `bossy/flow`. ONE work at a time: ours had ten begun in two days and 52 seconds passed.
 11. Whole scenes to one maker each; joined look daily: `bossy/dailies`, `bossy/tracking`. Repairs in rounds: `bossy/retakes`.
 12. First cut without music, second with rough music, then people: `bossy/test-screening`, `bossy/tells`.
-13. Lock, then colour, sound, titles: `bossy/lock`.
-14. Release pack, then rights for the place: `bossy/release-pack`, `righty/publish-map`. Festival wanted: `bossy/festival` BEFORE anything goes online, and which countries at step 1.
+13. Lock, then speech, rooms, effects, music, colour, mix, titles: `bossy/lock`.
+14. On a real phone: `gate.py phone`. Release pack, then rights for the place: `bossy/release-pack`, `righty/publish-map`. Festival wanted: `bossy/festival` BEFORE anything goes online, and which countries at step 1.
 15. Archive in order. Look back: what cost most tries, what was refused, why nobody saw it earlier.
 ## Avoid
 Going to pictures because the script "works on paper". Our tea film passed every technical check and was refused as dull [ours].
@@ -34,6 +35,7 @@ Going to pictures because the script "works on paper". Our tea film passed every
 - Series: steps 1 to 7 once for the season, then per episode: `bossy/series`.
 ## With our tools
 `studio.py new`, `stage`, `approve`, `status`, `estimate`. The gates in the kit are script, design, storyboard, rough, final.
+While it runs: `studio.py crew` (who works on what), `mail.py open` (questions without an answer), `mail.py log`; `story.py line <name>` (what happened), `studio.py title`, `mode`. A question came back: `studio.py answer`; a dispute about a thing nobody wants any more: `studio.py concede`; a mended fault: `studio.py fixed` by its judge. Before you pass a report on: `claims.py <name> "<report>"` (files, passes and jobs against the disk). What a second or page has cost: `story.py cost [<name>]`; how far off the times were: `studio.py estimates`. Before a risky turn of the plan: `story.py mark <name> <word>`; `story.py marks` lists them, `story.py back` returns.
 MISSING: an idea gate in `studio.py`; today the first gate is the finished script.
 ## Checks
 - Is the wanted feeling at the end written in one sentence?

@@ -132,8 +132,8 @@ def first(q):
         return None
     ok, n, op = D.share(list(g.values()))
     worst = [x for x in sorted(g.items(), key=lambda x: -x[1][2]) if x[1][2] > 1]
-    return panel(p, {"image": "Pictures", "video": "Clips", "voice": "Voices", "sfx": "Sounds", "song": "Songs"}.get(k, k), [(V.percent(ok - op, n - op), "right at the first try"), (n, "shots, lines, panels"), (sum(x[2] for x in g.values()), "jobs")],
-                 [("Right at the first try", ok - op, str(ok - op), "s-good"), ("Needed more tries, or refused", n - ok, str(n - ok), "s-refused"), ("Made once, not judged", op, str(op), "k-finish")], ("", "Number"), (), (), ("Most tries", [(f"{s} {st}".strip(), str(x[2])) for (s, st), x in worst[:7]]))
+    return panel(p, {"image": "Pictures", "video": "Clips", "voice": "Voices", "sfx": "Sounds", "song": "Songs"}.get(k, k), [(V.percent(ok, n - op), "right at the first try"), (n, "shots, lines, panels"), (sum(x[2] for x in g.values()), "jobs")],
+                 [("Right at the first try", ok, str(ok), "s-good"), ("Needed more tries, or refused", n - ok - op, str(n - ok - op), "s-refused"), ("Made once, not judged", op, str(op), "k-finish")], ("", "Number"), (), (), ("Most tries", [(f"{s} {st}".strip(), str(x[2])) for (s, st), x in worst[:7]]))
 
 
 # ---- queue and crew: a job, an agent, a role, a lesson

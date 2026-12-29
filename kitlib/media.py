@@ -1,20 +1,20 @@
 """media: one command for every single operation. Prints the result file, time and memory; look.py checks the result.
 Usage: python -X utf8 media.py <kind> <verb> <file...> [--goes <project>/<thing>/<item> | --goes again | --out <path without suffix>] [options]     --goes: the right folder and the next number (place.py things); neither: a trial in the production's work/
-image  crop F --aspect 9:16 | --size WxH [--at x,y]   resize F --width N | --height N   rotate F --by 90|180|270   flip F --way h|v
-       pad F --left N --right N --top N --bottom N [--color #000000]   stitch A B [--way right|down]   blend A B [--mix 0.5] [--mode normal]
-       adjust F [--brightness 1.0] [--contrast 1.0]   sharpen F   blur F [--radius 8]   cutout F [--color #ffffff]
+image  crop F --aspect 9:16 [--center 0.5] | --size WxH [--at x,y]   resize F --width N | --height N   rotate F --by 90|180|270   flip F --way h|v
+       pad F --left N --right N --top N --bottom N [--color #000000]   stitch A B [--way right|down]
+       adjust F [--brightness 1.0] [--contrast 1.0]   blur F [--radius 8]   cutout F [--color #ffffff]
        make [REF ...] --text "..." [--aspect 16:9] [--mp 4] [--seed N]     new picture; the files are references, <Picture 1>, <Picture 2> in the text
-       edit F [REF ...] --text "Change ..." [--mp 2] [--seed N]     2 MP at most; a reference with another view can take over the view: then use words only. The whole picture is made again in the source's shape; --hold: same view, only one thing changes, the rest stays the source's own pixels
-       mask F --what "red cup" [--count 20] [--grow 0] [--sure 0.5: up to 1, higher finds less that is wrong]     white = found, all of them up to --count; or by place, for what is too small or only a line: mask F --size WxH --at x,y (top left corner)    inpaint F [REF ...] --mask M --text "..." [--fill]     only the masked part changes; --fill hides the old content first
-       outpaint F --left N --right N --top N --bottom N --text "what is there"     the source stays as it is
+       edit F [REF ...] --text "Change ..." [--mp 2] [--hold] [--seed N]     2 MP at most; a reference with another view can take over the view: then use words only. The whole picture is made again in the source's shape; --hold: same view, only one thing changes, the rest stays the source's own pixels
+       mask F --what "red cup" | --size WxH --at x,y [--count 20] [--grow 0] [--sure 0.5: up to 1, higher finds less that is wrong]     white = found, all of them up to --count; or by place, for what is too small or only a line: mask F --size WxH --at x,y (top left corner)    inpaint F [REF ...] --mask M --text "..." [--fill] [--mp 2]     only the masked part changes; --fill hides the old content first
+       outpaint F --left N --right N --top N --bottom N --text "what is there" [--mp 4]     the source stays as it is
        match F --to REF --mask M --ref-mask N     the masked part gets the colours of the masked part of REF (clothes that drifted)
-       set F [--what faces|turns|joy,anger,...] [--text "more"]     from one master picture: six expressions, or 3/4, side and back, and one board to judge them; a shot then names one: "pictures": {"character/x": ["face_anger"]}
+       set F [--what faces|turns|joy,anger,...] [--text "more"] [--mp 2] [--hold]     from one master picture: six expressions, or 3/4, side and back, and one board to judge them; a shot then names one: "pictures": {"character/x": ["face_anger"]}
        upscale F [--by 2]     sharper and larger; look at faces before and after
-voice  clone --ref F --text "..." [--ref-text "..."] [--seconds N] [--speed 1.0] [--seed N]   design --voice "female, low pitch" --text "..."
+voice  clone --ref F --text "..." [--ref-text "..."] [--voice "whisper"] [--seconds N] [--speed 1.0] [--seed N]   design --voice "female, low pitch" --text "..." [--seconds N] [--speed 1.0]
        in the text, where it is heard: [sigh] [laughter] [question-ah] [surprise-oh] [dissatisfaction-hnn]
 sfx    make --text "..." [--seconds 8] [--seed N]
 song   make --style "Hindi, warm female voice, folk, 92 BPM, ..." --text "[Verse] ..."|@file [--seconds 60] [--abc SCORE] [--intro 3] [--seed N]     writes the score beside the song (.abc); with sung words a long opening is cut to its last 3 bars, or --intro bars (99 leaves it); a given --abc only with --intro
-       score --style "..." --text "..." [--seed N]     only the score, quick
+       score --style "..." --text "..." [--seconds N] [--seed N]     only the score, quick
 audio  trim F --from s --to s   join A B ...   mix A B ... [--gains 0,-12]   gain F --db N   fade F [--in s] [--out-fade s]   speed F --by 1.1   pitch F --by 2 (half tones, the length stays)
        through F --what phone|radio|room|hall|cave|wall|far     as heard through or in it, with a real echo; as loud as before
        tight F [--pause 0.35]     long pauses become this short; also video tight, picture and sound together
@@ -23,20 +23,20 @@ audio  trim F --from s --to s   join A B ...   mix A B ... [--gains 0,-12]   gai
 video  make [REF picture ...] --text "..."|@file [--seconds 5] [--size 864x480] [--first PICTURE] [--last PICTURE] [--say VOICE [--say-at 0.6] [--also 8.2=VOICE ...]] [--ref VOICE] [--seed N]
             --guide CLIP [--guide-as pose|line|ready] [--strength 0.6]: the new clip moves like this one: pose = one person's body, line = the outlines of all of it, ready = a pose, line or depth clip as it is
             new clip with sound, 5 to 15 s. References are <Picture 1>, <Picture 2>; --say: this exact recording is spoken in the clip, then silence; --also: the next recording from that second on; --ref: only the voice's sound
-       extend F [REF picture ...] --text "what happens next" [--seconds 5]     the take goes on where it ends, picture and sound; the result is the old and the new part in one clip
-       edit F [REF picture ...] --text "Change ..." [--sound new|old] [--say VOICE --say-at 0.6]     one thing in a finished clip changes (clothes, an object, the weather), the movement stays; the whole picture is made again, 15 s at most. --say: the lips speak this recording instead, --text "<who> says <d>[English] the words</d>"
-       mask F --what "man" [--count 1]     a mask clip that goes along with a person or thing, up to 15 s
-       apart F --what "man" --back blur|grey|dark|PICTURE|CLIP [--mask M]     the person stays, everything around changes (one thing in colour, another place); light and shadow stay as they were: for a real change of place use edit
+       extend F [REF picture ...] --text "what happens next" [--seconds 5] [--size 864x480]     the take goes on where it ends, picture and sound; the result is the old and the new part in one clip
+       edit F [REF picture ...] --text "Change ..." [--sound new|old] [--size 864x480] [--say VOICE [--say-at 0.6] [--also 8.2=VOICE ...]]     one thing in a finished clip changes (clothes, an object, the weather), the movement stays; the whole picture is made again, 15 s at most. --say: the lips speak this recording instead, --text "<who> says <d>[English] the words</d>"
+       mask F --what "man" [--count 1] [--sure 0.5]     a mask clip that goes along with a person or thing, up to 15 s
+       apart F --what "man" --back blur|grey|dark|PICTURE|CLIP [--mask M] [--count 1] [--sure 0.5]     the person stays, everything around changes (one thing in colour, another place); light and shadow stay as they were: for a real change of place use edit
        upscale F [--by 2]     finished takes only, up to 15 s; slow: about 100 s of work for 1 s of picture
        trim F --from s --to s   crop F --aspect 9:16 [--center 0.5]   join A B ...   frame F --at s   sound F (take the sound out)
-       dub F --audio A [--keep dB]   speed F --by 0.5   resize F --height N   captions F --srt S   loop F --times N   steady F (takes the shaking out, a little narrower)   calm F [--reach 3] [--limit 0.03] (a still background stops crawling; what moves stays; over 0.05 fine movement goes too)   shake F [--by 1.0] (a hand-held camera)
+       dub F --audio A [--keep dB]   tight F [--pause 0.35]   speed F --by 0.5   resize F --height N   captions F --srt S   loop F --times N   steady F (takes the shaking out, a little narrower)   calm F [--reach 3] [--limit 0.03] (a still background stops crawling; what moves stays; over 0.05 fine movement goes too)   shake F [--by 1.0] (a hand-held camera)
 More verbs, and all of one kind: media.py image | audio | voice | sfx | song | video. By what you want: ops.py find "<words>".
---text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100).
+--text "words" or --text @file, everywhere. --wait N: seconds to wait for a busy GPU (100). --seed N: whatever a model makes, the same again.
 Files: writes <out>.png, .mp4 or .flac and what belongs to it (-board.png, -set.json), nothing else.
 Exit codes: 0 ok, 1 failed, 2 usage, 3 GPU still busy.
-Sections: L134-151 graph · L152-528 pictures · L529-590 image verbs · L591-704 voice · L705-907 audio · L908-946 video · L947-1193 clips · L1194-1276 video
-verbs · L1277-1310 more verbs · L1311-1673 command line"""
-import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile, time
+Sections: L134-151 graph · L152-529 pictures · L530-587 image verbs · L588-702 voice · L703-912 audio · L913-951 video · L952-1201 clips · L1202-1284 video
+verbs · L1285-1334 more verbs · L1335-1706 command line"""
+import argparse, contextlib, json, re, shutil, struct, subprocess, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -208,6 +208,7 @@ def keep(src, new):
     fine = [(g := np.asarray(x.convert("L"), np.float32)) - cv2.GaussianBlur(g, (0, 0), 20) for x in (a, b)]
     (dx, dy), sure = cv2.phaseCorrelate(*fine, cv2.createHanningWindow(b.size, cv2.CV_32F))
     if sure > 0.2 and 0.3 < max(abs(dx), abs(dy)) < 0.02 * max(b.size):   # the model moves the whole picture by a few pixels: back to its place
+        print(f"the edit came back moved by {dx:.1f},{dy:.1f}: put back. Did you order a movement? Then the whole edit is in .raw.png")
         b = Image.fromarray(cv2.warpAffine(np.asarray(b), np.float32([[1, 0, -dx], [0, 1, -dy]]), b.size, flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE))
     A, B = (np.asarray(x, np.float32) for x in (a, b))
     k = max(b.size) / 1888
@@ -541,9 +542,9 @@ def image(o):
         r = h3(o)
         if v == "edit" and o.hold:
             s = keep(F[0], r["files"][0])
-            print("changed in many places: the edit stays whole, look for spots" if s is None else "NOTHING CHANGED: say it in other words" if not s else f"{s:.0%} changed, the rest is the source's own pixels")
+            print("changed in many places: the edit stays whole at the model's own size, look for spots" if s is None else "NOTHING CHANGED: say it in other words" if not s else f"{s:.0%} changed, the rest is the source's own pixels")
         return r
-    need = 2 if v in ("stitch", "blend") else 1
+    need = 2 if v == "stitch" else 1
     if len(F) != need:
         raise SystemExit(f"image {v} needs {need} file(s)")
 
@@ -572,14 +573,10 @@ def image(o):
             return g.add("ImageCompositeMasked", destination=g.add("EmptyImage", width=w + o.left + o.right, height=h + o.top + o.bottom, color=int((o.color or "#000000")[1:], 16)), source=im[0], x=o.left, y=o.top)
         if v == "stitch":
             return g.add("ImageStitch", image1=im[0], image2=im[1], direction=o.way or "right")
-        if v == "blend":
-            return g.add("ImageBlend", image1=im[0], image2=im[1], blend_factor=o.mix, blend_mode=o.mode)
         if v == "adjust":
             if not (0 <= o.brightness <= 2 and 0 <= o.contrast <= 2):
                 raise EngineError("--brightness and --contrast are factors from 0 to 2, 1 changes nothing; more ways: image grade")
             return g.add("AdjustContrast", images=g.add("AdjustBrightness", images=im[0], factor=o.brightness), factor=o.contrast)
-        if v == "sharpen":
-            return g.add("ImageSharpen", image=im[0], sharpen_radius=1, sigma=1.0, alpha=0.6)
         if v == "blur":
             return g.add("ImageBlur", image=im[0], blur_radius=int(o.radius), sigma=max(o.radius / 3, 0.1))
         if v == "cutout":
@@ -609,7 +606,8 @@ VOICE = {"male", "female", "child", "teenager", "young adult", "middle-aged", "e
 
 
 def voice(o):
-    if o.verb == "design" and (bad := [w for w in (x.strip().lower() for x in re.split("[,\uff0c]", o.voice or "")) if w and w.isascii() and w not in VOICE and not w.endswith(" accent")]):
+    o.seed = o.seed or __import__("random").randrange(1, 2 ** 31)   # 0 means a new one each time to this node, and nobody could repeat the take: now it stands in the job log
+    if o.voice and (bad := [w for w in (x.strip().lower() for x in re.split("[,\uff0c]", o.voice or "")) if w and w.isascii() and w not in VOICE and not w.endswith(" accent")]):
         raise EngineError(f"the voice model does not know '{bad[0]}': it takes {', '.join(sorted(VOICE))} and '... accent'")
     if bad := strange(o.text or ""):
         raise EngineError(f"the voice reads [{bad[0]}] aloud: it knows [" + "], [".join(FEEL) + "]")
@@ -620,7 +618,7 @@ def voice(o):
         if not 2.5 <= a <= 20:
             raise EngineError(f"the voice sample is {a:.1f} s: use 3 to 10 s of one clear voice")
         words = o.ref_text or hear(o.ref)["text"]
-        out = g.add("OmniVoiceVoiceCloneTTS", ref_audio=g.add("LoadAudio", audio=engine.put(o.ref)), ref_text=words, **same)
+        out = g.add("OmniVoiceVoiceCloneTTS", ref_audio=g.add("LoadAudio", audio=engine.put(o.ref)), ref_text=words, **({"instruct": o.voice} if o.voice else {}), **same)
     elif o.verb == "design":
         out = g.add("OmniVoiceVoiceDesignTTS", voice_instruct=o.voice, **same)
     else:
@@ -755,7 +753,7 @@ def through(src, out, what):
             ff("-i", src, "-af", f"aresample=48000,{pre},{post}", "-c:a", "pcm_f32le", raw)
         now = dense(raw, said)
         gain = was - now if min(was, now) > -69 else 0.0
-        ff("-i", raw, "-af", f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000", "-metadata", f"comment=said={said:.3f}", out)
+        ff("-i", raw, "-af", f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000", "-metadata", f"comment=said={said:.3f}", *(["-b:a", "320k"] if Path(out).suffix.lower() == ".mp3" else []), out)
 
 
 def both(p):
@@ -766,7 +764,10 @@ def both(p):
 def audio(o):
     v, F, sfxs = o.verb, o.files, Path(o.files[0]).suffix.lower()
     bare = ["-map_metadata", "-1"]   # the note where the words end is wrong after a cut
+    full = ["-b:a", "320k"]   # mp3: FFmpeg's own choice is 128
     out = Path(f"{o.out}{'.' + o.to if v == 'convert' else sfxs if sfxs in ('.wav', '.flac', '.mp3') else '.flac'}")
+    full = full if out.suffix.lower() == ".mp3" else []
+    bare += full
     if v == "stems":
         return stems(o)
     if v == "trim":
@@ -783,7 +784,7 @@ def audio(o):
     elif v == "pitch":
         if not -24 <= o.by <= 24:
             raise SystemExit("--by -24 to 24 half tones")
-        ff("-i", F[0], "-af", f"rubberband=pitch={2 ** (o.by / 12):.6f}:pitchq=quality:formant=preserved,apad,atrim=0:{probe(F[0])['seconds']:.4f}", out)
+        ff("-i", F[0], "-af", f"rubberband=pitch={2 ** (o.by / 12):.6f}:pitchq=quality:formant=preserved,apad,atrim=0:{probe(F[0])['seconds']:.4f}", *full, out)
     elif v == "tight":
         keep = talking(F[0], o.pause)
         ff("-i", F[0], "-filter_complex", "".join(f"[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={max(b - a - 0.008, 0):.4f}:d=0.008[a{i}];" for i, (a, b) in enumerate(keep)) + "".join(f"[a{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1", *bare, out)
@@ -794,13 +795,17 @@ def audio(o):
         loud(F[0], out, o.lufs)
     elif v == "fade":
         n = probe(F[0])["seconds"]
-        ff("-i", F[0], "-af", f"afade=t=in:d={o.fade_in},afade=t=out:st={max(n - o.fade_out, 0)}:d={o.fade_out}", out)
+        ff("-i", F[0], "-af", f"afade=t=in:d={o.fade_in},afade=t=out:st={max(n - o.fade_out, 0)}:d={o.fade_out}", *full, out)
     else:
         f = {"gain": f"volume={o.db}dB", "speed": tempo(o.by), "denoise": "afftdn=nr=12:nf=-40", "convert": "anull",
              "eq": f"bass=g={o.low}:f=120,equalizer=f=1200:t=q:w=0.8:g={o.mid},treble=g={o.high}:f=6000"}.get(v)
         if not f:
             raise SystemExit(f"audio has no verb {v}")
-        ff("-i", F[0], "-af", f, *(bare if v == "speed" else []), *(["-b:a", "320k"] if out.suffix == ".mp3" else []), out)
+        up = {"gain": o.db, "eq": max(o.low, o.mid, o.high)}.get(v, 0)
+        if up > 0 and levels(F[0])["peak"] + up > -1:   # louder than a file can hold: only the peaks are held, and it is said
+            f += ",aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000"
+            print(f"{v}: +{up:g} dB may reach over full scale, the highest peaks are held at -1.5 dB")
+        ff("-i", F[0], "-af", f, *(bare if v == "speed" else full), out)
     return {"files": [out]}
 
 
@@ -895,7 +900,7 @@ def loud(src, out, lufs, video=False):
     held = a["peak"] + gain > -1
     for again in (True, False):   # the limiter takes loudness away: measured, and given back once, at most 2 dB
         f = f"volume={gain:.2f}dB" + (",aresample=192000,alimiter=limit=0.84:level=false:latency=true,aresample=48000" if held else "")
-        ff("-i", src, "-af", f, *(["-c:v", "copy", "-c:a", "aac", "-b:a", "256k"] if video else []), out)
+        ff("-i", src, "-af", f, *(["-c:v", "copy", "-c:a", "aac", "-b:a", "256k"] if video else ["-b:a", "320k"] if Path(out).suffix.lower() == ".mp3" else []), out)
         if not (held and again):
             break
         if (less := lufs - levels(out)["lufs"]) < 0.2:
@@ -1094,10 +1099,11 @@ def words_for(o, source):
     t = o.text.strip()
     if "summary:" in t:
         return t
-    pics = [f"<Picture {i + 1}>" for i in range(len(o.files) - 1)]
+    pics = [x for i in range(len(o.files) - 1) if (x := f"<Picture {i + 1}>") not in t]   # one the order names has its purpose there
+    heard_ = o.verb == "edit" and getattr(o, "sound", "") == "new" and bool(probe(source)["audio"])   # a silent clip has no sound to name
     keep = {"edit": ("video editing", f"The target video is an edit of <Video 1>: {t}", "partially_preserved - composition, camera movement, body, face, clothes and light stay as they are; only the lips and jaw follow the new words." if getattr(o, "say", None) else "fully_preserved - composition, camera movement, timing of every movement, faces, light and everything the summary does not name stay as they are."),
             "extend": ("video continuation", f"The target video goes on from the last moment of <Video 1> without a cut: {t}", "fully_preserved - the same people, clothes, place, light, camera position and sound go on.")}[o.verb]
-    return (f"subject_definitions:\n<Video 1> is the source clip.\n" + "".join(f"{p} shows what the new thing looks like.\n" for p in pics)
+    return (f"subject_definitions:\n<Video 1> is the source clip.\n" + ("<Audio 1> is its sound.\n" if heard_ else "") + "".join(f"{p} shows what the new thing looks like.\n" for p in pics)
             + f"\nsummary:\n[{keep[0]}{' + reference generation' if pics else ''}] {keep[1]}\n\nretention_analysis:\n<Video 1> (appears in [Shot 1]): {keep[2]}\n" + "".join(f"{p} (appears in [Shot 1]): fully_preserved - its shape and colours.\n" for p in pics)
             + f"\ndetailed_description:\n[Shot 1] The same single shot as <Video 1>, same camera. {t}\n\noverall_soundscape:\nThe same sound of the place as in <Video 1>.\n\nnon_diegetic_music:\nN/A")
 
@@ -1158,6 +1164,8 @@ def h3_source(o):
         vae, avae = g.add("VAELoader", vae_name="minimax_h3_video_vae_int8_convrot.safetensors"), g.add("VAELoader", vae_name="minimax_h3_audio_vae_fp32.safetensors")
         clip = g.add("CLIPLoader", clip_name="qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", type="minimax")
         refs = {f"ref_images.ref_image_{i}": g.add("LoadImage", image=engine.put(f)) for i, f in enumerate(o.files[1:])}
+        if not grow and o.sound == "new" and p["audio"]:   # only then the model's own sound is kept: it must have heard the old one
+            refs["ref_video_audios.ref_video_audio_0"] = snd
         c = g.add("MiniMaxH3ReferenceToVideo", clip=clip, vae=vae, audio_vae=avae, prompt=text, width=w, height=h, length=n, ref_image_size="match", **refs, **{"ref_videos.ref_video_0": pic})
         lat, pos = Graph.out(c, 1), c
         if grow:
@@ -1296,6 +1304,22 @@ def verbs(kind):
         out += [l] if on else []
     m = importlib.import_module(MORE[kind])
     return "\n".join(out + [f"{k:<6} {v} {use}     {what}" for (k, v), (_, use, what, _) in m.VERBS.items() if k == kind])
+
+
+def helps(kind, verb):
+    """What the help of this file says after a verb, or nothing."""
+    t, on = "", False
+    for l in __doc__.splitlines():
+        on = l.startswith(kind + " ") or on and l.startswith(" ")
+        t += "\n" + l[len(kind) if l.startswith(kind) else 0:] if on else ""
+    m = re.search(rf"(?s)(?:^|\s{{2,}}|\|){re.escape(verb)}\b(.*?)(?=\s{{3,}}[a-z][a-z-]+ |\Z)", t)
+    return m[1] if m else ""
+
+
+def usage(kind, verb):
+    """The options the help names for a verb of this file, with those all share; empty when the help does not list it."""
+    t = helps(kind, verb)
+    return {*re.findall(r"--[a-z-]+", t), "--out", "--goes", "--wait", "--seed", "--as"} if t else set()
 
 
 def own(v, a):
@@ -1475,8 +1499,17 @@ def ready(a, coming=()):
         return ["wrong arguments: media.py without arguments prints the help"]
     if x:
         return [f"no such file: {f}" for f in [*o.files, *named(o)] if not Path(f).is_file() and str(Path(f).resolve().with_suffix("")).lower() not in coming]
-    if o.guide and (o.kind, o.verb) != ("video", "make"):
-        return ["--guide belongs to video make"]
+    unused = {("video", "edit"): ("ref", "first", "last"), ("video", "extend"): ("ref", "first", "last"), ("song", "make"): ("ref", "voice", "what"), ("song", "score"): ("ref", "voice", "what"), ("image", "make"): ("ref", "mask"), ("image", "edit"): ("ref", "mask"), ("sfx", "make"): ("ref", "voice")}.get((o.kind, o.verb), ())
+    if lost := [k for k in unused if getattr(o, k, None)]:
+        return [f"{o.kind} {o.verb} does not use --{lost[0]}: it would be left out without a word"]
+    if (use := usage(o.kind, o.verb)) and (lost := [w for w in map(str, a) if w.startswith("--") and w.split("=")[0] not in use and re.fullmatch(r"--[a-z-]+(=.*)?", w)]):
+        return [f"{o.kind} {o.verb} does not use {lost[0]}: it would be left out without a word"]
+    if (o.kind, o.verb) == ("image", "outpaint") and len(o.files) > 1:
+        return ["image outpaint takes one picture: what is there goes into --text"]
+    if (o.kind, o.verb) == ("image", "inpaint") and (left := [n for n in range(2, len(o.files) + 1) if f"<Picture {n}>" not in (o.text or "") and not (o.text or "").startswith("@")]):
+        return [f"the text never says what <Picture {left[0]}> ({Path(o.files[left[0] - 1]).name}) is for"]
+    if (o.kind, o.verb) == ("video", "make") and len(o.files) > 9 or (o.kind, o.verb) in (("video", "edit"), ("video", "extend")) and len(o.files) > 10:
+        return [f"{len(o.files)} pictures: the video model takes 9"]
     if o.kind not in ("image", "video") or o.verb not in ("make", "edit", "extend"):
         return [f"no such file: {f}" for f in [*o.files, *named(o)] if not Path(f).is_file() and str(Path(f).resolve().with_suffix("")).lower() not in coming]
     if o.kind == "video" and o.verb != "make":

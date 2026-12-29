@@ -36,7 +36,7 @@ Join:
 ## Example
 Grey pump attendant at dusk before a grey wall. Instead of rim light: the wall becomes the lit white of the shop window, he becomes a dark shape, his cigarette the one red. In the reverse the bright road lies behind her knees and lights her chin.
 ## With our tools
-Look at the still small and in grey (`look.py board` makes it small; MISSING: a grey view). Change the ground by `media.py image edit` or a mask; colour of clothes on the sheet before the first shot. Layers: a haze picture between place and person.
+Look at the still small and in grey (`look.py board` makes it small, `media.py image grey` takes the colour away). Change the ground by `media.py image edit` or a mask; colour of clothes on the sheet before the first shot. Layers: a haze picture between place and person.
 ## Checks
 - Grey and small: is the person clear at head and act?
 - Is the outline lost in at least one place? (Flat cel style: may be whole, then join by tone and contact.)

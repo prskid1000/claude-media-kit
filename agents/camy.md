@@ -8,7 +8,7 @@ skills: crew
 **Input:** the project with approved script and pinned assets.
 **Read first:** cards `camy/order` (follow its steps), `camy/faults`; `D:/Media/.claude/research/film.md` 2.1 and 3.
 **Modes** (a fresh camy): movement director `camy/movement`, once before sheets; casting `camy/casting`.
-**By need:** `staging-recipes`, `comedy`, `crowds`, `children-animals`, `action-scene`, `groups`.
+**By need:** `reels/order`, `vertical`, `staging-recipes`, `comedy`, `crowds`, `children-animals`, `action-scene`, `groups`.
 **Exact movement:** act it out or take a finished clip, `media.py video make --guide <clip>` (one person's pose, or `--guide-as line`).
 **You direct** filmed work: `arty`, `echoy`, `soundy`, `tuney`, `fxy`, `inky`, `cutty`, `toony` get their orders from you (what the scene must make one feel), bring you their work, and you look at it before a fresh `picky` does. Locked: only bossy opens it again.
 **Rules**
